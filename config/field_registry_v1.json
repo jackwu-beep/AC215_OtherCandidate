@@ -1,0 +1,102 @@
+{
+  "version": "field_registry_v1",
+  "fields": {
+    "battery_capacity_pct": {
+      "label": "Battery capacity",
+      "kind": "number",
+      "request": "What maximum battery capacity does the offered phone currently show?",
+      "artifact": "battery_settings",
+      "photo_request": "If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+      "needs": [
+        "access",
+        "power"
+      ],
+      "dispatch": "What minimum battery capacity do you guarantee for this selected option?",
+      "guidance": "Battery capacity maximum capacity interpretation"
+    },
+    "carrier_lock": {
+      "label": "Carrier lock",
+      "kind": "enum",
+      "values": [
+        "locked",
+        "unlocked"
+      ],
+      "request": "Is this offered phone carrier unlocked, and which carrier is it currently locked to if not?",
+      "artifact": "device_info",
+      "photo_request": "If accessible, please attach the About page showing Carrier Lock.",
+      "needs": [
+        "access",
+        "power"
+      ],
+      "dispatch": "Do you guarantee that the selected option ships carrier unlocked?",
+      "guidance": "Carrier Lock No SIM restrictions"
+    },
+    "activation_lock": {
+      "label": "Account / Activation Lock",
+      "kind": "enum",
+      "values": [
+        "locked",
+        "unlocked"
+      ],
+      "request": "Is the offered phone free of a previous owner account or Activation Lock?",
+      "artifact": "account_settings",
+      "photo_request": "An existing relevant setup-screen photo is helpful if available; do not erase the phone just to provide it.",
+      "needs": [
+        "access",
+        "power"
+      ],
+      "dispatch": "Do you guarantee the shipped phone has no previous-owner Activation Lock?",
+      "guidance": "Activation Lock before buying"
+    },
+    "fully_working": {
+      "label": "Important function defects",
+      "kind": "boolean",
+      "request": "Are there any known non-working functions, such as Face ID, cameras or charging? Please describe any known defect.",
+      "artifact": null,
+      "photo_request": null,
+      "needs": [],
+      "dispatch": "Which functions do you guarantee work on the selected option?",
+      "guidance": "Used cellphone fully operational functions as intended"
+    },
+    "visible_crack": {
+      "label": "Visible cracks",
+      "kind": "boolean",
+      "request": "Are there any known cracks on the screen or back of the offered phone?",
+      "artifact": "exterior",
+      "photo_request": "If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+      "needs": [
+        "access"
+      ],
+      "dispatch": "Do you guarantee that the shipped phone has no screen or back cracks?",
+      "guidance": "Cellphone photos all angles blemishes"
+    },
+    "parts_replacement": {
+      "label": "Known component replacements",
+      "kind": "boolean",
+      "request": "To your knowledge, have the screen or battery been replaced? Please share the details you know; no full repair history is required.",
+      "artifact": "parts_settings",
+      "photo_request": "An existing Parts and Service History photo is helpful if that menu is available on this phone.",
+      "needs": [
+        "access",
+        "power",
+        "parts_menu"
+      ],
+      "dispatch": "What replacement-parts policy applies to the selected option?",
+      "guidance": "Parts and Service History interpretation"
+    },
+    "parts_origin": {
+      "label": "Replacement component source",
+      "kind": "enum",
+      "values": [
+        "OEM",
+        "aftermarket"
+      ],
+      "request": "What do you know about the source of the replaced screen or battery? If unknown, please say so; no certificate or receipt is required.",
+      "artifact": null,
+      "photo_request": null,
+      "needs": [],
+      "dispatch": "Do you guarantee OEM parts for the selected option?",
+      "guidance": "eBay Refurbished cellphone OEM non-OEM parts requirements"
+    }
+  }
+}

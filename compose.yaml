@@ -10,7 +10,10 @@ services:
       context: ./services/rag
     environment:
       QDRANT_URL: http://qdrant:6333
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      RAG_ROOT: /workspace
+    volumes:
+      - ./data:/workspace/data:ro
+      - ./config:/workspace/config:ro
     depends_on:
       qdrant:
         condition: service_started
@@ -31,6 +34,8 @@ services:
       LLM_MODEL: ${LLM_MODEL:-deepseek-flash}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       OCR_LANG: ${OCR_LANG:-eng}
+    volumes:
+      - tracking_data:/app/runtime
     ports:
       - "${API_BIND_HOST:-127.0.0.1}:${API_PORT:-8000}:8000"
     depends_on:
@@ -50,3 +55,4 @@ services:
         condition: service_healthy
 volumes:
   qdrant_data:
+  tracking_data:

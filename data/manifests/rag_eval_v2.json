@@ -1,0 +1,12 @@
+{
+  "suite_version": "iphone_guidance_retrieval_v2",
+  "query_sha256": "b33112868aaabe5ccc3de71272de3e0ba71fea5a88718352a0201145301547ce",
+  "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+  "development_queries": 18,
+  "holdout_queries": 18,
+  "candidate_chunks": 20,
+  "result_sections": 3,
+  "minimum_holdout_hit_at_3": 0.8,
+  "selection_rule": "Enable reranker only if development MRR@3 improves and Hit@3 and Recall@3 do not regress. Freeze selection before reading holdout results.",
+  "limitations": "Small corpus-derived English smoke benchmark, including scoped eBay cases. Not independent human evaluation, Chinese-query validation, or proof of device condition. Existing Apple questions unchanged; reranker selection uses dev only."
+}

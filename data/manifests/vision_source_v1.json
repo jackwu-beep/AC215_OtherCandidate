@@ -1,0 +1,27 @@
+{
+  "dataset_version": "screen_crack_v1",
+  "provider": "figshare",
+  "article_id": 29108471,
+  "article_version": 1,
+  "file_id": 54670640,
+  "title": "Data Set_Smartphone Screen Damage Detection.zip",
+  "doi": "10.25421/yorksj.29108471.v1",
+  "source_url": "https://figshare.com/articles/dataset/Data_Set_Smartphone_Screen_Damage_Detection_zip/29108471/1",
+  "metadata_url": "https://api.figshare.com/v2/articles/29108471/versions/1",
+  "download_url": "https://ndownloader.figshare.com/files/54670640",
+  "original_filename": "Data Set_Smartphone Screen Damage Detection.zip",
+  "size_bytes": 325841246,
+  "md5": "bece3c41109230972fd523415178bfb0",
+  "sha256": "05217bfe5c7d04ca7a47ce10959596e0a82a0816447177312150b1f38182f904",
+  "license": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "authors": [
+    "Ogechi Chiama",
+    "Swathi Ganesan"
+  ],
+  "duplicate_published_file_ids": [
+    54670865
+  ]
+}

@@ -2,10 +2,11 @@ FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4
 COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-COPY pyproject.toml uv.lock .python-version ./
+COPY --chmod=644 pyproject.toml uv.lock .python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
-COPY src ./src
-RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && chown -R app:app /app
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+COPY --chown=app:app src ./src
+RUN chmod -R a+rX /app/src
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 USER app
 EXPOSE 8501

@@ -50,3 +50,6 @@ hf_cache/
 
 # Local validation reports and temporary test environments.
 test/output/
+
+# Local tracking records and seller attachments
+data/runtime/

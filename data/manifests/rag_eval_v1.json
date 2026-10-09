@@ -1,0 +1,12 @@
+{
+  "suite_version": "apple_retrieval_v1",
+  "query_sha256": "cae7b7b84bf523fa2c1b796d640371608dc4ada331e36349699627a1f7f0de59",
+  "corpus_hash": "c270e853ab1a8e7f10257288de3da8117808b9d8b7d0e94e5290a93d493ab7e9",
+  "development_queries": 10,
+  "holdout_queries": 10,
+  "candidate_chunks": 20,
+  "result_sections": 3,
+  "minimum_holdout_hit_at_3": 0.8,
+  "selection_rule": "Enable reranker only if development MRR@3 improves and Hit@3 and Recall@3 do not regress. Freeze selection before reading holdout results.",
+  "limitations": "Small manually annotated English smoke benchmark. Questions were authored from this corpus; not independent human evaluation or proof of production quality. No evidence about any specific listed device."
+}

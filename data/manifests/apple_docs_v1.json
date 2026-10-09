@@ -1,0 +1,81 @@
+{
+  "corpus_version": "apple_docs_v1",
+  "source_config_sha256": "a00ebe725c1c8aee8428e47d6bc4970ca2ef2bef17769d0f7524598a31a16f68",
+  "documents": [
+    {
+      "document_id": "preowned",
+      "url": "https://support.apple.com/en-us/104999",
+      "sha256": "da22a4741b7f3ed361bd53af16ba5b6a56d2aeb61128ca4de9f36c453888b977",
+      "fetched_at": "2026-10-09T18:03:17.146950+00:00",
+      "resolved_url": "https://support.apple.com/en-us/104999",
+      "size_bytes": 176960,
+      "raw_path": "data/corpus/raw/apple_docs_v1/preowned.html",
+      "title": "If you want to buy a preowned iPhone"
+    },
+    {
+      "document_id": "battery_health",
+      "url": "https://support.apple.com/en-us/101575",
+      "sha256": "8e4e4bbd673ab4f732156bd0f290c5f6807f6789a092768bddfbc4d82d188007",
+      "fetched_at": "2026-10-09T18:03:17.107644+00:00",
+      "resolved_url": "https://support.apple.com/en-us/101575",
+      "size_bytes": 183596,
+      "raw_path": "data/corpus/raw/apple_docs_v1/battery_health.html",
+      "title": "iPhone battery and performance"
+    },
+    {
+      "document_id": "genuine_battery",
+      "url": "https://support.apple.com/en-us/103269",
+      "sha256": "213ff7ddbf37636ac7f6a41b40ea5ce54186108ff62f891eed38226148e224db",
+      "fetched_at": "2026-10-09T18:03:17.152802+00:00",
+      "resolved_url": "https://support.apple.com/en-us/103269",
+      "size_bytes": 169565,
+      "raw_path": "data/corpus/raw/apple_docs_v1/genuine_battery.html",
+      "title": "About genuine iPhone batteries"
+    },
+    {
+      "document_id": "carrier_unlock",
+      "url": "https://support.apple.com/en-us/109316",
+      "sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+      "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+      "resolved_url": "https://support.apple.com/en-us/109316",
+      "size_bytes": 163138,
+      "raw_path": "data/corpus/raw/apple_docs_v1/carrier_unlock.html",
+      "title": "How to unlock your iPhone for use with a different carrier"
+    },
+    {
+      "document_id": "activation_lock",
+      "url": "https://support.apple.com/en-us/108794",
+      "sha256": "c5b3c301b1618f89c0f77dd520c222a916d1927c3152ef4dc27f709d766ae8c0",
+      "fetched_at": "2026-10-09T18:03:21.991861+00:00",
+      "resolved_url": "https://support.apple.com/en-us/108794",
+      "size_bytes": 165838,
+      "raw_path": "data/corpus/raw/apple_docs_v1/activation_lock.html",
+      "title": "Activation Lock for iPhone and iPad"
+    },
+    {
+      "document_id": "parts_history",
+      "url": "https://support.apple.com/en-us/102658",
+      "sha256": "f41da7afc91d24bf3fab31f1160403cf3b91b500e76988bc4cfa4fdd363bb2f1",
+      "fetched_at": "2026-10-09T18:03:22.516292+00:00",
+      "resolved_url": "https://support.apple.com/en-us/102658",
+      "size_bytes": 175188,
+      "raw_path": "data/corpus/raw/apple_docs_v1/parts_history.html",
+      "title": "iPhone Parts and Service History"
+    },
+    {
+      "document_id": "sell_erase",
+      "url": "https://support.apple.com/en-us/109511",
+      "sha256": "b9720041dd05a55ff6dba912a1f784d044dc5ef7de61fba327bb41d03e88394a",
+      "fetched_at": "2026-10-09T18:03:26.665673+00:00",
+      "resolved_url": "https://support.apple.com/en-us/109511",
+      "size_bytes": 172281,
+      "raw_path": "data/corpus/raw/apple_docs_v1/sell_erase.html",
+      "title": "What to do before you sell, give away, or trade in your iPhone or iPad"
+    }
+  ],
+  "sections": 66,
+  "sections_sha256": "553679a76b6702247152f2e222e860efab0721c02f2b6bf8ab4682730815caff",
+  "sections_path": "data/processed/apple_docs_v1/sections.jsonl",
+  "redistribution": "snapshots and cleaned text are local; this manifest records provenance",
+  "corpus_hash": "c270e853ab1a8e7f10257288de3da8117808b9d8b7d0e94e5290a93d493ab7e9"
+}

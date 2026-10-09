@@ -9,6 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURES = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64", "AMD64": "amd64", "amd64": "amd64"}
+SERVICES = ("api", "rag", "vision", "app")
 
 
 def main() -> int:
@@ -31,20 +32,29 @@ def main() -> int:
         return 1
     output_dir = ROOT / "test" / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
-    # The architecture-specific override is generated temporarily and removed.
     override = output_dir / "native-build.override.yaml"
-    override.write_text("services:\n" + "".join(f"  {s}:\n    platform: linux/{host_arch}\n" for s in ("api", "rag", "vision", "app", "qdrant")))
+    override.write_text("services:\n" + "".join(f"  {s}:\n    platform: linux/{host_arch}\n" for s in (*SERVICES, "qdrant")))
     command = [docker, "compose", "-f", "compose.yaml", "-f", str(override), "--progress", "plain", "build"]
-    print(f"Building for native linux/{host_arch}; no amd64 emulation is selected.", flush=True)
+    print(f"Building for native linux/{host_arch}, one service at a time to limit export disk usage.", flush=True)
+    built = []
+    failed_service = None
     try:
         with (output_dir / "native-build.log").open("w") as log:
-            proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            assert proc.stdout is not None
-            for line in proc.stdout:
-                sys.stdout.write(line)
-                log.write(line)
-            code = proc.wait()
-        report = {"host_os": platform.system(), "host_architecture": platform.machine(), "container_platform": f"linux/{host_arch}", "returncode": code, "status": "passed" if code == 0 else "failed"}
+            for service in SERVICES:
+                message = f"Building {service}\n"
+                print(message, end="", flush=True)
+                log.write(message)
+                proc = subprocess.Popen([*command, service], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                assert proc.stdout is not None
+                for line in proc.stdout:
+                    sys.stdout.write(line)
+                    log.write(line)
+                code = proc.wait()
+                if code:
+                    failed_service = service
+                    break
+                built.append(service)
+        report = {"host_os": platform.system(), "host_architecture": platform.machine(), "container_platform": f"linux/{host_arch}", "returncode": code, "status": "passed" if code == 0 else "failed", "built_services": built, "failed_service": failed_service}
         (output_dir / "native-build.json").write_text(json.dumps(report, indent=2) + "\n")
         return code
     finally:

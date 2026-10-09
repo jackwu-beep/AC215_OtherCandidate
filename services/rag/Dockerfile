@@ -3,12 +3,13 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
-COPY pyproject.toml uv.lock .python-version ./
+COPY --chmod=644 pyproject.toml uv.lock .python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
-COPY src ./src
-RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && chown -R app:app /app
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+COPY --chown=app:app src ./src
+RUN chmod -R a+rX /app/src
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 USER app
 EXPOSE 8001
-HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4)"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/ready', timeout=4)"]
 CMD ["uvicorn", "inspectbeforebuy_rag.main:app", "--host", "0.0.0.0", "--port", "8001"]

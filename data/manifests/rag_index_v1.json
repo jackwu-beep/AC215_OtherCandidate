@@ -1,0 +1,21 @@
+{
+  "index_hash": "f77be79e7c44c37d7e6a799be6e43cdc539e39f98521c47878dd7a1651298019",
+  "collection": "apple_docs_f77be79e7c44c37d7e6a",
+  "corpus_hash": "c270e853ab1a8e7f10257288de3da8117808b9d8b7d0e94e5290a93d493ab7e9",
+  "model_lock_hash": "370d55e9edd6cc54a3bd96214780ba09effe19451a23ed2b761b8a16370d0a21",
+  "chunking": {
+    "version": "section_wordpiece_v1",
+    "target_body_tokens": 180,
+    "overlap_tokens": 30,
+    "max_input_tokens": 256
+  },
+  "dimension": 384,
+  "distance": "Cosine",
+  "sections": 66,
+  "chunks": 86,
+  "max_input_tokens": 217,
+  "chunks_path": "data/processed/apple_docs_v1/chunks.jsonl",
+  "chunks_sha256": "4d3ae32a60af9c9c804e89496108d0c8b1201a832638718ae237b87bd6bf9558",
+  "vectors_path": "data/processed/apple_docs_v1/embeddings.npy",
+  "vectors_sha256": "2c71fb1179744b9baf91674987b88eaf0f5d23b73ac518f85105f5d6b171495c"
+}

@@ -1,0 +1,296 @@
+{
+  "corpus_version": "iphone_guidance_v2",
+  "source_config_sha256": "dc84bf9f1bb981735b0972e1fb10e6a33cbb5858402ce45b671b482f0187f83a",
+  "documents": [
+    {
+      "document_id": "preowned",
+      "url": "https://support.apple.com/en-us/104999",
+      "sha256": "da22a4741b7f3ed361bd53af16ba5b6a56d2aeb61128ca4de9f36c453888b977",
+      "fetched_at": "2026-10-09T18:03:17.146950+00:00",
+      "resolved_url": "https://support.apple.com/en-us/104999",
+      "size_bytes": 176960,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/preowned.html",
+      "title": "If you want to buy a preowned iPhone",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "battery_health",
+      "url": "https://support.apple.com/en-us/101575",
+      "sha256": "8e4e4bbd673ab4f732156bd0f290c5f6807f6789a092768bddfbc4d82d188007",
+      "fetched_at": "2026-10-09T18:03:17.107644+00:00",
+      "resolved_url": "https://support.apple.com/en-us/101575",
+      "size_bytes": 183596,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/battery_health.html",
+      "title": "iPhone battery and performance",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "genuine_battery",
+      "url": "https://support.apple.com/en-us/103269",
+      "sha256": "213ff7ddbf37636ac7f6a41b40ea5ce54186108ff62f891eed38226148e224db",
+      "fetched_at": "2026-10-09T18:03:17.152802+00:00",
+      "resolved_url": "https://support.apple.com/en-us/103269",
+      "size_bytes": 169565,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/genuine_battery.html",
+      "title": "About genuine iPhone batteries",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "carrier_unlock",
+      "url": "https://support.apple.com/en-us/109316",
+      "sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+      "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+      "resolved_url": "https://support.apple.com/en-us/109316",
+      "size_bytes": 163138,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/carrier_unlock.html",
+      "title": "How to unlock your iPhone for use with a different carrier",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "activation_lock",
+      "url": "https://support.apple.com/en-us/108794",
+      "sha256": "c5b3c301b1618f89c0f77dd520c222a916d1927c3152ef4dc27f709d766ae8c0",
+      "fetched_at": "2026-10-09T18:03:21.991861+00:00",
+      "resolved_url": "https://support.apple.com/en-us/108794",
+      "size_bytes": 165838,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/activation_lock.html",
+      "title": "Activation Lock for iPhone and iPad",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "parts_history",
+      "url": "https://support.apple.com/en-us/102658",
+      "sha256": "f41da7afc91d24bf3fab31f1160403cf3b91b500e76988bc4cfa4fdd363bb2f1",
+      "fetched_at": "2026-10-09T18:03:22.516292+00:00",
+      "resolved_url": "https://support.apple.com/en-us/102658",
+      "size_bytes": 175188,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/parts_history.html",
+      "title": "iPhone Parts and Service History",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "sell_erase",
+      "url": "https://support.apple.com/en-us/109511",
+      "sha256": "b9720041dd05a55ff6dba912a1f784d044dc5ef7de61fba327bb41d03e88394a",
+      "fetched_at": "2026-10-09T18:03:26.665673+00:00",
+      "resolved_url": "https://support.apple.com/en-us/109511",
+      "size_bytes": 172281,
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/sell_erase.html",
+      "title": "What to do before you sell, give away, or trade in your iPhone or iPad",
+      "reuse_snapshot": "apple_docs_v1",
+      "publisher": "apple",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any"
+    },
+    {
+      "document_id": "ebay_conditions",
+      "url": "https://www.ebay.com/help/selling/listings/creating-managing-listings/item-conditions?id=4765",
+      "sha256": "682122ad727d1293298df41b2a625f97a0891ead858416b49a371c7c8f585411",
+      "fetched_at": "2026-10-09T19:12:18.866069+00:00",
+      "resolved_url": "https://www.ebay.com/help/selling/listings/creating-managing-listings/item-conditions?id=4765",
+      "size_bytes": 144593,
+      "title": "Item condition by category",
+      "parser": "ebay_html",
+      "publisher": "ebay",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any",
+      "selections": [
+        {
+          "slug": "used",
+          "heading": "Cell phones: Used",
+          "source_heading": "Cameras & Photo, Cell Phones & Accessories, Computers/Tablets & Networking, Electronics, Home & Garden, Musical Instruments & Gear, Headphones, Portable Audio & Home Audio, Video Game Consoles, Smart Home",
+          "item_prefix": "Used:",
+          "condition_grade": "used"
+        },
+        {
+          "slug": "parts",
+          "heading": "Cell phones: For parts or not working",
+          "source_heading": "Cameras & Photo, Cell Phones & Accessories, Computers/Tablets & Networking, Electronics, Home & Garden, Musical Instruments & Gear, Headphones, Portable Audio & Home Audio, Video Game Consoles, Smart Home",
+          "item_prefix": "For parts or not working:",
+          "condition_grade": "for_parts"
+        },
+        {
+          "slug": "open-box",
+          "heading": "Cell phones: Open box",
+          "source_heading": "Cameras & Photo, Cell Phones & Accessories, Computers/Tablets & Networking, Electronics, Home & Garden, Musical Instruments & Gear, Headphones, Portable Audio & Home Audio, Video Game Consoles, Smart Home",
+          "item_prefix": "Open box:",
+          "condition_grade": "open_box"
+        }
+      ],
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/ebay_conditions.html"
+    },
+    {
+      "document_id": "ebay_phone_listing",
+      "url": "https://www.ebay.com/sellercenter/listings/perfect-cell-phone-listing",
+      "sha256": "1096d11b14a4dfded2aca9ee0b9907caa29f8da966820c5df8c99f5d6e1f30cd",
+      "fetched_at": "2026-10-09T19:12:17.892474+00:00",
+      "resolved_url": "https://www.ebay.com/sellercenter/listings/perfect-cell-phone-listing",
+      "size_bytes": 217945,
+      "title": "Create the perfect cell phone or smartphone listing",
+      "parser": "ebay_html",
+      "publisher": "ebay",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any",
+      "selections": [
+        {
+          "slug": "item-specifics",
+          "heading": "Cell phone specifications, network and lock status",
+          "source_heading": "2. Structured data & item descriptions"
+        },
+        {
+          "slug": "disclosure",
+          "heading": "Cell phone modifications, battery life, defects and diagnostic tests",
+          "source_heading": "How to write a winning item description"
+        },
+        {
+          "slug": "photos",
+          "heading": "Cell phone photos: all angles, details and blemishes",
+          "source_heading": "3. Quality photos"
+        }
+      ],
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/ebay_phone_listing.html"
+    },
+    {
+      "document_id": "ebay_refurbished",
+      "url": "https://pages.ebay.com/refurbished/",
+      "sha256": "c15d2a0d49a12b25f514f31c3699507bc42c85d94457aa3212f16102bcdd02dc",
+      "fetched_at": "2026-10-09T19:12:18.383419+00:00",
+      "resolved_url": "https://pages.ebay.com/refurbished/",
+      "size_bytes": 210514,
+      "title": "Up to 50% off your favorite brands",
+      "parser": "ebay_html",
+      "publisher": "ebay",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "any",
+      "condition_grade": "any",
+      "selections": [
+        {
+          "slug": "program-membership",
+          "heading": "Official eBay Refurbished versus Seller Refurbished",
+          "source_heading": "What is the difference between manufacturer refurbished, authorized-seller refurbished, and seller refurbished?"
+        },
+        {
+          "slug": "warranty",
+          "heading": "Official eBay Refurbished warranty by condition grade",
+          "source_heading": "How does the eBay Refurbished warranty work?"
+        }
+      ],
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/ebay_refurbished.html"
+    },
+    {
+      "document_id": "ebay_phone_grading",
+      "url": "https://ir.ebaystatic.com/cr/v/c01/Refurb_Grading_Criteria_Q2-2025_05.23.24_US.pdf",
+      "sha256": "f22f677bc7f5ef6852857ec8fd68ee2e16660309c4ca92d695a1abd172ccba27",
+      "fetched_at": "2026-10-09T19:12:23.253999+00:00",
+      "resolved_url": "https://ir.ebaystatic.com/cr/v/c01/Refurb_Grading_Criteria_Q2-2025_05.23.24_US.pdf",
+      "size_bytes": 1899966,
+      "title": "eBay Refurbished cellphone grading criteria",
+      "parser": "reviewed_pdf",
+      "publisher": "ebay",
+      "marketplace": "US",
+      "category": "cellphones",
+      "program": "ebay_refurbished",
+      "condition_grade": "any",
+      "source_edition": "Seller Center linked Q2-2025 PDF; reviewed 2026-10-09",
+      "reviewed_sha256": "f22f677bc7f5ef6852857ec8fd68ee2e16660309c4ca92d695a1abd172ccba27",
+      "edition_selected_from": "https://www.ebay.com/sellercenter/ebay-for-business/ebay-refurbished-program",
+      "reviewed_sections": [
+        {
+          "slug": "certified",
+          "heading": "Certified Refurbished cellphone: battery and OEM parts",
+          "page": 5,
+          "condition_grade": "certified",
+          "text": "Certified Refurbished cellphone standard: new battery, 100% battery life; OEM parts. Manufacturer or verified partner. This is a program standard, not an individual device measurement.",
+          "battery_life_minimum_pct": 100,
+          "new_battery_required": true,
+          "parts_requirement": "OEM"
+        },
+        {
+          "slug": "excellent",
+          "heading": "Excellent Refurbished cellphone: battery and non-OEM parts",
+          "page": 5,
+          "condition_grade": "excellent",
+          "text": "Excellent Refurbished cellphone standard: battery life at least 85%; non-OEM parts permitted. This is a program standard, not an individual device measurement.",
+          "battery_life_minimum_pct": 85,
+          "new_battery_required": false,
+          "parts_requirement": "non_OEM_permitted"
+        },
+        {
+          "slug": "very-good",
+          "heading": "Very Good Refurbished cellphone: battery and non-OEM parts",
+          "page": 5,
+          "condition_grade": "very_good",
+          "text": "Very Good Refurbished cellphone standard: battery life at least 85%; non-OEM parts permitted. This is a program standard, not an individual device measurement.",
+          "battery_life_minimum_pct": 85,
+          "new_battery_required": false,
+          "parts_requirement": "non_OEM_permitted"
+        },
+        {
+          "slug": "good",
+          "heading": "Good Refurbished cellphone: battery and non-OEM parts",
+          "page": 5,
+          "condition_grade": "good",
+          "text": "Good Refurbished cellphone standard: battery life at least 80%; non-OEM parts permitted. This is a program standard, not an individual device measurement.",
+          "battery_life_minimum_pct": 80,
+          "new_battery_required": false,
+          "parts_requirement": "non_OEM_permitted"
+        },
+        {
+          "slug": "functionality",
+          "heading": "All eBay Refurbished cellphone grades: function and account checks",
+          "page": 5,
+          "text": "All cellphone grades require functional cameras, microphone, speakers, Touch ID or Face ID where applicable, and SIM reader. No existing owner account, MDM corporate supervision or blacklist. No Apple activation error where applicable."
+        },
+        {
+          "slug": "cosmetics",
+          "heading": "eBay Refurbished cellphone appearance grading",
+          "page": 6,
+          "text": "Certified: pristine appearance. Excellent: limited cosmetic wear. Very Good: minimal wear. Good: moderate cosmetic wear allowed within specified limits. Use the grade-specific appearance table on page 6 for detailed limits."
+        }
+      ],
+      "raw_path": "data/corpus/raw/iphone_guidance_v2/ebay_phone_grading.pdf"
+    }
+  ],
+  "sections": 80,
+  "sections_sha256": "f0aaf8a0f5f6b1e89c85aaa7daa88872453a87dc89cbf3a8dbb3722cae63719a",
+  "sections_path": "data/processed/iphone_guidance_v2/sections.jsonl",
+  "redistribution": "snapshots and cleaned text are local; this manifest records provenance",
+  "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168"
+}

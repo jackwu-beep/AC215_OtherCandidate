@@ -1,0 +1,21 @@
+{
+  "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+  "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+  "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+  "model_lock_hash": "370d55e9edd6cc54a3bd96214780ba09effe19451a23ed2b761b8a16370d0a21",
+  "chunking": {
+    "version": "section_wordpiece_v1",
+    "target_body_tokens": 180,
+    "overlap_tokens": 30,
+    "max_input_tokens": 256
+  },
+  "dimension": 384,
+  "distance": "Cosine",
+  "sections": 80,
+  "chunks": 102,
+  "max_input_tokens": 217,
+  "chunks_path": "data/processed/iphone_guidance_v2/chunks.jsonl",
+  "chunks_sha256": "1952f9f15bafb555474f50f7577746d0679b830130cba7fbc9275e92db2bd4d3",
+  "vectors_path": "data/processed/iphone_guidance_v2/embeddings.npy",
+  "vectors_sha256": "2201b74d67c7db021877a7a43bf68c701e11dcc2dd14981dd863edb06bf24f4c"
+}

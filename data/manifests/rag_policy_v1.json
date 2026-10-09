@@ -1,0 +1,9 @@
+{
+  "index_hash": "f77be79e7c44c37d7e6a799be6e43cdc539e39f98521c47878dd7a1651298019",
+  "query_sha256": "cae7b7b84bf523fa2c1b796d640371608dc4ada331e36349699627a1f7f0de59",
+  "default_rerank": false,
+  "selected_using": "dev only; higher MRR with no hit/recall regression",
+  "candidate_chunks": 20,
+  "top_k": 3,
+  "distinct_sections": true
+}

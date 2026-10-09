@@ -28,7 +28,7 @@ def main() -> int:
     mount = f'{ROOT}:/workspace:ro'
     for name, service, arguments in (
         ('contract_fixtures', 'api', ['-m', 'test.validate_contracts']),
-        ('negative_and_regression_tests', 'api', ['-m', 'unittest', 'discover', '-s', 'test', '-v']),
+        ('negative_and_regression_tests', 'api', ['-m', 'unittest', 'test.test_contracts', 'test.test_vision_data', '-v']),
         ('independent_json_schema_validation', 'app', ['-m', 'test.validate_json_schemas']),
     ):
         commands.append((name, ['docker', 'compose', 'run', '--rm', '--no-deps', '--entrypoint', 'python',

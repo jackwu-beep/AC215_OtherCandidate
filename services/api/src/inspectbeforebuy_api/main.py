@@ -1,10 +1,152 @@
-"""Process health endpoint for the Step 01 infrastructure skeleton."""
+import os
+from pathlib import Path
 
-from fastapi import FastAPI
+import httpx
+from fastapi import Body, FastAPI, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
 
-app = FastAPI(title="InspectBeforeBuy api", version="0.1.0")
+from .ocr import inspect_attachment
+from .planner import FIELDS, REGISTRY, extract
+from .tracking import add_guidance, add_reply, apply_update, create_record, expire, mark_sent, refresh_analysis
+from .tracking_models import Action, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
+from .tracking_store import Conflict, Store
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"service": "api", "status": "ok", "stage": "infrastructure-01"}
+def create_app(storage_root=None, rag_url=None):
+    root = Path(storage_root or os.getenv('TRACKING_ROOT') or Path(__file__).resolve().parents[4] / 'data/runtime')
+    store = Store(root)
+    rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
+    app = FastAPI(title='InspectBeforeBuy', version='0.3.0')
+    app.state.store = store
+
+    @app.exception_handler(KeyError)
+    async def missing(request, error):
+        return JSONResponse(status_code=404, content={'detail': 'tracker or attachment not found'})
+
+    @app.exception_handler(Conflict)
+    async def conflict(request, error):
+        return JSONResponse(status_code=409, content={'detail': str(error)})
+
+    @app.exception_handler(ValueError)
+    async def invalid(request, error):
+        return JSONResponse(status_code=422, content={'detail': str(error)})
+
+    @app.get('/health')
+    def health():
+        return {'service': 'api', 'status': 'ok', 'stage': 'tracking-mvp'}
+
+    @app.get('/capabilities')
+    def capabilities():
+        import shutil
+        return {'registry_version': REGISTRY['version'], 'ocr': bool(shutil.which('tesseract')),
+                'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': False,
+                'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
+
+    @app.get('/registry')
+    def registry():
+        return REGISTRY
+
+    @app.post('/retrieve')
+    async def retrieve(payload: dict = Body(...)):
+        try:
+            async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+                response = await client.post(rag_url + '/retrieve', json=payload)
+            return JSONResponse(status_code=response.status_code, content=response.json())
+        except (httpx.HTTPError, ValueError) as exc:
+            raise HTTPException(502, 'Retrieval service is unavailable') from exc
+
+    @app.post('/trackers', status_code=201)
+    def create(payload: ListingInput):
+        body = payload.model_dump()
+        images = [inspect_attachment(i, root) for i in body['images']]
+        return store.create(add_guidance(create_record(body, images), rag_url))
+
+    @app.get('/trackers')
+    def trackers():
+        records = []
+        for record in store.list():
+            updated = expire(record)
+            if updated['status'] == 'NO_REPLY' and store.get(record['tracker_id'])['status'] != 'NO_REPLY':
+                updated = store.update(record['tracker_id'], 'deadline_' + str(record['revision']), record['revision'],
+                                       {'action': 'deadline_expired'}, expire)
+            records.append(updated)
+        return records
+
+    @app.get('/trackers/{tracker_id}')
+    def get(tracker_id: str):
+        return store.get(tracker_id)
+
+    @app.get('/trackers/{tracker_id}/history')
+    def history(tracker_id: str):
+        return store.history(tracker_id)
+
+    def mutate(tracker_id, payload, action, transform):
+        body = {**payload.model_dump(), 'action': action}
+        return store.update(tracker_id, payload.event_id, payload.expected_revision, body, transform)
+
+    @app.post('/trackers/{tracker_id}/sent')
+    def sent(tracker_id: str, payload: SentInput):
+        return mutate(tracker_id, payload, 'sent', lambda r: mark_sent(r, payload.model_dump()))
+
+    @app.post('/trackers/{tracker_id}/reply')
+    def reply(tracker_id: str, payload: ReplyInput):
+        body = {**payload.model_dump(), 'action': 'reply'}
+        replay = store.replay(tracker_id, payload.event_id, body)
+        if replay:
+            return replay
+        record = store.get(tracker_id)
+        if record['revision'] != payload.expected_revision:
+            raise Conflict('revision changed; refresh before submitting')
+        request = next((r for r in record['requests'] if r['request_id'] == payload.request_id), None)
+        if request is None or request['status'] not in ('AWAITING_REPLY', 'NO_REPLY'):
+            raise ValueError('reply must refer to an outstanding request on this tracker')
+        if any(field not in FIELDS for field in payload.declined_fields):
+            raise ValueError('unknown declined field')
+        if any(field not in request['fields'] for field in payload.declined_fields):
+            raise ValueError('declined field was not requested')
+        images = [inspect_attachment(i.model_dump(), root) for i in payload.images]
+        extraction = extract(payload.message, 'reply_' + payload.event_id, record['use_llm'])
+        return store.update(tracker_id, payload.event_id, payload.expected_revision, body,
+            lambda r: add_reply(r, payload.model_dump(), images, extraction))
+
+    @app.post('/trackers/{tracker_id}/update')
+    def update(tracker_id: str, payload: UpdateInput):
+        return mutate(tracker_id, payload, 'update', lambda r: apply_update(r, payload.model_dump()))
+
+    @app.post('/trackers/{tracker_id}/follow-up')
+    def follow_up(tracker_id: str, payload: Action):
+        def transform(record):
+            if record['status'] != 'NO_REPLY':
+                raise ValueError('follow-up only after no-reply deadline; unanswered reply gaps are drafted automatically')
+            for request in record['requests']:
+                if request['status'] == 'NO_REPLY':
+                    request['status'] = 'CLOSED_NO_REPLY'
+            return refresh_analysis(record)
+        return mutate(tracker_id, payload, 'follow_up', transform)
+
+    @app.get('/trackers/{tracker_id}/images/{image_id}')
+    def image(tracker_id: str, image_id: str):
+        entry = next((i for i in store.get(tracker_id)['images'] if i['image_id'] == image_id), None)
+        if entry is None:
+            raise KeyError(image_id)
+        return FileResponse(root / 'attachments' / entry['sha256'], media_type=entry['media_type'])
+
+    @app.post('/trackers/{tracker_id}/review-image')
+    def review(tracker_id: str, payload: ReviewInput):
+        def transform(record):
+            entry = next((i for i in record['images'] if i['image_id'] == payload.image_id), None)
+            if entry is None or entry['view'] != 'exterior':
+                raise ValueError('human crack review requires an exterior image on this tracker')
+            record['observations'].append({'field': 'visible_crack', 'value': payload.visible_crack,
+                'evidence_id': 'review_' + payload.event_id, 'image_id': payload.image_id,
+                'association': entry['association'], 'scope': 'image', 'method': 'buyer_image_review'})
+            for request in record['requests']:
+                if request['status'] in ('DRAFT', 'AWAITING_REPLY', 'NO_REPLY'):
+                    request['status'] = 'STALE'
+            return refresh_analysis(record)
+        return mutate(tracker_id, payload, 'human_image_review', transform)
+
+    return app
+
+
+app = create_app()
