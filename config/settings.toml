@@ -1,0 +1,42 @@
+# Shared configuration contract; wiring the analysis pipeline is a later step.
+[application]
+name = "InspectBeforeBuy"
+stage = "infrastructure-01"
+schema_version = "1.0"
+
+[services]
+api = "http://api:8000"
+rag = "http://rag:8001"
+vision = "http://vision:8002"
+qdrant = "http://qdrant:6333"
+
+[llm]
+provider = "deepseek"
+base_url = "https://api.deepseek.com"
+model = "deepseek-flash"
+thinking = false
+timeout_seconds = 30
+max_retries = 2
+api_key_environment_variable = "DEEPSEEK_API_KEY"
+
+[rag]
+embedding_model = "sentence-transformers/all-MiniLM-L6-v2"
+embedding_dimensions = 384
+distance = "Cosine"
+chunk_body_tokens = 180
+chunk_overlap_tokens = 30
+max_total_input_tokens = 256
+top_k = 3
+corpus_version = "apple_docs_v1"
+
+[vision]
+task = "visible_screen_crack"
+backbone = "resnet18"
+weights = "IMAGENET1K_V1"
+device = "cpu"
+image_size = 224
+labels = ["no_crack", "crack"]
+
+[data]
+listing_snapshot = "listing_snapshot_v1"
+dataset_version = "screen_crack_v1"

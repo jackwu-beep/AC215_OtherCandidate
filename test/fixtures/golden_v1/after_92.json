@@ -1,0 +1,364 @@
+{
+  "bundle_id": "golden_after_92",
+  "buyer_requirements": {
+    "budget": {
+      "amount_minor": 50000,
+      "currency": "USD",
+      "schema_version": "1.0"
+    },
+    "minimum_battery_capacity_pct": 90.0,
+    "minimum_storage_gb": 256,
+    "model": "iPhone 14 Pro",
+    "require_activation_lock_off": true,
+    "require_carrier_unlocked": true,
+    "require_no_visible_crack": true,
+    "schema_version": "1.0"
+  },
+  "errors": [],
+  "guidelines": [
+    {
+      "corpus_version": "synthetic_contract_v1",
+      "is_simulated": true,
+      "kind": "guideline",
+      "passage_id": "guideline_synthetic",
+      "schema_version": "1.0",
+      "source": {
+        "bbox": null,
+        "json_pointer": null,
+        "schema_version": "1.0",
+        "source_id": "guideline",
+        "text_span": null
+      },
+      "text": "Synthetic test guideline: inspect Maximum Capacity in battery settings. This text is not evidence of a particular phone.\n",
+      "title": "Synthetic guideline for type separation test",
+      "url": "https://example.invalid/synthetic-guideline"
+    }
+  ],
+  "listing": {
+    "asking_price": {
+      "amount_minor": 45000,
+      "currency": "USD",
+      "schema_version": "1.0"
+    },
+    "description": "Synthetic sale: iPhone 14 Pro, 256 GB. Battery health and lock status are not provided.",
+    "images": [
+      {
+        "height": 960,
+        "image_id": "front_screen",
+        "schema_version": "1.0",
+        "source_id": "front_screen",
+        "view_type": "front_screen",
+        "width": 720
+      },
+      {
+        "height": 960,
+        "image_id": "back",
+        "schema_version": "1.0",
+        "source_id": "back",
+        "view_type": "back",
+        "width": 720
+      },
+      {
+        "height": 960,
+        "image_id": "device_info",
+        "schema_version": "1.0",
+        "source_id": "device_info",
+        "view_type": "device_info",
+        "width": 720
+      },
+      {
+        "height": 960,
+        "image_id": "battery_92",
+        "schema_version": "1.0",
+        "source_id": "battery_92",
+        "view_type": "battery_settings",
+        "width": 720
+      }
+    ],
+    "is_simulated": true,
+    "listing_id": "golden_phone",
+    "schema_version": "1.0",
+    "snapshot_version": "listing_golden_v1",
+    "source_id": "listing_raw",
+    "title": "Synthetic iPhone listing"
+  },
+  "parent_bundle_id": "golden_before",
+  "replies": [
+    {
+      "attachments": [
+        {
+          "height": 960,
+          "image_id": "battery_92",
+          "schema_version": "1.0",
+          "source_id": "battery_92",
+          "view_type": "battery_settings",
+          "width": 720
+        }
+      ],
+      "conversation_id": "conversation_92",
+      "in_reply_to": "question_battery",
+      "is_simulated": true,
+      "listing_id": "golden_phone",
+      "message": "Battery settings image attached.",
+      "reply_id": "seller_reply_92",
+      "schema_version": "1.0",
+      "source_id": "reply_92"
+    }
+  ],
+  "results": [
+    {
+      "claim_ids": [],
+      "evidence_ids": [
+        "ocr_expected_92"
+      ],
+      "evidence_status": "SUPPORTED",
+      "field": "battery_capacity_pct",
+      "observed": {
+        "field": "battery_capacity_pct",
+        "schema_version": "1.0",
+        "value": 92.0
+      },
+      "operator": "gte",
+      "reason": "Hand-authored expected contract output; OCR and verifier have not run",
+      "requirement_status": "MET",
+      "schema_version": "1.0",
+      "scope": "staged_device_attribute",
+      "target": {
+        "field": "battery_capacity_pct",
+        "schema_version": "1.0",
+        "value": 90.0
+      }
+    }
+  ],
+  "revision": 2,
+  "schema_version": "1.0",
+  "seller_claims": [
+    {
+      "claim_id": "claim_model",
+      "extractor_version": "fixture_claims_v1",
+      "fact": {
+        "field": "model",
+        "schema_version": "1.0",
+        "value": "iPhone 14 Pro"
+      },
+      "is_simulated": true,
+      "listing_id": "golden_phone",
+      "schema_version": "1.0",
+      "source": {
+        "bbox": null,
+        "json_pointer": "/description",
+        "schema_version": "1.0",
+        "source_id": "listing_raw",
+        "text_span": {
+          "end": 29,
+          "quote": "iPhone 14 Pro",
+          "schema_version": "1.0",
+          "start": 16
+        }
+      }
+    },
+    {
+      "claim_id": "claim_storage_gb",
+      "extractor_version": "fixture_claims_v1",
+      "fact": {
+        "field": "storage_gb",
+        "schema_version": "1.0",
+        "value": 256
+      },
+      "is_simulated": true,
+      "listing_id": "golden_phone",
+      "schema_version": "1.0",
+      "source": {
+        "bbox": null,
+        "json_pointer": "/description",
+        "schema_version": "1.0",
+        "source_id": "listing_raw",
+        "text_span": {
+          "end": 37,
+          "quote": "256 GB",
+          "schema_version": "1.0",
+          "start": 31
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/back.png",
+      "schema_version": "1.0",
+      "sha256": "eba30af93ec2cbec4708e6b96d424e749470b3e0c76c2a141351d7786621661e",
+      "source_id": "back"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/battery_87.png",
+      "schema_version": "1.0",
+      "sha256": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d",
+      "source_id": "battery_87"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/battery_92.png",
+      "schema_version": "1.0",
+      "sha256": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+      "source_id": "battery_92"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/battery_unreadable.png",
+      "schema_version": "1.0",
+      "sha256": "e1bf2911c1b199f8f613c5c4c96c6af36fc0dc1d80e837bf7b9454f4c96c140c",
+      "source_id": "battery_unreadable"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/device_info.png",
+      "schema_version": "1.0",
+      "sha256": "f7bd59ae32d6ba0e35103b03e81f6c759194cc34faf86f8e2b1ad87620a33bd1",
+      "source_id": "device_info"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "image/png",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/front_screen.png",
+      "schema_version": "1.0",
+      "sha256": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+      "source_id": "front_screen"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "text/plain",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/guideline.txt",
+      "schema_version": "1.0",
+      "sha256": "3683b426a79891899f6077a02e8062edf510a203be7927c1d5611964ff34bb01",
+      "source_id": "guideline"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "application/json",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/listing_conflict_raw.json",
+      "schema_version": "1.0",
+      "sha256": "db0b291f15a18f030e8085ae065b149aadc6fd9c61156104904de7111ca0f6b9",
+      "source_id": "listing_conflict_raw"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "application/json",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/listing_raw.json",
+      "schema_version": "1.0",
+      "sha256": "f9905e17051544352ff2cd2bdb45dea5649f26f8dd8c849ba7b0f5c1309ebdaa",
+      "source_id": "listing_raw"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "application/json",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/reply_87.json",
+      "schema_version": "1.0",
+      "sha256": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "source_id": "reply_87"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "application/json",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/reply_92.json",
+      "schema_version": "1.0",
+      "sha256": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "source_id": "reply_92"
+    },
+    {
+      "attribution": "InspectBeforeBuy team-created synthetic contract fixture; not a real listing or device",
+      "is_simulated": true,
+      "media_type": "application/json",
+      "origin": "team_created",
+      "path": "test/fixtures/golden_v1/reply_unreadable.json",
+      "schema_version": "1.0",
+      "sha256": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "source_id": "reply_unreadable"
+    }
+  ],
+  "text_evidence": [
+    {
+      "association": "staged_fixture",
+      "evidence_id": "ocr_expected_92",
+      "execution_mode": "fixture",
+      "fact": {
+        "field": "battery_capacity_pct",
+        "schema_version": "1.0",
+        "value": 92.0
+      },
+      "is_simulated": true,
+      "kind": "text_evidence",
+      "listing_id": "golden_phone",
+      "method": "ocr",
+      "producer_version": "fixture_expected_ocr_v1",
+      "schema_version": "1.0",
+      "scope": "staged_device_attribute",
+      "source": {
+        "bbox": {
+          "height": 55,
+          "schema_version": "1.0",
+          "width": 580,
+          "x": 75,
+          "y": 355
+        },
+        "json_pointer": null,
+        "schema_version": "1.0",
+        "source_id": "battery_92",
+        "text_span": null
+      }
+    }
+  ],
+  "visual_evidence": [
+    {
+      "abstain_reason": "Synthetic illustration; no trained model has run",
+      "dataset_version": null,
+      "evidence_id": "visual_abstain",
+      "execution_mode": "fixture",
+      "finding": "abstain",
+      "image_id": "front_screen",
+      "is_simulated": true,
+      "kind": "visual_evidence",
+      "listing_id": "golden_phone",
+      "model_score": null,
+      "model_version": null,
+      "schema_version": "1.0",
+      "scope": "image",
+      "score_type": null,
+      "source": {
+        "bbox": null,
+        "json_pointer": null,
+        "schema_version": "1.0",
+        "source_id": "front_screen",
+        "text_span": null
+      }
+    }
+  ]
+}

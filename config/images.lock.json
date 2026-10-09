@@ -1,0 +1,95 @@
+{
+  "verified_at": "2026-10-09",
+  "images": [
+    {
+      "registry": "registry-1.docker.io",
+      "repository": "library/python",
+      "tag": "3.11.14-slim-bookworm",
+      "digest": "sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "variant": null,
+          "digest": "sha256:83f339c1be6340ae1096010fdccf6552ac932d8f410d45d206014916bdf37e48"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "variant": "v5",
+          "digest": "sha256:6de2d214a01f1ed3e6e45a149cd8b18272715314a3e28a865951adbc4a14243f"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm",
+          "variant": "v7",
+          "digest": "sha256:fb222fc8c175cf47b5b0c913b23ea2667e5f976ecca7b1fae1a4a6f9d3300c31"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "variant": "v8",
+          "digest": "sha256:6458ba7e4e6e69a237c8f02ad8af42dae7ae086225f2d07b8c57cdcfe75f025b"
+        },
+        {
+          "os": "linux",
+          "architecture": "386",
+          "variant": null,
+          "digest": "sha256:8e0cfa63b1dff7ed3650ce020cffd42b46783a0d510cd9240a83d12920336ccc"
+        },
+        {
+          "os": "linux",
+          "architecture": "ppc64le",
+          "variant": null,
+          "digest": "sha256:8dbf8087e4b1a087594d016473df37c801a12291bbdfe125f7b86cfee2d5fc97"
+        },
+        {
+          "os": "linux",
+          "architecture": "s390x",
+          "variant": null,
+          "digest": "sha256:a8f07e8aa4045289b98ce91ed7dcfd60afa1b5ffeaa9113a07ff8652bef8ced7"
+        }
+      ]
+    },
+    {
+      "registry": "ghcr.io",
+      "repository": "astral-sh/uv",
+      "tag": "0.12.23",
+      "digest": "sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "variant": null,
+          "digest": "sha256:dd2385ac82b9aff6489344ec2b22916db986eb135454d030bce3038c7598a689"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "variant": null,
+          "digest": "sha256:8ef5ea0964b4a59c40d12775168fe55b679f6e8c170d23afa9f9176aeacff71b"
+        }
+      ]
+    },
+    {
+      "registry": "registry-1.docker.io",
+      "repository": "qdrant/qdrant",
+      "tag": "v1.15.5",
+      "digest": "sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863",
+      "platforms": [
+        {
+          "os": "linux",
+          "architecture": "amd64",
+          "variant": null,
+          "digest": "sha256:53d8c371bc3ae99e4353897ee594bfcfab7f72c4925f74471ebb34d9f6103a3e"
+        },
+        {
+          "os": "linux",
+          "architecture": "arm64",
+          "variant": null,
+          "digest": "sha256:695a240edc31a47d302808f4931f1f2c2c636ed2c2e9443811c3258ab6c33b3e"
+        }
+      ]
+    }
+  ]
+}

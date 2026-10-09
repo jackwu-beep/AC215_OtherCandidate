@@ -1,0 +1,474 @@
+{
+  "$defs": {
+    "ActivationFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "activation_lock",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "ActivationFact",
+      "type": "object"
+    },
+    "BatteryFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "battery_capacity_pct",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "BatteryFact",
+      "type": "object"
+    },
+    "BoundingBox": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "x": {
+          "minimum": 0,
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "minimum": 0,
+          "title": "Y",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "title": "BoundingBox",
+      "type": "object"
+    },
+    "CarrierFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "carrier_lock",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "enum": [
+            "locked",
+            "unlocked"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "CarrierFact",
+      "type": "object"
+    },
+    "CrackFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "visible_crack",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "CrackFact",
+      "type": "object"
+    },
+    "ModelFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "model",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "ModelFact",
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_minor": {
+          "minimum": 0,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "currency": {
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_minor",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    },
+    "PriceFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "asking_price",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Money"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "PriceFact",
+      "type": "object"
+    },
+    "SourceLocator": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "json_pointer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Json Pointer"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_id": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "text_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "json_pointer",
+        "text_span",
+        "bbox"
+      ],
+      "title": "SourceLocator",
+      "type": "object"
+    },
+    "StorageFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "storage_gb",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "exclusiveMinimum": 0,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "StorageFact",
+      "type": "object"
+    },
+    "TextSpan": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "integer"
+        },
+        "quote": {
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "quote"
+      ],
+      "title": "TextSpan",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "association": {
+      "enum": [
+        "staged_fixture",
+        "unverified"
+      ],
+      "title": "Association",
+      "type": "string"
+    },
+    "evidence_id": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "execution_mode": {
+      "enum": [
+        "fixture",
+        "live"
+      ],
+      "title": "Execution Mode",
+      "type": "string"
+    },
+    "fact": {
+      "discriminator": {
+        "mapping": {
+          "activation_lock": "#/$defs/ActivationFact",
+          "asking_price": "#/$defs/PriceFact",
+          "battery_capacity_pct": "#/$defs/BatteryFact",
+          "carrier_lock": "#/$defs/CarrierFact",
+          "model": "#/$defs/ModelFact",
+          "storage_gb": "#/$defs/StorageFact",
+          "visible_crack": "#/$defs/CrackFact"
+        },
+        "propertyName": "field"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ModelFact"
+        },
+        {
+          "$ref": "#/$defs/StorageFact"
+        },
+        {
+          "$ref": "#/$defs/BatteryFact"
+        },
+        {
+          "$ref": "#/$defs/CarrierFact"
+        },
+        {
+          "$ref": "#/$defs/ActivationFact"
+        },
+        {
+          "$ref": "#/$defs/CrackFact"
+        },
+        {
+          "$ref": "#/$defs/PriceFact"
+        }
+      ],
+      "title": "Fact"
+    },
+    "is_simulated": {
+      "title": "Is Simulated",
+      "type": "boolean"
+    },
+    "kind": {
+      "const": "text_evidence",
+      "title": "Kind",
+      "type": "string"
+    },
+    "listing_id": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Listing Id",
+      "type": "string"
+    },
+    "method": {
+      "enum": [
+        "ocr",
+        "listing_field"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "producer_version": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Producer Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "listing_attribute",
+        "image",
+        "staged_device_attribute"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceLocator"
+    }
+  },
+  "required": [
+    "kind",
+    "evidence_id",
+    "listing_id",
+    "fact",
+    "source",
+    "method",
+    "scope",
+    "association",
+    "producer_version",
+    "execution_mode",
+    "is_simulated"
+  ],
+  "title": "TextEvidence",
+  "type": "object"
+}

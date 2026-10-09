@@ -1,0 +1,15 @@
+FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
+COPY services/api/pyproject.toml services/api/uv.lock services/api/.python-version ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+COPY services/api/src ./src
+COPY contracts ./contracts
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && chown -R app:app /app
+ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src:/app
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+CMD ["uvicorn", "inspectbeforebuy_api.main:app", "--host", "0.0.0.0", "--port", "8000"]

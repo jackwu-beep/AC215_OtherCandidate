@@ -1,0 +1,52 @@
+# InspectBeforeBuy infrastructure ignores
+.env
+.env.*
+!.env.example
+!**/.env.example
+secrets/
+credentials*.json
+service-account*.json
+service_account*.json
+*.pem
+*.key
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Raw training data and generated caches; small fixtures/manifests stay tracked.
+data/raw/
+data/processed/
+data/downloads/
+data/cache/
+data/vision/
+data/corpus/raw/
+outputs/
+logs/
+model_cache/
+hf_cache/
+.cache/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.zip
+*.tar
+*.tar.gz
+
+# A small audited classifier head may be explicitly added later.
+!artifacts/vision/*_head.pt
+
+
+# Local validation reports and temporary test environments.
+test/output/

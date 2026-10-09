@@ -1,0 +1,399 @@
+{
+  "$defs": {
+    "ActivationFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "activation_lock",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "ActivationFact",
+      "type": "object"
+    },
+    "BatteryFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "battery_capacity_pct",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "BatteryFact",
+      "type": "object"
+    },
+    "CarrierFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "carrier_lock",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "enum": [
+            "locked",
+            "unlocked"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "CarrierFact",
+      "type": "object"
+    },
+    "CrackFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "visible_crack",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "CrackFact",
+      "type": "object"
+    },
+    "ModelFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "model",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "ModelFact",
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_minor": {
+          "minimum": 0,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "currency": {
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_minor",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    },
+    "PriceFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "asking_price",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Money"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "PriceFact",
+      "type": "object"
+    },
+    "StorageFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "const": "storage_gb",
+          "title": "Field",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "value": {
+          "exclusiveMinimum": 0,
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "StorageFact",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "claim_ids": {
+      "items": {
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+        "type": "string"
+      },
+      "title": "Claim Ids",
+      "type": "array"
+    },
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "evidence_status": {
+      "enum": [
+        "SUPPORTED",
+        "CONFLICTING",
+        "UNKNOWN"
+      ],
+      "title": "Evidence Status",
+      "type": "string"
+    },
+    "field": {
+      "enum": [
+        "model",
+        "storage_gb",
+        "battery_capacity_pct",
+        "carrier_lock",
+        "activation_lock",
+        "visible_crack",
+        "asking_price"
+      ],
+      "title": "Field",
+      "type": "string"
+    },
+    "observed": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "activation_lock": "#/$defs/ActivationFact",
+              "asking_price": "#/$defs/PriceFact",
+              "battery_capacity_pct": "#/$defs/BatteryFact",
+              "carrier_lock": "#/$defs/CarrierFact",
+              "model": "#/$defs/ModelFact",
+              "storage_gb": "#/$defs/StorageFact",
+              "visible_crack": "#/$defs/CrackFact"
+            },
+            "propertyName": "field"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ModelFact"
+            },
+            {
+              "$ref": "#/$defs/StorageFact"
+            },
+            {
+              "$ref": "#/$defs/BatteryFact"
+            },
+            {
+              "$ref": "#/$defs/CarrierFact"
+            },
+            {
+              "$ref": "#/$defs/ActivationFact"
+            },
+            {
+              "$ref": "#/$defs/CrackFact"
+            },
+            {
+              "$ref": "#/$defs/PriceFact"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Observed"
+    },
+    "operator": {
+      "enum": [
+        "eq",
+        "gte",
+        "lte"
+      ],
+      "title": "Operator",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "requirement_status": {
+      "enum": [
+        "MET",
+        "UNMET",
+        "UNKNOWN"
+      ],
+      "title": "Requirement Status",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "listing_attribute",
+        "image",
+        "staged_device_attribute"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "target": {
+      "discriminator": {
+        "mapping": {
+          "activation_lock": "#/$defs/ActivationFact",
+          "asking_price": "#/$defs/PriceFact",
+          "battery_capacity_pct": "#/$defs/BatteryFact",
+          "carrier_lock": "#/$defs/CarrierFact",
+          "model": "#/$defs/ModelFact",
+          "storage_gb": "#/$defs/StorageFact",
+          "visible_crack": "#/$defs/CrackFact"
+        },
+        "propertyName": "field"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ModelFact"
+        },
+        {
+          "$ref": "#/$defs/StorageFact"
+        },
+        {
+          "$ref": "#/$defs/BatteryFact"
+        },
+        {
+          "$ref": "#/$defs/CarrierFact"
+        },
+        {
+          "$ref": "#/$defs/ActivationFact"
+        },
+        {
+          "$ref": "#/$defs/CrackFact"
+        },
+        {
+          "$ref": "#/$defs/PriceFact"
+        }
+      ],
+      "title": "Target"
+    }
+  },
+  "required": [
+    "field",
+    "scope",
+    "operator",
+    "target",
+    "observed",
+    "evidence_status",
+    "requirement_status",
+    "evidence_ids",
+    "claim_ids",
+    "reason"
+  ],
+  "title": "RequirementResult",
+  "type": "object"
+}

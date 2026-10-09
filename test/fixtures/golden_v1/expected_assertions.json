@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "after_87": [
+      "SUPPORTED",
+      "UNMET",
+      87
+    ],
+    "after_92": [
+      "SUPPORTED",
+      "MET",
+      92
+    ],
+    "after_conflict87": [
+      "CONFLICTING",
+      "UNKNOWN",
+      null
+    ],
+    "after_unreadable": [
+      "UNKNOWN",
+      "UNKNOWN",
+      null
+    ],
+    "before": [
+      "UNKNOWN",
+      "UNKNOWN",
+      null
+    ],
+    "conflict_before": [
+      "UNKNOWN",
+      "UNKNOWN",
+      null
+    ]
+  },
+  "scope": "hand-authored contract expectations, not executed OCR or verifier output"
+}
