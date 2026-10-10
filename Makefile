@@ -47,8 +47,7 @@ data-install:
 	$(PYTHON) scripts/vision_data.py install
 
 data-audit:
-	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -v "$(CURDIR):/workspace" -w /workspace vision scripts/vision_data.py audit
-
+	$(VISION_RUN) scripts/vision_data.py audit
 rag-import:
 	docker compose build rag
 	$(RAG_RUN) scripts/rag.py collect
