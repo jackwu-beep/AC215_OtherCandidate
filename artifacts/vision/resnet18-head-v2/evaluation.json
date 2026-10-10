@@ -1,0 +1,126 @@
+{
+  "error_count": 5,
+  "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "limitations": [
+    "candidate groups are not verified device IDs",
+    "small public dataset with stock/render versus damaged-photo bias",
+    "screen-image findings do not establish whole-device condition or seller-device identity"
+  ],
+  "majority_baseline": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.6206896551724138,
+    "classes": {
+      "crack": {
+        "f1": 0.7659574468085107,
+        "precision": 0.6206896551724138,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0,
+        "precision": 0,
+        "recall": 0.0,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        22
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.3829787234042554,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "model_version": "resnet18-head-v2",
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9137931034482759,
+    "classes": {
+      "crack": {
+        "f1": 0.9350649350649352,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.8717948717948718,
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9034299034299035,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "test_with_abstention": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9137931034482759,
+    "classes": {
+      "crack": {
+        "f1": 0.9350649350649352,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.8717948717948718,
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9034299034299035,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "threshold_selected_on": "validation_only"
+}

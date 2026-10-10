@@ -42,6 +42,30 @@ except (httpx.HTTPError, ValueError) as error:
 if st.button('Check API connection'):
     st.json(call('GET', '/health'))
 
+with st.expander('Screen crack model preview'):
+    st.caption('Image-level baseline. Scores are uncalibrated; a photo does not verify the offered device or its overall condition.')
+    if not caps.get('vision_model'):
+        st.info('Vision checkpoint unavailable. Run make train, then restart the vision service.')
+    preview = st.file_uploader('Screen photo to inspect', type=['png', 'jpg', 'jpeg'], key='vision_preview')
+    preview_view = st.selectbox('Photo view', ['front_screen', 'back', 'other'], key='vision_preview_view')
+    if preview:
+        st.image(preview, width=260)
+    if st.button('Run screen crack model', disabled=not preview or not caps.get('vision_model')):
+        if len(preview.getvalue()) > 5 * 1024 * 1024:
+            st.error('Choose an image smaller than 5 MiB.')
+        else:
+            try:
+                result = call('POST', '/vision/predict', {'data_base64': base64.b64encode(preview.getvalue()).decode(),
+                    'view_type': preview_view, 'image_id': preview.name})
+                st.write('Finding:', result['finding'])
+                if result['model_score'] is not None:
+                    st.write(f"Model score (uncalibrated): {result['model_score']:.3f}")
+                if result['reason']:
+                    st.info(result['reason'])
+                st.json(result)
+            except httpx.HTTPError as error:
+                st.error(f'Vision prediction failed: {error}')
+
 with st.expander('Add a listing', expanded=not records):
     initial_images = st.file_uploader('Existing listing images (up to four)', type=['png', 'jpg', 'jpeg'], accept_multiple_files=True)
     with st.form('add_listing'):

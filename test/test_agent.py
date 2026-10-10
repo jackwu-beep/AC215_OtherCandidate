@@ -4,7 +4,9 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+
+import httpx
 
 from fastapi.testclient import TestClient
 
@@ -18,6 +20,24 @@ from test.agent_helpers import payload, picture
 
 
 class PlannerTests(unittest.TestCase):
+    def test_vision_capability_tracks_real_readiness(self):
+        with patch('inspectbeforebuy_api.main.httpx.AsyncClient') as factory:
+            upstream = factory.return_value.__aenter__.return_value
+            for code, ready in ((503, False), (200, True)):
+                upstream.get = AsyncMock(return_value=httpx.Response(code, json={'model_ready': ready}))
+                self.assertEqual(self.client.get('/capabilities').json()['vision_model'], ready)
+
+    def test_vision_proxy_preserves_failure_and_image_scope(self):
+        with patch('inspectbeforebuy_api.main.httpx.AsyncClient') as factory:
+            upstream = factory.return_value.__aenter__.return_value
+            upstream.post = AsyncMock(return_value=httpx.Response(503, json={'detail': 'checkpoint unavailable'}))
+            self.assertEqual(self.client.post('/vision/predict', json={'data_base64': 'YQ=='}).status_code, 503)
+            upstream.post = AsyncMock(return_value=httpx.Response(200, json={'finding': 'no_crack', 'scope': 'image',
+                'independent_device_verification': False}))
+            result = self.client.post('/vision/predict', json={'data_base64': 'YQ=='}).json()
+            self.assertEqual(result['scope'], 'image')
+            self.assertFalse(result['independent_device_verification'])
+
     def test_configured_paths_do_not_evaluate_repo_parents_in_container_layout(self):
         import inspectbeforebuy_api.main as api
         with tempfile.TemporaryDirectory(dir=ROOT/'test/output') as directory:

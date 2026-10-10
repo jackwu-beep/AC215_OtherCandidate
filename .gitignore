@@ -63,6 +63,7 @@ hf_cache/
 
 # A small audited classifier head may be explicitly added later.
 !artifacts/vision/*_head.pt
+!artifacts/vision/**/classifier_head.pt
 
 
 # Local validation reports and temporary test environments.

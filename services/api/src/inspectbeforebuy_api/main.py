@@ -12,10 +12,11 @@ from .tracking_models import Action, ListingInput, ReplyInput, ReviewInput, Sent
 from .tracking_store import Conflict, Store
 
 
-def create_app(storage_root=None, rag_url=None):
+def create_app(storage_root=None, rag_url=None, vision_url=None):
     root = Path(storage_root or os.getenv('TRACKING_ROOT') or Path(__file__).resolve().parents[4] / 'data/runtime')
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
+    vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
     app = FastAPI(title='InspectBeforeBuy', version='0.3.0')
     app.state.store = store
 
@@ -36,10 +37,17 @@ def create_app(storage_root=None, rag_url=None):
         return {'service': 'api', 'status': 'ok', 'stage': 'tracking-mvp'}
 
     @app.get('/capabilities')
-    def capabilities():
+    async def capabilities():
         import shutil
+        vision_ready = False
+        try:
+            async with httpx.AsyncClient(timeout=1, trust_env=False) as client:
+                response = await client.get(vision_url + '/ready')
+            vision_ready = response.status_code == 200 and response.json().get('model_ready') is True
+        except (httpx.HTTPError, ValueError):
+            pass
         return {'registry_version': REGISTRY['version'], 'ocr': bool(shutil.which('tesseract')),
-                'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': False,
+                'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': vision_ready,
                 'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
 
     @app.get('/registry')
@@ -54,6 +62,15 @@ def create_app(storage_root=None, rag_url=None):
             return JSONResponse(status_code=response.status_code, content=response.json())
         except (httpx.HTTPError, ValueError) as exc:
             raise HTTPException(502, 'Retrieval service is unavailable') from exc
+
+    @app.post('/vision/predict')
+    async def predict_image(payload: dict = Body(...)):
+        try:
+            async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+                response = await client.post(vision_url + '/predict', json=payload)
+            return JSONResponse(status_code=response.status_code, content=response.json())
+        except (httpx.HTTPError, ValueError) as exc:
+            raise HTTPException(502, 'Vision service is unavailable') from exc
 
     @app.post('/trackers', status_code=201)
     def create(payload: ListingInput):

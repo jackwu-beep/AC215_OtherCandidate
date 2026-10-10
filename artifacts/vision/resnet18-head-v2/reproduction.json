@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "same_seed_and_split": true,
+  "selected_epoch": 7,
+  "training_history_identical": true,
+  "head_bytes_identical": true,
+  "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "backbone_unchanged": true
+}

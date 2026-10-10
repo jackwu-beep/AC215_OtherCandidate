@@ -35,7 +35,7 @@ hand-authored expected outputs, separate from the executable tracking tests.
 | `app` | Streamlit UI, connects to API |
 | `api` | FastAPI, typed tracking inputs, SQLite history, rules, Tesseract and retrieval gateway |
 | `rag` | CPU retrieval service with frozen models and Qdrant |
-| `vision` | CPU vision service scaffold |
+| `vision` | CPU screen-crack inference using a frozen ResNet-18 backbone and trained classifier head |
 | `qdrant` | Vector database with a persistent named volume |
 
 ## Run locally
@@ -154,7 +154,7 @@ Native macOS ML locks target Apple Silicon. Intel Macs should use Docker.
 | `test/` | Tests, validation commands and synthetic fixtures |
 | `test/output/` | Local reports, logs and temporary test environments; Git-ignored |
 | `data/` | Reserved corpus and provenance directories |
-| `artifacts/vision/` | Reserved reviewed classifier artifacts |
+| `artifacts/vision/` | Trained classifier head, model metadata, evaluation and reproduction reports |
 | `docs/` | Local and GCP setup instructions |
 
 Secrets, `.env`, raw training datasets, caches, local environments and full model
@@ -331,13 +331,37 @@ independent product evaluation. Tests and reports stay in `test/`.
 Scope tests supply the market/program/grade explicitly; they do not validate
 automatic classification of a real listing's program membership.
 
+## Vision baseline
+
+A trained ResNet-18 screen-crack head is available in the app's **Screen crack
+model preview**. It reports findings for an uploaded front-screen image and
+keeps uncalibrated scores and model hashes visible. The held-out dataset result
+is 91.4% accuracy / 0.903 macro F1 on 58 images; the public data has domain bias
+and unknown device identities. Tracker observations still use the buyer-review
+flow. See [the Vision runbook](docs/vision_baseline.md) for upload examples, data
+review, training, evaluation, limitations and artifact locations, and the
+[MS2 branch handoff](docs/ms2_status.md) for completed work and remaining integration.
+
+```sh
+make vision-models
+docker compose build vision api app
+docker compose up -d --no-deps --no-build --wait vision api app
+make vision-check
+make vision-smoke
+```
+
+`make train` creates an experiment and refuses to overwrite one. The supplied
+checkpoint is already trained; `make evaluate` evaluates it. Use a fresh run ID
+(`make train VISION_ARGS='--run-id resnet18-head-my-run'`) for a reproduction.
+
 ## Agent evidence loop — local MVP and remaining design
 
 API coordinates a persisted, deterministic tracking loop. The shared
 `config/field_registry_v1.json` supplies field definitions and request templates;
 the planner supplies buyer predicates and capability gates. Initial and reply
 images use real Tesseract for applicable settings views; exterior images require
-buyer review. There is no trained Vision classifier. Rule extraction preserves
+buyer review. The trained Vision classifier is exposed separately in the image
+preview; automatic tracker-ledger integration remains pending. Rule extraction preserves
 source quotes/spans; optional DeepSeek output passes the same validation and
 falls back to rules on failure. Templates generate drafts without an LLM call.
 Live eBay adapters and the broader quality evaluation below remain future work.
@@ -494,7 +518,7 @@ arguments, tool allowlist, budgets, persistence and retry decisions.
 | --- | --- | --- | --- |
 | `read_listing_snapshot` | Item/variant -> immutable fields, sources and images | Initial input or changed variant | Manual snapshot/hash implemented; live Browse adapter pending |
 | `extract_claims` | Source text + registry -> typed values, exact quotes/spans, ambiguity | New listing/reply text only | Rules implemented; optional DeepSeek adapter awaits credential testing |
-| `inspect_image` | Image + target/view -> OCR observations or visual abstention | Supplied settings images; bounded by count | Tesseract, source hashes and quote boxes implemented; crack model unavailable |
+| `inspect_image` | Image + target/view -> OCR observations or visual abstention | Supplied settings images; bounded by count | Tesseract, hashes and quote boxes implemented; trained crack-model preview available, automatic tracker integration pending |
 | `retrieve_guidance` | Interpretation question + established scope -> passages/provenance | Unresolved interpretation/standard; cache by query/scope/index | Existing `POST /retrieve`; English checked |
 | `evaluate_requirements` | Fact ledger + buyer predicates -> results/candidate gaps | After validated claims/observations | Implemented; RAG guidance is shown separately, not automatic condition certification |
 | `assess_askability` | Gap + explicit access/dispatch context -> capability/evidence options | Before selection | Implemented registry/rules; unknown access stays conditional |

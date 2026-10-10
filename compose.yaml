@@ -22,6 +22,11 @@ services:
       context: ./services/vision
     environment:
       VISION_DEVICE: cpu
+      VISION_ROOT: /workspace
+    volumes:
+      - ./data:/workspace/data:ro
+      - ./config:/workspace/config:ro
+      - ./artifacts:/workspace/artifacts:ro
   api:
     build:
       context: .

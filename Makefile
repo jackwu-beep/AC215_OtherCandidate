@@ -2,6 +2,31 @@
 
 PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
+VISION_RUN = docker compose -f compose.yaml -f config/compose.vision-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e VISION_GIT_REVISION="$(shell git rev-parse HEAD)" -e VISION_GIT_CHANGE_COUNT="$(shell git status --porcelain | wc -l | tr -d ' ')" -w /workspace vision
+VISION_ARGS ?=
+
+.PHONY: vision-models vision-prepare train evaluate vision-check vision-smoke vision-ui-check
+
+vision-models:
+	$(VISION_RUN) scripts/vision.py models
+
+vision-prepare:
+	$(VISION_RUN) scripts/vision.py prepare
+
+train: vision-models vision-prepare
+	$(VISION_RUN) scripts/vision.py train $(VISION_ARGS)
+
+evaluate:
+	$(VISION_RUN) scripts/vision.py evaluate $(VISION_ARGS)
+
+vision-check:
+	$(VISION_RUN) -m unittest test.test_vision_model -v
+
+vision-smoke:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-vision-smoke -v "$(CURDIR):/workspace" -w /workspace api -m test.check_vision_http --api http://api:8000
+
+vision-ui-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -v "$(CURDIR):/workspace" -w /workspace app -m test.check_vision_ui --api http://api:8000
 
 doctor:
 	$(PYTHON) -m test.doctor

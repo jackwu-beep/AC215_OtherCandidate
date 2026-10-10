@@ -17,5 +17,5 @@
   "chunks_path": "data/processed/iphone_guidance_v2/chunks.jsonl",
   "chunks_sha256": "1952f9f15bafb555474f50f7577746d0679b830130cba7fbc9275e92db2bd4d3",
   "vectors_path": "data/processed/iphone_guidance_v2/embeddings.npy",
-  "vectors_sha256": "2201b74d67c7db021877a7a43bf68c701e11dcc2dd14981dd863edb06bf24f4c"
+  "vectors_sha256": "ea4ffa7838318f383f171727d4fc7a357b272e8b4b4927f38fb1556c6dd7518c"
 }
