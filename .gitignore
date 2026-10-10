@@ -25,11 +25,28 @@ htmlcov/
 
 # Raw training data and generated caches; small fixtures/manifests stay tracked.
 data/raw/
-data/processed/
+data/processed/*
+!data/processed/iphone_guidance_v2/
+data/processed/iphone_guidance_v2/*
+!data/processed/iphone_guidance_v2/sections.jsonl
+!data/processed/iphone_guidance_v2/chunks.jsonl
 data/downloads/
 data/cache/
 data/vision/
-data/corpus/raw/
+data/corpus/raw/*
+!data/corpus/raw/iphone_guidance_v2/
+data/corpus/raw/iphone_guidance_v2/*
+!data/corpus/raw/iphone_guidance_v2/preowned.html
+!data/corpus/raw/iphone_guidance_v2/battery_health.html
+!data/corpus/raw/iphone_guidance_v2/genuine_battery.html
+!data/corpus/raw/iphone_guidance_v2/carrier_unlock.html
+!data/corpus/raw/iphone_guidance_v2/activation_lock.html
+!data/corpus/raw/iphone_guidance_v2/parts_history.html
+!data/corpus/raw/iphone_guidance_v2/sell_erase.html
+!data/corpus/raw/iphone_guidance_v2/ebay_conditions.html
+!data/corpus/raw/iphone_guidance_v2/ebay_phone_listing.html
+!data/corpus/raw/iphone_guidance_v2/ebay_refurbished.html
+!data/corpus/raw/iphone_guidance_v2/ebay_phone_grading.pdf
 outputs/
 logs/
 model_cache/

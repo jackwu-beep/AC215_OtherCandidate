@@ -18,10 +18,18 @@ def check_git_ignores() -> None:
         'data/cache/sample.json', 'data/vision/sample.jpg', 'data/corpus/raw/page.html',
         'test/output/report.json',
         'test/output/contracts-env/bin/python',
+        'data/corpus/raw/apple_docs_v1/page.html',
+        'data/corpus/raw/iphone_guidance_v2/credentials.json',
+        'data/processed/iphone_guidance_v2/embeddings.npy',
+        'data/runtime/attachments/sample.jpg',
     )
     allowed = ('.env.example', 'services/api/.env.example', 'data/manifests/example.json',
                'test/test_contracts.py', 'test/fixtures/golden_v1/before.json',
-               'artifacts/vision/example_head.pt')
+               'artifacts/vision/example_head.pt',
+               'data/corpus/raw/iphone_guidance_v2/preowned.html',
+               'data/corpus/raw/iphone_guidance_v2/ebay_phone_grading.pdf',
+               'data/processed/iphone_guidance_v2/sections.jsonl',
+               'data/processed/iphone_guidance_v2/chunks.jsonl')
     for path in ignored + allowed:
         result = subprocess.run(['git', 'check-ignore', '--no-index', '-q', path], cwd=ROOT, check=False)
         assert result.returncode == (0 if path in ignored else 1), f'Incorrect Git ignore rule: {path}'

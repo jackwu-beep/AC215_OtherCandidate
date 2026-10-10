@@ -1,0 +1,2 @@
+data/corpus/raw/iphone_guidance_v2/* -text -whitespace
+data/processed/iphone_guidance_v2/*.jsonl -text

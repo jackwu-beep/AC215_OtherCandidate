@@ -291,6 +291,6 @@
   "sections": 80,
   "sections_sha256": "f0aaf8a0f5f6b1e89c85aaa7daa88872453a87dc89cbf3a8dbb3722cae63719a",
   "sections_path": "data/processed/iphone_guidance_v2/sections.jsonl",
-  "redistribution": "snapshots and cleaned text are local; this manifest records provenance",
+  "redistribution": "frozen raw snapshots and cleaned text are tracked for reproducibility; model weights and vectors remain local",
   "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168"
 }

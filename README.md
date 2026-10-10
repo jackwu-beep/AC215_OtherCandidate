@@ -157,8 +157,9 @@ Native macOS ML locks target Apple Silicon. Intel Macs should use Docker.
 | `artifacts/vision/` | Reserved reviewed classifier artifacts |
 | `docs/` | Local and GCP setup instructions |
 
-Secrets, `.env`, raw datasets, caches, local environments and full model
-checkpoints are ignored by Git. Docker contexts also exclude secrets, tests and
+Secrets, `.env`, raw training datasets, caches, local environments and full model
+checkpoints are ignored by Git. The frozen `iphone_guidance_v2` public document
+snapshots and cleaned text are tracked. Docker contexts also exclude secrets, tests and
 training assets. Small synthetic fixtures remain versioned under `test/fixtures/`.
 
 See [setup](docs/setup.md), [GCP setup](docs/gcp.md),
@@ -200,9 +201,13 @@ from Seller Center. Existing Apple snapshots are reused without re-fetching.
 Software licensing and price prediction are outside the current iPhone scope.
 `config/rag_sources.json` selects sources; `data/manifests/` records source URLs,
 fetch dates, raw/cleaned hashes, fixed model revisions and index configuration.
-Raw pages, cleaned text, model weights and vectors remain local and Git-ignored.
+The eleven frozen HTML/PDF snapshots in `data/corpus/raw/iphone_guidance_v2/`
+and cleaned `sections.jsonl`/`chunks.jsonl` in `data/processed/iphone_guidance_v2/`
+are tracked so a clone includes the exact corpus used for acceptance. Model
+weights, embedding arrays and database storage remain local and Git-ignored.
 Collection reuses hash-verified snapshots and rejects changed live pages for an
-existing corpus version. Preserve the local snapshots to reproduce this corpus.
+existing corpus version. Download the pinned models and rebuild vectors/indexes
+with the commands below.
 
 With Docker running, import data and download the public models, then run the
 container acceptance command:
