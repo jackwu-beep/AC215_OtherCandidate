@@ -23,6 +23,16 @@ class Store:
         self.path = self.root / 'tracking.sqlite3'
         with self.connect() as db:
             db.executescript('CREATE TABLE IF NOT EXISTS trackers(id TEXT PRIMARY KEY, revision INTEGER NOT NULL, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS revisions(id TEXT, revision INTEGER, payload TEXT NOT NULL, PRIMARY KEY(id,revision)); CREATE TABLE IF NOT EXISTS events(id TEXT, event_id TEXT, digest TEXT NOT NULL, PRIMARY KEY(id,event_id));')
+            # Add profile tables without rewriting any existing tracker payload or history.
+            db.executescript('''
+                CREATE TABLE IF NOT EXISTS buyer_profiles(
+                    id TEXT PRIMARY KEY, revision INTEGER NOT NULL, payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS buyer_profile_revisions(
+                    id TEXT, revision INTEGER, payload TEXT NOT NULL, PRIMARY KEY(id,revision));
+                CREATE TABLE IF NOT EXISTS buyer_profile_events(
+                    id TEXT, event_id TEXT, digest TEXT NOT NULL, result_revision INTEGER NOT NULL,
+                    PRIMARY KEY(id,event_id));
+            ''')
 
     @contextmanager
     def connect(self):
@@ -91,4 +101,68 @@ class Store:
             db.execute('UPDATE trackers SET revision=?,payload=? WHERE id=?', (record['revision'], data, tracker_id))
             db.execute('INSERT INTO revisions VALUES(?,?,?)', (tracker_id, record['revision'], data))
             db.execute('INSERT INTO events VALUES(?,?,?)', (tracker_id, event_id, digest))
+        return record
+
+    def create_buyer_profile(self, name, requirements):
+        timestamp = now()
+        record = {'schema_version': '2.0', 'profile_id': 'buyer_' + uuid4().hex,
+                  'revision': 1, 'name': name, 'requirements': requirements,
+                  'created_at': timestamp, 'updated_at': timestamp}
+        data = json.dumps(record)
+        with self.connect() as db:
+            db.execute('INSERT INTO buyer_profiles VALUES(?,?,?)', (record['profile_id'], 1, data))
+            db.execute('INSERT INTO buyer_profile_revisions VALUES(?,?,?)', (record['profile_id'], 1, data))
+        return record
+
+    def get_buyer_profile(self, profile_id, revision=None):
+        with self.connect() as db:
+            if revision is None:
+                row = db.execute('SELECT payload FROM buyer_profiles WHERE id=?', (profile_id,)).fetchone()
+            else:
+                row = db.execute('SELECT payload FROM buyer_profile_revisions WHERE id=? AND revision=?',
+                                 (profile_id, revision)).fetchone()
+        if row is None:
+            raise KeyError(profile_id)
+        return json.loads(row[0])
+
+    def list_buyer_profiles(self):
+        with self.connect() as db:
+            rows = db.execute('SELECT payload FROM buyer_profiles ORDER BY rowid DESC').fetchall()
+        return [json.loads(row[0]) for row in rows]
+
+    def buyer_profile_history(self, profile_id):
+        self.get_buyer_profile(profile_id)
+        with self.connect() as db:
+            rows = db.execute('SELECT payload FROM buyer_profile_revisions WHERE id=? ORDER BY revision',
+                              (profile_id,)).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
+    def update_buyer_profile(self, profile_id, event_id, expected_revision, body):
+        """Replace a profile atomically; replay returns the original event result."""
+        digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT revision,payload FROM buyer_profiles WHERE id=?', (profile_id,)).fetchone()
+            if row is None:
+                raise KeyError(profile_id)
+            seen = db.execute('SELECT digest,result_revision FROM buyer_profile_events WHERE id=? AND event_id=?',
+                              (profile_id, event_id)).fetchone()
+            if seen:
+                if seen[0] != digest:
+                    raise Conflict('event ID reused with different content')
+                previous = db.execute('SELECT payload FROM buyer_profile_revisions WHERE id=? AND revision=?',
+                                      (profile_id, seen[1])).fetchone()
+                return json.loads(previous[0])
+            if row[0] != expected_revision:
+                raise Conflict('profile revision changed; refresh before submitting')
+            record = json.loads(row[1])
+            record.update(name=body['name'], requirements=body['requirements'],
+                          revision=row[0] + 1, updated_at=now())
+            data = json.dumps(record)
+            db.execute('UPDATE buyer_profiles SET revision=?,payload=? WHERE id=?',
+                       (record['revision'], data, profile_id))
+            db.execute('INSERT INTO buyer_profile_revisions VALUES(?,?,?)',
+                       (profile_id, record['revision'], data))
+            db.execute('INSERT INTO buyer_profile_events VALUES(?,?,?,?)',
+                       (profile_id, event_id, digest, record['revision']))
         return record

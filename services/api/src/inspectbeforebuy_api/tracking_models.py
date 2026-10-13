@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Input(BaseModel):
@@ -39,6 +39,14 @@ class ListingInput(Input):
     is_simulated: bool = False
     use_llm: bool = False
     images: list['ImageInput'] = Field(default_factory=list, max_length=4)
+    buyer_profile_id: str | None = Field(default=None, min_length=1, max_length=160)
+    buyer_profile_revision: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode='after')
+    def pinned_profile(self):
+        if (self.buyer_profile_id is None) != (self.buyer_profile_revision is None):
+            raise ValueError('buyer_profile_id and buyer_profile_revision must be supplied together')
+        return self
 
 
 class Action(Input):

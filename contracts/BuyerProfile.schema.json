@@ -1,0 +1,581 @@
+{
+  "$defs": {
+    "BatteryCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "maximum": 100,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                ],
+                "title": "Target"
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "BatteryCriterion",
+      "type": "object"
+    },
+    "BudgetCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Money"
+                  },
+                  {
+                    "pattern": "^\\s*\\$?\\d+(?:\\.\\d{1,2})?\\s*$",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "BudgetCriterion",
+      "type": "object"
+    },
+    "BuyerProfileRequirements": {
+      "additionalProperties": false,
+      "properties": {
+        "battery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BatteryCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BudgetCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "carrier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CarrierCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_version": {
+          "const": "2.0",
+          "default": "2.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "screen": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScreenCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "storage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StorageCriterion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "BuyerProfileRequirements",
+      "type": "object"
+    },
+    "CarrierCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "locked",
+                      "unlocked"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "title": "Target"
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "CarrierCriterion",
+      "type": "object"
+    },
+    "ModelCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "title": "Target"
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "ModelCriterion",
+      "type": "object"
+    },
+    "Money": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_minor": {
+          "minimum": 0,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "currency": {
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_minor",
+        "currency"
+      ],
+      "title": "Money",
+      "type": "object"
+    },
+    "ScreenCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "const": "no_visible_crack",
+                    "type": "string"
+                  }
+                ],
+                "title": "Target"
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "ScreenCriterion",
+      "type": "object"
+    },
+    "StorageCriterion": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "importance": {
+                "enum": [
+                  "required",
+                  "preferred"
+                ]
+              }
+            },
+            "required": [
+              "importance"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "pattern": "^\\s*\\d+(?:\\.\\d+)?\\s*[GgTt][Bb]\\s*$",
+                    "type": "string"
+                  }
+                ],
+                "title": "Target"
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "target"
+            ]
+          },
+          "then": {
+            "required": [
+              "importance"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "importance": {
+          "default": "unused",
+          "enum": [
+            "required",
+            "preferred",
+            "unused"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "target": {}
+      },
+      "title": "StorageCriterion",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "profile_id": {
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "requirements": {
+      "$ref": "#/$defs/BuyerProfileRequirements"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile_id",
+    "revision",
+    "name",
+    "requirements",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "BuyerProfile",
+  "type": "object"
+}

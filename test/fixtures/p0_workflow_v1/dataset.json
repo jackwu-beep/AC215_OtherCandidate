@@ -1,0 +1,57 @@
+{
+  "schema_version": "phase0.workflow_fixture.v1",
+  "dataset_id": "p0_workflow_v1",
+  "created_at": "2026-10-13T12:00:00Z",
+  "synthetic_case_count": 36,
+  "real_snapshot_count": 0,
+  "split_counts": {
+    "development": 24,
+    "heldout": 12
+  },
+  "split_rule": "Case author assigns one device/scenario family per case; deterministic heldout iff ordinal is divisible by 3. No source/image/device groups cross the split.",
+  "evaluation_modes": [
+    "listing_text_only",
+    "listing_text_ocr_vision",
+    "full_evidence_seeking"
+  ],
+  "policy_id": "proposed_conservative_evidence_v1",
+  "future_assertions_only": true,
+  "current_implementation_baseline_status": "NOT_EXECUTED",
+  "real_listing_collection_status": "NOT_STARTED_REQUIRES_PERMITTED_DATA_AND_API_ACCESS",
+  "privacy": "Entirely synthetic usernames, item IDs, descriptions, and image annotations. example.invalid URLs must never be fetched.",
+  "hash_rule": "SHA-256 over UTF-8 canonical JSON with sorted keys, ensure_ascii=false, compact separators. case_sha256 excludes itself. File hashes cover exact file bytes; manifest excludes itself.",
+  "metric_plan": {
+    "unsupported_recommendations": "For each PRIMARY mode, check recommended candidates against independent synthetic truth and acceptable evidence. Report numerator AND denominator. No recommendations means undefined rate, never a claimed zero percent. Supplemental human controls are separate.",
+    "contradiction_precision": "Future predicted contradiction IDs must match explicitly annotated conflicting evidence pairs; report precision and denominator. Do not infer unrelated values are comparable.",
+    "useful_match_coverage": "Compute independently suitable truth denominator separately from returned candidates. Conservative no-output methods have zero coverage when that denominator is nonzero; undefined only if no truth-eligible cases exist. Report profiles requiring screen verification separately from optional/unused-screen controls.",
+    "questions_per_resolved_requirement": "Count unique confirmed-sent question messages divided by previously unresolved hard requirements newly resolved correctly. Zero resolutions means undefined ratio.",
+    "latency": "Measure, do not invent, stage and full workflow p50/p95; report human waiting separately.",
+    "cost": "Measure external calls/token usage; no price assumptions in fixtures. Report local compute separately."
+  },
+  "limitations": [
+    "No real-world efficacy estimate. No actual model inference benchmark. Heldout expectations are visible in this repository, so final efficacy needs a separately frozen heldout set.",
+    "Portable envelope requires future ingestion adapters; no API/runtime contract assertions are made.",
+    "Most primary full-screen-required cases remain insufficiently verified because automatic predictions alone do not prove crack absence; no-output denominators must be explicit.",
+    "Three ranking scenarios are separate future functional assertions, not three additional cases in the 36-family primary ablation dataset."
+  ],
+  "supplemental_mode": "human_reviewed_functional_control",
+  "ranking_scenario_count": 3,
+  "primary_input_isolation": "Human/gold image labels are never primary evidence. The full primary mode adds only declared seller response/image events to the same initial automated inputs.",
+  "primary_expected_candidate_counts": {
+    "listing_text_only": {
+      "INSUFFICIENTLY_VERIFIED": 32,
+      "UNSUITABLE": 3,
+      "SUITABLE": 1
+    },
+    "listing_text_ocr_vision": {
+      "INSUFFICIENTLY_VERIFIED": 28,
+      "UNSUITABLE": 5,
+      "SUITABLE": 3
+    },
+    "full_evidence_seeking": {
+      "INSUFFICIENTLY_VERIFIED": 27,
+      "SUITABLE": 4,
+      "UNSUITABLE": 5
+    }
+  }
+}

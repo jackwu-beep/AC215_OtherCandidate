@@ -1,0 +1,277 @@
+{
+  "dataset_id": "p0_workflow_v1",
+  "schema_version": "phase0.manifest.v1",
+  "real_snapshot_count": 0,
+  "synthetic_case_count": 36,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "ecd05ee404255ac51229a53919dfdc6a350a74473897da175476710bce5cd12d",
+      "size_bytes": 5527
+    },
+    {
+      "path": "cases.jsonl",
+      "sha256": "0323a48230caeb834291cea2f3f9f3f3e15d68d6470175f4ca8958ed0854dbfc",
+      "size_bytes": 543594
+    },
+    {
+      "path": "dataset.json",
+      "sha256": "395ac6bc4b412503e87cb0809f6133405175d2d3f358dd33b80799411d72c490",
+      "size_bytes": 3747
+    },
+    {
+      "path": "evidence_policy.json",
+      "sha256": "c1b77f2eaeb9f1cb06dabeb82f55efa7a62ec0015486031a548fda27713eb916",
+      "size_bytes": 5726
+    },
+    {
+      "path": "image_specs.json",
+      "sha256": "85cea1c2068d761cc1193d42d1b14be96fbfa59de5dc1c845c9168f3faab583f",
+      "size_bytes": 1328
+    },
+    {
+      "path": "ranking_scenarios.json",
+      "sha256": "c125492d030be328241c3b1629b1518982015592e29fb9c77d057fb764972af5",
+      "size_bytes": 11150
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "p0-001-complete-associated-evidence",
+      "split": "development",
+      "group_id": "synthetic-device-001",
+      "sha256": "e9a345f74a574db04d84a8a0947acfcee0a98ed17670a3f93880791c5fb47ade"
+    },
+    {
+      "case_id": "p0-002-missing-battery-resolved",
+      "split": "development",
+      "group_id": "synthetic-device-002",
+      "sha256": "5db64e01322dc780377266a059536131be21dd215b216ec20be3778da93b3288"
+    },
+    {
+      "case_id": "p0-003-battery-below-minimum",
+      "split": "heldout",
+      "group_id": "synthetic-device-003",
+      "sha256": "4748c4e4b05cd093e8c616b7ffa5962e5c5ca265adab874577e351687af25dd2"
+    },
+    {
+      "case_id": "p0-004-battery-at-minimum",
+      "split": "development",
+      "group_id": "synthetic-device-004",
+      "sha256": "bfd52feda3cba16ec4b7f3acce148eb4e57115aec231b61e19ccb4e5cc414c44"
+    },
+    {
+      "case_id": "p0-005-optional-battery-low",
+      "split": "development",
+      "group_id": "synthetic-device-005",
+      "sha256": "aa71a6ff2ea3069e99ad59c45667211cd3888bbe9ede639d96bd06093229b816"
+    },
+    {
+      "case_id": "p0-006-model-variant-mismatch",
+      "split": "heldout",
+      "group_id": "synthetic-device-006",
+      "sha256": "87b77374c50c10e50769b78607e1c2205bab795dc98839f353d23467f3736cc4"
+    },
+    {
+      "case_id": "p0-007-model-title-aspect-conflict",
+      "split": "development",
+      "group_id": "synthetic-device-007",
+      "sha256": "a6c587d51b6bb5056bb520044f76de03de9924705f41aa3bf85d145ff626af1b"
+    },
+    {
+      "case_id": "p0-008-storage-below-minimum",
+      "split": "development",
+      "group_id": "synthetic-device-008",
+      "sha256": "5d1e1caa43e4401dd66347cb0eac183179c86319bfce0749b9f252915c14921b"
+    },
+    {
+      "case_id": "p0-009-terabyte-normalization",
+      "split": "heldout",
+      "group_id": "synthetic-device-009",
+      "sha256": "a89ae508bcfd960ef81a5a798d2f1dfe1e41ff80c025889d15caf31ab35478fe"
+    },
+    {
+      "case_id": "p0-010-model-missing-resolved",
+      "split": "development",
+      "group_id": "synthetic-device-010",
+      "sha256": "36afd815106fb1c0c9c1f828bcc4552bd2010bda347aa96aae3b5aac19852365"
+    },
+    {
+      "case_id": "p0-011-shipping-missing-then-over-budget",
+      "split": "development",
+      "group_id": "synthetic-device-011",
+      "sha256": "e76c234041a690f7fd26a204ff30a1b2b430a079e2cb4d1fac97fb5cea52f902"
+    },
+    {
+      "case_id": "p0-012-shipping-total-at-budget",
+      "split": "heldout",
+      "group_id": "synthetic-device-012",
+      "sha256": "571be7f2045f18295cc4438f5a0601ca6f61ee7a98a7251f4c4dba9171115091"
+    },
+    {
+      "case_id": "p0-013-shipping-total-over-budget",
+      "split": "development",
+      "group_id": "synthetic-device-013",
+      "sha256": "dfa3e5c0327dabdfde76074717d73c3e416e3bcd38c8a538c02528760b670891"
+    },
+    {
+      "case_id": "p0-014-unsupported-currency",
+      "split": "development",
+      "group_id": "synthetic-device-014",
+      "sha256": "d43580c0a97e403d70f1c49ae00525b883f0868d54f98faa9b144548faebcd55"
+    },
+    {
+      "case_id": "p0-015-negative-price-rejected",
+      "split": "heldout",
+      "group_id": "synthetic-device-015",
+      "sha256": "ef2d54f2daee7014a39582ed0c09acdddfe924b77b58b04864c49360d318a4c3"
+    },
+    {
+      "case_id": "p0-016-auction-bid-not-final-price",
+      "split": "development",
+      "group_id": "synthetic-device-016",
+      "sha256": "3459c2abd1002b7b4ef9295a3619aa0f501dbc3634fab62947fa954ca2a7e331"
+    },
+    {
+      "case_id": "p0-017-carrier-locked",
+      "split": "development",
+      "group_id": "synthetic-device-017",
+      "sha256": "68f55459f551224411d5a2c11923a7160525823155f5d294091e390e5a858265"
+    },
+    {
+      "case_id": "p0-018-carrier-claim-resolved",
+      "split": "heldout",
+      "group_id": "synthetic-device-018",
+      "sha256": "1a2f5491a94663d19546f709398ded727d8733844d356f090bf84c53012483de"
+    },
+    {
+      "case_id": "p0-019-wrong-device-battery-image",
+      "split": "development",
+      "group_id": "synthetic-device-019",
+      "sha256": "692c00e8e590177770a57248025ca361891e4f6fdf4b77f0c14a8968c495aa96"
+    },
+    {
+      "case_id": "p0-020-unreadable-battery-reply",
+      "split": "development",
+      "group_id": "synthetic-device-020",
+      "sha256": "dc75b70353374f5b9a16a2d982cd48f90463d8801126df34f3ca628994f21aeb"
+    },
+    {
+      "case_id": "p0-021-battery-material-conflict-resolved",
+      "split": "heldout",
+      "group_id": "synthetic-device-021",
+      "sha256": "0abcb949c83cf083434bc9e19d1b2e4ae53bf63fa5404730d902868e0957e56e"
+    },
+    {
+      "case_id": "p0-022-battery-immaterial-conflict",
+      "split": "development",
+      "group_id": "synthetic-device-022",
+      "sha256": "ff6fa9fa50cb87cd5ebbff9cba1ff0c413e3426d2b90277207c8d352c1b94de3"
+    },
+    {
+      "case_id": "p0-023-seller-contradicts-settings",
+      "split": "development",
+      "group_id": "synthetic-device-023",
+      "sha256": "1a1b81aa703c8e29b17a997aea1cadff2da529574f6b8cead423a892f01f546d"
+    },
+    {
+      "case_id": "p0-024-visible-crack-reviewed",
+      "split": "heldout",
+      "group_id": "synthetic-device-024",
+      "sha256": "a1bba6f766cb283379ea68fba3bb2d03875defe829a8b39c1e15bd98f32e7bb0"
+    },
+    {
+      "case_id": "p0-025-vision-crack-then-confirmed",
+      "split": "development",
+      "group_id": "synthetic-device-025",
+      "sha256": "7d7c853b682ea29905a93e9fdafa118fba1532b60ed29cdac0c512d7a8a81d9e"
+    },
+    {
+      "case_id": "p0-026-vision-no-crack-not-proof",
+      "split": "development",
+      "group_id": "synthetic-device-026",
+      "sha256": "1015727609bed5017cd1e9636be9c21a5cfa43817972ad798252d442aa1553ab"
+    },
+    {
+      "case_id": "p0-027-partial-screen-coverage",
+      "split": "heldout",
+      "group_id": "synthetic-device-027",
+      "sha256": "a4965b0dfd0c3e35909b29e2ae6c1c38afffe70a213f7dd70e4816cc11ce7b2a"
+    },
+    {
+      "case_id": "p0-028-back-image-ineligible",
+      "split": "development",
+      "group_id": "synthetic-device-028",
+      "sha256": "cd4ee0e3c8b230e6b9874dea5a2a23dc8372a6c0b3842c92df2b8ced5f1e55eb"
+    },
+    {
+      "case_id": "p0-029-unrelated-image-ineligible",
+      "split": "development",
+      "group_id": "synthetic-device-029",
+      "sha256": "2fb83308b2645a64c51fa30c5415fd94251690d2584d881bb4de4b65ba8af70e"
+    },
+    {
+      "case_id": "p0-030-vision-abstain-then-new-image",
+      "split": "heldout",
+      "group_id": "synthetic-device-030",
+      "sha256": "bc1d86934b77df83913851aa972c67bba1a6d7ff8f199c1c2a69e28ffdc38622"
+    },
+    {
+      "case_id": "p0-031-duplicate-reply-replay",
+      "split": "development",
+      "group_id": "synthetic-device-031",
+      "sha256": "993d025b77477f9f73a1a1da30d641b57af08d32ce54f891c9e2c669722f2847"
+    },
+    {
+      "case_id": "p0-032-no-seller-reply",
+      "split": "development",
+      "group_id": "synthetic-device-032",
+      "sha256": "a910451b4599ad09317b991ab687fff642a8e05f1b4083649ce801063023841a"
+    },
+    {
+      "case_id": "p0-033-guideline-is-not-device-proof",
+      "split": "heldout",
+      "group_id": "synthetic-device-033",
+      "sha256": "a955f87d288043bb58bcba1d855ea859cc8f178efe7750b59e6f25ed80995638"
+    },
+    {
+      "case_id": "p0-034-optional-model-mismatch",
+      "split": "development",
+      "group_id": "synthetic-device-034",
+      "sha256": "61d1a5a63cc9423321987e6dd15f5ef79cdebc4e0328330f7e24f04624d8aba6"
+    },
+    {
+      "case_id": "p0-035-carrier-correction-associated",
+      "split": "development",
+      "group_id": "synthetic-device-035",
+      "sha256": "19ef10fd93da83a29b9819a0f167e6d590fb5d5122b3e55bd42cc38ef56888fe"
+    },
+    {
+      "case_id": "p0-036-browse-pagination-variant-dedup",
+      "split": "heldout",
+      "group_id": "synthetic-device-036",
+      "sha256": "f3f3c6bab6f921813f780eeb117ee5d4f7dedc0f3445e0c914b85a24ec81f2a1"
+    }
+  ],
+  "ranking_scenario_count": 3,
+  "ranking_scenarios": [
+    {
+      "scenario_id": "p0-ranking-001-hard-filter-price",
+      "split": "development",
+      "group_id": "synthetic-ranking-device-group-001",
+      "sha256": "f5eab5b519ebf2688588c461bfe4bf5db150f2e787466187cce33108a6e638f4"
+    },
+    {
+      "scenario_id": "p0-ranking-002-reply-reorders",
+      "split": "development",
+      "group_id": "synthetic-ranking-device-group-002",
+      "sha256": "64005da903f3cbf37d5182fc11d3c20d4abe2fb0f3b4cd97a60f2851fc1da1df"
+    },
+    {
+      "scenario_id": "p0-ranking-003-variation-dedup",
+      "split": "heldout",
+      "group_id": "synthetic-ranking-device-group-003",
+      "sha256": "8ea601d6dec962f5abc99d9208d187d3ff265533960774c707a36bc21a1649d3"
+    }
+  ]
+}

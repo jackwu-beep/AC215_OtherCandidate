@@ -1,0 +1,44 @@
+{
+  "schema_version": "phase0.image_specs.v1",
+  "is_simulated": true,
+  "not_classifier_ground_truth": true,
+  "actual_pngs_included": false,
+  "purpose": "Small deterministic rendering specifications for later OCR/UI smoke assets; use annotations separately from executable model benchmarks.",
+  "templates": [
+    {
+      "template_id": "settings_battery",
+      "width": 720,
+      "height": 480,
+      "background": "#ffffff",
+      "text_color": "#000000",
+      "text_lines": [
+        "Battery Health & Charging",
+        "Maximum Capacity",
+        "{battery_pct}%"
+      ],
+      "view_type": "battery_settings",
+      "render_hint": "Large sans-serif black text with 40 px margins"
+    },
+    {
+      "template_id": "settings_device",
+      "width": 720,
+      "height": 560,
+      "background": "#ffffff",
+      "text_color": "#000000",
+      "text_lines": [
+        "About",
+        "Model Name: {model}",
+        "Capacity: {storage}",
+        "Carrier Lock: {carrier_lock}"
+      ],
+      "view_type": "device_info"
+    },
+    {
+      "template_id": "front_coverage_placeholder",
+      "width": 360,
+      "height": 720,
+      "view_type": "front_screen",
+      "render_hint": "Labeled front-screen coverage diagram only; it is not a real phone photograph and must not be used as crack ground truth."
+    }
+  ]
+}

@@ -6,7 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from contracts.models import SCHEMA_MODELS
+from contracts.buyer_profiles import SCHEMA_MODELS as PROFILE_SCHEMA_MODELS
+from contracts.models import SCHEMA_MODELS as LEGACY_SCHEMA_MODELS
+
+SCHEMA_MODELS = LEGACY_SCHEMA_MODELS + PROFILE_SCHEMA_MODELS
 
 
 def export(check: bool = False) -> int:

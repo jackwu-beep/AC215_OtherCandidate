@@ -1,9 +1,23 @@
-# Shared contracts v1.0
+# Shared contracts
 
-`models.py` is the only authored schema definition. The ten `*.schema.json`
-files are generated using `scripts/export_schemas.py`; do not edit them by hand.
+`models.py` defines the unchanged v1.0 evidence contracts. `buyer_profiles.py`
+defines the separate v2.0 buyer-profile contracts. The `*.schema.json` files
+are generated using `scripts/export_schemas.py`; do not edit them by hand.
 The API image copies this package from the repository root. Other services can
 consume the JSON contract without importing service-specific API code.
+
+Buyer profiles do not replace v1 `BuyerRequirements` or change existing
+`EvidenceBundle` validation. They contain six independently required/preferred
+criteria; unused criteria have `importance: unused` and a null target. Money remains integer USD cents.
+Advertised storage uses decimal GB: 1 TB = 1000 GB, following the Phase 0 fixture
+policy. Model normalization preserves distinct Pro, Pro Max, Plus and mini
+variants. Invalid or ambiguous inputs are rejected rather than guessed.
+
+Profiles have stable IDs, immutable numbered revisions and persisted history.
+Trackers can pin a profile revision separately from their original listing
+snapshot. Phase 1 stores these preferences but does not apply them to assessment:
+linked metadata reports `applied_to_assessment: false`, and the existing `goals`
+continue to drive the unchanged planner. See [buyer-profile API](../docs/buyer_profiles.md).
 
 ## Semantics
 
@@ -56,6 +70,11 @@ expectations; passing today's fixture check does not prove the future verifier.
 New replies retain the original snapshot, prior claims and prior evidence.
 
 ## Checks
+
+For Phase 1 review in this existing checkout, use the isolated commands in
+[buyer-profile API](../docs/buyer_profiles.md#isolated-testing) to preserve the
+running original application. The general build command below is for a normal
+project setup and does not provide that isolation.
 
 After Step01 images exist, run from the repository root in the Mac terminal:
 

@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from .ocr import inspect_attachment
 from .planner import FIELDS, REGISTRY, extract
+from .profile_routes import profile_snapshot, register_profile_routes
 from .tracking import add_guidance, add_reply, apply_update, create_record, expire, mark_sent, refresh_analysis
 from .tracking_models import Action, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
 from .tracking_store import Conflict, Store
@@ -17,8 +18,9 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.3.0')
+    app = FastAPI(title='InspectBeforeBuy', version='0.4.0')
     app.state.store = store
+    register_profile_routes(app, store)
 
     @app.exception_handler(KeyError)
     async def missing(request, error):
@@ -48,6 +50,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
             pass
         return {'registry_version': REGISTRY['version'], 'ocr': bool(shutil.which('tesseract')),
                 'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': vision_ready,
+                'buyer_profiles': True, 'buyer_profile_schema_version': '2.0', 'buyer_profile_assessment': False,
                 'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
 
     @app.get('/registry')
@@ -74,9 +77,14 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
 
     @app.post('/trackers', status_code=201)
     def create(payload: ListingInput):
-        body = payload.model_dump()
+        # Profile metadata is separate from the frozen listing snapshot; legacy hashes stay stable.
+        body = payload.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision'})
+        snapshot = profile_snapshot(store, payload.buyer_profile_id, payload.buyer_profile_revision) if payload.buyer_profile_id is not None else None
         images = [inspect_attachment(i, root) for i in body['images']]
-        return store.create(add_guidance(create_record(body, images), rag_url))
+        record = add_guidance(create_record(body, images), rag_url)
+        if snapshot is not None:
+            record['buyer_profile'] = snapshot
+        return store.create(record)
 
     @app.get('/trackers')
     def trackers():

@@ -1,0 +1,329 @@
+{
+  "schema_version": "phase0.ranking_fixture.v1",
+  "future_assertions_only": true,
+  "is_simulated": true,
+  "scenario_count": 3,
+  "not_primary_efficacy_dataset": true,
+  "scenarios": [
+    {
+      "scenario_id": "p0-ranking-001-hard-filter-price",
+      "group_id": "synthetic-ranking-device-group-001",
+      "split": "development",
+      "is_simulated": true,
+      "future_assertions_only": true,
+      "buyer_hard_requirements": {
+        "model": "iPhone 13",
+        "minimum_storage_gb": 256,
+        "maximum_total_minor": 40000,
+        "currency": "USD"
+      },
+      "unused_requirements": [
+        "battery",
+        "carrier",
+        "screen"
+      ],
+      "optional_fit": "equal / no optional criteria",
+      "candidates": [
+        {
+          "candidate_id": "rank1-A",
+          "snapshot": {
+            "candidate_id": "rank1-A",
+            "browse_item_id": "v1|910000000001|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 28000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "6ced6e4432b4eaebca015dc6e46c79d4ac3d5e90666a4f2c27a82d05de1ac44d",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank1-B",
+          "snapshot": {
+            "candidate_id": "rank1-B",
+            "browse_item_id": "v1|910000000002|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 33000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "b159c78427ca4e6f96952300e1e0c4bb7313683e771089161e6b1ef1887a2a29",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank1-C",
+          "snapshot": {
+            "candidate_id": "rank1-C",
+            "browse_item_id": "v1|910000000003|256",
+            "model": "iPhone 13 Pro",
+            "storage_gb": 256,
+            "item_price_minor": 18000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "8618a6ee46eb9b00b3dc503a129a78cf9703b02896c71327b67fd8a34e8c57d9",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank1-D",
+          "snapshot": {
+            "candidate_id": "rank1-D",
+            "browse_item_id": "v1|910000000004|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 15000,
+            "shipping_minor": null,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "5c48f7d487638a2af371735c364a144c8fd3e84fcf716db3916f67e8d25f86ab",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        }
+      ],
+      "expected": {
+        "suitable_order": [
+          "rank1-A",
+          "rank1-B"
+        ],
+        "insufficiently_verified": [
+          "rank1-D"
+        ],
+        "unsuitable": [
+          "rank1-C"
+        ],
+        "recommended_ids": [
+          "rank1-A",
+          "rank1-B"
+        ],
+        "reasons": {
+          "rank1-A": "Matching hard attributes and $300 total; cheaper than otherwise equal B.",
+          "rank1-B": "Matching hard attributes and $350 total.",
+          "rank1-C": "Low price cannot override model-variant failure.",
+          "rank1-D": "Unknown shipping prevents budget verification."
+        }
+      },
+      "scenario_sha256": "f5eab5b519ebf2688588c461bfe4bf5db150f2e787466187cce33108a6e638f4"
+    },
+    {
+      "scenario_id": "p0-ranking-002-reply-reorders",
+      "group_id": "synthetic-ranking-device-group-002",
+      "split": "development",
+      "is_simulated": true,
+      "future_assertions_only": true,
+      "buyer_hard_requirements": {
+        "model": "iPhone 13",
+        "minimum_storage_gb": 256,
+        "maximum_total_minor": 40000,
+        "minimum_battery_pct": 90,
+        "currency": "USD"
+      },
+      "unused_requirements": [
+        "carrier",
+        "screen"
+      ],
+      "optional_fit": "equal / no optional criteria",
+      "candidates": [
+        {
+          "candidate_id": "rank2-A",
+          "snapshot": {
+            "candidate_id": "rank2-A",
+            "browse_item_id": "v1|920000000001|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 28000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "590bf18322eaab0095695476cc8b845a9925024852a2b60d0424e22e4bfc56b7",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank2-B",
+          "snapshot": {
+            "candidate_id": "rank2-B",
+            "browse_item_id": "v1|920000000002|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 20000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": 88,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "f6b77218ba4437b50fe3003b3843ac428cfcc6116bf23dc930a02ee224c9cc8b",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank2-C",
+          "snapshot": {
+            "candidate_id": "rank2-C",
+            "browse_item_id": "v1|920000000003|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 33000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": 92,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "0a33fd84a59913cde8ed8d4872ebef348f141ddec6087bb4fcc374d49e121ad7",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        }
+      ],
+      "seller_reply": {
+        "event_id": "rank2-A-reply-001",
+        "candidate_id": "rank2-A",
+        "is_simulated": true,
+        "additional_evidence": {
+          "method": "synthetic_ocr_annotation",
+          "battery_capacity_pct": 92,
+          "association": "staged_fixture"
+        }
+      },
+      "expected_before": {
+        "suitable_order": [
+          "rank2-C"
+        ],
+        "insufficiently_verified": [
+          "rank2-A"
+        ],
+        "unsuitable": [
+          "rank2-B"
+        ],
+        "recommended_ids": [
+          "rank2-C"
+        ]
+      },
+      "expected_after": {
+        "suitable_order": [
+          "rank2-A",
+          "rank2-C"
+        ],
+        "insufficiently_verified": [],
+        "unsuitable": [
+          "rank2-B"
+        ],
+        "recommended_ids": [
+          "rank2-A",
+          "rank2-C"
+        ]
+      },
+      "order_reason": "A becomes suitable after associated battery evidence; with equal optional fit, A has lower known total than C. B remains unsuitable despite being cheapest.",
+      "scenario_sha256": "64005da903f3cbf37d5182fc11d3c20d4abe2fb0f3b4cd97a60f2851fc1da1df"
+    },
+    {
+      "scenario_id": "p0-ranking-003-variation-dedup",
+      "group_id": "synthetic-ranking-device-group-003",
+      "split": "heldout",
+      "is_simulated": true,
+      "future_assertions_only": true,
+      "buyer_hard_requirements": {
+        "model": "iPhone 13",
+        "minimum_storage_gb": 256,
+        "maximum_total_minor": 40000,
+        "currency": "USD"
+      },
+      "unused_requirements": [
+        "battery",
+        "carrier",
+        "screen"
+      ],
+      "optional_fit": "equal / no optional criteria",
+      "candidates": [
+        {
+          "candidate_id": "rank3-128",
+          "snapshot": {
+            "candidate_id": "rank3-128",
+            "browse_item_id": "v1|930000000001|128",
+            "model": "iPhone 13",
+            "storage_gb": 128,
+            "item_price_minor": 25000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "77645bea420311ed081b6de947f979b843d510e68d274b25bfcb12142283a57b",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank3-256",
+          "snapshot": {
+            "candidate_id": "rank3-256",
+            "browse_item_id": "v1|930000000001|256",
+            "model": "iPhone 13",
+            "storage_gb": 256,
+            "item_price_minor": 31000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "4a10e00e385d282470742906dd7d2d39009939fad66f85ed5d3d227a434d90a8",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        },
+        {
+          "candidate_id": "rank3-512",
+          "snapshot": {
+            "candidate_id": "rank3-512",
+            "browse_item_id": "v1|930000000001|512",
+            "model": "iPhone 13",
+            "storage_gb": 512,
+            "item_price_minor": 36000,
+            "shipping_minor": 2000,
+            "currency": "USD",
+            "battery_settings_pct": null,
+            "is_simulated": true
+          },
+          "snapshot_sha256": "a4c08b804b0467817ca6f330ca62a7667acf6ef2dcda9569a9ca59593bf8bb60",
+          "provenance": "team-created synthetic listing and associated OCR annotation; no live eBay data"
+        }
+      ],
+      "import_pages": [
+        {
+          "page": 1,
+          "item_ids": [
+            "v1|930000000001|128",
+            "v1|930000000001|256"
+          ]
+        },
+        {
+          "page": 2,
+          "item_ids": [
+            "v1|930000000001|256",
+            "v1|930000000001|512"
+          ]
+        }
+      ],
+      "expected": {
+        "unique_candidate_count": 3,
+        "exact_duplicate_count": 1,
+        "suitable_order": [
+          "rank3-256",
+          "rank3-512"
+        ],
+        "insufficiently_verified": [],
+        "unsuitable": [
+          "rank3-128"
+        ],
+        "recommended_ids": [
+          "rank3-256",
+          "rank3-512"
+        ],
+        "order_reason": "128 GB variation fails hard storage; exact repeated 256 GB ID deduplicates; qualifying 256 and 512 GB variations remain separate and sort by known total."
+      },
+      "scenario_sha256": "8ea601d6dec962f5abc99d9208d187d3ff265533960774c707a36bc21a1649d3"
+    }
+  ]
+}
