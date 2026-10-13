@@ -29,6 +29,14 @@ purchase price support listing attributes; associated OCR and image reviews
 retain their narrower scope and never authenticate the physical device.
 See [assessment and corrections](../docs/evidence_assessment.md).
 
+`vision_evidence.py` adds v3 `VisionEvidenceObservation`: an image-scoped,
+provisional classifier signal with raw-image SHA-256, model/checkpoint versions,
+uncalibrated scores, eligibility declarations and listing/reply provenance.
+Abstentions and failures retain reasons without invented scores. These signals
+do not replace the v1/v2 contracts or establish device verification; supported
+screen assessment requires explicit associated front-screen human review and
+adequate coverage for a no-crack finding. See [Vision integration](../docs/vision_integration.md).
+
 ## Semantics
 
 - `evidence_status`: SUPPORTED / CONFLICTING / UNKNOWN

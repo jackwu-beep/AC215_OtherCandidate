@@ -1,3 +1,6 @@
+import base64
+import copy
+import hashlib
 import os
 from pathlib import Path
 
@@ -11,6 +14,7 @@ from .profile_routes import profile_snapshot, register_profile_routes
 from .tracking import add_guidance, add_reply, apply_update, correct_evidence, create_record, expire, mark_sent, refresh_analysis
 from .tracking_models import Action, EvidenceCorrectionInput, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
 from .tracking_store import Conflict, Store
+from .vision_evidence import inspect_vision
 
 
 def create_app(storage_root=None, rag_url=None, vision_url=None):
@@ -18,9 +22,71 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.5.0')
+    app = FastAPI(title='InspectBeforeBuy', version='0.6.0')
     app.state.store = store
     register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))
+
+    def image_body(entry):
+        body = entry.model_dump() if hasattr(entry, 'model_dump') else dict(entry)
+        # Optional v3 metadata must not change historical v1/v2 action digests.
+        for key in ('relevance', 'coverage'):
+            if body.get(key) == 'unknown':
+                body.pop(key)
+        return body
+
+    def process_images(entries, source_id, is_simulated, existing=()):
+        images, known = [], {i['sha256']: i for i in existing}
+        for entry in entries:
+            entry = image_body(entry)
+            try:
+                digest = hashlib.sha256(base64.b64decode(entry['data_base64'], validate=True)).hexdigest()
+            except ValueError as error:
+                raise ValueError('invalid or oversized PNG/JPEG image') from error
+            previous = known.get(digest)
+            if previous is None:
+                image = inspect_attachment(entry, root)
+            else:
+                image = copy.deepcopy(previous)
+                old_view = image['view']
+                if entry['view'] != old_view:
+                    if old_view not in ('other', 'exterior') or entry['view'] != 'front_screen':
+                        raise ValueError('the same image has conflicting views; retain its earlier provenance')
+                    image.setdefault('metadata_history', []).append({'source_id': source_id,
+                        'previous_view': old_view, 'reason': 'submitted image metadata explicitly identifies the phone front'})
+                    image['view'] = 'front_screen'
+                for key in ('relevance', 'coverage'):
+                    incoming = entry.get(key, 'unknown')
+                    prior = image.get(key, 'unknown')
+                    if incoming != 'unknown' and prior != 'unknown' and incoming != prior:
+                        raise ValueError('the same image has conflicting relevance or coverage metadata')
+                    if incoming != 'unknown':
+                        image[key] = incoming
+                prior_association, incoming_association = image['association'], entry['association']
+                if prior_association != 'unknown' and incoming_association != 'unknown' and prior_association != incoming_association:
+                    raise ValueError('the same image has conflicting offered-unit or sample association')
+                if prior_association == 'unknown' and incoming_association != 'unknown':
+                    image.setdefault('association_history', []).append({'source_id': source_id,
+                        'previous': prior_association, 'current': incoming_association})
+                    image['association'] = incoming_association
+                    for observation in image['observations']:
+                        observation['association'] = incoming_association
+            if image['view'] == 'front_screen':
+                previous_vision = image.get('vision')
+                needs_prediction = (previous_vision is None or previous_vision['status'] in ('unavailable', 'invalid_response')
+                    or previous_vision.get('relevance') != image.get('relevance', 'unknown')
+                    or previous_vision.get('coverage') != image.get('coverage', 'unknown'))
+                if needs_prediction:
+                    observation = inspect_vision(image, entry['data_base64'], vision_url, source_id, is_simulated)
+                    image['vision'] = observation
+                    if observation['evidence_id'] not in {o['evidence_id'] for o in image['observations']}:
+                        image['observations'].append(observation)
+            duplicate = next((i for i, value in enumerate(images) if value['sha256'] == digest), None)
+            if duplicate is None:
+                images.append(image)
+            else:
+                images[duplicate] = image
+            known[digest] = image
+        return images
 
     @app.exception_handler(KeyError)
     async def missing(request, error):
@@ -52,6 +118,8 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
                 'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': vision_ready,
                 'buyer_profiles': True, 'buyer_profile_schema_version': '2.0', 'buyer_profile_assessment': True,
                 'evidence_assessment_schema_version': '2.0', 'evidence_corrections': True,
+                'vision_integration': True, 'vision_evidence_schema_version': '3.0',
+                'vision_evidence_policy': 'provisional_machine_signal_requires_front_screen_review',
                 'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
 
     @app.get('/registry')
@@ -82,8 +150,9 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
         body = payload.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision'})
         if payload.listing_facts is None:
             body.pop('listing_facts')
+        body['images'] = [image_body(i) for i in payload.images]
         snapshot = profile_snapshot(store, payload.buyer_profile_id, payload.buyer_profile_revision) if payload.buyer_profile_id is not None else None
-        images = [inspect_attachment(i, root) for i in body['images']]
+        images = process_images(body['images'], 'listing', payload.is_simulated)
         record = add_guidance(create_record(body, images, snapshot), rag_url)
         return store.create(record)
 
@@ -111,6 +180,11 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
         # Keep pre-existing event digests replayable when clients omit the new optional field.
         if body.get('listing_facts') is None:
             body.pop('listing_facts', None)
+        if 'images' in body:
+            body['images'] = [image_body(i) for i in body['images']]
+        for key in ('front_screen_confirmed', 'sufficient_coverage'):
+            if body.get(key) is False:
+                body.pop(key)
         return body
 
     def mutate(tracker_id, payload, action, transform):
@@ -137,7 +211,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
             raise ValueError('unknown declined field')
         if any(field not in request['fields'] for field in payload.declined_fields):
             raise ValueError('declined field was not requested')
-        images = [inspect_attachment(i.model_dump(), root) for i in payload.images]
+        images = process_images(payload.images, 'reply_' + payload.event_id, record['is_simulated'], record['images'])
         extraction = extract(payload.message, 'reply_' + payload.event_id, record['use_llm'])
         return store.update(tracker_id, payload.event_id, payload.expected_revision, body,
             lambda r: add_guidance(add_reply(r, payload.model_dump(), images, extraction), rag_url))
@@ -173,13 +247,16 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     def review(tracker_id: str, payload: ReviewInput):
         def transform(record):
             entry = next((i for i in record['images'] if i['image_id'] == payload.image_id), None)
-            if entry is None or entry['view'] != 'exterior':
-                raise ValueError('human crack review requires an exterior image on this tracker')
+            if entry is None or entry['view'] not in ('exterior', 'front_screen'):
+                raise ValueError('human crack review requires a front-screen or exterior image on this tracker')
             record['observations'].append({'field': 'visible_crack', 'value': payload.visible_crack,
                 'evidence_id': 'review_' + payload.event_id, 'image_id': payload.image_id,
-                'association': entry['association'], 'scope': 'image', 'method': 'buyer_image_review'})
+                'association': entry['association'], 'scope': 'image', 'method': 'buyer_image_review',
+                **({'front_screen_confirmed': payload.front_screen_confirmed,
+                    'sufficient_coverage': payload.sufficient_coverage} if payload.front_screen_confirmed or payload.sufficient_coverage
+                    or entry['view'] == 'front_screen' else {})})
             for request in record['requests']:
-                if request['status'] in ('DRAFT', 'AWAITING_REPLY', 'NO_REPLY'):
+                if request['status'] == 'DRAFT':
                     request['status'] = 'STALE'
             return refresh_analysis(record)
         return mutate(tracker_id, payload, 'human_image_review', transform)

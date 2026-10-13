@@ -214,7 +214,7 @@ class ProfileAssessmentTests(unittest.TestCase):
             image = {'image_id': 'img_explicit_front', 'view': 'front_screen', 'association': 'seller_asserted_unit'}
             observed = {'field': 'visible_crack', 'value': value, 'evidence_id': 'review_explicit_front',
                         'image_id': image['image_id'], 'association': 'seller_asserted_unit', 'scope': 'image',
-                        'method': 'buyer_image_review', 'sufficient_coverage': coverage}
+                        'method': 'buyer_image_review', 'front_screen_confirmed': True, 'sufficient_coverage': coverage}
             with self.subTest(visible_crack=value, coverage=coverage):
                 result = self.assess(assessor_record({'screen': criterion('no_visible_crack')}, observations=[(image, observed)]))
                 self.assertEqual(finding(result, 'screen')['requirement_status'], expected)

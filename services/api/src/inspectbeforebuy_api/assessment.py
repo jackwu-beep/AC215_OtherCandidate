@@ -185,12 +185,8 @@ def _supports(row, record):
         if image is None or image.get('association') != 'seller_asserted_unit':
             return False
         if field == 'visible_crack':
-            if row.get('method') != 'buyer_image_review':
-                return False
-            # A generic exterior may show the back. It cannot establish a
-            # screen finding; absence additionally needs adequate front coverage.
-            return (image.get('view') == 'front_screen' if row['value'] else
-                    image.get('view') == 'front_screen' and row.get('sufficient_coverage') is True)
+            from .vision_assessment import screen_review_supported
+            return screen_review_supported(row, record)
         required_view = {'model': 'device_info', 'storage_gb': 'device_info',
                          'battery_capacity_pct': 'battery_settings', 'carrier_lock': 'device_info'}.get(field)
         return row.get('method') == 'tesseract_eng' and required_view is not None and image.get('view') == required_view

@@ -9,8 +9,9 @@ sys.path.insert(0, str(ROOT))
 from contracts.buyer_profiles import SCHEMA_MODELS as PROFILE_SCHEMA_MODELS
 from contracts.evidence_assessment import SCHEMA_MODELS as ASSESSMENT_SCHEMA_MODELS
 from contracts.models import SCHEMA_MODELS as LEGACY_SCHEMA_MODELS
+from contracts.vision_evidence import SCHEMA_MODELS as VISION_SCHEMA_MODELS
 
-SCHEMA_MODELS = LEGACY_SCHEMA_MODELS + PROFILE_SCHEMA_MODELS + ASSESSMENT_SCHEMA_MODELS
+SCHEMA_MODELS = LEGACY_SCHEMA_MODELS + PROFILE_SCHEMA_MODELS + ASSESSMENT_SCHEMA_MODELS + VISION_SCHEMA_MODELS
 
 
 def export(check: bool = False) -> int:

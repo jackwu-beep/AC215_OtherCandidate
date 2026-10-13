@@ -19,6 +19,7 @@ SCHEMAS = {
     'VisualEvidence', 'GuidelinePassage', 'RequirementResult', 'SellerReply',
     'EvidenceBundle', 'ErrorDetail', 'BuyerProfileRequirements', 'BuyerProfile',
     'BuyerRequirementAssessment', 'BuyerEvidenceAssessment',
+    'VisionEvidenceObservation',
 }
 FIELD_CONFIG = {
     'model': ('model', 'eq', 'listing_attribute', 'iPhone 13', 'iPhone 13'),
@@ -69,7 +70,7 @@ class EvidenceAssessmentJsonSchemaTests(unittest.TestCase):
     def invalid(self, value, name='BuyerRequirementAssessment'):
         self.assertTrue(list(self.validators[name].iter_errors(value)), f'{name} unexpectedly accepted {value!r}')
 
-    def test_all_fourteen_exported_schemas_follow_draft_2020_12(self):
+    def test_all_exported_schemas_follow_draft_2020_12(self):
         actual = {path.name.removesuffix('.schema.json') for path in (ROOT / 'contracts').glob('*.schema.json')}
         self.assertEqual(actual, SCHEMAS)
         for name, schema in self.schemas.items():

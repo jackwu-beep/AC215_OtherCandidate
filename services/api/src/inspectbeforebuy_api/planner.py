@@ -209,12 +209,14 @@ ASSESSMENT_FIELDS = set(FIELDS) | PROFILE_FIELDS
 
 def analyze(record):
     """Preserve the legacy planner and adapt pinned profiles to its bounded outreach."""
+    from .vision_assessment import attach_screen_signals, legacy_observations, usable_front_image
+    legacy_record = {**record, 'observations': legacy_observations(record)}
     if not record.get('buyer_profile'):
-        return analyze_legacy(record)
+        return attach_screen_signals(analyze_legacy(legacy_record), record)
     from .assessment import analyze_profile
     result = analyze_profile(record)
     # A profile owns its six criteria. Explicit auxiliary legacy goals still apply.
-    legacy = analyze_legacy(record)
+    legacy = analyze_legacy(legacy_record)
     extra_findings = [f for f in legacy['findings'] if f['field'] not in PROFILE_FIELDS]
     for finding in extra_findings:
         finding['importance'] = 'required'
@@ -276,6 +278,10 @@ def analyze(record):
         elif field == 'asking_price_plus_shipping':
             question = 'Please confirm a fixed purchase price and the shipping charge in USD for this listing. Auction bids and unknown shipping cannot establish the purchase total.'
             artifact = None
+        elif field == 'visible_crack':
+            question = ('Can you supply a clear photo of the complete front screen of the actual offered phone, including its edges?'
+                        if not batch else 'Can you guarantee the front-screen condition of the exact dispatched phone and provide its associated complete front image when selected?')
+            artifact = None if batch or unavailable else 'front_screen'
         else:
             question = spec['dispatch'] if batch else spec['request']
             artifact = None if batch or unavailable else spec['artifact']
@@ -289,9 +295,10 @@ def analyze(record):
         gap.setdefault('decision_impact', f"{gap.get('importance', 'required')} criterion: {field}; missing evidence remains unknown")
         if unavailable and not batch and kind not in ('CONFLICT', 'AMBIGUOUS_UNIT'):
             gap['suppression_reason'] = 'required artifact unavailable; preserve unknown rather than demand access or repair'
-        if field == 'visible_crack' and kind != 'CONFLICT' and any(e.get('field') == field and e.get('value') is False
-                and e.get('association') == 'seller_asserted_unit' for e in record['observations']):
-            gap['suppression_reason'] = 'screen coverage needs buyer review; another seller declaration cannot verify absence of cracks'
+        if field == 'visible_crack' and kind != 'CONFLICT' and any(i.get('view') == 'front_screen'
+                and i.get('association') == 'seller_asserted_unit' and i.get('relevance') == 'phone_front'
+                and i.get('coverage') == 'full' and usable_front_image(i) for i in record['images']):
+            gap['suppression_reason'] = 'associated complete front image already supplied; buyer image review is required before a screen result'
         if any(field in r.get('declined_fields', []) for r in record['replies']):
             gap['suppression_reason'] = 'seller declined this evidence path'
         if stop:
@@ -310,4 +317,4 @@ def analyze(record):
                   draft='\n'.join(f"{i+1}. {g['question']}" for i, g in enumerate(selected)))
     from contracts.evidence_assessment import BuyerEvidenceAssessment
     BuyerEvidenceAssessment.model_validate({key: result[key] for key in BuyerEvidenceAssessment.model_fields})
-    return result
+    return attach_screen_signals(result, record)

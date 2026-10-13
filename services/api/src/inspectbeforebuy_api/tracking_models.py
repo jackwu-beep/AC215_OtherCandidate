@@ -93,8 +93,10 @@ class SentInput(Action):
 
 class ImageInput(Input):
     data_base64: str = Field(max_length=7000000)
-    view: Literal['battery_settings', 'device_info', 'account_settings', 'parts_settings', 'exterior', 'other']
+    view: Literal['battery_settings', 'device_info', 'account_settings', 'parts_settings', 'exterior', 'front_screen', 'back', 'other']
     association: Literal['unknown', 'seller_asserted_unit', 'sample'] = 'unknown'
+    relevance: Literal['phone_front', 'unrelated', 'unknown'] = 'unknown'
+    coverage: Literal['full', 'partial', 'unknown'] = 'unknown'
 
 
 class ReplyInput(Action):
@@ -121,6 +123,8 @@ class UpdateInput(Action):
 class ReviewInput(Action):
     image_id: str
     visible_crack: bool
+    front_screen_confirmed: bool = False
+    sufficient_coverage: bool = False
 
 
 class EvidenceCorrectionInput(Action):

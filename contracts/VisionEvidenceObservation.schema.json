@@ -1,0 +1,528 @@
+{
+  "$defs": {
+    "VisionModelProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "backbone_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Backbone Sha256",
+          "type": "string"
+        },
+        "dataset_version": {
+          "minLength": 1,
+          "title": "Dataset Version",
+          "type": "string"
+        },
+        "execution_mode": {
+          "const": "live",
+          "default": "live",
+          "title": "Execution Mode",
+          "type": "string"
+        },
+        "head_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Head Sha256",
+          "type": "string"
+        },
+        "model_version": {
+          "minLength": 1,
+          "title": "Model Version",
+          "type": "string"
+        },
+        "preprocessing_version": {
+          "minLength": 1,
+          "title": "Preprocessing Version",
+          "type": "string"
+        },
+        "threshold": {
+          "maximum": 1,
+          "minimum": 0.5,
+          "title": "Threshold",
+          "type": "number"
+        }
+      },
+      "required": [
+        "model_version",
+        "dataset_version",
+        "head_sha256",
+        "backbone_sha256",
+        "preprocessing_version",
+        "threshold"
+      ],
+      "title": "VisionModelProvenance",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "skipped",
+              "unavailable",
+              "invalid_response"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finding": {
+            "type": "null"
+          },
+          "model_provenance": {
+            "type": "null"
+          },
+          "model_score": {
+            "type": "null"
+          },
+          "probabilities": {
+            "type": "null"
+          },
+          "score_type": {
+            "type": "null"
+          },
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "provisional"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "coverage": {
+            "const": "full"
+          },
+          "finding": {
+            "enum": [
+              "crack",
+              "no_crack"
+            ]
+          },
+          "image_view": {
+            "const": "front_screen"
+          },
+          "model_provenance": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "model_score": {
+            "maximum": 1,
+            "minimum": 0.9,
+            "type": "number"
+          },
+          "probabilities": {
+            "additionalProperties": false,
+            "properties": {
+              "crack": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "no_crack": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "crack",
+              "no_crack"
+            ],
+            "type": "object"
+          },
+          "relevance": {
+            "const": "phone_front"
+          },
+          "score_type": {
+            "const": "softmax_uncalibrated"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "uncertain"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finding": {
+            "enum": [
+              "crack",
+              "no_crack"
+            ]
+          },
+          "image_view": {
+            "const": "front_screen"
+          },
+          "model_provenance": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "model_score": {
+            "maximum": 1,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "probabilities": {
+            "additionalProperties": false,
+            "properties": {
+              "crack": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "no_crack": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "crack",
+              "no_crack"
+            ],
+            "type": "object"
+          },
+          "relevance": {
+            "const": "phone_front"
+          },
+          "score_type": {
+            "const": "softmax_uncalibrated"
+          },
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "abstained"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finding": {
+            "const": "abstain"
+          },
+          "model_provenance": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "model_score": {
+            "type": "null"
+          },
+          "probabilities": {
+            "type": "null"
+          },
+          "score_type": {
+            "type": "null"
+          },
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "const": true
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finding": {
+            "const": "crack"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "const": false
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "then": {
+        "properties": {
+          "finding": {
+            "const": "no_crack"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "association": {
+      "enum": [
+        "unknown",
+        "seller_asserted_unit",
+        "sample"
+      ],
+      "title": "Association",
+      "type": "string"
+    },
+    "classifier_floor": {
+      "const": 0.9,
+      "default": 0.9,
+      "title": "Classifier Floor",
+      "type": "number"
+    },
+    "coverage": {
+      "enum": [
+        "full",
+        "partial",
+        "unknown"
+      ],
+      "title": "Coverage",
+      "type": "string"
+    },
+    "evidence_id": {
+      "minLength": 1,
+      "title": "Evidence Id",
+      "type": "string"
+    },
+    "field": {
+      "const": "visible_crack",
+      "default": "visible_crack",
+      "title": "Field",
+      "type": "string"
+    },
+    "finding": {
+      "anyOf": [
+        {
+          "enum": [
+            "crack",
+            "no_crack",
+            "abstain"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Finding"
+    },
+    "image_id": {
+      "minLength": 1,
+      "title": "Image Id",
+      "type": "string"
+    },
+    "image_metadata_source": {
+      "const": "caller_declared",
+      "default": "caller_declared",
+      "title": "Image Metadata Source",
+      "type": "string"
+    },
+    "image_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Image Sha256",
+      "type": "string"
+    },
+    "image_view": {
+      "enum": [
+        "front_screen",
+        "battery_settings",
+        "device_info",
+        "account_settings",
+        "parts_settings",
+        "back",
+        "exterior",
+        "other"
+      ],
+      "title": "Image View",
+      "type": "string"
+    },
+    "independent_device_verification": {
+      "const": false,
+      "default": false,
+      "title": "Independent Device Verification",
+      "type": "boolean"
+    },
+    "is_simulated": {
+      "title": "Is Simulated",
+      "type": "boolean"
+    },
+    "method": {
+      "const": "resnet18_classifier",
+      "default": "resnet18_classifier",
+      "title": "Method",
+      "type": "string"
+    },
+    "model_provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VisionModelProvenance"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model_score": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Model Score"
+    },
+    "probabilities": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Probabilities"
+    },
+    "reason": {
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "relevance": {
+      "enum": [
+        "phone_front",
+        "unrelated",
+        "unknown"
+      ],
+      "title": "Relevance",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "image",
+      "default": "image",
+      "title": "Scope",
+      "type": "string"
+    },
+    "score_type": {
+      "anyOf": [
+        {
+          "const": "softmax_uncalibrated",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Score Type"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "provisional",
+        "uncertain",
+        "abstained",
+        "skipped",
+        "unavailable",
+        "invalid_response"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Value"
+    }
+  },
+  "required": [
+    "evidence_id",
+    "image_id",
+    "image_sha256",
+    "value",
+    "source_id",
+    "association",
+    "image_view",
+    "relevance",
+    "coverage",
+    "is_simulated",
+    "status",
+    "finding",
+    "model_score",
+    "score_type",
+    "probabilities",
+    "model_provenance",
+    "reason"
+  ],
+  "title": "VisionEvidenceObservation",
+  "type": "object"
+}

@@ -35,6 +35,10 @@ def inspect_attachment(entry, root):
               'association': entry['association'], 'width': image.width, 'height': image.height,
               'media_type': 'image/png' if original.format == 'PNG' else 'image/jpeg',
               'ocr_text': '', 'observations': [], 'error': None}
+    if entry['view'] in ('front_screen', 'back') or entry.get('relevance', 'unknown') != 'unknown' or entry.get('coverage', 'unknown') != 'unknown':
+        result.update(relevance=entry.get('relevance', 'unknown'), coverage=entry.get('coverage', 'unknown'))
+    if entry['view'] in ('front_screen', 'back'):
+        return result
     if entry['view'] in ('exterior', 'other'):
         result['error'] = 'no automatic visual model; exterior requires human image review'
         return result

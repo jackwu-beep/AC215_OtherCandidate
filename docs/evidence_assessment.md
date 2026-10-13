@@ -113,8 +113,11 @@ still provides no independent authentication.
 
 Sample or unassociated images cannot support a device requirement. Associating an
 image means the seller asserted that it is the relevant unit; it does not prove
-identity. RAG passages remain general guidance, and Vision predictions remain a
-separate preview. Neither is evidence of an individual phone's condition.
+identity. RAG passages remain general guidance. Vision predictions are now stored
+as provisional image observations during listing and seller-reply processing;
+machine output alone cannot verify a screen requirement. See
+[Screen-image assessment](vision_integration.md) for eligibility, score semantics,
+provenance and manual review.
 
 For profile assessments, all attributable active sources are considered together.
 A newer claim does not
@@ -123,13 +126,18 @@ including two battery readings that both clear the threshold. In that example,
 `material_conflict` is false but `discrepancy` is true. Contradiction resolution
 requires an explicit correction rather than silently selecting the latest value.
 
-The current API labels manual condition images as `exterior`, which does not
-distinguish the front screen from the back of the phone. A profile's screen
-criterion therefore remains unknown after such a review, whether or not a crack
-is marked. It needs an explicitly reviewed front-screen image; a no-crack result
-also needs adequate coverage. The existing manual review remains unchanged for
-trackers without a profile. Specific front-screen eligibility, coverage and
-automatic screen classification belong to the next phase.
+Generic `exterior` images do not distinguish the front screen from the back of a
+phone. A profile's screen criterion remains unknown after such a review unless
+the buyer explicitly confirms a relevant front-screen image. A no-crack review
+also requires sufficient screen coverage. The API now accepts explicit
+front-screen metadata and human review alongside automatic classification;
+uncertain, unrelated, or incomplete machine observations do not establish a
+supported screen requirement. Unknown coverage can be supplemented by an explicit
+whole-front review, while known partial coverage or an image-quality abstention
+cannot establish no cracks. Existing generic exterior review remains compatible
+with legacy records. Reuploads that contradict an established unit/sample
+association or image metadata are rejected; explicit upgrades of unknown metadata
+retain the earlier tracker revisions and observations.
 
 ## Explicit corrections and history
 
@@ -170,7 +178,9 @@ not halt questions for unresolved required criteria.
 Profile attachment, detachment, relevant listing updates, seller replies and
 explicit corrections trigger reassessment. Profile revisions remain pinned until
 the buyer explicitly relinks. Seller messages remain drafts for manual contact;
-the app never sends an eBay message automatically.
+the app never sends an eBay message automatically. Reviewing a supplied screen
+image preserves an outstanding seller request so other requested evidence can
+still be recorded, while invalidating superseded unsent drafts.
 
 ## Validation
 
@@ -194,11 +204,15 @@ The explicit test storage path protects ordinary native tracker data during API
 module initialization. On Windows, set `PYTHONPATH` and `TRACKING_ROOT` through
 PowerShell environment assignments and use semicolon-separated Python paths.
 
-This machine's Git-ignored Phase 2 runner uses the existing isolated Docker
+This machine's Git-ignored Phase 2 runner was used at the Phase 2 review baseline.
+It uses the existing isolated Docker
 project, cached images and separate test volumes. It mounts updated API source and
 contracts read-only, writes reports under `test/output/phase2/`, and leaves the
 original API/App and RAG manifest untouched. It performs no downloads, builds,
-commits or volume deletion:
+commits or volume deletion. Its baseline is pinned to that review's Git state;
+for the current checkout, use the Phase 3 runner documented in
+[Screen-image assessment](vision_integration.md). The original Phase 2 commands
+were:
 
 ```bash
 python3 data/cache/phase2/manage.py prepare
@@ -220,5 +234,6 @@ refs, the original containers and logical SQLite/Qdrant data, frozen assets,
 fixtures, manifests and service health. These helpers are specific to this
 checkout and unavailable in a fresh clone.
 
-Automatic eBay import, candidate ranking, automatic Vision assessment and the
-three-screen frontend are not implemented in this phase.
+Automatic eBay import, candidate ranking and the complete three-screen frontend
+remain later development work. Automatic image classification and conservative
+screen review are described in [Screen-image assessment](vision_integration.md).

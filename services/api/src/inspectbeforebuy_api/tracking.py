@@ -22,7 +22,7 @@ def refresh_analysis(record):
         record['status'] = 'LISTING_UNAVAILABLE'
     elif record['analysis']['decision'] == 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION':
         record['status'] = 'DECLARED_UNSUITABLE' if any(f['decision'] == 'DECLINE_ON_DISCLOSURE' for f in record['analysis']['findings']) else 'REQUIREMENT_UNMET'
-    elif record.get('buyer_profile') and any(r['status'] == 'AWAITING_REPLY' for r in record['requests']):
+    elif any(r['status'] == 'AWAITING_REPLY' for r in record['requests']):
         record['status'] = 'AWAITING_REPLY'
     elif record['analysis']['draft'] and len([r for r in record['requests'] if r['sent_at']]) < 2:
         request = {'request_id': 'req_' + uuid4().hex, 'text': record['analysis']['draft'],
@@ -144,6 +144,25 @@ def add_reply(record, payload, images, extraction):
                     for observation in record['observations']:
                         if observation['image_id'] == image['image_id']:
                             observation['association'] = 'seller_asserted_unit'
+        # An explicit eligible retry/relabel may add a new prediction. Retain
+        # prior predictions and their source IDs rather than overwriting them.
+        existing = next(i for i in record['images'] if i['image_id'] == image['image_id'])
+        if existing is not image:
+            if existing['association'] == 'unknown' and image['association'] != 'unknown':
+                existing['association'] = image['association']
+                existing['association_reply_id'] = reply_id
+                for observation in record['observations']:
+                    if observation['image_id'] == image['image_id']:
+                        observation['association'] = image['association']
+            for key in ('view', 'relevance', 'coverage', 'vision', 'metadata_history', 'association_history'):
+                if key in image:
+                    existing[key] = copy.deepcopy(image[key])
+            evidence_ids = {o['evidence_id'] for o in record['observations']}
+            for observation in image['observations']:
+                if observation['evidence_id'] not in evidence_ids:
+                    record['observations'].append(observation)
+                    existing['observations'].append(observation)
+                    evidence_ids.add(observation['evidence_id'])
     for image_id in payload.get('associated_image_ids', []):
         image = next((i for i in record['images'] if i['image_id'] == image_id), None)
         if image is None or image['association'] == 'sample':
