@@ -14,10 +14,20 @@ policy. Model normalization preserves distinct Pro, Pro Max, Plus and mini
 variants. Invalid or ambiguous inputs are rejected rather than guessed.
 
 Profiles have stable IDs, immutable numbered revisions and persisted history.
-Trackers can pin a profile revision separately from their original listing
-snapshot. Phase 1 stores these preferences but does not apply them to assessment:
-linked metadata reports `applied_to_assessment: false`, and the existing `goals`
-continue to drive the unchanged planner. See [buyer-profile API](../docs/buyer_profiles.md).
+Trackers pin a profile revision separately from their original listing snapshot.
+Linked metadata reports `applied_to_assessment: true`; the six profile criteria
+drive assessment without rewriting stored legacy goals. Trackers without a
+profile retain the existing planner. Explicit auxiliary Activation Lock, working
+and parts goals still apply. See [buyer-profile API](../docs/buyer_profiles.md).
+
+`evidence_assessment.py` adds v2 `BuyerRequirementAssessment` and
+`BuyerEvidenceAssessment` results, with source IDs, named supersessions, required
+versus preferred criteria and consistent suitability. Unknown or conflicting
+evidence always leaves a requirement unknown. Typed USD purchase totals need a
+fixed price and known shipping, excluding tax. Advertised model/storage and
+purchase price support listing attributes; associated OCR and image reviews
+retain their narrower scope and never authenticate the physical device.
+See [assessment and corrections](../docs/evidence_assessment.md).
 
 ## Semantics
 
@@ -71,7 +81,7 @@ New replies retain the original snapshot, prior claims and prior evidence.
 
 ## Checks
 
-For Phase 1 review in this existing checkout, use the isolated commands in
+For development review in this existing checkout, use the isolated commands in
 [buyer-profile API](../docs/buyer_profiles.md#isolated-testing) to preserve the
 running original application. The general build command below is for a normal
 project setup and does not provide that isolation.

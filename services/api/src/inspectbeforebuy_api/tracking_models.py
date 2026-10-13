@@ -1,6 +1,9 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
+from contracts.models import Money
 
 
 class Input(BaseModel):
@@ -26,6 +29,32 @@ class Context(Input):
     sealed: bool = False
 
 
+class ListingFacts(Input):
+    """Advertised attributes; typed prices exclude tax and do not assume free shipping."""
+    model: str | None = None
+    storage_gb: int | str | None = None
+    item_price: Money | None = None
+    shipping_price: Money | None = None
+    sale_type: Literal['fixed_price', 'auction', 'unknown'] = 'unknown'
+
+    @field_validator('model', mode='before')
+    @classmethod
+    def model_name(cls, value):
+        return None if value is None else normalize_phone_model(value)
+
+    @field_validator('storage_gb', mode='before')
+    @classmethod
+    def storage(cls, value):
+        return None if value is None else normalize_storage_gb(value)
+
+    @field_validator('item_price', 'shipping_price', mode='before', json_schema_input_type=(
+        Money | Annotated[str, Field(pattern=r'^\s*\$?\d+(?:\.\d{1,2})?\s*$')] | None
+    ))
+    @classmethod
+    def money(cls, value):
+        return None if value is None else normalize_usd_money(value)
+
+
 class ListingInput(Input):
     listing_id: str = Field(min_length=1, max_length=160)
     seller: str = Field(min_length=1, max_length=160)
@@ -41,6 +70,7 @@ class ListingInput(Input):
     images: list['ImageInput'] = Field(default_factory=list, max_length=4)
     buyer_profile_id: str | None = Field(default=None, min_length=1, max_length=160)
     buyer_profile_revision: int | None = Field(default=None, ge=1)
+    listing_facts: ListingFacts | None = None
 
     @model_validator(mode='after')
     def pinned_profile(self):
@@ -74,7 +104,8 @@ class ReplyInput(Action):
     images: list[ImageInput] = Field(default_factory=list, max_length=2)
     context: Context | None = None
     associated_image_ids: list[str] = Field(default_factory=list, max_length=4)
-    declined_fields: list[str] = Field(default_factory=list, max_length=7)
+    declined_fields: list[str] = Field(default_factory=list, max_length=10)
+    listing_facts: ListingFacts | None = None
 
 
 class UpdateInput(Action):
@@ -83,10 +114,27 @@ class UpdateInput(Action):
     status: Literal['active', 'sold', 'withdrawn'] | None = None
     variant: str | None = Field(default=None, max_length=300)
     asking_price: float | None = Field(default=None, ge=0)
+    # A supplied object fully replaces the advertised facts; omission preserves them.
+    listing_facts: ListingFacts | None = None
 
 
 class ReviewInput(Action):
     image_id: str
     visible_crack: bool
+
+
+class EvidenceCorrectionInput(Action):
+    superseded_ids: list[str] = Field(min_length=1, max_length=20)
+    replacement_id: str = Field(min_length=1, max_length=200)
+    reason: str = Field(min_length=1, max_length=1000)
+
+    @model_validator(mode='after')
+    def explicit_correction(self):
+        self.reason = self.reason.strip()
+        if not self.reason or any(not value.strip() for value in self.superseded_ids):
+            raise ValueError('correction needs explicit evidence IDs and a nonblank reason')
+        if len(set(self.superseded_ids)) != len(self.superseded_ids) or self.replacement_id in self.superseded_ids:
+            raise ValueError('correction IDs must be distinct and cannot supersede the replacement')
+        return self
 
 ListingInput.model_rebuild()

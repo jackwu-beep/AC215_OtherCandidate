@@ -6,10 +6,10 @@ from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 
 from .ocr import inspect_attachment
-from .planner import FIELDS, REGISTRY, extract
+from .planner import ASSESSMENT_FIELDS, REGISTRY, extract
 from .profile_routes import profile_snapshot, register_profile_routes
-from .tracking import add_guidance, add_reply, apply_update, create_record, expire, mark_sent, refresh_analysis
-from .tracking_models import Action, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
+from .tracking import add_guidance, add_reply, apply_update, correct_evidence, create_record, expire, mark_sent, refresh_analysis
+from .tracking_models import Action, EvidenceCorrectionInput, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
 from .tracking_store import Conflict, Store
 
 
@@ -18,9 +18,9 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.4.0')
+    app = FastAPI(title='InspectBeforeBuy', version='0.5.0')
     app.state.store = store
-    register_profile_routes(app, store)
+    register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))
 
     @app.exception_handler(KeyError)
     async def missing(request, error):
@@ -50,7 +50,8 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
             pass
         return {'registry_version': REGISTRY['version'], 'ocr': bool(shutil.which('tesseract')),
                 'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': vision_ready,
-                'buyer_profiles': True, 'buyer_profile_schema_version': '2.0', 'buyer_profile_assessment': False,
+                'buyer_profiles': True, 'buyer_profile_schema_version': '2.0', 'buyer_profile_assessment': True,
+                'evidence_assessment_schema_version': '2.0', 'evidence_corrections': True,
                 'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
 
     @app.get('/registry')
@@ -79,11 +80,11 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     def create(payload: ListingInput):
         # Profile metadata is separate from the frozen listing snapshot; legacy hashes stay stable.
         body = payload.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision'})
+        if payload.listing_facts is None:
+            body.pop('listing_facts')
         snapshot = profile_snapshot(store, payload.buyer_profile_id, payload.buyer_profile_revision) if payload.buyer_profile_id is not None else None
         images = [inspect_attachment(i, root) for i in body['images']]
-        record = add_guidance(create_record(body, images), rag_url)
-        if snapshot is not None:
-            record['buyer_profile'] = snapshot
+        record = add_guidance(create_record(body, images, snapshot), rag_url)
         return store.create(record)
 
     @app.get('/trackers')
@@ -105,8 +106,15 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     def history(tracker_id: str):
         return store.history(tracker_id)
 
-    def mutate(tracker_id, payload, action, transform):
+    def action_body(payload, action):
         body = {**payload.model_dump(), 'action': action}
+        # Keep pre-existing event digests replayable when clients omit the new optional field.
+        if body.get('listing_facts') is None:
+            body.pop('listing_facts', None)
+        return body
+
+    def mutate(tracker_id, payload, action, transform):
+        body = action_body(payload, action)
         return store.update(tracker_id, payload.event_id, payload.expected_revision, body, transform)
 
     @app.post('/trackers/{tracker_id}/sent')
@@ -115,7 +123,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
 
     @app.post('/trackers/{tracker_id}/reply')
     def reply(tracker_id: str, payload: ReplyInput):
-        body = {**payload.model_dump(), 'action': 'reply'}
+        body = action_body(payload, 'reply')
         replay = store.replay(tracker_id, payload.event_id, body)
         if replay:
             return replay
@@ -125,18 +133,23 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
         request = next((r for r in record['requests'] if r['request_id'] == payload.request_id), None)
         if request is None or request['status'] not in ('AWAITING_REPLY', 'NO_REPLY'):
             raise ValueError('reply must refer to an outstanding request on this tracker')
-        if any(field not in FIELDS for field in payload.declined_fields):
+        if any(field not in ASSESSMENT_FIELDS for field in payload.declined_fields):
             raise ValueError('unknown declined field')
         if any(field not in request['fields'] for field in payload.declined_fields):
             raise ValueError('declined field was not requested')
         images = [inspect_attachment(i.model_dump(), root) for i in payload.images]
         extraction = extract(payload.message, 'reply_' + payload.event_id, record['use_llm'])
         return store.update(tracker_id, payload.event_id, payload.expected_revision, body,
-            lambda r: add_reply(r, payload.model_dump(), images, extraction))
+            lambda r: add_guidance(add_reply(r, payload.model_dump(), images, extraction), rag_url))
 
     @app.post('/trackers/{tracker_id}/update')
     def update(tracker_id: str, payload: UpdateInput):
-        return mutate(tracker_id, payload, 'update', lambda r: apply_update(r, payload.model_dump()))
+        return mutate(tracker_id, payload, 'update', lambda r: add_guidance(apply_update(r, payload.model_dump()), rag_url))
+
+    @app.post('/trackers/{tracker_id}/correct-evidence')
+    def correction(tracker_id: str, payload: EvidenceCorrectionInput):
+        return mutate(tracker_id, payload, 'evidence_correction',
+                      lambda r: add_guidance(correct_evidence(r, payload.model_dump()), rag_url))
 
     @app.post('/trackers/{tracker_id}/follow-up')
     def follow_up(tracker_id: str, payload: Action):

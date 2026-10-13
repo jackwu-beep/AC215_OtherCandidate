@@ -1,9 +1,10 @@
-# Phase 1 buyer profiles
+# Buyer profiles
 
-The API supports reusable, versioned shopping preferences independently of
-the existing seller tracker. The original Streamlit interface and evidence
-planner are unchanged. This phase provides storage and validation, not candidate
-matching, filtering, ranking, or revised evidence decisions.
+The API supports reusable, versioned shopping preferences and can pin a profile
+revision to a seller tracker. Linked profiles now drive requirement assessment
+and seller question priorities. See [evidence assessment](evidence_assessment.md)
+for evidence, conflict and correction rules. Candidate search, ranking and the
+new Streamlit workflow are planned for later phases.
 
 ## Requirements
 
@@ -15,7 +16,7 @@ An unused criterion may retain a prior
 target in an imported fixture; it is explicitly discarded and cannot become a
 requirement. Omitted fields are unused, without hidden hard requirements.
 
-| Field | Target | Meaning for future assessment |
+| Field | Target | Assessment meaning |
 | --- | --- | --- |
 | `model` | Exact iPhone model/variant | Preserve Pro/Pro Max/Plus/mini distinctions |
 | `storage` | Positive integer GB | Minimum advertised capacity; decimal 1 TB = 1000 GB |
@@ -46,7 +47,7 @@ The original API at port 8000 remains on its previous image.
 | `GET /buyer-profiles/{profile_id}/history` | Get immutable revisions, oldest first |
 | `GET /buyer-profiles/{profile_id}/revisions/{revision}` | Get a specific revision |
 | `PUT /buyer-profiles/{profile_id}` | Replace name and requirements with `event_id` and `expected_revision` |
-| `POST /trackers/{tracker_id}/buyer-profile` | Pin or explicitly detach a profile without changing assessment |
+| `POST /trackers/{tracker_id}/buyer-profile` | Pin or explicitly detach a profile and recalculate assessment |
 
 Example creation:
 
@@ -81,7 +82,7 @@ unchanged. The profile is stored separately as:
 {
   "buyer_profile": {
     "profile": {"profile_id": "buyer_example", "revision": 1},
-    "applied_to_assessment": false
+    "applied_to_assessment": true
   }
 }
 ```
@@ -89,13 +90,21 @@ unchanged. The profile is stored separately as:
 The nested `profile` actually contains the complete persisted profile, including
 requirements and timestamps; the example abbreviates it. Multiple trackers can
 reuse the same revision. Later profile edits do not alter those pinned snapshots.
+The profile controls the six shared criteria. Existing explicit goals concerning
+Activation Lock, working condition or parts remain additional required checks;
+overlapping old battery, carrier and screen goals do not override profile
+importance or silently introduce unused requirements.
 
 To attach or change a profile on an existing tracker, send `event_id`,
 `expected_revision`, `profile_id`, and `profile_revision` to the link endpoint.
 To detach, explicitly send both profile fields as null. Every link event uses
 the existing tracker concurrency, replay and revision-history mechanisms.
 Tracker replay retains its existing behavior of returning the latest tracker.
-Goals, evidence, questions, listing snapshot and assessment stay unchanged.
+Linking recalculates requirements and question priorities. Detaching restores the
+legacy goals-based assessment. The original listing snapshot and historical
+claims remain intact; prior assessments and profile links remain in tracker
+revision history. Updating a reusable profile alone does not change a tracker's
+pinned revision: explicitly relink to apply the newer preferences.
 
 SQLite initialization adds three profile tables without rewriting existing
 tracker, revision or event rows. No existing contract fixtures or Phase 0
@@ -120,27 +129,9 @@ test storage path keeps API module initialization separate from native user
 records. On Windows, set `PYTHONPATH` with semicolon separators and
 `TRACKING_ROOT` using PowerShell environment assignments before invoking uv.
 
-The following Docker commands are specific to this machine's existing Phase 0
-and Phase 1 setup. The helper scripts and overrides are deliberately Git-ignored
+The original Phase 1 reports under ignored `test/output/phase1/` document that
+phase's validation. Its runner pins the old development baseline and is not the
+runner for subsequent work. Use the Phase 2 commands in
+[evidence assessment](evidence_assessment.md) for this machine's current isolated
+Docker stack. These helper scripts and overrides are deliberately Git-ignored
 and are unavailable in a fresh clone.
-
-The ignored Phase 1 runner layers API source/contract mounts over the existing
-isolated Docker configuration, reusing installed dependencies and separate test
-volumes. It does not rebuild or restart the original application.
-
-```bash
-python3 data/cache/phase1/manage.py prepare
-python3 data/cache/phase1/manage.py start
-python3 data/cache/phase1/manage.py tests test.test_buyer_profiles test.test_agent test.test_contracts test.test_vision_data
-python3 data/cache/phase1/manage.py tests test.test_buyer_profile_schemas --service app
-python3 data/cache/phase1/manage.py schemas
-python3 data/cache/phase1/manage.py checks
-```
-
-After an approved API source edit, `python3 data/cache/phase1/manage.py refresh`
-reloads only the isolated API and verifies its saved profile history and links.
-
-Reports are saved under ignored `test/output/phase1/`. Keep both local Compose
-files when starting the isolated stack so it continues using the updated API.
-Phase 0's strict unchanged-source audit is retained; Phase 1 uses its own audit
-allowing only the reviewed Phase 1 source changes. Phase 2 requires approval.

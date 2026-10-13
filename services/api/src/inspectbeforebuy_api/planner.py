@@ -117,7 +117,7 @@ def meets(value, operator, target):
     return value >= target if operator == 'gte' else True if operator == 'known' else value == target
 
 
-def analyze(record):
+def analyze_legacy(record):
     goals, context = record['goals'], record['context']
     active = targets(goals)
     findings, gaps, selected, suppressed = [], [], [], []
@@ -200,3 +200,114 @@ def analyze(record):
     return {'registry_version': REGISTRY['version'], 'findings': findings, 'gaps': gaps, 'selected': selected,
             'suppressed': suppressed, 'draft': draft, 'decision': 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION' if stop else 'MORE_INFORMATION_NEEDED' if gaps else 'REVIEW_AVAILABLE_INFORMATION',
             'vision': 'unavailable; no automatic crack finding', 'all_device_facts_independently_verified': False}
+
+
+PROFILE_FIELDS = {'model', 'storage_gb', 'asking_price_plus_shipping',
+                  'battery_capacity_pct', 'carrier_lock', 'visible_crack'}
+ASSESSMENT_FIELDS = set(FIELDS) | PROFILE_FIELDS
+
+
+def analyze(record):
+    """Preserve the legacy planner and adapt pinned profiles to its bounded outreach."""
+    if not record.get('buyer_profile'):
+        return analyze_legacy(record)
+    from .assessment import analyze_profile
+    result = analyze_profile(record)
+    # A profile owns its six criteria. Explicit auxiliary legacy goals still apply.
+    legacy = analyze_legacy(record)
+    extra_findings = [f for f in legacy['findings'] if f['field'] not in PROFILE_FIELDS]
+    for finding in extra_findings:
+        finding['importance'] = 'required'
+        if finding['evidence_status'] == 'CONFLICTING':
+            finding['requirement_status'] = 'UNKNOWN'
+            finding['decision'] = 'REVIEW_CONFLICT'
+    result['findings'].extend(extra_findings)
+    result['auxiliary_requirements'] = [{'field': f['field'], 'importance': 'required',
+        'evidence_status': f['evidence_status'], 'requirement_status': f['requirement_status'],
+        'declared_failure': f['decision'] == 'DECLINE_ON_DISCLOSURE', 'claim_ids': f['claim_ids'],
+        'evidence_ids': f['evidence_ids'], 'reason': 'Explicit auxiliary legacy goal; original evidence policy retained'}
+        for f in extra_findings]
+    extra_gaps = [g for g in legacy['gaps'] if g['field'] not in PROFILE_FIELDS]
+    for gap in extra_gaps:
+        gap['importance'] = 'required'
+    gaps = result['gaps'] + extra_gaps
+    failed = any(f['importance'] == 'required' and (f['requirement_status'] == 'UNMET'
+                 or f.get('decision') == 'DECLINE_ON_DISCLOSURE') for f in result['findings'])
+    unknown = any(f['importance'] == 'required' and f['requirement_status'] == 'UNKNOWN'
+                  for f in result['findings'])
+    unavailable_listing = record['listing_status'] != 'active'
+    result['suitability'] = 'UNSUITABLE' if failed or unavailable_listing else 'INSUFFICIENTLY_VERIFIED' if unknown else 'SUITABLE'
+    stop = failed or unavailable_listing
+    result['decision'] = ('DO_NOT_PURCHASE_ON_CURRENT_INFORMATION' if stop else
+                          'MORE_INFORMATION_NEEDED' if unknown else 'REVIEW_AVAILABLE_INFORMATION')
+    context = record['context']
+    selected, suppressed = [], []
+    photo_count = 0
+    order = {field: i for i, field in enumerate(('model', 'storage_gb', 'asking_price_plus_shipping',
+                                              'battery_capacity_pct', 'carrier_lock', 'visible_crack'))}
+    gaps.sort(key=lambda g: (g.get('importance', 'required') != 'required',
+                            g.get('gap_type', g.get('kind')) != 'CONFLICT', order.get(g['field'], 99)))
+    for gap in gaps:
+        field = gap['field']
+        spec = FIELDS.get(field)
+        kind = gap.get('gap_type', gap.get('kind', 'MISSING_VALUE'))
+        gap['gap_type'] = kind
+        gap.setdefault('gap_id', 'gap:' + field)
+        gap['priority'] = gap.get('importance', 'required')
+        gap.setdefault('suppression_reason', None)
+        batch = context['inventory'] == 'batch'
+        unavailable = bool(spec and (context['sealed'] or any(context.get(n) == 'unavailable' for n in spec['needs'])))
+        gap['capability'] = ('unavailable' if unavailable else 'conditional'
+                             if spec and any(context.get(n) != 'available' for n in spec['needs']) else 'available')
+        gap['scope'] = 'dispatch_guarantee' if batch else 'offered_unit'
+        label = next(f['label'] for f in result['findings'] if f['field'] == field)
+        if kind == 'CONFLICT':
+            question = f'The evidence disagrees about {label.lower()}. Which value applies to the offered unit? Identify the incorrect earlier evidence and explain the correction; provide current corroboration when available.'
+            artifact = None
+        elif kind == 'AMBIGUOUS_UNIT':
+            question = f'Does the supplied {label.lower()} image show the actual offered unit or a sample?'
+            artifact = None
+        elif field == 'model':
+            question = 'Please confirm the exact iPhone model and variant for the offered unit, ideally with its About settings.'
+            artifact = 'device_info'
+        elif field == 'storage_gb':
+            question = 'Please confirm total storage capacity in GB or TB for the offered unit, ideally with its About settings (not available free space).'
+            artifact = 'device_info'
+        elif field == 'asking_price_plus_shipping':
+            question = 'Please confirm a fixed purchase price and the shipping charge in USD for this listing. Auction bids and unknown shipping cannot establish the purchase total.'
+            artifact = None
+        else:
+            question = spec['dispatch'] if batch else spec['request']
+            artifact = None if batch or unavailable else spec['artifact']
+            if artifact and spec['photo_request']:
+                question += ' ' + spec['photo_request']
+        if batch and field in ('model', 'storage_gb') and kind not in ('CONFLICT', 'AMBIGUOUS_UNIT'):
+            question = f'Can you guarantee the {label.lower()} of the exact unit that will be dispatched? State the exact model/capacity and provide unit-associated evidence when selected.'
+            artifact = None
+        gap['question'], gap['requested_artifact'] = question, artifact
+        gap['guidance_query'] = spec['guidance'] if spec else f'used iPhone {label.lower()} listing evidence and buyer checks'
+        gap.setdefault('decision_impact', f"{gap.get('importance', 'required')} criterion: {field}; missing evidence remains unknown")
+        if unavailable and not batch and kind not in ('CONFLICT', 'AMBIGUOUS_UNIT'):
+            gap['suppression_reason'] = 'required artifact unavailable; preserve unknown rather than demand access or repair'
+        if field == 'visible_crack' and kind != 'CONFLICT' and any(e.get('field') == field and e.get('value') is False
+                and e.get('association') == 'seller_asserted_unit' for e in record['observations']):
+            gap['suppression_reason'] = 'screen coverage needs buyer review; another seller declaration cannot verify absence of cracks'
+        if any(field in r.get('declined_fields', []) for r in record['replies']):
+            gap['suppression_reason'] = 'seller declined this evidence path'
+        if stop:
+            gap['suppression_reason'] = 'listing unavailable or required criterion failed; outreach stopped'
+        elif len([r for r in record['requests'] if r['sent_at']]) >= 2:
+            gap['suppression_reason'] = 'confirmed-message limit reached'
+        if gap['suppression_reason']:
+            suppressed.append(gap)
+        elif len(selected) >= 3 or artifact and photo_count >= 2:
+            gap['suppression_reason'] = 'message budget; unresolved backlog'
+            suppressed.append(gap)
+        else:
+            selected.append(gap)
+            photo_count += int(artifact is not None)
+    result.update(registry_version=REGISTRY['version'], gaps=gaps, selected=selected, suppressed=suppressed,
+                  draft='\n'.join(f"{i+1}. {g['question']}" for i, g in enumerate(selected)))
+    from contracts.evidence_assessment import BuyerEvidenceAssessment
+    BuyerEvidenceAssessment.model_validate({key: result[key] for key in BuyerEvidenceAssessment.model_fields})
+    return result

@@ -11,11 +11,19 @@ from .tracking_store import now
 
 
 def refresh_analysis(record):
+    if record.get('buyer_profile'):
+        ensure_profile_evidence(record)
+        record['buyer_profile']['applied_to_assessment'] = True
+        for request in record['requests']:
+            if request['status'] == 'DRAFT':
+                request['status'] = 'STALE'
     record['analysis'] = analyze(record)
     if record['listing_status'] != 'active':
         record['status'] = 'LISTING_UNAVAILABLE'
     elif record['analysis']['decision'] == 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION':
         record['status'] = 'DECLARED_UNSUITABLE' if any(f['decision'] == 'DECLINE_ON_DISCLOSURE' for f in record['analysis']['findings']) else 'REQUIREMENT_UNMET'
+    elif record.get('buyer_profile') and any(r['status'] == 'AWAITING_REPLY' for r in record['requests']):
+        record['status'] = 'AWAITING_REPLY'
     elif record['analysis']['draft'] and len([r for r in record['requests'] if r['sent_at']]) < 2:
         request = {'request_id': 'req_' + uuid4().hex, 'text': record['analysis']['draft'],
                    'gap_ids': [g['gap_id'] for g in record['analysis']['selected']],
@@ -28,7 +36,23 @@ def refresh_analysis(record):
     return record
 
 
-def create_record(payload, images=None):
+def ensure_profile_evidence(record):
+    """Backfill explicit identity claims for old records without rewriting snapshots."""
+    from .assessment import extract_identity, extract_listing_facts
+    if record.get('identity_backfill_disabled'):
+        return
+    snapshot = record['snapshot']
+    text = snapshot.get('title', '') + '\n' + snapshot.get('description', '')
+    rows = extract_identity(text, 'listing')
+    if not record.get('listing_facts_replaced'):
+        rows += extract_listing_facts(snapshot.get('listing_facts'), 'listing_facts:initial')
+    for reply in record['replies']:
+        rows += extract_identity(reply['message'], reply['reply_id'])
+    known = {c['claim_id'] for c in record['claims']}
+    record['claims'].extend(c for c in rows if c['claim_id'] not in known)
+
+
+def create_record(payload, images=None, buyer_profile=None):
     payload = copy.deepcopy(payload)
     payload['images'] = [{k: v for k, v in i.items() if k != 'observations'} for i in (images or [])]
     source_text = payload['title'] + '\n' + payload['description']
@@ -45,6 +69,11 @@ def create_record(payload, images=None):
         'is_simulated': payload['is_simulated'], 'use_llm': payload['use_llm'], 'extraction_mode': mode,
         'claims': claims, 'observations': [o for i in (images or []) for o in i['observations']], 'images': images or [], 'replies': [], 'requests': [],
         'errors': errors, 'timeline': [], 'guidelines': [], 'guidance_status': 'not_requested'}
+    if payload.get('listing_facts') is not None:
+        record['listing_facts'] = copy.deepcopy(payload['listing_facts'])
+    ensure_profile_evidence(record)
+    if buyer_profile is not None:
+        record['buyer_profile'] = copy.deepcopy(buyer_profile)
     return refresh_analysis(record)
 
 
@@ -88,12 +117,18 @@ def add_reply(record, payload, images, extraction):
         raise ValueError('declined field was not requested')
     reply_id = 'reply_' + payload['event_id']
     claims, mode, errors = extraction
+    from .assessment import extract_identity, extract_listing_facts
+    claims = claims + extract_identity(payload['message'], reply_id)
+    claims += extract_listing_facts(payload.get('listing_facts'), reply_id)
     record['claims'].extend(claims)
     record['errors'].extend(errors)
     record['extraction_mode'] = mode
     record['replies'].append({'reply_id': reply_id, 'message': payload['message'], 'received_at': now(),
         'request_id': request['request_id'], 'conversation_id': payload['conversation_id'],
         'image_ids': [i['image_id'] for i in images], 'declined_fields': payload.get('declined_fields', [])})
+    if payload.get('listing_facts') is not None:
+        record['replies'][-1]['listing_facts'] = copy.deepcopy(payload['listing_facts'])
+        record['replies'][-1]['facts_attribution'] = 'buyer_entered_seller_confirmation'
     if payload['context'] is not None:
         record['context'] = payload['context']
     known = {i['image_id'] for i in record['images']}
@@ -129,15 +164,91 @@ def apply_update(record, payload):
     for key in ('goals', 'context', 'variant', 'asking_price'):
         if payload.get(key) is not None:
             if key == 'variant' and payload[key] != record['variant']:
+                if record.get('buyer_profile'):
+                    record.setdefault('archived_evidence', []).append({'variant': record['variant'],
+                        'claims': copy.deepcopy(record['claims']), 'observations': copy.deepcopy(record['observations']),
+                        'images': copy.deepcopy(record['images']), 'reason': 'offered variant changed', 'event_id': payload['event_id']})
                 record['claims'], record['observations'], record['images'] = [], [], []
+                record['identity_backfill_disabled'] = True
                 record['errors'].append('variant changed; previous evidence retained in history and excluded from current assessment')
             record[key] = payload[key]
+    if payload.get('listing_facts') is not None:
+        from .assessment import extract_listing_facts
+        # A listing refresh replaces advertised facts, not separately recorded
+        # seller confirmations. Preserve reply-sourced disagreements until an
+        # explicit correction names the conflicting evidence.
+        previous = [c['claim_id'] for c in record['claims']
+                    if c.get('method') == 'structured_listing'
+                    and not c.get('source_id', '').startswith('reply_')]
+        if previous:
+            record.setdefault('evidence_retractions', []).append({'retraction_id': 'refresh_' + payload['event_id'],
+                'evidence_ids': previous, 'source_id': 'listing_update_' + payload['event_id'],
+                'reason': 'advertised facts explicitly replaced by a listing update'})
+        record['listing_facts'] = copy.deepcopy(payload['listing_facts'])
+        record['listing_facts_replaced'] = True
+        record['claims'].extend(extract_listing_facts(payload['listing_facts'], 'listing_update_' + payload['event_id']))
+    elif payload.get('asking_price') is not None:
+        # The compatibility float lacks shipping/provenance. Never keep a stale verified total.
+        previous = [c['claim_id'] for c in record['claims'] if c['field'] == 'asking_price_plus_shipping']
+        if previous:
+            record.setdefault('evidence_retractions', []).append({'retraction_id': 'price_refresh_' + payload['event_id'],
+                'evidence_ids': previous, 'source_id': 'listing_update_' + payload['event_id'],
+                'reason': 'legacy asking price changed; typed purchase total needs fresh confirmation'})
+        if record.get('listing_facts'):
+            record['listing_facts']['item_price'] = None
+        record['listing_facts_replaced'] = True
     if payload.get('status'):
         record['listing_status'] = payload['status']
     for request in record['requests']:
         if request['status'] in ('DRAFT', 'AWAITING_REPLY', 'NO_REPLY'):
             request['status'] = 'STALE'
     return refresh_analysis(record)
+
+
+def correct_evidence(record, payload):
+    """Record an explicit buyer-reviewed correction without deleting earlier evidence."""
+    if not record.get('buyer_profile'):
+        raise ValueError('evidence corrections require a linked buyer profile')
+    rows = {r.get('evidence_id') or r.get('claim_id'): r for r in record['claims'] + record['observations']}
+    replacement = rows.get(payload['replacement_id'])
+    excluded = {value for c in record.get('evidence_corrections', []) for value in c['superseded_ids']}
+    excluded.update(value for r in record.get('evidence_retractions', []) for value in r['evidence_ids'])
+    if replacement is None or payload['replacement_id'] in excluded:
+        raise ValueError('replacement must identify existing active evidence on this tracker')
+    originals = [rows.get(value) for value in payload['superseded_ids']]
+    if any(row is None or value in excluded for row, value in zip(originals, payload['superseded_ids'])):
+        raise ValueError('superseded IDs must identify existing active evidence on this tracker')
+    if any(row['field'] != replacement['field'] for row in originals):
+        raise ValueError('a correction must preserve the evidence field')
+    if not any(f['field'] == replacement['field'] for f in record['analysis'].get('criteria', [])):
+        raise ValueError('corrections require an active buyer profile criterion')
+    if any('evidence_id' in row for row in originals) and 'evidence_id' not in replacement:
+        raise ValueError('seller text cannot supersede an image observation')
+    if 'evidence_id' in replacement:
+        image = next((i for i in record['images'] if i['image_id'] == replacement.get('image_id')), None)
+        if replacement.get('association') != 'seller_asserted_unit' or image is None or image['association'] != 'seller_asserted_unit':
+            raise ValueError('replacement observation must be associated with the offered unit')
+    # Reuse the assessor's admissibility checks: a rejected source cannot resolve a conflict.
+    from .assessment import analyze_profile
+    probe = copy.deepcopy(record)
+    probe['claims'] = [replacement] if 'claim_id' in replacement and 'evidence_id' not in replacement else []
+    probe['observations'] = [replacement] if 'evidence_id' in replacement else []
+    probe['evidence_corrections'] = []
+    probe['evidence_retractions'] = []
+    probe['listing_facts'] = None
+    finding = next((f for f in analyze_profile(probe)['findings'] if f['field'] == replacement['field']), None)
+    # Seller assertions may correct other assertions without becoming verified observations.
+    if 'evidence_id' in replacement and (finding is None or finding['evidence_status'] != 'SUPPORTED'):
+        raise ValueError('replacement image is not admissible support for this criterion')
+    correction = {'correction_id': 'correction_' + payload['event_id'],
+        'superseded_ids': list(payload['superseded_ids']), 'replacement_id': payload['replacement_id'],
+        'reason': payload['reason'], 'reviewed_by': 'buyer', 'created_at': now(),
+        'device_verification': 'not_independently_verified'}
+    record.setdefault('evidence_corrections', []).append(correction)
+    previous = record['analysis']['findings']
+    refresh_analysis(record)
+    record['last_change'] = {'before': previous, 'after': record['analysis']['findings'], 'correction_id': correction['correction_id']}
+    return record
 
 
 def expire(record):

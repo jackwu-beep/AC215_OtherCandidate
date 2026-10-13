@@ -436,7 +436,7 @@ class BuyerProfileApiTests(unittest.TestCase):
         return {'event_id': event, 'expected_revision': tracker['revision'],
                 'profile_id': profile['profile_id'], 'profile_revision': profile['revision']}
 
-    def test_attach_profile_to_existing_tracker_without_reassessing_or_changing_goals(self):
+    def test_attach_profile_reassesses_without_changing_goals_or_snapshot(self):
         tracker = self.create_tracker()
         profile = self.create_profile()
         body = self.link_body(tracker, profile)
@@ -444,9 +444,11 @@ class BuyerProfileApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         linked = response.json()
         self.assertEqual(linked['revision'], tracker['revision'] + 1)
-        self.assertEqual(linked['buyer_profile'], {'profile': profile, 'applied_to_assessment': False})
-        for field in ('goals', 'analysis', 'requests', 'snapshot', 'claims', 'observations'):
+        self.assertEqual(linked['buyer_profile'], {'profile': profile, 'applied_to_assessment': True})
+        for field in ('goals', 'snapshot', 'claims', 'observations'):
             self.assertEqual(linked[field], tracker[field])
+        self.assertEqual(linked['analysis']['schema_version'], '2.0')
+        self.assertNotEqual(linked['analysis'], tracker['analysis'])
         self.assertEqual(self.client.post(f"/trackers/{tracker['tracker_id']}/buyer-profile", json=body).json(), linked)
         history = self.client.get(f"/trackers/{tracker['tracker_id']}/history").json()
         self.assertEqual(history[0], tracker)
@@ -457,7 +459,7 @@ class BuyerProfileApiTests(unittest.TestCase):
         updated = self.update_profile(initial, self.update_body(initial, name='Current profile'))
         tracker = self.create_tracker(buyer_profile_id=initial['profile_id'], buyer_profile_revision=initial['revision'])
         self.assertEqual(tracker['buyer_profile']['profile'], initial)
-        self.assertFalse(tracker['buyer_profile']['applied_to_assessment'])
+        self.assertTrue(tracker['buyer_profile']['applied_to_assessment'])
         self.assertEqual(self.client.get(f"/buyer-profiles/{initial['profile_id']}").json(), updated)
         self.assertNotIn('buyer_profile_id', tracker['snapshot'])
         self.assertNotIn('buyer_profile_revision', tracker['snapshot'])

@@ -38,7 +38,7 @@ def inspect_attachment(entry, root):
     if entry['view'] in ('exterior', 'other'):
         result['error'] = 'no automatic visual model; exterior requires human image review'
         return result
-    allowed = {'battery_settings': {'battery_capacity_pct'}, 'device_info': {'carrier_lock'},
+    allowed = {'battery_settings': {'battery_capacity_pct'}, 'device_info': {'carrier_lock', 'model', 'storage_gb'},
                'account_settings': {'activation_lock'}, 'parts_settings': {'parts_replacement', 'parts_origin'}}[entry['view']]
     try:
         words = pytesseract.image_to_data(image, lang='eng', config='--psm 6', timeout=12, output_type=pytesseract.Output.DICT)
@@ -51,6 +51,9 @@ def inspect_attachment(entry, root):
             spans.append((start, len(text), i))
         result['ocr_text'] = text.strip()
         rows, _, _ = extract(result['ocr_text'], result['image_id'])
+        if entry['view'] == 'device_info':
+            from .assessment import extract_identity
+            rows += extract_identity(result['ocr_text'], result['image_id'], settings_only=True)
         for row in rows:
             if row['field'] not in allowed:
                 continue

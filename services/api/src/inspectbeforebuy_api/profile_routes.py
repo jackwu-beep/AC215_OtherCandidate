@@ -1,4 +1,4 @@
-"""Reusable buyer profiles. Evidence assessment continues to use legacy goals."""
+"""Reusable profiles with immutable revisions and explicit tracker reassessment."""
 import copy
 from typing import Annotated
 
@@ -43,10 +43,10 @@ def profile_snapshot(store, profile_id, revision=None):
         profile = BuyerProfile.model_validate(store.get_buyer_profile(profile_id, revision))
     except KeyError as error:
         raise HTTPException(404, 'buyer profile or revision not found') from error
-    return {'profile': profile.model_dump(mode='json'), 'applied_to_assessment': False}
+    return {'profile': profile.model_dump(mode='json'), 'applied_to_assessment': True}
 
 
-def register_profile_routes(app: FastAPI, store):
+def register_profile_routes(app: FastAPI, store, reassess):
     @app.post('/buyer-profiles', status_code=201, response_model=BuyerProfile)
     def create_profile(payload: CreateBuyerProfile):
         return store.create_buyer_profile(payload.name, payload.requirements.model_dump(mode='json'))
@@ -90,7 +90,9 @@ def register_profile_routes(app: FastAPI, store):
                 record.pop('buyer_profile', None)
             else:
                 record['buyer_profile'] = copy.deepcopy(snapshot)
-            # Phase 1 deliberately does not refresh evidence, goals, or question drafts.
-            return record
+            for request in record['requests']:
+                if request['status'] == 'DRAFT':
+                    request['status'] = 'STALE'
+            return reassess(record)
 
         return store.update(tracker_id, payload.event_id, payload.expected_revision, body, transform)
