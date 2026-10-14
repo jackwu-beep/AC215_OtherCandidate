@@ -6,6 +6,9 @@ observations and general guidance separate, with their sources and history.
 
 Harvard AC215 project · current branch: `milestone2`.
 
+[Milestone 2 report](docs/InspectBeforeBuy_MS2.md) — pipeline, data versions,
+model results and end-to-end evidence.
+
 ## Current scope
 
 | Milestone step | Implemented |
