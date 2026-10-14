@@ -98,7 +98,7 @@ Example API and UI terminals on macOS/Linux:
 
 ```bash
 cd services/api
-PYTHONPATH=src uv run --locked uvicorn inspectbeforebuy_api.main:app --host 127.0.0.1 --port 8000
+PYTHONPATH=src:../.. uv run --locked uvicorn inspectbeforebuy_api.main:app --host 127.0.0.1 --port 8000
 ```
 
 ```bash
@@ -118,7 +118,8 @@ Windows users can run shell commands in WSL2 with Docker Desktop integration.
 PowerShell users without make can run `python -m test.check_locks`,
 `python -m test.doctor`, `python scripts/build_native.py`, and
 `docker compose up -d`. Quote the local project path. For native Python module
-loading in PowerShell set `$env:PYTHONPATH="src"` before starting uvicorn.
+loading from `services/api` in PowerShell set `$env:PYTHONPATH="src;../.."`
+before starting uvicorn so the shared `contracts` package is importable.
 
 Intel Mac users use the Docker AMD64 path. The native ML locks deliberately
 target Apple Silicon macOS; they do not promise modern Torch wheels for Intel

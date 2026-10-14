@@ -1,9 +1,41 @@
-# Shared contracts v1.0
+# Shared contracts
 
-`models.py` is the only authored schema definition. The ten `*.schema.json`
-files are generated using `scripts/export_schemas.py`; do not edit them by hand.
+`models.py` defines the unchanged v1.0 evidence contracts. `buyer_profiles.py`
+defines the separate v2.0 buyer-profile contracts. The `*.schema.json` files
+are generated using `scripts/export_schemas.py`; do not edit them by hand.
 The API image copies this package from the repository root. Other services can
 consume the JSON contract without importing service-specific API code.
+
+Buyer profiles do not replace v1 `BuyerRequirements` or change existing
+`EvidenceBundle` validation. They contain six independently required/preferred
+criteria; unused criteria have `importance: unused` and a null target. Money remains integer USD cents.
+Advertised storage uses decimal GB: 1 TB = 1000 GB, following the Phase 0 fixture
+policy. Model normalization preserves distinct Pro, Pro Max, Plus and mini
+variants. Invalid or ambiguous inputs are rejected rather than guessed.
+
+Profiles have stable IDs, immutable numbered revisions and persisted history.
+Trackers pin a profile revision separately from their original listing snapshot.
+Linked metadata reports `applied_to_assessment: true`; the six profile criteria
+drive assessment without rewriting stored legacy goals. Trackers without a
+profile retain the existing planner. Explicit auxiliary Activation Lock, working
+and parts goals still apply. See [buyer-profile API](../docs/buyer_profiles.md).
+
+`evidence_assessment.py` adds v2 `BuyerRequirementAssessment` and
+`BuyerEvidenceAssessment` results, with source IDs, named supersessions, required
+versus preferred criteria and consistent suitability. Unknown or conflicting
+evidence always leaves a requirement unknown. Typed USD purchase totals need a
+fixed price and known shipping, excluding tax. Advertised model/storage and
+purchase price support listing attributes; associated OCR and image reviews
+retain their narrower scope and never authenticate the physical device.
+See [assessment and corrections](../docs/evidence_assessment.md).
+
+`vision_evidence.py` adds v3 `VisionEvidenceObservation`: an image-scoped,
+provisional classifier signal with raw-image SHA-256, model/checkpoint versions,
+uncalibrated scores, eligibility declarations and listing/reply provenance.
+Abstentions and failures retain reasons without invented scores. These signals
+do not replace the v1/v2 contracts or establish device verification; supported
+screen assessment requires explicit associated front-screen human review and
+adequate coverage for a no-crack finding. See [Vision integration](../docs/vision_integration.md).
 
 ## Semantics
 
@@ -56,6 +88,11 @@ expectations; passing today's fixture check does not prove the future verifier.
 New replies retain the original snapshot, prior claims and prior evidence.
 
 ## Checks
+
+For development review in this existing checkout, use the isolated commands in
+[buyer-profile API](../docs/buyer_profiles.md#isolated-testing) to preserve the
+running original application. The general build command below is for a normal
+project setup and does not provide that isolation.
 
 After Step01 images exist, run from the repository root in the Mac terminal:
 

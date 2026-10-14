@@ -1,0 +1,356 @@
+[
+  {
+    "id": "battery-workflow",
+    "label": "Battery conversation: compare seller replies",
+    "description": "Start with missing battery evidence. Record a simulated send, choose a seller reply, and compare before/after findings. Start a fresh copy to try another reply.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: battery conversation",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "missing",
+    "label": "Missing battery and screen evidence",
+    "description": "Starts with no images. Practice recording a simulated request and reply, then reviewing the screen.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Missing battery and screen evidence",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": true,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "battery-pass",
+    "label": "Battery passes: 92% screenshot",
+    "description": "A labelled synthetic Battery Health image should meet the 90% minimum immediately.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Battery passes: 92% screenshot",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "battery_92.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "battery-fail",
+    "label": "Battery fails: 87% screenshot",
+    "description": "The same 90% requirement should be UNMET from a labelled synthetic 87% screenshot.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Battery fails: 87% screenshot",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "battery_87.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "battery-unreadable",
+    "label": "Battery unreadable: remains unknown",
+    "description": "An unreadable synthetic capacity image should leave battery evidence UNKNOWN and produce a useful request.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Battery unreadable: remains unknown",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "battery_unreadable.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "screen-intact",
+    "label": "Intact screen: human review needed",
+    "description": "Runs Vision on a dataset photo. Screen stays UNKNOWN until you confirm a complete front-screen review.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Intact screen: human review needed",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": null,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": true,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "screen_intact.jpeg",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "screen-cracked",
+    "label": "Cracked screen: human review needed",
+    "description": "Runs Vision on a dataset photo. Review the image and record the visible crack to make the screen requirement UNMET.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo phone: Cracked screen: human review needed",
+      "description": "Synthetic listing for testing the inspection workflow. No real seller contact or device verification.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": null,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": true,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "screen_cracked.jpg",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    }
+  },
+  {
+    "id": "profile-battery-discrepancy",
+    "label": "Profile: 92% claim / 93% image",
+    "description": "The 90% threshold is MET; the exact-value discrepancy remains recorded and no clarification is drafted.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo profile: seller 92%, screenshot 93%",
+      "description": "Battery health 92%. Synthetic demo, not a real device.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [
+        {
+          "file": "battery_93.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "is_simulated": true,
+      "use_llm": false
+    },
+    "buyer_requirements": {
+      "battery": {
+        "importance": "required",
+        "target": 90
+      }
+    }
+  },
+  {
+    "id": "profile-battery-disclosure",
+    "label": "Profile: seller discloses 82%",
+    "description": "Stop considering the listing on seller disclosure; missing image evidence remains UNKNOWN.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo profile: seller reports 82%",
+      "description": "Battery health 82%. Synthetic seller disclosure.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {
+        "minimum_battery": 90.0,
+        "carrier_unlocked": false,
+        "account_unlocked": false,
+        "fully_working": false,
+        "no_cracks": false,
+        "parts": "any",
+        "evidence": "observable_artifact"
+      },
+      "context": {
+        "inventory": "single",
+        "access": "available",
+        "power": "available",
+        "sealed": false
+      },
+      "images": [],
+      "is_simulated": true,
+      "use_llm": false
+    },
+    "buyer_requirements": {
+      "battery": {
+        "importance": "required",
+        "target": 90
+      }
+    }
+  },
+  {
+    "id": "profile-sealed-identity",
+    "label": "Profile: sealed phone identity",
+    "description": "Ask for known model/storage or existing packaging information, without requesting settings or opening the phone.",
+    "listing": {
+      "seller": "demo-seller",
+      "title": "Demo profile: sealed, unspecified phone",
+      "description": "Factory sealed phone; seller cannot access settings.",
+      "url": "",
+      "variant": "Single device",
+      "goals": {},
+      "context": {
+        "inventory": "single",
+        "access": "unavailable",
+        "power": "unavailable",
+        "sealed": true
+      },
+      "images": [],
+      "is_simulated": true,
+      "use_llm": false
+    },
+    "buyer_requirements": {
+      "model": {
+        "importance": "required",
+        "target": "iPhone 13"
+      },
+      "storage": {
+        "importance": "required",
+        "target": 128
+      }
+    }
+  }
+]

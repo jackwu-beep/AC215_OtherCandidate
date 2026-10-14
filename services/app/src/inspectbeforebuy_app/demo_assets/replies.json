@@ -1,0 +1,194 @@
+[
+  {
+    "id": "battery-pass",
+    "label": "92% with offered-unit screenshot",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "Battery health 92%. This screenshot shows the offered phone.",
+      "images": [
+        {
+          "file": "battery_92.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "Battery changes from UNKNOWN to MET with image support at the 90% minimum."
+  },
+  {
+    "id": "battery-fail",
+    "label": "87% with offered-unit screenshot",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "Battery health 87%. This screenshot shows the offered phone.",
+      "images": [
+        {
+          "file": "battery_87.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "Battery becomes UNMET; the current listing is unsuitable for the 90% minimum."
+  },
+  {
+    "id": "battery-statement",
+    "label": "92% claim without a screenshot",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "Battery health 92%. I have not attached a screenshot.",
+      "images": [],
+      "declined_fields": []
+    },
+    "expected": "The claim is extracted, but battery stays UNKNOWN under the image-support policy; corroboration is still needed."
+  },
+  {
+    "id": "battery-conflict",
+    "label": "92% claim, but screenshot says 87%",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "Battery health 92%. This screenshot shows the offered phone.",
+      "images": [
+        {
+          "file": "battery_87.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "The claim and OCR disagree across the 90% threshold: CONFLICTING evidence and UNKNOWN requirement; ask for clarification."
+  },
+  {
+    "id": "battery-unreadable",
+    "label": "Unreadable battery screenshot",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "Here is the battery settings screenshot for the offered phone.",
+      "images": [
+        {
+          "file": "battery_unreadable.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "OCR cannot establish capacity, so battery stays UNKNOWN and a clearer image is needed."
+  },
+  {
+    "id": "battery-sample",
+    "label": "92% image from a different sample phone",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "This is a sample screenshot from another phone, not the offered unit.",
+      "images": [
+        {
+          "file": "battery_92.png",
+          "view": "battery_settings",
+          "association": "sample"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "OCR reads 92%, but the sample does not satisfy the offered phone requirement; battery stays UNKNOWN."
+  },
+  {
+    "id": "battery-refused",
+    "label": "Seller refuses battery evidence",
+    "fields": [
+      "battery_capacity_pct"
+    ],
+    "reply": {
+      "message": "I will not provide a battery settings screenshot.",
+      "images": [],
+      "declined_fields": [
+        "battery_capacity_pct"
+      ]
+    },
+    "expected": "Battery stays UNKNOWN. This evidence path is marked declined and is not requested repeatedly."
+  },
+  {
+    "id": "screen-intact",
+    "label": "Offered-unit front photo: intact screen",
+    "fields": [
+      "visible_crack"
+    ],
+    "reply": {
+      "message": "Here is a complete front photo of the offered phone.",
+      "images": [
+        {
+          "file": "screen_intact.jpeg",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "Vision produces provisional image evidence. Screen stays UNKNOWN until you record your own complete front-screen review."
+  },
+  {
+    "id": "screen-cracked",
+    "label": "Offered-unit front photo: cracked screen",
+    "fields": [
+      "visible_crack"
+    ],
+    "reply": {
+      "message": "Here is a complete front photo of the offered phone.",
+      "images": [
+        {
+          "file": "screen_cracked.jpg",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "Vision produces provisional image evidence. Confirm the visible crack in your review to make the no-cracks requirement UNMET."
+  },
+  {
+    "id": "battery-and-screen",
+    "label": "92% screenshot and intact front photo",
+    "fields": [
+      "battery_capacity_pct",
+      "visible_crack"
+    ],
+    "reply": {
+      "message": "Battery health 92%. The attached images are staged evidence for this demo phone.",
+      "images": [
+        {
+          "file": "battery_92.png",
+          "view": "battery_settings",
+          "association": "seller_asserted_unit"
+        },
+        {
+          "file": "screen_intact.jpeg",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }
+      ],
+      "declined_fields": []
+    },
+    "expected": "Battery becomes MET; screen stays UNKNOWN until you review the full front. Demo images are illustrative assets, not proof of one real device."
+  }
+]

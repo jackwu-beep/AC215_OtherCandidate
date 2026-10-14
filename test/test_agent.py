@@ -300,7 +300,8 @@ class PlannerTests(unittest.TestCase):
 
     def test_human_review_does_not_pretend_trained_vision(self):
         record=self.create(payload(goals={'no_cracks':True},images=[picture('A phone exterior',view='exterior')]))
-        self.assertEqual(record['analysis']['vision'],'unavailable; no automatic crack finding')
+        self.assertEqual(record['analysis']['screen_vision']['status'], 'NO_PREDICTIONS')
+        self.assertEqual(record['analysis']['screen_vision']['observations'], [])
         body={'event_id':'review','expected_revision':1,'image_id':record['images'][0]['image_id'],'visible_crack':True}
         result=self.client.post(f"/trackers/{record['tracker_id']}/review-image",json=body).json()
         self.assertEqual(result['analysis']['findings'][0]['requirement_status'],'UNMET')

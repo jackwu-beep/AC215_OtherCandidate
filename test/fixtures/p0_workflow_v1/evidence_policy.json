@@ -1,0 +1,67 @@
+{
+  "policy_id": "proposed_conservative_evidence_v1",
+  "status": "PROPOSED_FUTURE_POLICY_REQUIRES_IMPLEMENTATION_REVIEW",
+  "not_runtime_contract": true,
+  "facts": {
+    "model": "Exact advertised model variant must match. Structured aspects support advertised identity; associated settings observations can corroborate or contradict it.",
+    "storage": "Advertised storage must meet minimum. Normalize decimal advertised 1 TB to 1000 GB. Preserve original unit string. Conflicting advertised values remain unknown.",
+    "budget": "USD item price plus known shipping, excluding tax. Buy-it-now amount only; missing shipping, unsupported currencies, negative amounts, or auction current bids cannot support a budget decision.",
+    "battery": "Attributable readable, associated settings observations can support battery percentage. Seller assertion alone cannot verify it.",
+    "carrier": "Attributable readable, associated settings observations can support lock status. Seller assertion alone cannot verify it.",
+    "screen": "Associated front-screen human review with sufficient visible coverage supports only visible-crack status. Predictions alone are provisional. No-crack predictions cannot verify absence of cracks or full coverage."
+  },
+  "state_rules": [
+    "For required fields, SUPPORTED/MET allows satisfaction and SUPPORTED/UNMET fails the candidate.",
+    "Missing, rejected association, invalid input, or provisional evidence yields UNKNOWN/UNKNOWN.",
+    "Contradictory credible observations yield CONFLICTING/UNKNOWN; immaterial disagreement is separately annotated and does not silently become SUPPORTED.",
+    "A attributable explicit correction may supersede an identified bad observation with a reason; retain all observations and prior assessments.",
+    "Hard UNMET makes UNSUITABLE. Otherwise any hard UNKNOWN makes INSUFFICIENTLY_VERIFIED. Otherwise SUITABLE.",
+    "Optional preferences never change suitability and retain their own MET/UNMET/UNKNOWN outcomes.",
+    "RAG guidance informs questions and cannot substantiate a fact about the offered phone.",
+    "View or association uncertainty and missing coverage cannot be filled in by the classifier.",
+    "Manual seller messages are drafts until confirmed sent; evidence-seeking state change requires the declared evidence event.",
+    "Duplicate event replay has no assessment effect. Item variations remain distinct while exact repeated item IDs are deduplicated."
+  ],
+  "mode_definitions": {
+    "listing_text_only": "Initial structured listing metadata and seller text only; no image-derived or later evidence.",
+    "listing_text_ocr_vision": "Same initial listing snapshot plus initial input images and synthetic OCR/Vision annotations only. All gold/manual human annotations are excluded.",
+    "full_evidence_seeking": "Exactly the same initial automated inputs as text+OCR+Vision, plus declared targeted questions and additional seller response/image evidence. No hidden initial/manual/gold observations.",
+    "human_reviewed_functional_control": "SUPPLEMENTAL, NOT ONE OF THE THREE PRIMARY ABLATIONS: same input history plus explicitly human-reviewed gold annotations and declared refreshed-listing controls. Tests future review integration; must be reported separately."
+  },
+  "important_limits": [
+    "This is a data envelope for future adapter/evaluator work, not a contracts.models EvidenceBundle or a current executable API request.",
+    "Synthetic OCR and Vision annotations are intentionally injected labels, never measured Tesseract/ResNet outputs.",
+    "No fixture validates classifier accuracy, calibration, real-world coverage, or real eBay permissions.",
+    "Screen requirement means no visible crack in reviewed coverage, not working display, touch functionality, battery condition, or device-wide defect freedom.",
+    "The current application has not been run against these future expectations; unsupported features are not baseline passes.",
+    "Gold/manual annotations are stored outside primary pipeline evidence and primary event references. Their original labels may appear only in supplemental controls.",
+    "A conservative automated no-visible-crack policy abstains without admissible independent review. This pack demonstrates that limitation, not automatic screen-verification success.",
+    "Primary positive controls explicitly make screen optional/unused; do not extrapolate their success to profiles requiring verified crack-free screens."
+  ],
+  "contract_compatibility": {
+    "reference": "contracts/models.py BuyerRequirements, RequirementResult, TextEvidence, VisualEvidence",
+    "field_mapping": {
+      "model": "model",
+      "storage": "storage_gb",
+      "budget": "asking_price_plus_shipping (future extension)",
+      "battery": "battery_capacity_pct",
+      "carrier": "carrier_lock",
+      "screen": "visible_crack"
+    },
+    "current_consistency_rule_preserved": "CONFLICTING or UNKNOWN evidence never yields MET or UNMET.",
+    "future_extensions_required": [
+      "required/preferred criteria",
+      "shipping-aware budget",
+      "association review provenance",
+      "human screen-review provenance",
+      "supersession links",
+      "candidate suitability"
+    ]
+  },
+  "ranking_rules": [
+    "First filter into suitable, insufficiently verified, unsuitable using only hard criteria.",
+    "Ranking fixture candidates with equal optional fit and acceptable evidence coverage are ordered by known USD item-plus-shipping total ascending.",
+    "Exact price ties use stable candidate ID; no numeric score weights are invented here.",
+    "Unknown shipping is not zero, failed hard criteria cannot be overridden by price, and exact item variants stay distinct."
+  ]
+}

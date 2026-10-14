@@ -111,8 +111,12 @@ def main():
                 'import hashlib; from pathlib import Path; '
                 f'assert hashlib.sha256(Path("/app/config/field_registry_v1.json").read_bytes()).hexdigest()=={registry_hash!r}')
         run('container_agent_and_contracts', oneoff('api', '-m', 'unittest',
-            'test.test_agent', 'test.test_contracts', 'test.test_vision_data', '-v'))
+            'test.test_agent', 'test.test_contracts', 'test.test_vision_data', 'test.test_buyer_profiles',
+            'test.test_evidence_assessment', 'test.test_vision_integration', 'test.test_demo_listings', '-v'))
         run('container_json_schemas', oneoff('app', '-m', 'test.validate_json_schemas'))
+        run('container_profile_schemas', oneoff('app', '-m', 'unittest', 'test.test_buyer_profile_schemas',
+            'test.test_evidence_assessment_schemas', 'test.test_vision_evidence_schemas', '-v'))
+        run('container_vision_model', oneoff('vision', '-m', 'unittest', 'test.test_vision_model', '-v'))
         http_args = ['-m', 'test.check_rag_http', '--api', 'http://api:8000', '--rag', 'http://rag:8001',
                      '--expected-backend', 'qdrant_server']
         run('api_to_server_rag', oneoff('api', *http_args, '--output', 'test/output/docker/rag-http.json'))
