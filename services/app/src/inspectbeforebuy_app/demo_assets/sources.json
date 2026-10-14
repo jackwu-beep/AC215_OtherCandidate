@@ -25,6 +25,12 @@
       "file": "screen_cracked.jpg",
       "source_path": "data/raw/screen_crack_v1/project_data/train/cracked/Datacluster Labs Phone Dataset (61).jpg",
       "sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba"
+    },
+    {
+      "file": "battery_93.png",
+      "source_path": "test/agent_helpers.py",
+      "generator": "picture('Maximum Capacity 93%')",
+      "sha256": "008590aa22242a14e223a180cc4d936c6ce61d4cf420ddb9aa41656a6522f952"
     }
   ],
   "screen_photo_attribution": {
@@ -38,6 +44,6 @@
       "url": "https://creativecommons.org/licenses/by/4.0/"
     }
   },
-  "battery_screenshots": "Explicitly synthetic golden_v1 contract fixtures.",
+  "battery_screenshots": "Explicitly synthetic settings fixtures; no real device is represented.",
   "limitations": "Dataset screen photos are illustrative assets for synthetic listings, not authenticated evidence of one phone. Caller-declared view, coverage and association are staged demo metadata. These examples test functionality, not independent model accuracy."
 }

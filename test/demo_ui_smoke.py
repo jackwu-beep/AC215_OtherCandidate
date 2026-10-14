@@ -43,6 +43,22 @@ def run(api, output):
                 assert record['listing_id'].startswith('demo-' + sample['id'] + '-')
                 assert record['title'] == sample['listing']['title']
                 assert len(record['images']) == len(sample['listing']['images'])
+                if sample.get('buyer_requirements'):
+                    assert record['buyer_profile']['profile']['requirements']['schema_version'] == '2.0'
+                    assert widget(at.number_input, label='Updated battery minimum').disabled
+                if sample['id'] == 'profile-battery-discrepancy':
+                    finding = record['analysis']['findings'][0]
+                    assert finding['requirement_status'] == 'MET' and finding['evidence_status'] == 'CONFLICTING'
+                    assert not record['requests']
+                    assert any('same threshold outcome' in caption.value for caption in at.caption)
+                elif sample['id'] == 'profile-battery-disclosure':
+                    assert record['status'] == 'DECLARED_UNSUITABLE'
+                    assert record['analysis']['findings'][0]['requirement_status'] == 'UNKNOWN'
+                    assert any('seller disclosure' in caption.value for caption in at.caption)
+                elif sample['id'] == 'profile-sealed-identity':
+                    assert record['analysis']['selected']
+                    assert all(g['requested_artifact'] is None for g in record['analysis']['selected'])
+                    assert 'About' not in record['analysis']['draft']
                 assert widget(at.button, key='remove_demo_' + selected).disabled
                 created.append(selected)
                 if sample['id'] in ('battery-pass', 'battery-fail', 'battery-unreadable'):
@@ -55,7 +71,7 @@ def run(api, output):
                     assert observations[0]['finding'] == ('crack' if sample['id'] == 'screen-cracked' else 'no_crack')
                     assert not observations[0]['independent_device_verification']
                     assert screen_result(record)['requirement_status'] == 'UNKNOWN'
-                else:
+                elif not sample.get('buyer_requirements'):
                     assert all(f['requirement_status'] == 'UNKNOWN' for f in record['analysis']['findings'])
                 checks[sample['id'] + '_one_click_and_expected_evidence'] = True
 

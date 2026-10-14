@@ -84,5 +84,6 @@ def attach_screen_signals(analysis, record):
                     analysis['selected'].remove(gap)
                 if gap not in analysis['suppressed']:
                     analysis['suppressed'].append(gap)
-        analysis['draft'] = '\n'.join(f"{i+1}. {g['question']}" for i, g in enumerate(analysis['selected']))
+        from .planner import draft_questions
+        analysis['draft'] = draft_questions(analysis['selected'])
     return analysis

@@ -263,32 +263,42 @@ def analyze_profile(record):
         values = {json.dumps(row['value'], sort_keys=True) for row in credible}
         discrepancy = len(values) > 1
         material = discrepancy and (field != 'battery_capacity_pct' or len({_meets(row['value'], operator, target) for row in credible}) > 1)
-        observed = support[0]['value'] if support and not discrepancy else None
+        resolved = bool(support and (not discrepancy or field == 'battery_capacity_pct' and not material))
+        observed_values = list({json.dumps(row['value'], sort_keys=True): row['value'] for row in support}.values()) if resolved else []
+        observed = observed_values[0] if len(observed_values) == 1 else None
         image_support = any(row.get('evidence_id') for row in support)
         declarations = [row for row in active if row.get('claim_id') and not row.get('evidence_id')]
         declared_values = {json.dumps(row['value'], sort_keys=True) for row in declarations}
         declared = declarations[0]['value'] if len(declared_values) == 1 else None
-        evidence_status = 'CONFLICTING' if discrepancy else 'SUPPORTED' if observed is not None else 'UNKNOWN'
-        requirement_status = 'UNKNOWN' if observed is None else 'MET' if _meets(observed, operator, target) else 'UNMET'
-        reason = ('Attributable active sources disagree; retain the discrepancy and resolve explicitly.' if discrepancy else
+        disclosed = list({json.dumps(row['value'], sort_keys=True): row['value'] for row in declarations}.values())
+        declared_failure = (not resolved and not material and field in ('battery_capacity_pct', 'carrier_lock')
+                            and bool(disclosed) and all(not _meets(value, operator, target) for value in disclosed))
+        evidence_status = 'CONFLICTING' if discrepancy else 'SUPPORTED' if resolved else 'UNKNOWN'
+        requirement_status = 'UNKNOWN' if not resolved else 'MET' if all(_meets(value, operator, target) for value in observed_values) else 'UNMET'
+        reason = (('Stop considering this listing based on seller disclosure; no independent observation verifies the device.'
+                   if criterion.importance == 'required' else 'Seller disclosure falls short of this preference; it does not exclude the listing.') if declared_failure else
+                  'Different battery values are retained, but all admissible observations and declarations give the same threshold outcome.' if discrepancy and resolved else
+                  'Attributable active sources disagree; retain the discrepancy and resolve explicitly.' if discrepancy else
                   'Seller-associated About settings support the stated model/storage and can corroborate the advertised identity; the physical device is not independently verified.' if observed is not None and scope == 'listing_attribute' and image_support else
                   'Advertised listing evidence supports this attribute; the physical device is not independently verified.' if observed is not None and scope == 'listing_attribute' else
                   'Associated readable settings or explicit human review support only the stated observation.' if observed is not None else
                   'No admissible associated evidence; missing, sample, provisional, or declaration-only information remains unknown.')
-        if field == 'asking_price_plus_shipping' and observed is None and not discrepancy:
+        if field == 'asking_price_plus_shipping' and not resolved and not discrepancy:
             reason = 'A fixed-price USD item amount and known shipping are required; missing shipping and auction bids are not a purchase total.'
         if field == 'visible_crack' and observed is None and not discrepancy:
             reason = 'A screen-specific human-reviewed front image is required; generic exterior/back images cannot establish screen condition, and absence of cracks additionally requires adequate visible coverage.'
         assessed = BuyerRequirementAssessment.model_validate({
             'field': field, 'profile_criterion': key, 'importance': criterion.importance,
             'operator': operator, 'target': target, 'observed_value': observed, 'declared_value': declared,
+            'observed_values': observed_values, 'declared_values': disclosed, 'declared_failure': declared_failure,
             'evidence_status': evidence_status, 'requirement_status': requirement_status, 'scope': scope,
             'claim_ids': [row['claim_id'] for row in field_rows if row.get('claim_id') and not row.get('evidence_id')],
             'evidence_ids': [row['evidence_id'] for row in field_rows if row.get('evidence_id')],
             'active_source_ids': [_source_id(row) for row in credible],
             'superseded_source_ids': [_source_id(row) for row in field_rows if _source_id(row) in excluded],
             'discrepancy': discrepancy, 'material_conflict': material,
-            'basis': 'image_with_seller_asserted_association' if observed is not None and image_support else
+            'basis': 'seller_statement' if declared_failure else
+                     'image_with_seller_asserted_association' if resolved and image_support else
                      'advertised_listing' if observed is not None and scope == 'listing_attribute' else
                      'seller_statement' if observed is not None and support and not support[0].get('evidence_id') else
                      'image_with_seller_asserted_association' if observed is not None else 'unresolved',
@@ -297,10 +307,10 @@ def analyze_profile(record):
         result = assessed.model_dump(mode='json')
         criteria.append(result)
         findings.append({**result, 'label': label,
-                         'decision': 'REVIEW_CONFLICT' if discrepancy else 'REVIEW_EVIDENCE'})
-        if requirement_status == 'UNKNOWN':
+                         'decision': 'DECLINE_ON_DISCLOSURE' if declared_failure and criterion.importance == 'required' else 'REVIEW_CONFLICT' if material else 'REVIEW_EVIDENCE'})
+        if requirement_status == 'UNKNOWN' and not declared_failure:
             ambiguous = any(row.get('evidence_id') and row.get('association') == 'unknown' for row in active)
-            kind = 'CONFLICT' if discrepancy else 'AMBIGUOUS_UNIT' if ambiguous else 'MISSING_SUPPORT' if declarations else 'MISSING_VALUE'
+            kind = 'CONFLICT' if material else 'AMBIGUOUS_UNIT' if ambiguous else 'MISSING_SUPPORT' if declarations else 'MISSING_VALUE'
             gaps.append({'gap_id': 'gap:' + field, 'field': field, 'gap_type': kind, 'kind': kind,
                          'importance': criterion.importance, 'operator': operator, 'target': target,
                          'priority': 'P0' if criterion.importance == 'required' else 'P1',
@@ -308,7 +318,7 @@ def analyze_profile(record):
                          'suppression_reason': None})
     listing_available = record.get('listing_status', 'active') == 'active'
     required = [item for item in criteria if item['importance'] == 'required']
-    suitability = ('UNSUITABLE' if not listing_available or any(item['requirement_status'] == 'UNMET' for item in required)
+    suitability = ('UNSUITABLE' if not listing_available or any(item['requirement_status'] == 'UNMET' or item['declared_failure'] for item in required)
                    else 'INSUFFICIENTLY_VERIFIED' if any(item['requirement_status'] == 'UNKNOWN' for item in required)
                    else 'SUITABLE')
     assessment = BuyerEvidenceAssessment.model_validate({

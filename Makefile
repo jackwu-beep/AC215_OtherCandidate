@@ -1,4 +1,4 @@
-.PHONY: doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check native-run build infra-up infra-down infra-logs
+.PHONY: doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
@@ -74,6 +74,9 @@ demos-check:
 
 docker-check:
 	$(PYTHON) -m test.check_docker
+
+profile-fixes-check:
+	services/app/.venv/bin/python -m test.check_profile_fixes
 
 native-run:
 	$(PYTHON) scripts/run_native.py

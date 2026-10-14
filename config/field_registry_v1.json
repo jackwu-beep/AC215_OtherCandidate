@@ -1,6 +1,26 @@
 {
   "version": "field_registry_v1",
   "fields": {
+    "model": {
+      "label": "Advertised model",
+      "kind": "model",
+      "request": "Please confirm the exact iPhone model and variant for the offered unit.",
+      "artifact": "device_info",
+      "photo_request": "If you can access the powered-on offered unit, please attach one readable About page showing its model name and total capacity.",
+      "needs": ["access", "power"],
+      "dispatch": "Can you guarantee the exact iPhone model and variant of the dispatched unit?",
+      "guidance": "used iPhone model listing evidence and About settings"
+    },
+    "storage_gb": {
+      "label": "Storage capacity",
+      "kind": "storage",
+      "request": "Please confirm total storage capacity in GB or TB for the offered unit, not available free space.",
+      "artifact": "device_info",
+      "photo_request": "If you can access the powered-on offered unit, please attach one readable About page showing its model name and total capacity.",
+      "needs": ["access", "power"],
+      "dispatch": "Can you guarantee the total storage capacity of the dispatched unit?",
+      "guidance": "used iPhone total storage capacity About settings"
+    },
     "battery_capacity_pct": {
       "label": "Battery capacity",
       "kind": "number",

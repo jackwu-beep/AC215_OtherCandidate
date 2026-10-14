@@ -124,6 +124,28 @@ class EvidenceAssessmentJsonSchemaTests(unittest.TestCase):
                 self.invalid({**row, **change})
         self.valid({**row, 'requirement_status': 'UNMET', 'observed_value': 87})
 
+    def test_same_side_battery_exception_is_bounded_and_values_remain_typed(self):
+        row = {**requirement_example(), 'evidence_status': 'CONFLICTING', 'discrepancy': True,
+               'observed_value': None, 'observed_values': [92, 93], 'declared_values': [92], 'declared_failure': False}
+        self.valid(row)
+        for changes in ({'material_conflict': True}, {'basis': 'seller_statement'}, {'evidence_ids': []},
+                        {'observed_values': []}, {'observed_values': [92, '93']}, {'declared_values': [True]},
+                        {'observed_values': [92, 92]}, {'declared_failure': True}):
+            with self.subTest(changes=changes):
+                self.invalid({**row, **changes})
+        for field in ('storage_gb', 'carrier_lock', 'visible_crack'):
+            self.invalid({**requirement_example(field), 'evidence_status': 'CONFLICTING', 'discrepancy': True})
+
+    def test_disclosed_failure_requires_attribution_without_observation_support(self):
+        row = {**requirement_example(), 'evidence_status': 'UNKNOWN', 'requirement_status': 'UNKNOWN',
+               'observed_value': None, 'declared_value': 82, 'declared_values': [82], 'declared_failure': True,
+               'claim_ids': ['listing:0'], 'active_source_ids': ['listing:0'], 'evidence_ids': [], 'basis': 'seller_statement'}
+        self.valid(row)
+        for changes in ({'claim_ids': []}, {'material_conflict': True}, {'basis': 'image_with_seller_asserted_association'},
+                        {'requirement_status': 'UNMET'}, {'observed_values': [82]}):
+            with self.subTest(changes=changes):
+                self.invalid({**row, **changes})
+
     def test_field_criterion_operator_scope_and_strict_envelope(self):
         for field in FIELD_CONFIG:
             row = requirement_example(field)

@@ -43,9 +43,20 @@ def demo_payload(sample):
 
 
 def add_demo(sample):
-    added = call('POST', '/trackers', demo_payload(sample))
+    body = demo_payload(sample)
+    if sample.get('buyer_requirements'):
+        profile = call('POST', '/buyer-profiles', {'name': sample['label'], 'requirements': sample['buyer_requirements']})
+        body.update(buyer_profile_id=profile['profile_id'], buyer_profile_revision=profile['revision'])
+    added = call('POST', '/trackers', body)
     st.session_state['new_demo_selection'] = added['tracker_id']
     st.rerun()
+
+
+def shown_value(finding, singular, plural):
+    value = finding.get(singular)
+    if value is None:
+        value = finding.get(plural) or None
+    return '' if value is None else json.dumps(value) if isinstance(value, (dict, list)) else str(value)
 
 
 def image_entries(files, view, association, relevance=None, coverage=None):
@@ -287,10 +298,17 @@ if record['is_simulated']:
             except httpx.HTTPError as error:
                 st.error(f'Could not remove demo listing: {error}')
 st.write('Device facts are not independently verified. Image findings retain their association and scope.')
-st.dataframe([{'Field': f['label'], 'Target': f['target'], 'Seller claim': f['declared_value'], 'Observation': f['observed_value'],
+st.dataframe([{'Field': f['label'], 'Target': shown_value(f, 'target', ''),
+               'Seller claim': shown_value(f, 'declared_value', 'declared_values'),
+               'Observation': shown_value(f, 'observed_value', 'observed_values'),
                'Requirement': f['requirement_status'], 'Evidence': f['evidence_status'], 'Basis': f['basis']} for f in record['analysis']['findings']],
              hide_index=True, width='stretch')
 st.write('Decision:', record['analysis']['decision'])
+for finding in record['analysis']['findings']:
+    if finding.get('declared_failure') or finding['evidence_status'] == 'CONFLICTING' and finding['requirement_status'] != 'UNKNOWN':
+        st.caption(finding['label'] + ': ' + finding['reason'])
+if record.get('buyer_profile'):
+    st.caption('This listing uses a pinned buyer profile. Legacy battery-goal controls do not change its profile requirements.')
 with st.expander('Information gaps and why we ask / stop'):
     st.dataframe([{'Field': g['field'], 'Missing information': g['gap_type'], 'Why it matters': g['decision_impact'],
                    'Feasibility': g['capability'], 'Suggested question': g['question'], 'Deferred / stopped': g['suppression_reason']}
@@ -399,7 +417,8 @@ for image in record['images']:
             st.rerun()
 with st.expander('Update listing availability or buyer requirements'):
     availability = st.selectbox('Listing availability', ['active','sold','withdrawn'], index=['active','sold','withdrawn'].index(record['listing_status']))
-    new_battery = st.number_input('Updated battery minimum', 0.0,100.0,float(record['goals']['minimum_battery'] or 0))
+    new_battery = st.number_input('Updated battery minimum', 0.0,100.0,float(record['goals']['minimum_battery'] or 0),
+                                disabled=bool(record.get('buyer_profile')))
     changed_variant = st.text_input('Current selected option', value=record['variant'])
     if st.button('Save changes and invalidate old draft'):
         goals = dict(record['goals']);goals['minimum_battery']=new_battery if new_battery else None

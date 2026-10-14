@@ -64,6 +64,9 @@ class BuyerRequirementAssessment(AssessmentContract):
     target: AssessmentValue
     observed_value: AssessmentValue | None
     declared_value: AssessmentValue | None
+    observed_values: list[AssessmentValue] = Field(default_factory=list)
+    declared_values: list[AssessmentValue] = Field(default_factory=list)
+    declared_failure: bool = False
     evidence_status: Literal['SUPPORTED', 'CONFLICTING', 'UNKNOWN']
     requirement_status: Literal['MET', 'UNMET', 'UNKNOWN']
     scope: Literal['listing_attribute', 'seller_associated_settings', 'image']
@@ -105,11 +108,14 @@ class BuyerRequirementAssessment(AssessmentContract):
                     'target': {'const': False} if field == 'visible_crack' else value_schema,
                     'observed_value': {'anyOf': [value_schema, {'type': 'null'}]},
                     'declared_value': {'anyOf': [value_schema, {'type': 'null'}]},
+                    'observed_values': {'type': 'array', 'items': value_schema, 'uniqueItems': True},
+                    'declared_values': {'type': 'array', 'items': value_schema, 'uniqueItems': True},
                 }},
             })
         constraints.extend([{
-            'if': {'required': ['evidence_status'], 'properties': {'evidence_status': {'enum': ['UNKNOWN', 'CONFLICTING']}}},
-            'then': {'properties': {'observed_value': {'type': 'null'}, 'requirement_status': {'const': 'UNKNOWN'}}},
+            'if': {'required': ['evidence_status'], 'properties': {'evidence_status': {'const': 'UNKNOWN'}}},
+            'then': {'properties': {'observed_value': {'type': 'null'}, 'observed_values': {'maxItems': 0},
+                                    'requirement_status': {'const': 'UNKNOWN'}}},
         }, {
             'if': {'required': ['evidence_status'], 'properties': {'evidence_status': {'const': 'SUPPORTED'}}},
             'then': {'properties': {'observed_value': {'not': {'type': 'null'}},
@@ -124,6 +130,27 @@ class BuyerRequirementAssessment(AssessmentContract):
         }, {
             'if': {'required': ['material_conflict'], 'properties': {'material_conflict': {'const': True}}},
             'then': {'properties': {'discrepancy': {'const': True}}},
+        }, {
+            'if': {'required': ['evidence_status'], 'properties': {'evidence_status': {'const': 'CONFLICTING'}}},
+            'then': {'anyOf': [
+                {'properties': {'observed_value': {'type': 'null'}, 'observed_values': {'maxItems': 0},
+                                'requirement_status': {'const': 'UNKNOWN'}}},
+                {'required': ['field', 'material_conflict', 'basis'], 'properties': {
+                    'field': {'const': 'battery_capacity_pct'}, 'material_conflict': {'const': False},
+                    'basis': {'const': 'image_with_seller_asserted_association'},
+                    'requirement_status': {'enum': ['MET', 'UNMET']}, 'evidence_ids': {'minItems': 1},
+                    'active_source_ids': {'minItems': 1}, 'declared_failure': {'const': False}},
+                 'anyOf': [{'properties': {'observed_value': {'not': {'type': 'null'}}}},
+                           {'required': ['observed_values'], 'properties': {'observed_values': {'minItems': 1}}}]},
+            ]},
+        }, {
+            'if': {'required': ['declared_failure'], 'properties': {'declared_failure': {'const': True}}},
+            'then': {'properties': {'field': {'enum': ['battery_capacity_pct', 'carrier_lock']},
+                'material_conflict': {'const': False}, 'basis': {'const': 'seller_statement'},
+                'requirement_status': {'const': 'UNKNOWN'}, 'observed_value': {'type': 'null'},
+                'observed_values': {'maxItems': 0}, 'claim_ids': {'minItems': 1}},
+                'anyOf': [{'properties': {'declared_value': {'not': {'type': 'null'}}}},
+                          {'required': ['declared_values'], 'properties': {'declared_values': {'minItems': 1}}}]},
         }])
         schema['allOf'] = constraints
         return schema
@@ -140,7 +167,7 @@ class BuyerRequirementAssessment(AssessmentContract):
                           else 'image' if self.field == 'visible_crack' else 'seller_associated_settings')
         if self.scope != expected_scope:
             raise ValueError('assessment scope must agree with its field')
-        for value in (self.target, self.observed_value, self.declared_value):
+        for value in (self.target, self.observed_value, self.declared_value, *self.observed_values, *self.declared_values):
             if value is None:
                 continue
             valid = (type(value) is str if self.field == 'model' else
@@ -155,17 +182,37 @@ class BuyerRequirementAssessment(AssessmentContract):
                 raise ValueError('model assessment values must preserve the canonical exact variant')
         if self.field == 'visible_crack' and self.target is not False:
             raise ValueError('screen criterion targets absence of visible cracks')
-        if self.evidence_status != 'SUPPORTED':
-            if self.requirement_status != 'UNKNOWN' or self.observed_value is not None:
-                raise ValueError('unverified or conflicting evidence cannot satisfy or fail a requirement')
-        else:
-            if self.observed_value is None or not self.active_source_ids or self.discrepancy:
+        observed = self.observed_values or ([] if self.observed_value is None else [self.observed_value])
+        declared = self.declared_values or ([] if self.declared_value is None else [self.declared_value])
+        for values, single in ((self.observed_values, self.observed_value), (self.declared_values, self.declared_value)):
+            if len({repr(value) for value in values}) != len(values) or values and single is not None and single not in values:
+                raise ValueError('evidence values must be distinct and agree with the scalar value')
+        threshold_agreement = (self.field == 'battery_capacity_pct' and self.evidence_status == 'CONFLICTING'
+            and not self.material_conflict and self.basis == 'image_with_seller_asserted_association'
+            and bool(set(self.evidence_ids) & set(self.active_source_ids)))
+        if self.evidence_status == 'SUPPORTED':
+            if self.observed_value is None or not self.active_source_ids or self.discrepancy or len(observed) != 1:
                 raise ValueError('supported assessment needs active, consistent evidence')
-            actual = self.observed_value.amount_minor if isinstance(self.observed_value, Money) else self.observed_value
+        if self.requirement_status != 'UNKNOWN':
+            if not observed or self.evidence_status != 'SUPPORTED' and not threshold_agreement:
+                raise ValueError('a requirement outcome needs admissible observations')
             target = self.target.amount_minor if isinstance(self.target, Money) else self.target
-            met = actual >= target if self.operator == 'gte' else actual <= target if self.operator == 'lte' else actual == target
-            if self.requirement_status != ('MET' if met else 'UNMET'):
-                raise ValueError('requirement status must agree with target and observation')
+            outcomes = set()
+            for value in observed:
+                actual = value.amount_minor if isinstance(value, Money) else value
+                outcomes.add(actual >= target if self.operator == 'gte' else actual <= target if self.operator == 'lte' else actual == target)
+            if len(outcomes) != 1 or self.requirement_status != ('MET' if True in outcomes else 'UNMET'):
+                raise ValueError('requirement status must agree with all admissible observations')
+            if threshold_agreement and any((value >= self.target) != (True in outcomes) for value in declared):
+                raise ValueError('a cross-threshold disclosure remains a material conflict')
+        elif observed or self.evidence_status == 'SUPPORTED':
+            raise ValueError('unresolved assessment cannot select an observation')
+        if self.declared_failure:
+            if (self.field not in ('battery_capacity_pct', 'carrier_lock') or not declared or not self.claim_ids
+                    or self.material_conflict or self.requirement_status != 'UNKNOWN' or self.basis != 'seller_statement'):
+                raise ValueError('disclosed failure must remain attributable and unverified')
+            if any(value >= self.target if self.operator == 'gte' else value == self.target for value in declared):
+                raise ValueError('a disclosed failure must fail the buyer predicate')
         if self.evidence_status == 'CONFLICTING' and not self.discrepancy:
             raise ValueError('conflicting assessment must record a discrepancy')
         if self.discrepancy and self.evidence_status != 'CONFLICTING':
@@ -196,7 +243,7 @@ class BuyerEvidenceAssessment(AssessmentContract):
         all_required = required + self.auxiliary_requirements
         expected = ('UNSUITABLE' if not self.listing_available
                     or any(item.requirement_status == 'UNMET' for item in all_required)
-                    or any(item.declared_failure for item in self.auxiliary_requirements)
+                    or any(item.declared_failure for item in all_required)
                     else 'INSUFFICIENTLY_VERIFIED' if any(item.requirement_status == 'UNKNOWN' for item in all_required)
                     else 'SUITABLE')
         if self.suitability != expected:

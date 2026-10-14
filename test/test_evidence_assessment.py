@@ -27,7 +27,7 @@ from contracts.evidence_assessment import BuyerEvidenceAssessment, BuyerRequirem
 from inspectbeforebuy_api.assessment import analyze_profile, extract_identity, extract_listing_facts
 from inspectbeforebuy_api.main import create_app
 from inspectbeforebuy_api.planner import extract
-from test.agent_helpers import payload
+from test.agent_helpers import payload, picture
 
 FIXTURES = ROOT / 'test/fixtures/p0_workflow_v1'
 FIELD = {'model': 'model', 'storage': 'storage_gb', 'budget': 'asking_price_plus_shipping',
@@ -92,13 +92,99 @@ def finding(result, field):
 
 def assert_consistent(test, analysis):
     for item in analysis['findings']:
-        if item['evidence_status'] in ('UNKNOWN', 'CONFLICTING'):
+        threshold_agreement = (item['field'] == 'battery_capacity_pct' and item['evidence_status'] == 'CONFLICTING'
+                               and not item['material_conflict'] and bool(item.get('observed_values')))
+        if item['evidence_status'] in ('UNKNOWN', 'CONFLICTING') and not threshold_agreement:
             test.assertEqual(item['requirement_status'], 'UNKNOWN', item)
         if item['requirement_status'] in ('MET', 'UNMET'):
-            test.assertEqual(item['evidence_status'], 'SUPPORTED', item)
+            test.assertTrue(item['evidence_status'] == 'SUPPORTED' or threshold_agreement, item)
 
 
 class ProfileAssessmentTests(unittest.TestCase):
+    def test_battery_discrepancy_preserves_values_without_blocking_same_side_decisions(self):
+        for stated, observed, minimum, expected in ((92, 93, 90, 'MET'), (82, 83, 90, 'UNMET'), (92, 93, 93, 'UNKNOWN')):
+            record = assessor_record({'battery': criterion(minimum)}, description=f'Battery health {stated}%',
+                                     observations=[observation(observed)])
+            before = copy.deepcopy(record)
+            result = analyze_profile(record)
+            row = finding(result, 'battery')
+            self.assertEqual(row['requirement_status'], expected)
+            self.assertEqual(row['evidence_status'], 'CONFLICTING')
+            self.assertEqual(row['material_conflict'], expected == 'UNKNOWN')
+            self.assertEqual(record, before)
+            self.assertEqual(row['observed_values'], [] if expected == 'UNKNOWN' else [float(observed)])
+            self.assertEqual(row['declared_values'], [float(stated)])
+
+    def test_distinct_battery_observations_are_not_replaced_with_one_arbitrary_value(self):
+        result = analyze_profile(assessor_record({'battery': criterion(90)},
+            observations=[observation(92, 'one'), observation(93, 'two')]))
+        row = finding(result, 'battery')
+        self.assertEqual(row['requirement_status'], 'MET')
+        self.assertIsNone(row['observed_value'])
+        self.assertEqual(row['observed_values'], [92.0, 93.0])
+
+    def test_disclosed_failure_is_not_a_verified_observation_or_a_preference_veto(self):
+        for importance, expected in (('required', 'UNSUITABLE'), ('preferred', 'SUITABLE')):
+            result = analyze_profile(assessor_record({'battery': criterion(90, importance)}, description='Battery health 82%'))
+            row = finding(result, 'battery')
+            self.assertTrue(row['declared_failure'])
+            self.assertEqual(row['requirement_status'], 'UNKNOWN')
+            self.assertEqual(row['evidence_status'], 'UNKNOWN')
+            self.assertEqual(row['basis'], 'seller_statement')
+            self.assertEqual(result['suitability'], expected)
+            self.assertFalse(result['all_device_facts_independently_verified'])
+
+    def test_uncertain_or_contradicted_disclosure_cannot_stop_a_purchase(self):
+        for record in (assessor_record({'battery': criterion(90)}, description='Maybe battery health 82%'),
+                       assessor_record({'battery': criterion(90)}, description='Battery health 82%', observations=[observation(93)])):
+            result = analyze_profile(record)
+            self.assertFalse(finding(result, 'battery')['declared_failure'])
+            self.assertEqual(result['suitability'], 'INSUFFICIENTLY_VERIFIED')
+
+    def test_multiple_disclosures_keep_each_value_without_manufacturing_an_observation(self):
+        for values, failed in (((82, 83), True), ((92, 93), False)):
+            record = assessor_record({'battery': criterion(90)}, description=f'Battery health {values[0]}%')
+            claims, _, _ = extract(f'Battery health {values[1]}%', 'reply')
+            record['claims'].extend(claims)
+            result = self.assess(record)
+            row = finding(result, 'battery')
+            self.assertEqual(row['declared_values'], list(values))
+            self.assertIsNone(row['declared_value'])
+            self.assertIsNone(row['observed_value'])
+            self.assertEqual(row['observed_values'], [])
+            self.assertEqual(row['requirement_status'], 'UNKNOWN')
+            self.assertEqual(row['declared_failure'], failed)
+            self.assertEqual([gap['gap_type'] for gap in result['gaps']], [] if failed else ['MISSING_SUPPORT'])
+
+    def test_same_side_sample_image_cannot_promote_a_positive_declaration(self):
+        for association in ('sample', 'unknown'):
+            result = self.assess(assessor_record({'battery': criterion(90)}, description='Battery health 92%',
+                observations=[observation(93, association=association)]))
+            row = finding(result, 'battery')
+            self.assertEqual(row['requirement_status'], 'UNKNOWN')
+            self.assertEqual(row['observed_values'], [])
+            self.assertFalse(row['declared_failure'])
+
+    def test_carrier_disclosed_failure_preserves_unverified_attribution(self):
+        for importance in ('required', 'preferred'):
+            result = self.assess(assessor_record({'carrier': criterion('unlocked', importance)},
+                description='Carrier locked'))
+            row = finding(result, 'carrier')
+            self.assertTrue(row['declared_failure'])
+            self.assertEqual(row['requirement_status'], 'UNKNOWN')
+            self.assertEqual(row['basis'], 'seller_statement')
+            self.assertEqual(result['suitability'], 'UNSUITABLE' if importance == 'required' else 'SUITABLE')
+
+    def test_existing_contract_payloads_default_the_additive_evidence_fields(self):
+        row = self.assess(assessor_record({'battery': criterion(90)}, observations=[observation(92)]))['criteria'][0]
+        for key in ('observed_values', 'declared_values', 'declared_failure'):
+            row.pop(key)
+        parsed = BuyerRequirementAssessment.model_validate(row)
+        self.assertEqual(parsed.observed_value, 92)
+        self.assertEqual(parsed.observed_values, [])
+        self.assertEqual(parsed.declared_values, [])
+        self.assertFalse(parsed.declared_failure)
+
     def assess(self, record):
         before = copy.deepcopy(record)
         result = analyze_profile(record)
@@ -226,7 +312,7 @@ class ProfileAssessmentTests(unittest.TestCase):
                                          observations=[observation(92, 'initial'), observation(second, 'later')])
                 row = finding(self.assess(record), 'battery')
                 self.assertEqual(row['evidence_status'], 'CONFLICTING')
-                self.assertEqual(row['requirement_status'], 'UNKNOWN')
+                self.assertEqual(row['requirement_status'], 'UNKNOWN' if material else 'MET')
                 self.assertEqual(row['material_conflict'], material)
                 self.assertEqual([value['value'] for value in record['observations']], [92, second])
 
@@ -291,7 +377,7 @@ class ProfileAssessmentTests(unittest.TestCase):
         result = self.assess(assessor_record({'battery': criterion(90)}, observations=[observation(92)]))
         valid = result['criteria'][0]
         invalid = [
-            {**valid, 'evidence_status': 'CONFLICTING', 'discrepancy': True},
+            {**valid, 'evidence_status': 'CONFLICTING', 'discrepancy': True, 'material_conflict': True},
             {**valid, 'evidence_status': 'UNKNOWN'},
             {**valid, 'requirement_status': 'UNMET'},
             {**valid, 'target': True},
@@ -302,6 +388,21 @@ class ProfileAssessmentTests(unittest.TestCase):
         for body in invalid:
             with self.subTest(body=body), self.assertRaises(ValidationError):
                 BuyerRequirementAssessment.model_validate(body)
+
+    def test_contract_bounds_threshold_agreement_and_disclosed_failure(self):
+        result = analyze_profile(assessor_record({'battery': criterion(90)}, description='Battery health 92%',
+                                                observations=[observation(93)]))
+        row = result['criteria'][0]
+        BuyerRequirementAssessment.model_validate(row)
+        for changes in ({'basis': 'seller_statement'}, {'evidence_ids': []}, {'active_source_ids': []},
+                        {'declared_values': [87.0], 'declared_value': 87.0},
+                        {'observed_values': [87.0, 93.0], 'observed_value': None}, {'declared_failure': True}):
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                BuyerRequirementAssessment.model_validate({**row, **changes})
+        failure = analyze_profile(assessor_record({'battery': criterion(90)}, description='Battery health 82%'))['criteria'][0]
+        for changes in ({'declared_values': [92.0], 'declared_value': 92.0}, {'claim_ids': []}, {'material_conflict': True}):
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                BuyerRequirementAssessment.model_validate({**failure, **changes})
 
     def test_contract_rejects_duplicate_criteria_and_false_suitability(self):
         result = self.assess(assessor_record({'battery': criterion(90)}))
@@ -427,6 +528,41 @@ class ProfileEvidenceApiTests(unittest.TestCase):
     def send(self, record, event='sent'):
         request = next(item for item in reversed(record['requests']) if item['status'] == 'DRAFT')
         return self.action(record, 'sent', event, request_id=request['request_id'], mode='simulation', confirmation=True)[0]
+
+    def test_real_ocr_same_side_difference_does_not_draft_a_conflict_question(self):
+        profile = self.profile(battery=criterion(90))
+        record = self.create(profile, description='Battery health 92%', images=[picture('Maximum Capacity 93%')])
+        self.assertEqual(finding(record['analysis'], 'battery')['requirement_status'], 'MET')
+        self.assertEqual(finding(record['analysis'], 'battery')['evidence_status'], 'CONFLICTING')
+        self.assertFalse(record['analysis']['selected'])
+        self.assertFalse(record['requests'])
+
+    def test_declared_battery_failure_stops_outreach_without_changing_the_snapshot(self):
+        profile = self.profile(battery=criterion(90), carrier=criterion('unlocked'))
+        record = self.create(profile, description='Battery health 82%')
+        self.assertEqual(record['status'], 'DECLARED_UNSUITABLE')
+        self.assertFalse(record['analysis']['selected'])
+        self.assertFalse(record['requests'])
+        self.assertEqual(record['snapshot']['description'], 'Battery health 82%')
+
+    def test_identity_artifacts_respect_sealed_access_and_power_prerequisites(self):
+        profile = self.profile(model=criterion('iPhone 13'), storage=criterion(128))
+        for changes in ({'sealed': True}, {'access': 'unavailable'}, {'power': 'unavailable'}):
+            context = {'inventory': 'single', 'access': 'available', 'power': 'available', **changes}
+            record = self.create(profile, title='Unspecified phone', listing_facts=None, context=context)
+            for gap in record['analysis']['selected']:
+                self.assertIsNone(gap['requested_artifact'])
+                self.assertNotIn('About', gap['question'])
+                self.assertEqual(gap['capability'], 'unavailable')
+
+    def test_unknown_identity_capability_is_conditional_and_shared_about_view_uses_one_photo(self):
+        profile = self.profile(model=criterion('iPhone 13'), storage=criterion(128), battery=criterion(90))
+        record = self.create(profile, title='Unspecified phone', listing_facts=None,
+            context={'inventory': 'single', 'access': 'unknown', 'power': 'unknown'})
+        self.assertEqual({g['field'] for g in record['analysis']['selected']}, {'model', 'storage_gb', 'battery_capacity_pct'})
+        self.assertTrue(all(g['capability'] == 'conditional' for g in record['analysis']['selected']))
+        self.assertEqual(record['analysis']['draft'].count('About'), 1)
+        self.assertEqual(len(record['analysis']['draft'].splitlines()), 2)
 
     def test_create_applies_pinned_profile_before_drafting(self):
         profile = self.profile(model=criterion('iPhone 13'), storage=criterion(128), budget=criterion(money(30000)))

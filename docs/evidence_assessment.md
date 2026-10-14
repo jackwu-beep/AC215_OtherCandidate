@@ -121,10 +121,17 @@ provenance and manual review.
 
 For profile assessments, all attributable active sources are considered together.
 A newer claim does not
-automatically replace an older one. Disagreement remains `CONFLICTING/UNKNOWN`,
-including two battery readings that both clear the threshold. In that example,
-`material_conflict` is false but `discrepancy` is true. Contradiction resolution
-requires an explicit correction rather than silently selecting the latest value.
+automatically replace an older one. A battery discrepancy remains `CONFLICTING`,
+but admissible observations can yield `MET` or `UNMET` when all attributable
+values give the same threshold outcome. `material_conflict` stays false and
+`discrepancy` stays true; the original statements and `observed_values` remain
+available. Cross-threshold conflicts stay `UNKNOWN`. Without admissible images,
+positive seller claims still cannot meet the image-support requirement.
+Explicit negative battery/carrier disclosures can stop a required purchase
+without promoting the declaration to verified evidence: `declared_failure` is
+recorded while the observation requirement remains `UNKNOWN`. Preferences do
+not exclude the listing. Contradiction resolution still requires an explicit
+correction rather than silently selecting the latest value.
 
 Generic `exterior` images do not distinguish the front screen from the back of a
 phone. A profile's screen criterion remains unknown after such a review unless

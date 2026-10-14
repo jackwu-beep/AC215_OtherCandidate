@@ -101,9 +101,13 @@ The check runs policy/integrity regressions and then real local API/RAG processe
 Tesseract on generated settings images, Streamlit interactions, and restart
 persistence. Seller/listing data is simulated. This is a local workflow acceptance
 check, not a live seller or LLM quality benchmark. Results stay in
-`test/output/agent-e2e/report.json`. The current tracking images also passed the
-Docker acceptance below with simulated seller/listing fixtures; live eBay
-messaging and credentialed DeepSeek calls were not executed.
+`test/output/agent-e2e/report.json`. For profile-aware App shortcuts, real
+OCR/Vision calls and restart checks, run `make profile-fixes-check` with the
+installed native environments/assets; its isolated report stays in
+`test/output/profile-fixes/report.json`. See [app testing](docs/app_testing.md).
+Run Docker acceptance after rebuilding the current branch; an earlier Docker
+report does not verify newer source changes. Live eBay messaging and
+credentialed DeepSeek calls are outside these checks.
 
 ```bash
 make docker-check

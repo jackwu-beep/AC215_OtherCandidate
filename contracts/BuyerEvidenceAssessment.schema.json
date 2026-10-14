@@ -125,6 +125,14 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "pattern": "^iPhone (?:[1-9][0-9]?|[4-6]s|X|XS|XR)(?: (?:Pro Max|Pro|Plus|mini|Max|e))?$|^iPhone SE \\([123](?:st|nd|rd) generation\\)$",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -135,6 +143,14 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "pattern": "^iPhone (?:[1-9][0-9]?|[4-6]s|X|XS|XR)(?: (?:Pro Max|Pro|Plus|mini|Max|e))?$|^iPhone SE \\([123](?:st|nd|rd) generation\\)$",
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "eq"
@@ -176,6 +192,14 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -186,6 +210,14 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "gte"
@@ -226,6 +258,13 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "$ref": "#/$defs/Money"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -235,6 +274,13 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "$ref": "#/$defs/Money"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "lte"
@@ -276,6 +322,15 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -287,6 +342,15 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "gte"
@@ -332,6 +396,17 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "enum": [
+                    "locked",
+                    "unlocked"
+                  ],
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -345,6 +420,17 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "enum": [
+                    "locked",
+                    "unlocked"
+                  ],
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "eq"
@@ -388,6 +474,13 @@
                   }
                 ]
               },
+              "declared_values": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
               "observed_value": {
                 "anyOf": [
                   {
@@ -397,6 +490,13 @@
                     "type": "null"
                   }
                 ]
+              },
+              "observed_values": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array",
+                "uniqueItems": true
               },
               "operator": {
                 "const": "eq"
@@ -417,10 +517,7 @@
           "if": {
             "properties": {
               "evidence_status": {
-                "enum": [
-                  "UNKNOWN",
-                  "CONFLICTING"
-                ]
+                "const": "UNKNOWN"
               }
             },
             "required": [
@@ -431,6 +528,9 @@
             "properties": {
               "observed_value": {
                 "type": "null"
+              },
+              "observed_values": {
+                "maxItems": 0
               },
               "requirement_status": {
                 "const": "UNKNOWN"
@@ -527,6 +627,150 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_status": {
+                "const": "CONFLICTING"
+              }
+            },
+            "required": [
+              "evidence_status"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "observed_value": {
+                    "type": "null"
+                  },
+                  "observed_values": {
+                    "maxItems": 0
+                  },
+                  "requirement_status": {
+                    "const": "UNKNOWN"
+                  }
+                }
+              },
+              {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "observed_value": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "properties": {
+                      "observed_values": {
+                        "minItems": 1
+                      }
+                    },
+                    "required": [
+                      "observed_values"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "active_source_ids": {
+                    "minItems": 1
+                  },
+                  "basis": {
+                    "const": "image_with_seller_asserted_association"
+                  },
+                  "declared_failure": {
+                    "const": false
+                  },
+                  "evidence_ids": {
+                    "minItems": 1
+                  },
+                  "field": {
+                    "const": "battery_capacity_pct"
+                  },
+                  "material_conflict": {
+                    "const": false
+                  },
+                  "requirement_status": {
+                    "enum": [
+                      "MET",
+                      "UNMET"
+                    ]
+                  }
+                },
+                "required": [
+                  "field",
+                  "material_conflict",
+                  "basis"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "declared_failure": {
+                "const": true
+              }
+            },
+            "required": [
+              "declared_failure"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "declared_value": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "declared_values": {
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "declared_values"
+                ]
+              }
+            ],
+            "properties": {
+              "basis": {
+                "const": "seller_statement"
+              },
+              "claim_ids": {
+                "minItems": 1
+              },
+              "field": {
+                "enum": [
+                  "battery_capacity_pct",
+                  "carrier_lock"
+                ]
+              },
+              "material_conflict": {
+                "const": false
+              },
+              "observed_value": {
+                "type": "null"
+              },
+              "observed_values": {
+                "maxItems": 0
+              },
+              "requirement_status": {
+                "const": "UNKNOWN"
+              }
+            }
+          }
         }
       ],
       "properties": {
@@ -550,6 +794,11 @@
           "title": "Claim Ids",
           "type": "array"
         },
+        "declared_failure": {
+          "default": false,
+          "title": "Declared Failure",
+          "type": "boolean"
+        },
         "declared_value": {
           "anyOf": [
             {
@@ -572,6 +821,29 @@
             }
           ],
           "title": "Declared Value"
+        },
+        "declared_values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/$defs/Money"
+              }
+            ]
+          },
+          "title": "Declared Values",
+          "type": "array"
         },
         "device_verification": {
           "const": "not_independently_verified",
@@ -646,6 +918,29 @@
             }
           ],
           "title": "Observed Value"
+        },
+        "observed_values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/$defs/Money"
+              }
+            ]
+          },
+          "title": "Observed Values",
+          "type": "array"
         },
         "operator": {
           "enum": [

@@ -15,6 +15,9 @@ No manual listing input, image upload or LLM key is needed.
 | Battery unreadable | OCR cannot establish capacity; result stays UNKNOWN |
 | Intact screen | Frozen model prediction and provenance; human review is required |
 | Cracked screen | Frozen model prediction and provenance; human review is required |
+| Profile: 92% claim / 93% image | MET for >=90%; exact-value discrepancy retained, no clarification request |
+| Profile: seller discloses 82% | Decline on disclosure; missing observable support stays UNKNOWN |
+| Profile: sealed phone identity | Ask for known model/storage without an About screenshot or opening the phone |
 
 Use the missing-evidence example to practice copying the request, recording a
 simulated send, entering a reply and reassessing. The screen examples include
@@ -71,7 +74,7 @@ SQLite. Other listings and reusable buyer profiles remain. Content-addressed
 attachment files remain because other listings or historical revisions can
 share them. User-supplied records do not show a remove control.
 
-The seven presets, ten reply variants and five image assets are bundled under
+The ten presets, ten reply variants and six image assets are bundled under
 `services/app/src/inspectbeforebuy_app/demo_assets/` and ship with the app image.
 `sources.json` records image hashes, original paths and attribution.
 `replies.json` contains the staged reply text, attachment metadata and effect hints.
@@ -98,6 +101,21 @@ Reload the browser after an update. API version 0.6.1 advertises `demo_removal`
 in `/capabilities`.
 
 ## Verification
+
+With the four locked native environments and corpus/model assets installed:
+
+```bash
+make profile-fixes-check
+```
+
+This starts isolated API, RAG and Vision services on temporary loopback ports,
+builds a separate local Qdrant index, exercises all ten App presets and reply
+branches with real OCR/model calls, checks profile and Vision HTTP workflows,
+and verifies history and retrieval after restart. It stops its own services and
+removes temporary tracking/index data. Logs and the report remain under
+`test/output/profile-fixes/`; normal listings and the frozen RAG manifests are
+preserved. This checks workflow behavior with staged data, not classifier
+accuracy, live eBay messaging or credentialed LLM behavior.
 
 ```bash
 make demos-check

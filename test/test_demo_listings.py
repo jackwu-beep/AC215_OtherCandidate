@@ -51,12 +51,16 @@ class DemoListingTests(unittest.TestCase):
 
     def test_all_bundled_inputs_and_battery_results(self):
         catalog = json.loads((ASSETS / 'listings.json').read_text())
-        self.assertEqual(len(catalog), 7)
-        self.assertEqual(len({s['id'] for s in catalog}), 7)
+        self.assertEqual(len(catalog), 10)
+        self.assertEqual(len({s['id'] for s in catalog}), 10)
         expected = {'battery-pass': 'MET', 'battery-fail': 'UNMET', 'battery-unreadable': 'UNKNOWN'}
         for sample in catalog:
             with self.subTest(sample=sample['id']):
                 body = sample_payload(sample)
+                if sample.get('buyer_requirements'):
+                    profile = self.client.post('/buyer-profiles', json={'name': sample['label'],
+                        'requirements': sample['buyer_requirements']}).json()
+                    body.update(buyer_profile_id=profile['profile_id'], buyer_profile_revision=profile['revision'])
                 self.assertIs(body['is_simulated'], True)
                 self.assertIs(body['use_llm'], False)
                 record = self.create(body)
@@ -67,6 +71,17 @@ class DemoListingTests(unittest.TestCase):
                 if sample['id'].startswith('screen-'):
                     finding = next(f for f in record['analysis']['findings'] if f['field'] == 'visible_crack')
                     self.assertEqual(finding['requirement_status'], 'UNKNOWN')
+                if sample['id'] == 'profile-battery-discrepancy':
+                    finding = record['analysis']['findings'][0]
+                    self.assertEqual(finding['requirement_status'], 'MET')
+                    self.assertEqual(finding['evidence_status'], 'CONFLICTING')
+                    self.assertFalse(record['analysis']['selected'])
+                elif sample['id'] == 'profile-battery-disclosure':
+                    self.assertEqual(record['status'], 'DECLARED_UNSUITABLE')
+                    self.assertTrue(record['analysis']['findings'][0]['declared_failure'])
+                elif sample['id'] == 'profile-sealed-identity':
+                    self.assertTrue(record['analysis']['selected'])
+                    self.assertTrue(all(g['requested_artifact'] is None for g in record['analysis']['selected']))
 
     def test_seller_reply_branches_use_real_workflow_and_keep_intermediate_findings(self):
         starter = next(s for s in json.loads((ASSETS / 'listings.json').read_text()) if s['id'] == 'battery-workflow')
@@ -123,7 +138,7 @@ class DemoListingTests(unittest.TestCase):
 
     def test_bundled_image_provenance(self):
         sources = json.loads((ASSETS / 'sources.json').read_text())
-        self.assertEqual(len(sources['files']), 5)
+        self.assertEqual(len(sources['files']), 6)
         for asset in sources['files']:
             self.assertEqual(hashlib.sha256((ASSETS / asset['file']).read_bytes()).hexdigest(), asset['sha256'])
 
