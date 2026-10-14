@@ -16,6 +16,10 @@ class Conflict(ValueError):
     pass
 
 
+class DemoRemovalForbidden(ValueError):
+    pass
+
+
 class Store:
     def __init__(self, root):
         self.root = Path(root)
@@ -78,6 +82,25 @@ class Store:
                 raise Conflict('event ID reused with different content')
             return self.get(tracker_id)
         return None
+
+    def remove_demo(self, tracker_id, expected_revision):
+        """Permanently remove one confirmed demo's tracker data atomically.
+
+        Attachments are shared by content hash and remain available to other
+        trackers and historical revisions. Reusable buyer profiles also remain.
+        """
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT revision,payload FROM trackers WHERE id=?', (tracker_id,)).fetchone()
+            if row is None:
+                raise KeyError(tracker_id)
+            if json.loads(row[1]).get('is_simulated') is not True:
+                raise DemoRemovalForbidden('only simulated/demo listings can be removed')
+            if row[0] != expected_revision:
+                raise Conflict('revision changed; refresh before removing this demo')
+            db.execute('DELETE FROM revisions WHERE id=?', (tracker_id,))
+            db.execute('DELETE FROM events WHERE id=?', (tracker_id,))
+            db.execute('DELETE FROM trackers WHERE id=?', (tracker_id,))
 
     def update(self, tracker_id, event_id, expected_revision, body, transform):
         digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()

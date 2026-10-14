@@ -1,5 +1,8 @@
 import base64
+import copy
+import json
 import os
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -9,6 +12,9 @@ st.set_page_config(page_title='InspectBeforeBuy', layout='wide')
 st.title('InspectBeforeBuy')
 st.caption('Track sellers, request useful information, and review replies')
 API = os.getenv('API_URL', 'http://127.0.0.1:8000').rstrip('/')
+DEMO_ROOT = Path(__file__).resolve().parent / 'demo_assets'
+DEMO_LISTINGS = json.loads((DEMO_ROOT / 'listings.json').read_text())
+DEMO_REPLIES = json.loads((DEMO_ROOT / 'replies.json').read_text())
 
 
 def call(method, path, body=None):
@@ -20,6 +26,26 @@ def call(method, path, body=None):
 
 def action(record, **values):
     return {'event_id': uuid4().hex, 'expected_revision': record['revision'], **values}
+
+
+def bundled_images(body):
+    body = copy.deepcopy(body)
+    for image in body['images']:
+        image['data_base64'] = base64.b64encode((DEMO_ROOT / image.pop('file')).read_bytes()).decode()
+    return body
+
+
+def demo_payload(sample):
+    body = bundled_images(sample['listing'])
+    body['listing_id'] = 'demo-' + sample['id'] + '-' + uuid4().hex
+    body['is_simulated'], body['use_llm'] = True, False
+    return body
+
+
+def add_demo(sample):
+    added = call('POST', '/trackers', demo_payload(sample))
+    st.session_state['new_demo_selection'] = added['tracker_id']
+    st.rerun()
 
 
 def image_entries(files, view, association, relevance=None, coverage=None):
@@ -55,8 +81,28 @@ except (httpx.HTTPError, ValueError) as error:
             st.error('API connection failed')
     st.stop()
 
+new_selection = st.session_state.pop('new_demo_selection', None)
+if new_selection:
+    st.session_state['tracked_listing_selection'] = new_selection
+    st.session_state['tracking_status_filter'] = []
+notice = st.session_state.pop('demo_notice', None)
+if notice:
+    st.success(notice)
+
 if st.button('Check API connection'):
     st.json(call('GET', '/health'))
+
+with st.expander('Quick demo listings', expanded=not records):
+    st.caption('Add a ready-to-test example with one click. All examples are labelled demo data and language extraction is off.')
+    sample_id = st.selectbox('Demo listing', [sample['id'] for sample in DEMO_LISTINGS], key='quick_demo_preset',
+        format_func=lambda value: next(sample['label'] for sample in DEMO_LISTINGS if sample['id'] == value))
+    sample = next(sample for sample in DEMO_LISTINGS if sample['id'] == sample_id)
+    st.write(sample['description'])
+    if st.button('Add demo listing'):
+        try:
+            add_demo(sample)
+        except (httpx.HTTPError, OSError) as error:
+            st.error(f'Could not add demo listing: {error}')
 
 with st.expander('Screen crack model preview'):
     st.caption('Image-level baseline. Scores are uncalibrated; a photo does not verify the offered device or its overall condition.')
@@ -140,7 +186,7 @@ with st.expander('Add a listing', expanded=not records):
 st.subheader('Seller tracking list')
 if st.button('Refresh tracking list'):
     st.rerun()
-state_filter = st.multiselect('Show statuses', sorted({r['status'] for r in records}))
+state_filter = st.multiselect('Show statuses', sorted({r['status'] for r in records}), key='tracking_status_filter')
 visible = [r for r in records if not state_filter or r['status'] in state_filter]
 st.dataframe([{'Seller': r['seller'], 'Listing': r['title'], 'Option': r['variant'], 'Status': r['status'],
                'Outstanding gaps': len(r['analysis']['gaps']), 'Last activity': r['updated_at'],
@@ -157,9 +203,89 @@ selected = st.selectbox('Open a tracked listing', ids, key='tracked_listing_sele
                         format_func=lambda tid: next(r['seller'] + ' · ' + r['title'] + ' · ' + r['listing_id'] + ' · ' + tid[-6:]
                                                     for r in visible if r['tracker_id'] == tid))
 record = next(r for r in records if r['tracker_id'] == selected)
+outstanding = next((q for q in reversed(record['requests']) if q['status'] in ('DRAFT', 'AWAITING_REPLY', 'NO_REPLY')), None)
 st.caption(f"Revision {record['revision']} · {record['status']}")
 if record['is_simulated']:
     st.info('Demo listing and replies; these are not real seller API interactions.')
+    with st.expander('Demo workflow walkthrough', expanded=True):
+        st.write('1. Inspect the initial listing and buyer requirements.')
+        st.caption(record['snapshot']['description'])
+        st.write('2. Review the request below and record a simulated send.')
+        st.caption('Sent requests: ' + str(sum(q['sent_at'] is not None for q in record['requests'])))
+        st.write('3. Choose a sample seller reply after the send, or enter your own reply.')
+        st.caption('Recorded seller replies: ' + str(len(record['replies'])))
+        st.write('4. Compare the actual before/after findings. Review screen photos separately.')
+        st.caption('Claims, usable image evidence, conflicts and refusals affect the result differently. A model score alone does not establish screen condition.')
+        preset = next((s for s in DEMO_LISTINGS if record['listing_id'].startswith('demo-' + s['id'] + '-')), None)
+        if preset:
+            if st.button('Start a fresh copy to try another reply', key='restart_demo_' + selected):
+                try:
+                    add_demo(preset)
+                except (httpx.HTTPError, OSError) as error:
+                    st.error(f'Could not start another example: {error}')
+        else:
+            st.caption('Add the battery conversation example above to compare reply branches from the same starting point.')
+        if not outstanding:
+            st.caption('There is no outstanding request. This example already has evidence, or outreach has stopped. Use a fresh battery conversation to test seller replies.')
+        if record.get('last_change', {}).get('reply_id'):
+            change = record['last_change']
+            latest_reply = next(r for r in record['replies'] if r['reply_id'] == change['reply_id'])
+            st.write('Seller reply recorded')
+            st.code(latest_reply['message'], language=None)
+            reply_claims = [c for c in record['claims'] if c.get('source_id') == change['reply_id']]
+            if reply_claims:
+                st.write('Claims extracted from this reply')
+                st.dataframe([{'Field': c['field'], 'Seller wording': c['quote'], 'Value': c['value']}
+                    for c in reply_claims], hide_index=True, width='stretch')
+            else:
+                st.caption('No supported claim wording was extracted from this reply.')
+            for image in record['images']:
+                if image['image_id'] in latest_reply['image_ids'] and image['view'] == 'battery_settings':
+                    st.write('Battery screenshot OCR · ' + image['association'])
+                    st.code(image['ocr_text'] or 'No readable setting text', language=None)
+            before = {f['field']: f for f in change['before']}
+            st.write('What changed after the latest seller reply')
+            st.dataframe([{
+                'Field': after['label'],
+                'Requirement before': before.get(after['field'], {}).get('requirement_status', 'Not evaluated'),
+                'Requirement after': after['requirement_status'],
+                'Evidence before': before.get(after['field'], {}).get('evidence_status', 'Not evaluated'),
+                'Evidence after': after['evidence_status'],
+                'Seller claim now': after['declared_value'],
+                'Eligible observation now': after['observed_value'],
+                'Basis now': after['basis'],
+            } for after in change['after']], hide_index=True, width='stretch')
+            st.caption('This compares the findings immediately before and after the latest reply. The current assessment below also reflects any later image review.')
+    with st.expander('Possible seller replies and their effects'):
+        fields = {f['field'] for f in record['analysis']['findings']}
+        possibilities = [r for r in DEMO_REPLIES if set(r['fields']).issubset(fields)]
+        if possibilities:
+            st.caption('These are expected branches on a fresh example with a 90% battery minimum and image-support policy. Your actual result is computed from the recorded evidence and current requirements.')
+            st.dataframe([{'Reply option': r['label'], 'Seller could say': r['reply']['message'],
+                'Expected effect': r['expected']} for r in possibilities], hide_index=True, width='stretch')
+        else:
+            st.caption('Use the battery conversation example to try bundled seller replies.')
+    with st.expander('Remove this demo listing'):
+        st.caption('Remove this test record and its saved tracker history. Reusable buyer profiles and shared image files are retained.')
+        confirmed_remove = st.checkbox('Remove this demo and its history', key='remove_confirm_' + selected)
+        if not caps.get('demo_removal'):
+            st.info('Restart the updated API to enable demo removal.')
+        if st.button('Remove demo listing', key='remove_demo_' + selected,
+                     disabled=not confirmed_remove or not caps.get('demo_removal')):
+            try:
+                call('DELETE', '/trackers/' + selected, {'expected_revision': record['revision'], 'confirmation': True})
+                st.session_state['demo_notice'] = 'Demo listing removed. You can add another example or start a fresh test.'
+                st.rerun()
+            except httpx.HTTPStatusError as error:
+                if error.response.status_code == 404:
+                    st.session_state['demo_notice'] = 'This demo listing was already removed.'
+                    st.rerun()
+                elif error.response.status_code == 409:
+                    st.error('This demo changed since it was loaded. Refresh the tracking list and try again.')
+                else:
+                    st.error(f'Could not remove demo listing: {error}')
+            except httpx.HTTPError as error:
+                st.error(f'Could not remove demo listing: {error}')
 st.write('Device facts are not independently verified. Image findings retain their association and scope.')
 st.dataframe([{'Field': f['label'], 'Target': f['target'], 'Seller claim': f['declared_value'], 'Observation': f['observed_value'],
                'Requirement': f['requirement_status'], 'Evidence': f['evidence_status'], 'Basis': f['basis']} for f in record['analysis']['findings']],
@@ -177,7 +303,6 @@ with st.expander('Applicable reference material'):
     if record['guidance_status'] == 'unavailable':
         st.warning('Reference retrieval unavailable; no standard was inferred.')
 
-outstanding = next((q for q in reversed(record['requests']) if q['status'] in ('DRAFT', 'AWAITING_REPLY', 'NO_REPLY')), None)
 if outstanding:
     st.subheader('Request to seller')
     st.code(outstanding['text'], language=None)
@@ -189,6 +314,26 @@ if outstanding:
                 mode='simulation' if record['is_simulated'] else 'manual', confirmation=True))
             st.rerun()
     elif outstanding['status'] in ('AWAITING_REPLY', 'NO_REPLY'):
+        if record['is_simulated'] and record['use_llm'] is False:
+            examples = [r for r in DEMO_REPLIES if set(r['fields']).issubset(outstanding['fields'])]
+            if examples:
+                with st.expander('Try a sample seller reply', expanded=True):
+                    reply_id = st.selectbox('Example seller reply', [r['id'] for r in examples],
+                        key='demo_reply_' + selected + '_' + outstanding['request_id'],
+                        format_func=lambda value: next(r['label'] for r in examples if r['id'] == value))
+                    example = next(r for r in examples if r['id'] == reply_id)
+                    st.code(example['reply']['message'], language=None)
+                    for image in example['reply']['images']:
+                        st.image(str(DEMO_ROOT / image['file']), caption='Demo attachment · ' + image['association'], width=240)
+                    st.caption('Expected on a fresh example with the 90% minimum and image-support policy: ' + example['expected'])
+                    st.caption('This records a staged reply through the same assessment path as your own text and uploads. It does not send a seller message.')
+                    if st.button('Record sample reply and reassess', key='apply_demo_reply_' + selected):
+                        try:
+                            call('POST', f'/trackers/{selected}/reply', action(record,
+                                request_id=outstanding['request_id'], **bundled_images(example['reply'])))
+                            st.rerun()
+                        except (httpx.HTTPError, OSError) as error:
+                            st.error(f'Sample reply rejected; refresh if the listing changed: {error}')
         uploads = st.file_uploader('Reply images (up to two)', type=['png','jpg','jpeg'], accept_multiple_files=True, key='uploads_'+selected)
         with st.form('seller_reply'):
             message = st.text_area('Seller reply text')

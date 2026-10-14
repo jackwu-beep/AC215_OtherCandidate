@@ -1,0 +1,43 @@
+{
+  "asset_version": "app-demo-v1",
+  "files": [
+    {
+      "file": "battery_92.png",
+      "source_path": "test/fixtures/golden_v1/battery_92.png",
+      "sha256": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae"
+    },
+    {
+      "file": "battery_87.png",
+      "source_path": "test/fixtures/golden_v1/battery_87.png",
+      "sha256": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d"
+    },
+    {
+      "file": "battery_unreadable.png",
+      "source_path": "test/fixtures/golden_v1/battery_unreadable.png",
+      "sha256": "e1bf2911c1b199f8f613c5c4c96c6af36fc0dc1d80e837bf7b9454f4c96c140c"
+    },
+    {
+      "file": "screen_intact.jpeg",
+      "source_path": "data/raw/screen_crack_v1/project_data/train/not_cracked/images (87).jpeg",
+      "sha256": "017885afe6d8862a20eac71c588f6ff6d1469d93e8e81a829208cfb46d564ef9"
+    },
+    {
+      "file": "screen_cracked.jpg",
+      "source_path": "data/raw/screen_crack_v1/project_data/train/cracked/Datacluster Labs Phone Dataset (61).jpg",
+      "sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba"
+    }
+  ],
+  "screen_photo_attribution": {
+    "authors": [
+      "Ogechi Chiama",
+      "Swathi Ganesan"
+    ],
+    "source_url": "https://figshare.com/articles/dataset/Data_Set_Smartphone_Screen_Damage_Detection_zip/29108471/1",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "battery_screenshots": "Explicitly synthetic golden_v1 contract fixtures.",
+  "limitations": "Dataset screen photos are illustrative assets for synthetic listings, not authenticated evidence of one phone. Caller-declared view, coverage and association are staged demo metadata. These examples test functionality, not independent model accuracy."
+}

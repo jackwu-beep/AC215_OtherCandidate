@@ -12,8 +12,8 @@ from .ocr import inspect_attachment
 from .planner import ASSESSMENT_FIELDS, REGISTRY, extract
 from .profile_routes import profile_snapshot, register_profile_routes
 from .tracking import add_guidance, add_reply, apply_update, correct_evidence, create_record, expire, mark_sent, refresh_analysis
-from .tracking_models import Action, EvidenceCorrectionInput, ListingInput, ReplyInput, ReviewInput, SentInput, UpdateInput
-from .tracking_store import Conflict, Store
+from .tracking_models import Action, EvidenceCorrectionInput, ListingInput, RemoveDemoInput, ReplyInput, ReviewInput, SentInput, UpdateInput
+from .tracking_store import Conflict, DemoRemovalForbidden, Store
 from .vision_evidence import inspect_vision
 
 
@@ -22,7 +22,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.6.0')
+    app = FastAPI(title='InspectBeforeBuy', version='0.6.1')
     app.state.store = store
     register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))
 
@@ -120,6 +120,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
                 'evidence_assessment_schema_version': '2.0', 'evidence_corrections': True,
                 'vision_integration': True, 'vision_evidence_schema_version': '3.0',
                 'vision_evidence_policy': 'provisional_machine_signal_requires_front_screen_review',
+                'demo_removal': True,
                 'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
 
     @app.get('/registry')
@@ -174,6 +175,14 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     @app.get('/trackers/{tracker_id}/history')
     def history(tracker_id: str):
         return store.history(tracker_id)
+
+    @app.delete('/trackers/{tracker_id}')
+    def remove_demo(tracker_id: str, payload: RemoveDemoInput):
+        try:
+            store.remove_demo(tracker_id, payload.expected_revision)
+        except DemoRemovalForbidden as error:
+            raise HTTPException(403, str(error)) from error
+        return {'tracker_id': tracker_id, 'removed': True}
 
     def action_body(payload, action):
         body = {**payload.model_dump(), 'action': action}

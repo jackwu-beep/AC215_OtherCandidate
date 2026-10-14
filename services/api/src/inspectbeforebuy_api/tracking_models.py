@@ -84,6 +84,17 @@ class Action(Input):
     expected_revision: int = Field(ge=1)
 
 
+class RemoveDemoInput(Input):
+    expected_revision: int = Field(ge=1)
+    confirmation: bool
+
+    @model_validator(mode='after')
+    def confirmed(self):
+        if self.confirmation is not True:
+            raise ValueError('confirm removal of this demo listing and its history')
+        return self
+
+
 class SentInput(Action):
     request_id: str
     mode: Literal['manual', 'simulation']

@@ -67,6 +67,10 @@ the locked container environments. Run Docker checks in a terminal with access
 to the Docker daemon.
 
 Open [App](http://localhost:8501) and select **Check API connection**.
+For ready-to-use examples, expand **Quick demo listings** and click **Add demo
+listing**. Start with the battery conversation to try example seller replies and
+compare before/after findings. See [app testing](docs/app_testing.md) for the cases, demo removal
+and the commands to refresh API/App after development changes.
 The [API health endpoint](http://localhost:8000/health) reports process health.
 
 For native Apple Silicon development without Docker socket access, sync the

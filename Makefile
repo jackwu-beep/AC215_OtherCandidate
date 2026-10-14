@@ -1,4 +1,4 @@
-.PHONY: doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check docker-check native-run build infra-up infra-down infra-logs
+.PHONY: doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
@@ -68,6 +68,9 @@ rag-check:
 agent-check:
 	services/api/.venv/bin/python -m unittest test.test_agent test.test_contracts -v
 	services/app/.venv/bin/python -m test.check_agent
+
+demos-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-demo-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_demo_listings -v
 
 docker-check:
 	$(PYTHON) -m test.check_docker
