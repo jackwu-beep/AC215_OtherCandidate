@@ -3,6 +3,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 from datetime import datetime, timezone
@@ -11,7 +12,6 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'test/output/profile-fixes'
 
 
 def free_port():
@@ -20,7 +20,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def main():
+def check(OUT):
     OUT.mkdir(parents=True, exist_ok=True)
     for service in ('api', 'rag', 'vision'):
         (OUT / (service + '.log')).write_text('')
@@ -65,7 +65,7 @@ def main():
                 if any(p.poll() is not None for p in processes):
                     break
                 time.sleep(.1)
-            raise RuntimeError(service + ' readiness failed; inspect ' + str(OUT))
+            raise RuntimeError(service + ' readiness failed')
 
         def stop(process):
             process.terminate()
@@ -78,11 +78,14 @@ def main():
 
         try:
             code = ('import os; from pathlib import Path; from inspectbeforebuy_rag.retrieval import Retrieval; '
-                    'e=Retrieval(Path(os.environ["RAG_ROOT"])); e.index(); print(e.verify()); e.close()')
+                    'from scripts.rag import ensure_index; '
+                    'e=Retrieval(Path(os.environ["RAG_ROOT"])); ensure_index(e); '
+                    'result=ensure_index(e); assert result["reused"]; print(result); e.close()')
             with (OUT / 'index.log').open('w') as log:
                 subprocess.run([str(ROOT / 'services/rag/.venv/bin/python'), '-c', code], cwd=ROOT,
                                env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=120)
             report['checks']['isolated_index_integrity'] = True
+            report['checks']['repeat_startup_reuses_verified_index'] = True
             start('rag')
             start('vision')
             api = start('api')
@@ -116,13 +119,23 @@ def main():
             report['status'] = 'passed'
         except Exception as error:
             report['error'] = str(error)
+            for name in ('index', 'api', 'rag', 'vision'):
+                log = OUT / (name + '.log')
+                if log.exists():
+                    print(name + ': ' + log.read_text()[-1600:], file=sys.stderr)
             raise
         finally:
             for process in list(processes):
                 if process.poll() is None:
                     stop(process)
             (OUT / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
-    print('Profile fixes native acceptance: PASS; report: ' + str(OUT / 'report.json'))
+    print('Profile fixes native acceptance: PASS')
+    print(json.dumps(report, indent=2))
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix='ibb-profile-check-') as directory:
+        check(Path(directory))
 
 
 if __name__ == '__main__':

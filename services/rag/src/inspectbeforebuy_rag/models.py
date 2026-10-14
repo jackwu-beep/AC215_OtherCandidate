@@ -16,6 +16,8 @@ def bootstrap(root: Path) -> dict:
     lock_path = root / 'data/manifests/rag_models_v1.json'
     if lock_path.exists():
         previous = json.loads(lock_path.read_text())
+        if set(previous) != set(MODEL_SPECS):
+            raise ValueError('model lock must include embedding and reranker')
         for role, entry in previous.items():
             if any(entry[key] != value for key, value in MODEL_SPECS[role].items()):
                 raise ValueError('model specifications changed; use a new model lock version')
@@ -23,6 +25,9 @@ def bootstrap(root: Path) -> dict:
             for name, expected in entry['files'].items():
                 if (snapshot / name).exists() and sha256(snapshot / name) != expected:
                     raise ValueError(f'cached model hash mismatch: {name}')
+        if all((root / entry['snapshot_path'] / name).is_file()
+               for entry in previous.values() for name in entry['files']):
+            return previous
     os.environ.setdefault('HF_HUB_DISABLE_TELEMETRY', '1')
     os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
     from huggingface_hub import snapshot_download

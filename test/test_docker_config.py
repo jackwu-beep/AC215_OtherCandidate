@@ -1,5 +1,7 @@
 import json
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,6 +20,31 @@ def rag_mounts(*files, service='rag'):
 
 
 class RagMountTests(unittest.TestCase):
+    def test_cold_copy_has_isolated_volumes_ports_and_build_contexts(self):
+        from test.check_ms2 import snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            root.mkdir()
+            snapshot(ROOT, root)
+            env = dict(os.environ, COMPOSE_PROJECT_NAME='ibb-ms2-config-test', DEEPSEEK_API_KEY='',
+                       API_PORT='0', APP_PORT='0', API_BIND_HOST='127.0.0.1', APP_BIND_HOST='127.0.0.1')
+            for key in ('COMPOSE_FILE', 'COMPOSE_PROFILES', 'COMPOSE_ENV_FILES'):
+                env.pop(key, None)
+            result = subprocess.run(['docker', 'compose', 'config', '--format', 'json'],
+                                    cwd=root, env=env, capture_output=True, text=True, check=True)
+            config = json.loads(result.stdout)
+            self.assertFalse((root / '.env').exists())
+            self.assertFalse((root / 'data/cache').exists())
+            self.assertFalse((root / 'data/raw').exists())
+            self.assertTrue(all(v['name'].startswith('ibb-ms2-config-test_') for v in config['volumes'].values()))
+            for service in ('api', 'app'):
+                port = config['services'][service]['ports'][0]
+                self.assertEqual(port['published'], '0')
+                self.assertEqual(port['host_ip'], '127.0.0.1')
+            for service in ('api', 'app', 'rag', 'vision'):
+                self.assertTrue(Path(config['services'][service]['build']['context']).resolve().is_relative_to(root.resolve()))
+            self.assertEqual(config['services']['api']['environment']['DEEPSEEK_API_KEY'], '')
+
     def test_vision_runtime_assets_are_read_only(self):
         volumes = rag_mounts('compose.yaml', service='vision')
         for target in ('/workspace/data', '/workspace/config', '/workspace/artifacts'):

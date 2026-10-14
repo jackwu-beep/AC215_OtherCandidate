@@ -112,9 +112,8 @@ This starts isolated API, RAG and Vision services on temporary loopback ports,
 builds a separate local Qdrant index, exercises all ten App presets and reply
 branches with real OCR/model calls, checks profile and Vision HTTP workflows,
 and verifies history and retrieval after restart. It stops its own services and
-removes temporary tracking/index data. Logs and the report remain under
-`test/output/profile-fixes/`; normal listings and the frozen RAG manifests are
-preserved. This checks workflow behavior with staged data, not classifier
+removes temporary tracking/index data and logs, and prints the results.
+Normal listings and the frozen RAG manifests are preserved. This checks workflow behavior with staged data, not classifier
 accuracy, live eBay messaging or credentialed LLM behavior.
 
 ```bash

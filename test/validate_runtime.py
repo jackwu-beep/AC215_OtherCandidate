@@ -14,7 +14,6 @@ from test.validate_scaffold import main as validate_scaffold
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVICES = ('api', 'rag', 'vision', 'app')
-REPORT = ROOT / 'test/output/step01-runtime.json'
 
 
 def docker_socket_denied(detail):
@@ -150,9 +149,7 @@ def main() -> int:
     finally:
         report['lockfiles_unchanged'] = all(
             hashlib.sha256((ROOT / 'services' / s / 'uv.lock').read_bytes()).hexdigest() == report['lock_sha256'][s] for s in SERVICES)
-        REPORT.parent.mkdir(parents=True, exist_ok=True)
-        REPORT.write_text(json.dumps(report, indent=2) + '\n')
-        print(f'Report: {REPORT}', flush=True)
+        print(json.dumps(report, indent=2), flush=True)
 
 
 if __name__ == '__main__':

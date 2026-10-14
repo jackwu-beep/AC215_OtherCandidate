@@ -161,7 +161,7 @@ PYTHONPATH=services/api/src:. TRACKING_ROOT=test/output/vision-tests/runtime uv 
 PYTHONPATH=. uv run --project services/api --frozen python scripts/export_schemas.py --check
 PYTHONPATH=. uv run --project services/app --frozen python -m test.validate_json_schemas
 PYTHONPATH=. uv run --project services/app --frozen python -m unittest test.test_vision_evidence_schemas -v
-PYTHONPATH=. uv run --project services/app --frozen python test/phase3_ui_smoke.py --api http://127.0.0.1:18000 --allow-isolated-mutations
+make profile-fixes-check
 PYTHONPATH=services/vision/src:. uv run --project services/vision --frozen python -m unittest test.test_vision_model.SplitTests test.test_vision_model.TrainingTests -v
 ```
 
@@ -172,31 +172,12 @@ semicolon-separated Python paths. The real-checkpoint tests in
 dataset; they are not a substitute for the HTTP integration checks when that
 dataset is absent.
 
-This checkout has a Git-ignored Phase 3 Docker runner. It reuses the existing
-isolated project, cached image IDs, and separate test volumes. Updated API and
-App source is mounted read-only; the original API/App containers are preserved.
-No model download, image build, Git mutation, or volume deletion is performed.
-Reports go to `test/output/phase3/`.
+For a portable container reproduction, run `make ms2-check` from the repository
+root. It creates a temporary checkout and separate Compose project, runs the
+profile/OCR/Vision/App workflows, and checks persistence after restart. It then
+removes its own files, containers, volumes and project images. Results print to
+the terminal. `make profile-fixes-check` runs the same workflow checks natively
+with the installed environments/assets and a temporary local Qdrant index.
 
-```bash
-python3 data/cache/phase3/manage.py prepare
-python3 data/cache/phase3/manage.py start
-python3 data/cache/phase3/manage.py generate
-python3 data/cache/phase3/manage.py tests test.test_vision_integration test.test_evidence_assessment test.test_buyer_profiles test.test_agent test.test_contracts
-python3 data/cache/phase3/manage.py tests test.test_vision_evidence_schemas test.test_evidence_assessment_schemas test.test_buyer_profile_schemas --service app
-python3 data/cache/phase3/manage.py tests test.test_vision_model.SplitTests test.test_vision_model.TrainingTests --service vision
-python3 data/cache/phase3/manage.py schemas
-python3 data/cache/phase3/manage.py checks
-```
-
-`generate` writes only the new Vision observation schema and checks that all
-fourteen earlier schemas remain byte-identical. `refresh` restarts only the
-isolated API/App after source changes. `tests <module> --service api|app|vision`
-runs selected modules using installed container dependencies. `verify` requires
-each intended changed or new file to be explicitly named with `--allow-changed`;
-it checks Git refs, original containers and data, fixtures, manifests, frozen model
-assets, and service health. These ignored helpers are local to this checkout;
-portable tests and source documentation are included in the repository.
-
-Automatic eBay import, candidate ranking, and the proposal's complete three-screen
-frontend remain later development work.
+Automatic eBay import, ranking, price evaluation and the full three-screen UI
+remain later work.

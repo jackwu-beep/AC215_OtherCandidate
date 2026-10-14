@@ -211,36 +211,12 @@ The explicit test storage path protects ordinary native tracker data during API
 module initialization. On Windows, set `PYTHONPATH` and `TRACKING_ROOT` through
 PowerShell environment assignments and use semicolon-separated Python paths.
 
-This machine's Git-ignored Phase 2 runner was used at the Phase 2 review baseline.
-It uses the existing isolated Docker
-project, cached images and separate test volumes. It mounts updated API source and
-contracts read-only, writes reports under `test/output/phase2/`, and leaves the
-original API/App and RAG manifest untouched. It performs no downloads, builds,
-commits or volume deletion. Its baseline is pinned to that review's Git state;
-for the current checkout, use the Phase 3 runner documented in
-[Screen-image assessment](vision_integration.md). The original Phase 2 commands
-were:
+For a portable container reproduction, run `make ms2-check` from the repository
+root. It creates a temporary checkout and separate Compose project, runs the
+profile/OCR/Vision/App workflows, and checks persistence after restart. It then
+removes its own files, containers, volumes and project images. Results print to
+the terminal. `make profile-fixes-check` runs the same workflow checks natively
+with the installed environments/assets and a temporary local Qdrant index.
 
-```bash
-python3 data/cache/phase2/manage.py prepare
-python3 data/cache/phase2/manage.py start
-python3 data/cache/phase2/manage.py generate
-python3 data/cache/phase2/manage.py tests test.test_evidence_assessment test.test_buyer_profiles test.test_agent test.test_contracts test.test_vision_data
-python3 data/cache/phase2/manage.py tests test.test_evidence_assessment_schemas test.test_buyer_profile_schemas --service app
-python3 data/cache/phase2/manage.py schemas
-python3 data/cache/phase2/manage.py checks
-```
-
-`generate` writes only the two new assessment schemas and confirms all twelve
-previous schemas remain unchanged. `refresh` reloads only the isolated API after
-an approved source edit. `checks` runs live new and legacy workflows, actual OCR,
-existing RAG and Vision execution, then restarts the isolated API and verifies
-saved record/history persistence. `verify --allow-changed <path>` requires each
-intended changed or new development file to be named explicitly and checks branch
-refs, the original containers and logical SQLite/Qdrant data, frozen assets,
-fixtures, manifests and service health. These helpers are specific to this
-checkout and unavailable in a fresh clone.
-
-Automatic eBay import, candidate ranking and the complete three-screen frontend
-remain later development work. Automatic image classification and conservative
-screen review are described in [Screen-image assessment](vision_integration.md).
+Automatic eBay import, ranking, price evaluation and the full three-screen UI
+remain later work.

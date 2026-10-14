@@ -17,6 +17,36 @@ HTML = '<div id="sections"><h1>Example</h1><p>Overview.</p><h2>Inspection</h2><u
 
 
 class CorpusTests(unittest.TestCase):
+    def test_complete_frozen_model_cache_needs_no_network(self):
+        from inspectbeforebuy_rag.models import bootstrap, MODEL_SPECS
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            lock = {}
+            for role, spec in MODEL_SPECS.items():
+                folder = root / role
+                folder.mkdir()
+                path = folder / 'model.safetensors'
+                path.write_bytes(b'synthetic locked file')
+                lock[role] = {**spec, 'snapshot_path': role, 'files': {path.name: sha256(path)}}
+            (root / 'data/manifests').mkdir(parents=True)
+            (root / 'data/manifests/rag_models_v1.json').write_text(json.dumps(lock))
+            with patch.dict(sys.modules, {'huggingface_hub': None}):
+                self.assertEqual(bootstrap(root), lock)
+            path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'cached model hash mismatch'):
+                bootstrap(root)
+
+    def test_index_reuse_checks_integrity_and_rebuilds_only_when_needed(self):
+        from scripts.rag import ensure_index
+        from unittest.mock import Mock
+        engine = Mock()
+        engine.verify.return_value = {'ready': True}
+        self.assertTrue(ensure_index(engine)['reused'])
+        engine.index.assert_not_called()
+        engine.verify.side_effect = [FileNotFoundError('vectors missing'), {'ready': True}]
+        self.assertFalse(ensure_index(engine)['reused'])
+        engine.index.assert_called_once()
+
     def test_configured_root_works_with_container_module_location(self):
         import inspectbeforebuy_rag.main as rag
         with patch.dict(os.environ,{'RAG_ROOT':str(ROOT)}), patch.object(rag,'__file__','/app/src/inspectbeforebuy_rag/main.py'):

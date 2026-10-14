@@ -30,17 +30,19 @@ class NativeBuildTests(unittest.TestCase):
             return SimpleNamespace(stdout=io.StringIO('build log\n'), wait=wait)
 
         info = SimpleNamespace(returncode=0, stdout=json.dumps({'OSType': 'linux', 'Architecture': 'aarch64'}))
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parent / 'output') as folder:
+        with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
+            output = io.StringIO()
             with patch.object(build_native, 'ROOT', root), \
                     patch.object(build_native.shutil, 'which', return_value='docker'), \
                     patch.object(build_native.platform, 'machine', return_value='arm64'), \
                     patch.object(build_native.subprocess, 'run', return_value=info), \
                     patch.object(build_native.subprocess, 'Popen', side_effect=start), \
-                    redirect_stdout(io.StringIO()):
+                    redirect_stdout(output):
                 code = build_native.main()
-            report = json.loads((root / 'test/output/native-build.json').read_text())
-            self.assertFalse((root / 'test/output/native-build.override.yaml').exists())
+            report = json.loads(output.getvalue().splitlines()[-1])
+            self.assertFalse((root / 'test/output').exists())
+            self.assertTrue(all(not Path(entry['command'][5]).exists() for entry in commands))
         return code, report, [entry['command'] for entry in commands]
 
     def test_services_build_sequentially_with_cache_enabled(self):

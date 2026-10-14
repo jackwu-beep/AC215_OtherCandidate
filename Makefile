@@ -1,9 +1,15 @@
-.PHONY: doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
+.PHONY: run ms2-check doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
 VISION_RUN = docker compose -f compose.yaml -f config/compose.vision-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e VISION_GIT_REVISION="$(shell git rev-parse HEAD)" -e VISION_GIT_CHANGE_COUNT="$(shell git status --porcelain | wc -l | tr -d ' ')" -w /workspace vision
 VISION_ARGS ?=
+
+run:
+	$(PYTHON) scripts/run_pipeline.py
+
+ms2-check:
+	$(PYTHON) -m test.check_ms2
 
 .PHONY: vision-models vision-prepare train evaluate vision-check vision-smoke vision-ui-check
 
@@ -44,7 +50,7 @@ contracts-check:
 	$(PYTHON) -m test.check_step02
 
 data-install:
-	$(PYTHON) scripts/vision_data.py install
+	$(VISION_RUN) scripts/vision_data.py install
 
 data-audit:
 	$(VISION_RUN) scripts/vision_data.py audit

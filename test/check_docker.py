@@ -5,19 +5,16 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from test.validate_runtime import docker_socket_denied
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'test/output/docker'
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--skip-build', action='store_true', help='Reuse built images; source, locks and runtime checks still run')
-    args = parser.parse_args()
+def check(args, OUTPUT):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     report = {'checked_at': datetime.now(timezone.utc).isoformat(), 'scope': 'current Docker tracking MVP',
               'data_origin': 'simulated listing/reply fixtures',
@@ -31,17 +28,17 @@ def main():
             result = subprocess.run(command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
                                     timeout=timeout, check=False)
         report['checks'][name] = {'status': 'passed' if result.returncode == 0 else 'failed',
-                                 'log': log.relative_to(ROOT).as_posix()}
+                                 'log': log.name}
         if result.returncode:
             output = log.read_text()
             detail = output[-1600:]
             if 'wal buffer size exceeds available disk space' in output.lower():
                 raise RuntimeError(f'{name} failed: Qdrant cannot allocate its WAL on the Docker volume. '
                                    'Inspect free space with: docker compose exec -T qdrant df -h /qdrant/storage. '
-                                   f'Log: {log}')
+                                   'Diagnostics are printed below.')
             if 'no space left on device' in output.lower():
                 raise RuntimeError(f'{name} failed: Docker storage is full (no space left on device). '
-                                   f'Reclaim only confirmed project resources before retrying. Log: {log}')
+                                   'Reclaim only confirmed project resources before retrying.')
             if docker_socket_denied(detail):
                 report['checks'][name]['status'] = 'blocked'
                 raise PermissionError('Docker access is denied by this session; run make docker-check in the Mac terminal')
@@ -56,11 +53,13 @@ def main():
         return ['docker', 'compose', 'run', '--rm', '--no-deps', '--entrypoint', 'python',
                 '--user', f'{os.getuid()}:{os.getgid()}', '-e', 'PYTHONPATH=/app/src:/workspace',
                 '-e', 'TRACKING_ROOT=/tmp/test-api-runtime', '-v', f'{ROOT}:/workspace',
+                '-v', f'{OUTPUT}:/workspace/test/output',
                 '-w', '/workspace', service, *args]
 
     def rag_job(*args):
         return ['docker', 'compose', '-f', 'compose.yaml', '-f', 'config/compose.rag-tools.yaml',
                 'run', '--rm', '--no-deps', '--entrypoint', 'python',
+                '-v', f'{OUTPUT}:/workspace/test/output',
                 '--user', f'{os.getuid()}:{os.getgid()}', '-w', '/workspace', 'rag', *args]
 
     def rag_command(*args):
@@ -119,9 +118,9 @@ def main():
         run('container_vision_model', oneoff('vision', '-m', 'unittest', 'test.test_vision_model', '-v'))
         http_args = ['-m', 'test.check_rag_http', '--api', 'http://api:8000', '--rag', 'http://rag:8001',
                      '--expected-backend', 'qdrant_server']
-        run('api_to_server_rag', oneoff('api', *http_args, '--output', 'test/output/docker/rag-http.json'))
+        run('api_to_server_rag', oneoff('api', *http_args, '--output', 'test/output/rag-http.json'))
         agent_args = ['-m', 'test.check_agent', '--external', '--api', 'http://api:8000', '--rag', 'http://rag:8001',
-                      '--app-file', '/app/src/inspectbeforebuy_app/main.py', '--output', 'test/output/docker/agent.json']
+                      '--app-file', '/app/src/inspectbeforebuy_app/main.py', '--output', 'test/output/agent.json']
         run('container_ui_request_reply_ocr', oneoff('app', *agent_args))
         compose('api_recreation', 'up', '-d', '--no-build', '--no-deps', '--force-recreate',
                 '--wait', '--wait-timeout', '180', 'api')
@@ -129,7 +128,7 @@ def main():
         compose('retrieval_restart', 'restart', 'qdrant', 'rag')
         compose('restart_readiness', 'up', '-d', '--no-build', '--wait', '--wait-timeout', '180')
         run('persistent_server_index', rag_command('verify'))
-        run('api_after_restart', oneoff('api', *http_args, '--output', 'test/output/docker/rag-http-restart.json'))
+        run('api_after_restart', oneoff('api', *http_args, '--output', 'test/output/rag-http-restart.json'))
         report['status'] = 'passed'
         return 0
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
@@ -140,7 +139,7 @@ def main():
                     cwd=ROOT, capture_output=True, text=True, timeout=20, check=False)
                 log = OUTPUT / 'storage-diagnostics.log'
                 log.write_text(result.stdout + result.stderr)
-                report['storage_diagnostics'] = log.relative_to(ROOT).as_posix()
+                report['storage_diagnostics'] = log.name
                 print(log.read_text(), file=sys.stderr, flush=True)
             except (OSError, subprocess.SubprocessError):
                 pass
@@ -150,16 +149,22 @@ def main():
                     cwd=ROOT,capture_output=True,text=True,timeout=20,check=False)
                 log=OUTPUT/'runtime-diagnostics.log'
                 log.write_text(result.stdout+result.stderr)
-                report['runtime_diagnostics']=log.relative_to(ROOT).as_posix()
+                report['runtime_diagnostics']=log.name
                 print(log.read_text()[-1800:],file=sys.stderr,flush=True)
             except (OSError,subprocess.SubprocessError):
                 pass
         print(f'{report["status"].upper()}: {error}', file=sys.stderr, flush=True)
         return 1
     finally:
-        path = OUTPUT / 'report.json'
-        path.write_text(json.dumps(report, indent=2) + '\n')
-        print(f'Report: {path}', flush=True)
+        print(json.dumps(report, indent=2), flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--skip-build', action='store_true', help='Reuse built images; source, locks and runtime checks still run')
+    args = parser.parse_args(argv)
+    with tempfile.TemporaryDirectory(prefix='ibb-docker-check-') as directory:
+        return check(args, Path(directory))
 
 
 if __name__ == '__main__':

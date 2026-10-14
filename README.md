@@ -1,9 +1,8 @@
 # InspectBeforeBuy
 
-Evidence-first AI assistance for evaluating used iPhone listings. The project
-will combine listing text, images and supplemental seller evidence to report
-whether claims are supported, conflicting or unknown, and whether buyer
-requirements are met, unmet or unknown.
+We use listing text, phone photos and seller replies to check used iPhone
+listings against buyer requirements. The app keeps seller claims, image
+observations and general guidance separate, with their sources and history.
 
 Harvard AC215 project · current branch: `milestone2`.
 
@@ -12,20 +11,19 @@ Harvard AC215 project · current branch: `milestone2`.
 | Milestone step | Implemented |
 | --- | --- |
 | MS2 Step01 | Docker Compose infrastructure, isolated service dependencies, pinned images, health endpoints, App/API communication and Tesseract setup |
-| MS2 Step02 | Shared Pydantic contracts, ten generated JSON schemas, source integrity checks, synthetic fixtures and regression tests |
-| MS2 Step03 data installation | Pinned Figshare v1 download, checksum-verified extraction, image decoding and duplicate audit; label review and training split remain pending |
+| MS2 Step02 | Shared Pydantic contracts, 15 generated JSON schemas, source integrity checks, synthetic fixtures and regression tests |
+| Vision data and baseline | Pinned Figshare v1 archive, 391 retained images, grouped train/validation/test split, shared preprocessing and a trained ResNet-18 classifier head |
 | RAG ingestion and retrieval | Seven frozen Apple articles plus four eBay condition/parts sources, scoped retrieval, real embeddings, persistent Qdrant and optional reranking; native and Docker server checks passed |
 | Seller tracking MVP | Registry-based gap selection, manual request/reply tracking, real settings OCR, image association, reassessment, history and a multi-seller Streamlit board |
 
-Step01 runtime, Step02 container checks and the current Docker tracking MVP
-acceptance passed locally on Apple Silicon on 2026-10-09. All four native images
-built successfully; the final acceptance reused them with `--skip-build` and
-verified running source hashes and dependency locks. It covered server indexing,
-recall, the manual request/reply/OCR workflow, API recreation and retrieval restart.
+The merged tracking implementation passed Docker acceptance on Apple Silicon
+on 2026-10-14, including source hashes, locks, indexing, recall, OCR, model tests,
+App/API interaction and restart persistence. `make ms2-check` also passed from
+empty model/application storage on 2026-10-14 and cleaned its isolated resources.
 The local tracking loop runs with rule extraction and manual seller interactions.
 Optional DeepSeek extraction is wired but has not been tested with credentials.
-Live eBay ingestion/messaging, trained crack classification and independent device
-verification remain pending. The older synthetic contract fixtures remain
+Live eBay ingestion/messaging, LLM planning, ranking and price evaluation remain
+outside MS2. The system does not independently verify a physical device. The older synthetic contract fixtures remain
 hand-authored expected outputs, separate from the executable tracking tests.
 
 ## Services
@@ -52,19 +50,20 @@ Copy `.env.example` to `.env` only if `.env` does not already exist. No LLM API
 key is required for the rules-based tracking loop.
 
 ```bash
-python3 -m test.validate_scaffold
-make build
-make validate-runtime
-make contracts-check
+make run
 ```
 
-`make build` checks the Docker server architecture and builds native Linux
-images. Apple Silicon uses ARM64; x86 hosts use AMD64. `make validate-runtime`
-starts the existing images and checks container health, service communication,
-the App connection button, actual Tesseract OCR, and container dependency locks.
-`make contracts-check` builds API and validates the contracts and fixtures using
-the locked container environments. Run Docker checks in a terminal with access
-to the Docker daemon.
+This builds the four service images sequentially for the host architecture,
+imports the frozen corpus, downloads checksum-pinned RAG/Vision models, prepares
+the server Qdrant index, and waits for the app and backends. It then prints a
+real retrieval response and a Vision response for a bundled photo. These checks
+are read-only. The supplied classifier head is reused, not retrained.
+
+First use needs network access for container images and public models. Later
+runs reuse verified assets and the index. Build cache remains enabled. To reuse
+images already built from the same source, run
+`python3 scripts/run_pipeline.py --skip-build`. Normal startup leaves services
+running and preserves tracking/Qdrant volumes. It writes no test report.
 
 Open [App](http://localhost:8501) and select **Check API connection**.
 For ready-to-use examples, expand **Quick demo listings** and click **Add demo
@@ -74,16 +73,18 @@ and the commands to refresh API/App after development changes.
 The [API health endpoint](http://localhost:8000/health) reports process health.
 
 For native Apple Silicon development without Docker socket access, sync the
-three service environments, then start the App/API/RAG together:
+four service environments, then start App/API/RAG/Vision together:
 
 ```bash
 uv sync --project services/api --frozen --python 3.11
 uv sync --project services/app --frozen --python 3.11
 uv sync --project services/rag --frozen --python 3.11
+uv sync --project services/vision --frozen --python 3.11
 make native-run
 ```
 
-This requires the installed RAG models/corpus/index and native `tesseract`.
+This requires the installed models/corpus, a native Qdrant index prepared with
+`services/rag/.venv/bin/python scripts/rag.py index --local`, and native `tesseract`.
 The runner binds to loopback, loads permitted settings from `.env`, saves logs
 under `data/runtime/logs/`, uses the local index in ignored
 `data/cache/qdrant_native/`, and preserves records in ignored `data/runtime/`.
@@ -103,11 +104,31 @@ persistence. Seller/listing data is simulated. This is a local workflow acceptan
 check, not a live seller or LLM quality benchmark. Results stay in
 `test/output/agent-e2e/report.json`. For profile-aware App shortcuts, real
 OCR/Vision calls and restart checks, run `make profile-fixes-check` with the
-installed native environments/assets; its isolated report stays in
-`test/output/profile-fixes/report.json`. See [app testing](docs/app_testing.md).
+installed native environments/assets. It prints results and removes its
+temporary data and logs. See [app testing](docs/app_testing.md).
 Run Docker acceptance after rebuilding the current branch; an earlier Docker
 report does not verify newer source changes. Live eBay messaging and
 credentialed DeepSeek calls are outside these checks.
+
+For MS2 reproduction from empty application/model storage:
+
+```bash
+make ms2-check
+```
+
+This copies the current tracked working files to a temporary directory, including
+the new runner files during development. It copies no `.env`, local environments,
+raw training data, model cache or runtime databases. It uses a unique Compose
+project and dynamically assigned loopback ports. It checks first startup,
+repeat startup, RAG recall, containerized image ingestion/preprocessing,
+head-training reproduction and evaluation, App conversations, OCR/Vision reply
+analysis, and persistence after API/Qdrant/RAG restart. Its files, containers,
+volumes and generated project image tags are removed at exit. Shared BuildKit
+cache is retained. Results print to the terminal; there is no permanent report.
+Docker and network access are required. This tests the workflow with staged
+listings/replies, not live eBay or LLM quality.
+
+The existing-stack acceptance command remains available:
 
 ```bash
 make docker-check
@@ -119,7 +140,8 @@ running source hashes, health/locks, container tests, App/API/RAG communication,
 the manual/demo request/reply/OCR loop, and named-volume persistence after API
 container recreation and retrieval restart. It requires installed corpus/model
 files and Docker daemon access. It adds explicitly labelled demo records and
-preserves existing volumes. Reports and logs stay under `test/output/docker/`.
+preserves existing volumes. Reports print to the terminal; temporary logs and
+intermediate test files are removed at exit.
 After a successful build, `python3 -m test.check_docker --skip-build` reuses the
 images and still checks current source hashes, locks, and the complete runtime
 flow. `python3 -m test.clean_docker` previews obsolete project images and stopped
@@ -180,7 +202,7 @@ make data-install
 make data-audit
 ```
 
-`data-install` uses the host Python standard library to fetch the pinned
+`data-install` uses the Vision container to fetch the pinned
 Figshare v1 archive, verify SHA-256/MD5 and safely extract it. Cached files are
 validated on every run. `data-audit` uses the Vision container and requires
 Docker access. Source and sample manifests are in `data/manifests/`; raw files
@@ -287,6 +309,26 @@ confidence. Retrieved material has `evidence_scope: general_guidance_only` and
 cannot establish the condition of a particular seller's device.
 
 
+Example from the accepted Docker run, abbreviated to the retrieved context:
+
+```json
+{
+  "input": {"query": "How do I check carrier lock?", "top_k": 3},
+  "output": {
+    "evidence_scope": "general_guidance_only",
+    "results": [{
+      "section_id": "carrier_unlock:overview",
+      "source_url": "https://support.apple.com/en-us/109316",
+      "text": "Your iPhone might be locked to your carrier. Unlocking your iPhone means that you can use it with different carriers."
+    }]
+  }
+}
+```
+
+The full response has three passages and their hashes, offsets, model revision
+and index hash. `make run` prints that response without saving a report.
+
+
 ### eBay source scope and table ingestion
 
 | Source | Selected material | Scope |
@@ -345,8 +387,9 @@ A trained ResNet-18 screen-crack head is available in the app's **Screen crack
 model preview**. It reports findings for an uploaded front-screen image and
 keeps uncalibrated scores and model hashes visible. The held-out dataset result
 is 91.4% accuracy / 0.903 macro F1 on 58 images; the public data has domain bias
-and unknown device identities. Tracker observations still use the buyer-review
-flow. See [the Vision runbook](docs/vision_baseline.md) for upload examples, data
+and unknown device identities. Listing/reply front photos also produce stored,
+provisional model observations. Screen requirements still need explicit human
+review. See [the Vision runbook](docs/vision_baseline.md) for upload examples, data
 review, training, evaluation, limitations and artifact locations, and the
 [MS2 branch handoff](docs/ms2_status.md) for completed work and remaining integration.
 
@@ -367,9 +410,9 @@ checkpoint is already trained; `make evaluate` evaluates it. Use a fresh run ID
 API coordinates a persisted, deterministic tracking loop. The shared
 `config/field_registry_v1.json` supplies field definitions and request templates;
 the planner supplies buyer predicates and capability gates. Initial and reply
-images use real Tesseract for applicable settings views; exterior images require
-buyer review. The trained Vision classifier is exposed separately in the image
-preview; automatic tracker-ledger integration remains pending. Rule extraction preserves
+images use real Tesseract for applicable settings views. Eligible front photos
+produce stored Vision predictions; human review is required for a definitive
+screen result. The standalone image preview remains available. Rule extraction preserves
 source quotes/spans; optional DeepSeek output passes the same validation and
 falls back to rules on failure. Templates generate drafts without an LLM call.
 Live eBay adapters and the broader quality evaluation below remain future work.
@@ -526,7 +569,7 @@ arguments, tool allowlist, budgets, persistence and retry decisions.
 | --- | --- | --- | --- |
 | `read_listing_snapshot` | Item/variant -> immutable fields, sources and images | Initial input or changed variant | Manual snapshot/hash implemented; live Browse adapter pending |
 | `extract_claims` | Source text + registry -> typed values, exact quotes/spans, ambiguity | New listing/reply text only | Rules implemented; optional DeepSeek adapter awaits credential testing |
-| `inspect_image` | Image + target/view -> OCR observations or visual abstention | Supplied settings images; bounded by count | Tesseract, hashes and quote boxes implemented; trained crack-model preview available, automatic tracker integration pending |
+| `inspect_image` | Image + target/view -> OCR observations or visual abstention | Supplied settings images; bounded by count | Tesseract and trained ResNet-18 run on listing/reply attachments; hashes and model versions retained; screen judgment requires human review |
 | `retrieve_guidance` | Interpretation question + established scope -> passages/provenance | Unresolved interpretation/standard; cache by query/scope/index | Existing `POST /retrieve`; English checked |
 | `evaluate_requirements` | Fact ledger + buyer predicates -> results/candidate gaps | After validated claims/observations | Implemented; RAG guidance is shown separately, not automatic condition certification |
 | `assess_askability` | Gap + explicit access/dispatch context -> capability/evidence options | Before selection | Implemented registry/rules; unknown access stays conditional |
