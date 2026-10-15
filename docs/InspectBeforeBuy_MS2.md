@@ -1,5 +1,7 @@
 # InspectBeforeBuy — Milestone 2
 
+**[Watch the MS2 demo](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)**
+
 **Harvard AC215 · October 14, 2026**
 
 **Team:** Zhuolun Wu, Yifan Xu, Yanle Lyu, Yuan Zhang, Zheng Ma
@@ -233,7 +235,7 @@ Real Tesseract OCR reads the attached synthetic settings image. The API preserve
 
 Eligible front-screen photos also invoke the trained Vision service and record the model identity with the provisional observation. Human image review resolves the screen requirement using coverage and association. The app therefore connects model output to a reviewable decision record, with claims, observations and reference context each retaining their source.
 
-**Demo recording:** the team will add a recording of the battery conversation showing the request, simulated reply, OCR and before/after table.
+**Demo recording:** [Watch the app walkthrough](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing).
 
 The next application work is live eBay listing import and seller communication, ranking and price evaluation. The current MS2 workflow already provides the data, service interfaces and evidence history these features will use.
 

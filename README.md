@@ -1,5 +1,7 @@
 # InspectBeforeBuy
 
+**[Watch the MS2 demo](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)**
+
 We use listing text, phone photos and seller replies to check used iPhone
 listings against buyer requirements. The app keeps seller claims, image
 observations and general guidance separate, with their sources and history.
