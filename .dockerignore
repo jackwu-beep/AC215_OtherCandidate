@@ -1,4 +1,5 @@
 .git
+secret.txt
 .env
 .env.*
 **/.env

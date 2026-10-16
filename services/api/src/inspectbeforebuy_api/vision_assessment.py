@@ -1,6 +1,7 @@
 """Image-scoped model signals and explicit human review, separate from device proof."""
 
 from contracts.vision_evidence import VisionEvidenceObservation
+from .evidence import active_rows, superseded_ids
 
 
 def usable_front_image(image):
@@ -27,7 +28,7 @@ def legacy_observations(record):
     """Do not let the v1 planner mistake classifier output for observable truth."""
     images = {i['image_id']: i for i in record.get('images', [])}
     result = []
-    for row in record.get('observations', []):
+    for row in active_rows(record.get('observations', []), record):
         if row.get('method') == 'resnet18_classifier':
             continue
         image = images.get(row.get('image_id'), {})
@@ -42,7 +43,7 @@ def legacy_observations(record):
 def attach_screen_signals(analysis, record):
     observations = []
     images = {i['image_id']: i for i in record.get('images', [])}
-    superseded = {value for c in record.get('evidence_corrections', []) for value in c.get('superseded_ids', [])}
+    superseded = superseded_ids(record)
     for row in record.get('observations', []):
         if row.get('method') != 'resnet18_classifier':
             continue

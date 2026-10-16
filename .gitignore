@@ -71,3 +71,6 @@ test/output/
 
 # Local tracking records and seller attachments
 data/runtime/
+
+#Local secrets and credentials
+secret.txt

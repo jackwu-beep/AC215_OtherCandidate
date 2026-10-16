@@ -56,6 +56,7 @@ class ListingFacts(Input):
 
 
 class ListingInput(Input):
+    creation_id: str | None = Field(default=None, min_length=1, max_length=160)
     listing_id: str = Field(min_length=1, max_length=160)
     seller: str = Field(min_length=1, max_length=160)
     title: str = Field(min_length=1, max_length=500)
@@ -91,7 +92,7 @@ class RemoveDemoInput(Input):
     @model_validator(mode='after')
     def confirmed(self):
         if self.confirmation is not True:
-            raise ValueError('confirm removal of this demo listing and its history')
+            raise ValueError('confirm permanent removal of this listing and its history')
         return self
 
 

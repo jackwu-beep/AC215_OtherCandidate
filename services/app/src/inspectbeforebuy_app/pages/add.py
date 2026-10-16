@@ -1,0 +1,56 @@
+from inspectbeforebuy_app.ui import *
+st.session_state["current_page"] = "add"
+
+@guarded
+def page():
+    st.header('Add listing')
+    source=choice('Listing source',['eBay URL','Manual entry','Demo'],'add_source')
+    if source=='eBay URL':
+        caps=call('GET','/capabilities')
+        ready=caps.get('ebay_configured')
+        if not ready: st.info('Configure eBay credentials in the API environment to enable import. Manual entry and demos remain available.')
+        url=text('eBay listing URL','ebay_url')
+        if st.button('Fetch listing preview',disabled=not ready or not url.strip(),type='primary'):
+            start_preview(call('POST','/ebay/previews',{'url':url.strip()}))
+    elif source=='Demo':
+        sid=choice('Demo listing',[s['id'] for s in DEMO_LISTINGS],'demo_preset',format_func=lambda v:next(s['label'] for s in DEMO_LISTINGS if s['id']==v))
+        sample=next(s for s in DEMO_LISTINGS if s['id']==sid)
+        st.write(sample['description'])
+        if st.button('Add demo listing',type='primary'): open_created(add_demo(sample))
+        with st.expander('Screen crack model preview'):
+            st.caption('Provisional image-level signal. Screen condition still needs human review.')
+            file=st.file_uploader('Screen photo to inspect',type=['png','jpg','jpeg'])
+            view=st.selectbox('Photo view',['front_screen','back','other'])
+            if st.button('Run screen crack model',disabled=not file):
+                result=call('POST','/vision/predict',{'data_base64':base64.b64encode(file.getvalue()).decode(),'view_type':view,'image_id':file.name})
+                st.write('Finding:',result['finding']);st.json(result)
+    else:
+        listing_id=text('Listing ID','manual_id')
+        seller=text('Seller','manual_seller')
+        title=text('Title','manual_title')
+        description=text('Description / item specifics','manual_description',area=True)
+        url=text('Listing URL (reference only)','manual_url')
+        variant=text('Selected option / variant','manual_variant')
+        req=requirements('manual_')
+        files=st.file_uploader('Existing listing images (up to four)',type=['png','jpg','jpeg'],accept_multiple_files=True,key='manual_upload')
+        # Uploaded bytes are application drafts, independent of Streamlit widget cleanup.
+        drafts=st.session_state.setdefault('drafts',{})
+        if files: drafts['manual_images']=[{'data_base64':base64.b64encode(f.getvalue()).decode(),'view':'other','association':'unknown'} for f in files]
+        st.caption(str(len(drafts.get('manual_images',[])))+' saved photo(s). Types will be suggested during inspection.')
+        if st.button('Clear saved photos'): drafts.pop('manual_images',None);st.rerun()
+        simulated=check('This is simulated/demo data','manual_simulated')
+        if st.button('Analyze and track',type='primary'):
+            if not all(v.strip() for v in (listing_id,seller,title)) or len(drafts.get('manual_images',[]))>4:
+                st.error('Provide listing ID, seller and title; at most four existing images.')
+                return
+            # Stable in-session token blocks double-click creation; a fresh completed draft gets a new token.
+            submission=st.session_state.setdefault('manual_submission',{})
+            digest=json.dumps([listing_id,seller,title,description,url,variant,req,drafts.get('manual_images',[])],sort_keys=True)
+            if submission.get('body')==digest and submission.get('tracker_id'):
+                go('workspace',tracker_id=submission['tracker_id'],section='Overview')
+            if submission.get('body') != digest: submission.update(body=digest, creation_id=uuid4().hex)
+            record=call('POST','/trackers',dict(creation_id=submission['creation_id'],listing_id=listing_id,seller=seller,title=title,description=description,url=url,variant=variant,
+                        **req,images=drafts.get('manual_images',[]),is_simulated=simulated,use_llm=False))
+            submission.update(body=digest,tracker_id=record['tracker_id'])
+            open_created(record)
+page()

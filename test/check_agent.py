@@ -15,6 +15,7 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'services/api/src'))
 from test.agent_helpers import payload, picture
+from test.guided_ui_smoke import page, clean
 
 
 def main():
@@ -67,6 +68,7 @@ def main():
                 verify_saved(report['restart_expected'])
                 report['checks']['external_restart_records_history_and_images_preserved']=True
                 report['status']='passed'
+                report.pop('error',None)
                 return 0
             if not args.external and not (ROOT/'test/output/qdrant_rag').exists():
                 subprocess.run([str(ROOT/'services/rag/.venv/bin/python'),str(ROOT/'scripts/rag.py'),'index'],
@@ -100,21 +102,27 @@ def main():
                                    'errors':[x.value for x in at.error], 'exceptions':[x.value for x in at.exception],
                                    'selected':[(x.label,x.value) for x in at.selectbox], 'captions':[x.value for x in at.caption]}
                     return found[0]
+                page(at,'add')
+                widget(at.selectbox,'Listing source').set_value('Manual entry').run()
                 widget(at.text_input,'Listing ID').set_value('ui-'+suffix)
                 widget(at.text_input,'Seller').set_value('demo-ui-seller')
                 widget(at.text_input,'Title').set_value('UI full-flow demo')
                 widget(at.checkbox,'This is simulated/demo data').check()
-                language=widget(at.checkbox,'Use language extraction')
-                if language.value:language.uncheck()
                 widget(at.button,'Analyze and track').click().run()
                 assert not at.exception,[e.value for e in at.exception]
+                clean(at)
+                ui_created=next(r for r in c.get('/trackers').json() if r['listing_id']=='ui-'+suffix)
+                page(at,'workspace',tracker_id=ui_created['tracker_id'],section='Conversation')
                 widget(at.checkbox,'Record a simulated send for this demo').check().run()
                 assert not at.exception,[e.value for e in at.exception]
                 widget(at.button,'Record sent').click().run()
                 assert not at.exception,[e.value for e in at.exception]
+                clean(at)
+                page(at,'workspace',tracker_id=ui_created['tracker_id'],section='Conversation')
                 widget(at.text_area,'Seller reply text').set_value('Battery health 82%')
                 widget(at.button,'Record reply and reassess').click().run()
                 assert not at.exception,[e.value for e in at.exception]
+                clean(at)
                 ui=next(r for r in c.get('/trackers').json() if r['listing_id']=='ui-'+suffix)
                 assert ui['status']=='DECLARED_UNSUITABLE' and len(ui['replies'])==1
                 assert len(at.dataframe)>=2

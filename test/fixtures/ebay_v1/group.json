@@ -1,0 +1,108 @@
+{
+  "items": [
+    {
+      "itemId": "v1|123456789012|987654321001",
+      "legacyItemId": "123456789012",
+      "title": "Synthetic iPhone 13 128 GB listing",
+      "seller": {
+        "username": "synthetic-seller"
+      },
+      "description": "<p>Demo listing for connector tests.</p><p>Battery health 92%. Carrier unlocked.</p><script>Battery health 12%</script>",
+      "condition": "Used",
+      "price": {
+        "value": "349.99",
+        "currency": "USD"
+      },
+      "buyingOptions": [
+        "FIXED_PRICE"
+      ],
+      "shippingOptions": [
+        {
+          "shippingCostType": "FIXED",
+          "shippingCost": {
+            "value": "10.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "localizedAspects": [
+        {
+          "name": "Model",
+          "value": "Apple iPhone 13"
+        },
+        {
+          "name": "Storage Capacity",
+          "value": "128 GB"
+        },
+        {
+          "name": "Battery Health",
+          "value": "92%"
+        }
+      ],
+      "image": {
+        "imageUrl": "https://i.ebayimg.com/images/synthetic/battery92.png"
+      },
+      "additionalImages": [
+        {
+          "imageUrl": "https://i.ebayimg.com/images/synthetic/front.jpeg"
+        }
+      ],
+      "primaryItemGroup": {
+        "itemGroupId": "123456789012",
+        "itemGroupType": "SELLER_DEFINED_VARIATIONS"
+      }
+    },
+    {
+      "itemId": "v1|123456789012|987654321002",
+      "legacyItemId": "123456789012",
+      "title": "Synthetic iPhone 13 256 GB listing",
+      "seller": {
+        "username": "synthetic-seller"
+      },
+      "description": "<p>Demo listing for connector tests.</p><p>Battery health 92%. Carrier unlocked.</p><script>Battery health 12%</script>",
+      "condition": "Used",
+      "price": {
+        "value": "349.99",
+        "currency": "USD"
+      },
+      "buyingOptions": [
+        "FIXED_PRICE"
+      ],
+      "shippingOptions": [
+        {
+          "shippingCostType": "FIXED",
+          "shippingCost": {
+            "value": "10.00",
+            "currency": "USD"
+          }
+        }
+      ],
+      "localizedAspects": [
+        {
+          "name": "Model",
+          "value": "Apple iPhone 13"
+        },
+        {
+          "name": "Storage Capacity",
+          "value": "256 GB"
+        },
+        {
+          "name": "Battery Health",
+          "value": "92%"
+        }
+      ],
+      "image": {
+        "imageUrl": "https://i.ebayimg.com/images/synthetic/battery92.png"
+      },
+      "additionalImages": [
+        {
+          "imageUrl": "https://i.ebayimg.com/images/synthetic/front.jpeg"
+        }
+      ],
+      "primaryItemGroup": {
+        "itemGroupId": "123456789012",
+        "itemGroupType": "SELLER_DEFINED_VARIATIONS"
+      }
+    }
+  ]
+}

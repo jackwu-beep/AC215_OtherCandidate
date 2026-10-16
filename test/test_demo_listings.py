@@ -179,14 +179,15 @@ class DemoListingTests(unittest.TestCase):
         self.assertEqual(self.store.get(record['tracker_id']), updated)
         self.assertEqual(len(self.store.history(record['tracker_id'])), 2)
 
-    def test_non_demo_and_legacy_missing_flag_are_protected(self):
+    def test_public_removal_covers_manual_and_internal_demo_guard_remains(self):
         record = self.create(payload(is_simulated=False))
-        self.assertEqual(self.remove(record).status_code, 403)
-        self.assertEqual(self.store.get(record['tracker_id']), record)
+        self.assertEqual(self.remove(record).status_code, 200)
+        with self.assertRaises(KeyError):
+            self.store.get(record['tracker_id'])
         legacy = self.store.create({'timeline': []})
         with self.assertRaises(DemoRemovalForbidden):
             self.store.remove_demo(legacy['tracker_id'], 1)
-        self.assertEqual(len(self.store.list()), 2)
+        self.assertEqual(len(self.store.list()), 1)
 
     def test_other_trackers_shared_images_and_profiles_are_retained(self):
         sample = next(s for s in json.loads((ASSETS / 'listings.json').read_text()) if s['id'] == 'battery-pass')

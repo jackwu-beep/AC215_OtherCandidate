@@ -223,7 +223,8 @@ def draft_questions(selected):
 def analyze(record):
     """Preserve the legacy planner and adapt pinned profiles to its bounded outreach."""
     from .vision_assessment import attach_screen_signals, legacy_observations, usable_front_image
-    legacy_record = {**record, 'observations': legacy_observations(record)}
+    from .evidence import active_rows
+    legacy_record = {**record, 'observations': legacy_observations(record), 'claims': active_rows(record['claims'], record)}
     if not record.get('buyer_profile'):
         return attach_screen_signals(analyze_legacy(legacy_record), record)
     from .assessment import analyze_profile

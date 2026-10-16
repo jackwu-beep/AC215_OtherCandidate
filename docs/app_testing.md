@@ -1,8 +1,7 @@
 # Quick app testing
 
-Open the Streamlit app (normally http://localhost:8501), expand **Quick demo
-listings**, choose an example and click **Add demo listing**. Each click creates
-a separate, labelled demo record and selects it on the seller tracking board.
+Open the Streamlit app (normally http://localhost:8501), choose **Add listing → Demo**, choose an example and click **Add demo listing**. Each click creates
+a separate, labelled demo record and opens its listing workspace.
 Examples are available on every app launch; they are added only when clicked.
 No manual listing input, image upload or LLM key is needed.
 
@@ -34,13 +33,12 @@ and no battery evidence. The initial finding is UNKNOWN and a request is drafted
 
 1. Expand **Demo workflow walkthrough** to see the steps and the initial listing.
 2. Review **Possible seller replies and their effects** to compare branches.
-3. Under **Request to seller**, check **Record a simulated send for this demo**
+3. Open the **Conversation** tab. Under **Request to seller**, check **Record a simulated send for this demo**
    and click **Record sent**. The tracker now awaits a reply.
 4. In **Try a sample seller reply**, choose a reply. Inspect its text, bundled
    attachments and expected effect, then click **Record sample reply and reassess**.
-5. The walkthrough shows the recorded reply, extracted claims, battery OCR text
-   and an actual before/after findings table. The assessment and next request
-   below reflect the reply.
+5. The app opens **Overview** with an actual before/after findings table.
+   Review OCR and qualification under **Evidence**, and source diagnostics under **History**.
 6. Click **Start a fresh copy to try another reply** to compare another branch
    from the same initial evidence. The previous tracker remains for comparison.
 
@@ -67,12 +65,12 @@ evidence policy or previous evidence, the actual result can differ. The app
 records these examples through the ordinary reply API; it never substitutes a
 prewritten assessment for the result.
 
-To clear a test, select its record, expand **Remove this demo listing**, check
-**Remove this demo and its history**, then click **Remove demo listing**. This
+To clear a test, select its record, expand **Permanently remove listing** in its workspace header, check
+**Remove this listing and its history**, then click **Permanently remove listing**. This
 permanently removes that demo's tracker, revisions and event bookkeeping from
 SQLite. Other listings and reusable buyer profiles remain. Content-addressed
 attachment files remain because other listings or historical revisions can
-share them. User-supplied records do not show a remove control.
+share them. The same confirmed removal control is available on manual and eBay listings.
 
 The ten presets, ten reply variants and six image assets are bundled under
 `services/app/src/inspectbeforebuy_app/demo_assets/` and ship with the app image.
@@ -97,7 +95,7 @@ docker compose up -d --no-deps --no-build --wait api app
 The second command refreshes only API and App, preserving the existing data
 volume. Use it when the dependency services are already running. For the full
 stack, use `docker compose up -d --no-build --wait` after installing its assets.
-Reload the browser after an update. API version 0.6.1 advertises `demo_removal`
+Reload the browser after an update. API version 0.8.0 advertises `listing_removal` and `guided_inspections`
 in `/capabilities`.
 
 ## Verification
@@ -121,7 +119,7 @@ make demos-check
 ```
 
 This runs isolated API tests with the installed container's real OCR, including
-all presets and reply branches, strict confirmation, stale revisions, non-demo protection,
+all presets and reply branches, strict confirmation, stale revisions, removal of all listing sources,
 transaction rollback, restart persistence and shared-image preservation. It
 does not change normal app records. Reports from local manual checks stay in
 ignored `test/output/`.
@@ -139,6 +137,9 @@ For API clients, `DELETE /trackers/{tracker_id}` takes a JSON body:
 ```
 
 Success returns HTTP 200 with `tracker_id` and `removed: true`. Non-demo records
-return 403, stale revisions return 409, missing/already removed records return
+are removable with confirmation; stale revisions return 409, missing/already removed records return
 404, and invalid or missing confirmation returns 422. Refresh before retrying
 a stale removal.
+
+See [guided workflow](guided_workflow.md) for the current page flow, inspection
+progress, photo correction and permanent removal behavior.

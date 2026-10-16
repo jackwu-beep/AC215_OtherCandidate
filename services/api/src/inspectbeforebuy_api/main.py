@@ -8,6 +8,9 @@ import httpx
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 
+from .ebay import EbayClient
+from .ebay_routes import register_ebay_routes
+
 from .ocr import inspect_attachment
 from .planner import ASSESSMENT_FIELDS, REGISTRY, extract
 from .profile_routes import profile_snapshot, register_profile_routes
@@ -17,76 +20,24 @@ from .tracking_store import Conflict, DemoRemovalForbidden, Store
 from .vision_evidence import inspect_vision
 
 
-def create_app(storage_root=None, rag_url=None, vision_url=None):
+def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=None):
     root = Path(storage_root or os.getenv('TRACKING_ROOT') or Path(__file__).resolve().parents[4] / 'data/runtime')
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.6.1')
+    app = FastAPI(title='InspectBeforeBuy', version='0.8.0')
+    ebay_client = ebay_client or EbayClient()
     app.state.store = store
     register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))
 
     def image_body(entry):
-        body = entry.model_dump() if hasattr(entry, 'model_dump') else dict(entry)
-        # Optional v3 metadata must not change historical v1/v2 action digests.
-        for key in ('relevance', 'coverage'):
-            if body.get(key) == 'unknown':
-                body.pop(key)
-        return body
+        from .image_processing import image_body as normalize
+        return normalize(entry)
 
     def process_images(entries, source_id, is_simulated, existing=()):
-        images, known = [], {i['sha256']: i for i in existing}
-        for entry in entries:
-            entry = image_body(entry)
-            try:
-                digest = hashlib.sha256(base64.b64decode(entry['data_base64'], validate=True)).hexdigest()
-            except ValueError as error:
-                raise ValueError('invalid or oversized PNG/JPEG image') from error
-            previous = known.get(digest)
-            if previous is None:
-                image = inspect_attachment(entry, root)
-            else:
-                image = copy.deepcopy(previous)
-                old_view = image['view']
-                if entry['view'] != old_view:
-                    if old_view not in ('other', 'exterior') or entry['view'] != 'front_screen':
-                        raise ValueError('the same image has conflicting views; retain its earlier provenance')
-                    image.setdefault('metadata_history', []).append({'source_id': source_id,
-                        'previous_view': old_view, 'reason': 'submitted image metadata explicitly identifies the phone front'})
-                    image['view'] = 'front_screen'
-                for key in ('relevance', 'coverage'):
-                    incoming = entry.get(key, 'unknown')
-                    prior = image.get(key, 'unknown')
-                    if incoming != 'unknown' and prior != 'unknown' and incoming != prior:
-                        raise ValueError('the same image has conflicting relevance or coverage metadata')
-                    if incoming != 'unknown':
-                        image[key] = incoming
-                prior_association, incoming_association = image['association'], entry['association']
-                if prior_association != 'unknown' and incoming_association != 'unknown' and prior_association != incoming_association:
-                    raise ValueError('the same image has conflicting offered-unit or sample association')
-                if prior_association == 'unknown' and incoming_association != 'unknown':
-                    image.setdefault('association_history', []).append({'source_id': source_id,
-                        'previous': prior_association, 'current': incoming_association})
-                    image['association'] = incoming_association
-                    for observation in image['observations']:
-                        observation['association'] = incoming_association
-            if image['view'] == 'front_screen':
-                previous_vision = image.get('vision')
-                needs_prediction = (previous_vision is None or previous_vision['status'] in ('unavailable', 'invalid_response')
-                    or previous_vision.get('relevance') != image.get('relevance', 'unknown')
-                    or previous_vision.get('coverage') != image.get('coverage', 'unknown'))
-                if needs_prediction:
-                    observation = inspect_vision(image, entry['data_base64'], vision_url, source_id, is_simulated)
-                    image['vision'] = observation
-                    if observation['evidence_id'] not in {o['evidence_id'] for o in image['observations']}:
-                        image['observations'].append(observation)
-            duplicate = next((i for i, value in enumerate(images) if value['sha256'] == digest), None)
-            if duplicate is None:
-                images.append(image)
-            else:
-                images[duplicate] = image
-            known[digest] = image
-        return images
+        from .image_processing import process_images as process
+        return process(entries, root, vision_url, source_id, is_simulated, existing,
+                       attachment_reader=inspect_attachment, vision_reader=inspect_vision)
 
     @app.exception_handler(KeyError)
     async def missing(request, error):
@@ -121,7 +72,11 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
                 'vision_integration': True, 'vision_evidence_schema_version': '3.0',
                 'vision_evidence_policy': 'provisional_machine_signal_requires_front_screen_review',
                 'demo_removal': True,
-                'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': False}
+                'listing_removal': True, 'guided_inspections': True,
+                'outreach': 'manual_or_labelled_simulation', 'ebay_send': False, 'ebay_import': True,
+                'ebay_configured': ebay_client.settings.configured,
+                'ebay_environment': ebay_client.settings.environment,
+                'ebay_marketplace': ebay_client.settings.marketplace}
 
     @app.get('/registry')
     def registry():
@@ -148,14 +103,15 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     @app.post('/trackers', status_code=201)
     def create(payload: ListingInput):
         # Profile metadata is separate from the frozen listing snapshot; legacy hashes stay stable.
-        body = payload.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision'})
+        body = payload.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision', 'creation_id'})
         if payload.listing_facts is None:
             body.pop('listing_facts')
         body['images'] = [image_body(i) for i in payload.images]
         snapshot = profile_snapshot(store, payload.buyer_profile_id, payload.buyer_profile_revision) if payload.buyer_profile_id is not None else None
         images = process_images(body['images'], 'listing', payload.is_simulated)
         record = add_guidance(create_record(body, images, snapshot), rag_url)
-        return store.create(record)
+        digest = hashlib.sha256(payload.model_dump_json().encode()).hexdigest()
+        return store.create(record, payload.creation_id, digest)
 
     @app.get('/trackers')
     def trackers():
@@ -179,7 +135,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
     @app.delete('/trackers/{tracker_id}')
     def remove_demo(tracker_id: str, payload: RemoveDemoInput):
         try:
-            store.remove_demo(tracker_id, payload.expected_revision)
+            store.remove_listing(tracker_id, payload.expected_revision)
         except DemoRemovalForbidden as error:
             raise HTTPException(403, str(error)) from error
         return {'tracker_id': tracker_id, 'removed': True}
@@ -270,6 +226,9 @@ def create_app(storage_root=None, rag_url=None, vision_url=None):
             return refresh_analysis(record)
         return mutate(tracker_id, payload, 'human_image_review', transform)
 
+    from .inspections import InspectionService, register_inspection_routes
+    register_inspection_routes(app, InspectionService(store, ebay_client, root, vision_url))
+    register_ebay_routes(app, store, ebay_client, process_images, rag_url)
     return app
 
 

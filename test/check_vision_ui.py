@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
+from test.guided_ui_smoke import page, widget, clean
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,8 @@ def main():
     with patch.dict(os.environ, {'API_URL': args.api}), patch('streamlit.file_uploader', side_effect=file_uploader):
         at = AppTest.from_file(str(ROOT / 'services/app/src/inspectbeforebuy_app/main.py'), default_timeout=60).run()
         assert not at.exception, [e.value for e in at.exception]
+        page(at,'add')
+        widget(at.selectbox,label='Listing source').set_value('Demo').run()
         button = next(b for b in at.button if b.label == 'Run screen crack model')
         assert not button.disabled
         button.click().run()
