@@ -110,8 +110,8 @@ def check(args, OUTPUT):
                 'import hashlib; from pathlib import Path; '
                 f'assert hashlib.sha256(Path("/app/config/field_registry_v1.json").read_bytes()).hexdigest()=={registry_hash!r}')
         run('container_agent_and_contracts', oneoff('api', '-m', 'unittest',
-            'test.test_agent', 'test.test_contracts', 'test.test_vision_data', 'test.test_buyer_profiles',
-            'test.test_evidence_assessment', 'test.test_vision_integration', 'test.test_demo_listings', 'test.test_ebay', 'test.test_inspections', '-v'))
+            'test.test_agent', 'test.test_contracts', 'test.test_vision_data', 'test.test_buyer_profiles', 'test.test_profile_removal',
+            'test.test_evidence_assessment', 'test.test_vision_integration', 'test.test_demo_listings', 'test.test_ebay', 'test.test_inspections', 'test.test_assessment_view', '-v'))
         run('container_json_schemas', oneoff('app', '-m', 'test.validate_json_schemas'))
         run('container_profile_schemas', oneoff('app', '-m', 'unittest', 'test.test_buyer_profile_schemas',
             'test.test_evidence_assessment_schemas', 'test.test_vision_evidence_schemas', '-v'))

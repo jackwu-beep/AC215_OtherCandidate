@@ -268,6 +268,19 @@ class Store:
                               (profile_id,)).fetchall()
         return [json.loads(row[0]) for row in rows]
 
+    def remove_buyer_profile(self, profile_id, expected_revision):
+        """Remove the reusable profile atomically; pinned tracker snapshots survive."""
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT revision FROM buyer_profiles WHERE id=?', (profile_id,)).fetchone()
+            if row is None:
+                raise KeyError(profile_id)
+            if row[0] != expected_revision:
+                raise Conflict('profile revision changed; refresh before removing this profile')
+            db.execute('DELETE FROM buyer_profile_events WHERE id=?', (profile_id,))
+            db.execute('DELETE FROM buyer_profile_revisions WHERE id=?', (profile_id,))
+            db.execute('DELETE FROM buyer_profiles WHERE id=?', (profile_id,))
+
     def update_buyer_profile(self, profile_id, event_id, expected_revision, body):
         """Replace a profile atomically; replay returns the original event result."""
         digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()

@@ -18,6 +18,7 @@ from pydantic import Field, model_validator
 
 from .ocr import inspect_attachment, OCR_VERSION
 from .tracking import refresh_analysis
+from .requirements import requirement_reference
 from .tracking_models import Action, Input, ImageInput
 from .tracking_store import Conflict, now
 from .vision_evidence import inspect_vision, EXPECTED_MODEL
@@ -113,8 +114,10 @@ class InspectionService:
             preview = self.store.ebay_preview(payload.preview_id)
             if preview['requires_variant_selection']:
                 raise ValueError('select an exact variant before inspecting photos')
+            run['buyer_requirements'] = copy.deepcopy(preview.get('buyer_requirements') or requirement_reference())
         else:
-            self.store.get(payload.tracker_id)
+            record = self.store.get(payload.tracker_id)
+            run['buyer_requirements'] = requirement_reference(record.get('buyer_profile'), record['goals'], record['context'])
         saved, created = self.store.save_inspection(run, (payload.tracker_id or payload.preview_id) + ':' + payload.event_id)
         if saved['input'] != body:
             raise Conflict('inspection event ID reused with different content')
@@ -207,6 +210,7 @@ class InspectionService:
                     by_id = {i['image_id']: i for i in record['images']}
                     by_id.update({i['image_id']: i for i in images})
                     record['images'] = list(by_id.values())
+                    record.setdefault('inspection_run_ids', []).append(run_id)
                     record['observations'].extend(o for i in images for o in i['observations'])
                     refresh_analysis(record)
                     record['last_change'] = {'inspection_id':run_id,'before':before,'after':copy.deepcopy(record['analysis']['findings'])}

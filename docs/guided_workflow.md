@@ -1,7 +1,8 @@
 # Guided listing workflow
 
 The app starts on **Tracked listings** at http://localhost:8501. Click **Add
-listing** and choose eBay URL, Manual entry or Demo. Successful actions open
+listing** and choose eBay URL, Manual entry or Demo. For eBay, select the buyer profile and
+revision (or manual requirements) before fetching. Successful actions open
 the relevant next page; rejected actions keep the current inputs.
 
 ## Pages
@@ -14,7 +15,8 @@ the relevant next page; rejected actions keep the current inputs.
   run redirects only from its own progress page. Leaving a run does not interrupt
   other editing. Interrupted, failed and stale runs offer an explicit retry.
 - **Review listing** shows advertised facts, suggested settings-page types,
-  extracted readings and buyer requirements. Variant listings require an exact
+  extracted readings and buyer requirements. Each inspection displays its saved
+  profile name, revision and criteria. Variant listings require an exact
   selection before inspecting. Confirmation imports the saved source. Repeated
   imports open the existing tracker without overwriting its conversations.
 - **Listing workspace** contains Overview, Evidence, Conversation and History.
@@ -24,7 +26,9 @@ the relevant next page; rejected actions keep the current inputs.
   responses, hashes, OCR attempts, bounding boxes and saved revisions.
 - **Buyer preferences** creates reusable profiles and new revisions. Use
   **Choose / update buyer profile** from a workspace to apply a selected revision
-  explicitly. Existing trackers retain their pinned revisions otherwise.
+  explicitly. Existing trackers retain their pinned revisions otherwise. The
+  same page offers confirmed permanent removal of a reusable buyer profile;
+  tracker and inspection snapshots retain their historical requirements.
 
 URLs carry preview, run and tracker IDs. Refresh reconstructs saved resources
 from the API. Unfinished form values and uploaded bytes are preserved across
@@ -37,8 +41,12 @@ inspection results, trackers and history persist across API restarts.
 OCR readings do not establish offered-unit association. For the reported eBay
 photo 4, the intended result is:
 
-1. OCR extracts **Maximum Capacity 100%** using fallback mode 12.
-2. Qualification remains **awaiting association**; the requirement is UNKNOWN.
+1. OCR extracts **Maximum Capacity 100%** using fallback mode 12. On the first
+   completed inspection, the requirement table immediately shows **100%** in
+   **Extracted reading**; no metadata correction or second inspection is needed.
+2. **Evidence qualification** explains that association is pending.
+   **Qualified reading** remains blank (—) and the requirement is UNKNOWN. The
+   extracted value is visible even when it cannot yet satisfy the requirement.
 3. Under Evidence, correct the photo relation only when the seller actually
    presents it as the offered unit. Give a reason and click **Save photo details
    and reinspect**. A qualified 100% reading meets a 90% minimum (MET).
@@ -75,7 +83,7 @@ a new event ID. A late worker cannot recreate a removed tracker.
 | --- | --- |
 | `GET /ebay/previews/{id}` | Reload a sanitized saved preview |
 | `POST /inspections` | Start/replay `{event_id, preview_id}` or `{event_id, tracker_id, expected_revision, image_ids?, gallery_start?}` |
-| `GET /inspections/{run_id}` | Progress, typed photo findings, failures, source references and engine versions |
+| `GET /inspections/{run_id}` | Progress, typed photo findings, failures, source references, engine versions and saved `buyer_requirements` reference |
 | `GET /inspections/{run_id}/images/{image_id}` | Original bytes for a run photo |
 | `POST /trackers/{id}/image-metadata` | Revision-checked correction and inspection; body includes event ID, image ID, view, association, relevance, coverage and reason |
 | `POST /ebay/imports` | Optionally include a completed/partial `inspection_id` belonging to the same preview |
@@ -129,3 +137,42 @@ were rebuilt and their deployed Python source hashes matched the checkout.
 Existing normal tracker payloads, revisions and history matched their fingerprints
 before and after rollout. These checks used isolated synthetic records; the
 full cold-start/training acceptance from MS2 was not rerun for this update.
+
+## Buyer reference update (2026-10-16)
+
+Each new inspection saves the profile name, ID, exact revision and criteria used
+as its requirement reference. For tracker runs this comes from the tracker’s
+pinned snapshot; for eBay previews it comes from the selection made before
+fetching. `POST /ebay/previews` accepts optional `buyer_profile_id`,
+`buyer_profile_revision`, `goals` and `context`. Both profile fields are required
+together. Profile information is kept locally and is not sent to eBay.
+
+Progress and review display **Inspection reference**. The workspace displays
+**Current assessment reference**; Evidence and History show older run references.
+Changing requirements during review is disclosed explicitly: extracted photo
+readings are reused, the final assessment uses the revised selection, and the
+original run reference remains unchanged. Older runs without a reference are
+labelled as such. Photo extraction remains generic; thresholds and evidence
+qualification are applied by the assessment rules.
+
+Buyer-profile removal is under **Buyer preferences → Permanently remove buyer
+profile**. It deletes the reusable profile and revisions with confirmation and
+revision checking, retaining existing tracker and inspection snapshots. See
+[buyer profiles](buyer_profiles.md) for the API and detailed behavior.
+
+The first-pass table regression is covered by `test/test_assessment_view.py`
+and the opt-in `test/photo4_table_ui_smoke.py`. The latter uses an unchanged
+local photo-4 copy against a disposable API and checks both manual and pinned
+profile requirements before any correction, then the qualified MET outcome.
+
+## Review navigation
+
+The router loads page scripts from `services/app/src/inspectbeforebuy_app/views/`.
+Keep them outside Streamlit’s special `pages/` directory: its legacy page links
+can bypass the router on a fresh direct visit and drop workflow IDs.
+
+**Review listing** in the sidebar restores the current preview/inspection, or
+opens Evidence for the active tracker. With no active selection it stays on
+Review and offers a tracked-listing picker or an explicit Add listing button.
+Run-only review links reconstruct their preview ID from the API. Missing context
+no longer silently redirects to Add. The normal app remains at port **8501**.

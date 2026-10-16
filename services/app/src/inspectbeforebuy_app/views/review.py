@@ -4,8 +4,34 @@ st.session_state["current_page"] = "review"
 @guarded
 def page():
     st.header('Review listing')
-    pid=st.query_params.get('preview_id')
-    if not pid: go('add')
+    keys=('preview_id','run_id','tracker_id')
+    target={k:st.query_params[k] for k in keys if st.query_params.get(k)}
+    if not target:
+        target=dict(st.session_state.get('active_review') or {})
+    if target.get('tracker_id'):
+        go('workspace',tracker_id=target['tracker_id'],section='Evidence')
+    if target.get('run_id') and not target.get('preview_id'):
+        saved_run=call('GET','/inspections/'+target['run_id'])
+        if saved_run.get('tracker_id'):
+            go('workspace',tracker_id=saved_run['tracker_id'],section='Evidence')
+        target['preview_id']=saved_run.get('preview_id')
+    pid=target.get('preview_id')
+    if not pid:
+        records=call('GET','/trackers')
+        if records:
+            st.info('Choose a tracked listing to review its evidence, or add a new listing.')
+            tid=st.selectbox('Listing to review',[r['tracker_id'] for r in records],
+                format_func=lambda v:next(r['title'] for r in records if r['tracker_id']==v))
+            if st.button('Review selected listing'): go('workspace',tracker_id=tid,section='Evidence')
+        else:
+            st.info('No listing selected for review. Add a listing to start its inspection.')
+        if st.button('Add listing'): go('add')
+        return
+    # Restore canonical IDs so browser refresh also opens this same preview.
+    st.query_params['preview_id']=pid
+    if target.get('run_id'): st.query_params['run_id']=target['run_id']
+    st.session_state['active_review']={k:v for k,v in target.items() if v}
+
     preview=call('GET','/ebay/previews/'+pid)
     if st.button('Back'): go('add')
     st.caption(preview['canonical_url']+' · fetched '+preview['fetched_at'])
@@ -13,7 +39,7 @@ def page():
         ids=[i['item_id'] for i in preview['items']]
         selected=st.selectbox('Choose the exact listing variant',ids,index=None,format_func=lambda v:next(i['title']+' · '+', '.join(a['name']+': '+a['value'] for a in i['aspects'])+' · '+v for i in preview['items'] if i['item_id']==v))
         if st.button('Load selected variant',disabled=not selected):
-            start_preview(call('POST','/ebay/previews',{'url':preview['canonical_url'].split('?')[0]+'?var='+selected.split('|')[-1]}))
+            start_preview(call('POST','/ebay/previews',{'url':preview['canonical_url'].split('?')[0]+'?var='+selected.split('|')[-1],**reference_input(preview.get('buyer_requirements') or {})}))
         return
     item=preview['items'][0]
     st.subheader(item['title'])
@@ -27,6 +53,7 @@ def page():
     run=call('GET','/inspections/'+rid) if rid else None
     if run and run.get('preview_id')!=pid: st.error('Inspection does not belong to this preview.');return
     if run:
+        show_requirement_reference(run.get('buyer_requirements'))
         st.subheader('Suggested photo types and readings')
         for image in run['images']:
             with st.expander('Photo '+str(image['gallery_index']+1)+' · '+image['view'].replace('_',' ')):
@@ -38,7 +65,11 @@ def page():
         st.info('Photos have not been inspected. You can inspect them now or import and review them in the workspace.')
         if st.button('Inspect listing photos'): start_preview(preview)
     st.caption(f"{len(item['gallery'])} gallery references retained. Each inspection handles up to 12 photos.")
-    req=requirements('review_'+pid+'_')
+    req=requirements('review_'+pid+'_',reference_input(preview.get('buyer_requirements') or {}))
+    if run and run.get('buyer_requirements'):
+        original=reference_input(run['buyer_requirements'])
+        if any(req.get(k)!=original.get(k) for k in ('buyer_profile_id','buyer_profile_revision','goals')):
+            st.info('The final assessment will use your revised selection below. The photo run retains its original requirement reference; extracted readings are reused.')
     confirmed=check('I reviewed this listing and want to track this exact item or variant','confirm_'+pid)
     if st.button('Confirm import to tracking board',type='primary',disabled=bool(item.get('unavailable_reason'))):
         if not confirmed: st.error('Confirm the reviewed listing before importing.');return

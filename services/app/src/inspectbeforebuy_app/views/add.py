@@ -10,8 +10,10 @@ def page():
         ready=caps.get('ebay_configured')
         if not ready: st.info('Configure eBay credentials in the API environment to enable import. Manual entry and demos remain available.')
         url=text('eBay listing URL','ebay_url')
+        st.caption('Choose the buyer requirements this inspection will refer to before fetching photos.')
+        req=requirements('ebay_')
         if st.button('Fetch listing preview',disabled=not ready or not url.strip(),type='primary'):
-            start_preview(call('POST','/ebay/previews',{'url':url.strip()}))
+            start_preview(call('POST','/ebay/previews',{'url':url.strip(),**req}))
     elif source=='Demo':
         sid=choice('Demo listing',[s['id'] for s in DEMO_LISTINGS],'demo_preset',format_func=lambda v:next(s['label'] for s in DEMO_LISTINGS if s['id']==v))
         sample=next(s for s in DEMO_LISTINGS if s['id']==sid)

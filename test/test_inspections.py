@@ -221,6 +221,63 @@ class InspectionTests(unittest.TestCase):
         self.assertEqual(self.store.get(record['tracker_id'])['revision'],2)
         self.assertEqual(maximum,2)
 
+    def test_preview_inspection_records_exact_profile_revision(self):
+        profile=self.client.post('/buyer-profiles',json={'name':'Battery 90 reference','requirements':{'battery':{'importance':'required','target':90}}}).json()
+        preview=self.client.post('/ebay/previews',json={'url':URL,'buyer_profile_id':profile['profile_id'],
+            'buyer_profile_revision':1,'goals':{'account_unlocked':True}}).json()
+        self.client.put('/buyer-profiles/'+profile['profile_id'],json={'event_id':'new-version','expected_revision':1,
+            'name':'Battery 95 reference','requirements':{'battery':{'importance':'required','target':95}}}).raise_for_status()
+        run=await_run(self.client,self.start(preview_id=preview['preview_id'])['run_id'])
+        reference=run['buyer_requirements']
+        self.assertEqual(reference['mode'],'buyer_profile')
+        self.assertEqual(reference['profile']['name'],'Battery 90 reference')
+        self.assertEqual(reference['profile']['revision'],1)
+        self.assertEqual(reference['profile']['requirements']['battery']['target'],90)
+        self.assertTrue(reference['goals']['account_unlocked'])
+        self.assertEqual(Store(self.directory.name).inspection(run['run_id'])['buyer_requirements'],reference)
+        self.assertEqual(self.client.get('/ebay/previews/'+preview['preview_id']).json()['buyer_requirements'],reference)
+
+    def test_tracker_runs_keep_profile_history_while_current_threshold_changes(self):
+        _,_,tracker=self.imported();tid=tracker['tracker_id']
+        profile=self.store.create_buyer_profile('Battery reference',{'battery':{'importance':'required','target':90.0}})
+        tracker=self.client.post('/trackers/'+tid+'/buyer-profile',json={'event_id':'pin1','expected_revision':tracker['revision'],
+            'profile_id':profile['profile_id'],'profile_revision':1}).json()
+        metadata=self.client.post('/trackers/'+tid+'/image-metadata',json={'event_id':'qualify-reference','expected_revision':tracker['revision'],
+            'image_id':tracker['images'][0]['image_id'],'view':'battery_settings','association':'seller_asserted_unit','reason':'Synthetic offered-unit association'}).json()
+        old_run=await_run(self.client,metadata['inspection']['run_id'])
+        self.assertEqual(old_run['buyer_requirements']['profile']['revision'],1)
+        self.assertEqual(self.store.get(tid)['analysis']['findings'][0]['requirement_status'],'MET')
+        self.client.put('/buyer-profiles/'+profile['profile_id'],json={'event_id':'change-target','expected_revision':1,
+            'name':profile['name'],'requirements':{'battery':{'importance':'required','target':95}}}).raise_for_status()
+        tracker=self.store.get(tid)
+        tracker=self.client.post('/trackers/'+tid+'/buyer-profile',json={'event_id':'pin2','expected_revision':tracker['revision'],
+            'profile_id':profile['profile_id'],'profile_revision':2}).json()
+        run=await_run(self.client,self.start(tracker_id=tid,expected_revision=tracker['revision'],event_id='threshold95')['run_id'])
+        self.assertEqual(run['buyer_requirements']['profile']['revision'],2)
+        self.assertEqual(self.store.get(tid)['analysis']['findings'][0]['requirement_status'],'UNMET')
+        self.assertEqual(self.store.inspection(old_run['run_id'])['buyer_requirements']['profile']['requirements']['battery']['target'],90)
+        self.client.request('DELETE','/buyer-profiles/'+profile['profile_id'],json={'expected_revision':2,'confirmation':True}).raise_for_status()
+        tracker=self.store.get(tid)
+        rerun=await_run(self.client,self.start(tracker_id=tid,expected_revision=tracker['revision'],event_id='after-profile-removal')['run_id'])
+        self.assertEqual(rerun['buyer_requirements']['profile']['revision'],2)
+        self.assertEqual(self.store.get(tid)['analysis']['findings'][0]['requirement_status'],'UNMET')
+
+    def test_manual_and_unassigned_requirements_are_explicit(self):
+        preview=self.preview()
+        run=await_run(self.client,self.start(preview_id=preview['preview_id'])['run_id'])
+        self.assertEqual(run['buyer_requirements']['mode'],'unassigned')
+        tracker=self.client.post('/trackers',json=payload()).json()
+        run=await_run(self.client,self.start(tracker_id=tracker['tracker_id'],expected_revision=1,event_id='manual-reference')['run_id'])
+        self.assertEqual(run['buyer_requirements']['mode'],'manual')
+        self.assertEqual(run['buyer_requirements']['goals']['minimum_battery'],90)
+        self.assertIsNone(run['buyer_requirements']['profile'])
+
+    def test_preview_rejects_missing_profile_revision_before_network(self):
+        for fields,status in [({'buyer_profile_id':'missing'},422),({'buyer_profile_revision':1},422),
+                              ({'buyer_profile_id':'missing','buyer_profile_revision':1},404)]:
+            self.assertEqual(self.client.post('/ebay/previews',json={'url':URL,**fields}).status_code,status)
+        self.assertFalse(self.fake.requests)
+
 
 class OCRFallbackTests(unittest.TestCase):
     def words(self,text, tops=None):

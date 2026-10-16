@@ -9,12 +9,23 @@ from pydantic import Field, model_validator
 
 from .ebay import EbayError
 from .profile_routes import profile_snapshot
+from .requirements import requirement_reference
 from .tracking import add_guidance, create_record
 from .tracking_models import Context, Goals, Input, ListingInput
 
 
 class PreviewInput(Input):
     url: str = Field(min_length=1, max_length=6000)
+    goals: Goals | None = None
+    context: Context | None = None
+    buyer_profile_id: str | None = Field(default=None, min_length=1)
+    buyer_profile_revision: int | None = Field(default=None, ge=1)
+
+    @model_validator(mode='after')
+    def pinned_pair(self):
+        if (self.buyer_profile_id is None) != (self.buyer_profile_revision is None):
+            raise ValueError('provide both buyer profile ID and revision')
+        return self
 
 
 class SelectedImage(Input):
@@ -55,7 +66,11 @@ def register_ebay_routes(app, store, client, process_images, rag_url):
 
     @app.post('/ebay/previews', status_code=201)
     def preview(payload: PreviewInput):
-        result = store.save_ebay_preview(client.fetch(payload.url))
+        snapshot = profile_snapshot(store, payload.buyer_profile_id, payload.buyer_profile_revision) if payload.buyer_profile_id else None
+        fetched = client.fetch(payload.url)
+        fetched['buyer_requirements'] = requirement_reference(snapshot,
+            payload.goals.model_dump() if payload.goals else None, payload.context.model_dump() if payload.context else None)
+        result = store.save_ebay_preview(fetched)
         # Raw responses remain server-side until explicitly inspected by source endpoint.
         return {k: v for k, v in result.items() if k != 'raw'}
 
@@ -109,6 +124,7 @@ def register_ebay_routes(app, store, client, process_images, rag_url):
         data = body.model_dump(exclude={'buyer_profile_id', 'buyer_profile_revision', 'creation_id'})
         images = inspected if inspected is not None else process_images(entries, 'listing', body.is_simulated)
         record = add_guidance(create_record(data, images, snapshot), rag_url)
+        if payload.inspection_id: record['inspection_run_ids'] = [payload.inspection_id]
         record, created = store.create_ebay(record, source)
         return JSONResponse(status_code=201 if created else 200, content={'tracker': record, 'created': created})
 

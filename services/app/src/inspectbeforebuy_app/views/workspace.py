@@ -66,6 +66,10 @@ def evidence(record):
             r=httpx.get(API+f'/trackers/{tid}/images/{iid}',timeout=10,trust_env=False)
             if r.status_code==200: st.image(r.content,width=360,caption=image['view'].replace('_',' ')+' · '+image['association'].replace('_',' '))
             photo_readings(image)
+            if image.get('inspection_id'):
+                with st.expander('Profile used for this photo inspection'):
+                    run=call('GET','/inspections/'+image['inspection_id'])
+                    show_requirement_reference(run.get('buyer_requirements'))
             with st.expander('Correct photo details and rerun inspection'):
                 view=choice('Photo type',['other','battery_settings','device_info','account_settings','parts_settings','exterior','front_screen','back'],prefix+'view',image['view'])
                 association=choice('Photo relation',['unknown','seller_asserted_unit','sample'],prefix+'association',image['association'],format_func=lambda v:{'unknown':'Not established','seller_asserted_unit':'Seller presents this as the offered unit','sample':'Sample / inventory image'}[v])
@@ -99,6 +103,11 @@ def history(record):
     if record.get('ebay_source'):
         source=record['ebay_source'];st.caption('eBay response SHA-256: '+source['sha256'])
         if st.button('Show original eBay response'): st.json(call('GET',f"/trackers/{record['tracker_id']}/ebay-source"))
+    for run_id in record.get('inspection_run_ids',[]):
+        run=call('GET','/inspections/'+run_id)
+        with st.expander('Inspection '+run_id):
+            show_requirement_reference(run.get('buyer_requirements'))
+            st.caption('Status: '+run['status']+' · Created '+run['created_at'])
     with st.expander('Image provenance, OCR attempts and diagnostics'): st.json(record['images'])
     with st.expander('Corrections and retractions'): st.json({k:record.get(k,[]) for k in ('image_metadata_history','evidence_corrections','evidence_retractions')})
     with st.expander('Saved tracker revisions'):
@@ -110,6 +119,8 @@ def history(record):
 def page():
     record=get_tracker();tid=record['tracker_id']
     st.header(record['title']);st.caption(f"{record['seller']} · {record['status']} · Revision {record['revision']}")
+    show_requirement_reference({'mode':'buyer_profile' if record.get('buyer_profile') else 'manual',
+        'profile':record.get('buyer_profile',{}).get('profile'),'goals':record['goals']},'Current assessment reference')
     if record['is_simulated']: st.info('Demo listing and staged replies; no real seller contact.')
     with st.expander('Permanently remove listing'):
         st.caption('Removes this tracker, conversations and history. Reusable profiles and shared images are retained.')
@@ -121,6 +132,7 @@ def page():
             drafts=st.session_state.get('drafts',{})
             for key in list(drafts):
                 if tid in key: del drafts[key]
+            st.session_state.pop('active_review',None)
             st.session_state['notice']='Listing permanently removed. You can import it again as a fresh tracker.'
             go('listings')
     labels=['Overview','Evidence','Conversation','History']

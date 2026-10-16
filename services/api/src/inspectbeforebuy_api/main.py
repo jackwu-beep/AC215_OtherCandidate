@@ -25,7 +25,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=Non
     store = Store(root)
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
-    app = FastAPI(title='InspectBeforeBuy', version='0.8.0')
+    app = FastAPI(title='InspectBeforeBuy', version='0.8.1')
     ebay_client = ebay_client or EbayClient()
     app.state.store = store
     register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))
@@ -68,6 +68,7 @@ def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=Non
         return {'registry_version': REGISTRY['version'], 'ocr': bool(shutil.which('tesseract')),
                 'llm_configured': bool(os.getenv('DEEPSEEK_API_KEY')), 'vision_model': vision_ready,
                 'buyer_profiles': True, 'buyer_profile_schema_version': '2.0', 'buyer_profile_assessment': True,
+                'buyer_profile_removal': True,
                 'evidence_assessment_schema_version': '2.0', 'evidence_corrections': True,
                 'vision_integration': True, 'vision_evidence_schema_version': '3.0',
                 'vision_evidence_policy': 'provisional_machine_signal_requires_front_screen_review',

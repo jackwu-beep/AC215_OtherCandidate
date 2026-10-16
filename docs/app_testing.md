@@ -95,7 +95,7 @@ docker compose up -d --no-deps --no-build --wait api app
 The second command refreshes only API and App, preserving the existing data
 volume. Use it when the dependency services are already running. For the full
 stack, use `docker compose up -d --no-build --wait` after installing its assets.
-Reload the browser after an update. API version 0.8.0 advertises `listing_removal` and `guided_inspections`
+Reload the browser after an update. API version 0.8.1 advertises `listing_removal` and `guided_inspections`
 in `/capabilities`.
 
 ## Verification

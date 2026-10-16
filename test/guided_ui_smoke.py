@@ -25,10 +25,10 @@ def clean(at):
         except KeyError: return at
         del at.session_state['_navigation']
         if at.session_state['current_page']==destination['page']:
-            at.switch_page('pages/'+destination['page']+'.py')
+            at.switch_page('views/'+destination['page']+'.py')
             return at
         at.query_params.clear();at.query_params.update(destination['ids'])
-        at.switch_page('pages/'+destination['page']+'.py').run()
+        at.switch_page('views/'+destination['page']+'.py').run()
     raise AssertionError('Navigation loop')
 
 
@@ -36,7 +36,7 @@ def page(at, name, **params):
     # Explicit page switching keeps the same application session; query IDs emulate a deep link.
     if '_navigation' in at.session_state: del at.session_state['_navigation']
     at.query_params.clear();at.query_params.update(params)
-    return clean(at.switch_page('pages/'+name+'.py').run())
+    return clean(at.switch_page('views/'+name+'.py').run())
 
 
 def wait_run(client,rid):
@@ -82,7 +82,12 @@ def run(api):
         record=client.get('/trackers').json()[0];tid=record['tracker_id']
         assert record['observations'][0]['value']==92
         assert record['analysis']['findings'][0]['requirement_status']=='UNKNOWN'
+        table=next(d.value for d in at.dataframe if 'Extracted reading' in d.value.columns)
+        battery=table.loc[table['Field']=='Battery capacity'].iloc[0]
+        assert battery['Extracted reading']=='92%' and battery['Requirement']=='UNKNOWN'
+        assert 'Awaiting offered-unit association' in battery['Evidence qualification']
         checks['board_add_preview_progress_review_confirm_workspace']=True
+        checks['first_inspection_fills_table_before_manual_correction']=True
         # Fresh app session reconstructs the workspace from API IDs.
         fresh=AppTest.from_file(str(MAIN),default_timeout=60).run()
         page(fresh,'workspace',tracker_id=tid,section='Evidence')
@@ -97,6 +102,9 @@ def run(api):
         fresh.run();clean(fresh)
         updated=client.get('/trackers/'+tid).json()
         assert updated['analysis']['findings'][0]['requirement_status']=='MET'
+        table=next(d.value for d in fresh.dataframe if 'Extracted reading' in d.value.columns)
+        battery=table.loc[table['Field']=='Battery capacity'].iloc[0]
+        assert battery['Extracted reading']=='92%' and battery['Qualified reading']=='92%' and battery['Requirement']=='MET'
         assert updated['replies']==[] and updated['snapshot_sha256']==record['snapshot_sha256']
         checks['refresh_photo_correction_and_evidence_return']=True
         # Visiting another page while a run completes never jumps away.

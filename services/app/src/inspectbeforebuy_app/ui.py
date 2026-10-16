@@ -8,15 +8,16 @@ from pathlib import Path
 from uuid import uuid4
 import httpx
 import streamlit as st
+from inspectbeforebuy_app.assessment_view import assessment_rows
 
 API = os.getenv('API_URL', 'http://127.0.0.1:8000').rstrip('/')
 ROOT = Path(__file__).resolve().parent
 DEMO_ROOT = ROOT / 'demo_assets'
 DEMO_LISTINGS = json.loads((DEMO_ROOT/'listings.json').read_text())
 DEMO_REPLIES = json.loads((DEMO_ROOT/'replies.json').read_text())
-PAGES = {'listings':('pages/listings.py','Tracked listings'), 'add':('pages/add.py','Add listing'),
-         'progress':('pages/progress.py','Inspection progress'), 'review':('pages/review.py','Review listing'),
-         'workspace':('pages/workspace.py','Listing workspace'), 'preferences':('pages/preferences.py','Buyer preferences')}
+PAGES = {'listings':('views/listings.py','Tracked listings'), 'add':('views/add.py','Add listing'),
+         'progress':('views/progress.py','Inspection progress'), 'review':('views/review.py','Review listing'),
+         'workspace':('views/workspace.py','Listing workspace'), 'preferences':('views/preferences.py','Buyer preferences')}
 
 
 def call(method, path, body=None):
@@ -28,7 +29,13 @@ def call(method, path, body=None):
 
 def go(page, **ids):
     # Only stable identifiers go into URLs, never credentials, descriptions or image bytes.
-    if page=='progress': st.session_state['last_inspection_run']=ids.get('run_id')
+    if page=='progress':
+        st.session_state['last_inspection_run']=ids.get('run_id')
+        st.session_state['active_review']={'run_id':ids['run_id']}
+    elif page=='review' and ids:
+        st.session_state['active_review']={k:str(v) for k,v in ids.items() if v is not None}
+    elif page=='workspace' and ids.get('tracker_id'):
+        st.session_state['active_review']={'tracker_id':ids['tracker_id']}
     if st.session_state.get('notice'): st.session_state['notice_page']=page
     st.session_state['_navigation'] = {'page':page,'ids':{k:str(v) for k,v in ids.items() if v is not None}}
     st.switch_page(PAGES[page][0], query_params={k:str(v) for k,v in ids.items() if v is not None})
@@ -62,7 +69,7 @@ def shell(current):
     st.caption('Add listing → Inspect photos → Review → Track and reassess')
     st.session_state['current_page'] = current
     with st.sidebar:
-        for page in ('listings','add','preferences'):
+        for page in ('listings','add','review','preferences'):
             if st.button(PAGES[page][1], key='nav_'+page, width='stretch'): go(page)
         if st.button('Check API connection'):
             try: st.json(call('GET','/health'))
@@ -84,6 +91,14 @@ def text(label, key, value='', area=False):
 
 
 def choice(label, options, key, default=None, **kwargs):
+    # A profile can be removed in another page/session while this draft survives.
+    fallback = options[0] if default is None else default
+    drafts = st.session_state.setdefault('drafts', {})
+    if key in drafts and drafts[key] not in options:
+        drafts[key] = fallback
+    widget_key = '_draft_' + key
+    if widget_key in st.session_state and st.session_state[widget_key] not in options:
+        st.session_state[widget_key] = fallback
     return draft_widget('selectbox', label, key, options[0] if default is None else default, options=options, **kwargs)
 
 
@@ -91,30 +106,72 @@ def check(label, key, value=False):
     return draft_widget('checkbox', label, key, value)
 
 
-def requirements(prefix):
-    profiles = call('GET','/buyer-profiles')
-    pid = choice('Buyer profile', [None]+[p['profile_id'] for p in profiles], prefix+'profile',
+def reference_input(reference):
+    """Convert a saved reference to the existing preview/import request fields."""
+    body={k:reference[k] for k in ('goals','context') if reference.get(k)}
+    profile=reference.get('profile')
+    if profile: body.update(buyer_profile_id=profile['profile_id'],buyer_profile_revision=profile['revision'])
+    return body
+
+
+def show_requirement_reference(reference, purpose='Inspection reference'):
+    reference=reference or {}
+    profile=reference.get('profile')
+    st.subheader(purpose)
+    if profile:
+        st.write('Buyer profile:',profile['name'],'· Revision',profile['revision'])
+        st.caption('Profile ID: '+profile['profile_id'])
+    elif reference.get('mode')=='manual':
+        st.write('Manual requirements · no reusable buyer profile selected')
+    else:
+        st.info('No buyer requirement reference was saved for this inspection. A new inspection records the current profile or manual requirements.')
+        return
+    with st.expander(purpose+' criteria'):
+        if profile:
+            st.dataframe([{'Criterion':field.replace('_',' '),'Importance':v['importance'],'Target':str(v.get('target'))}
+                for field,v in profile['requirements'].items() if isinstance(v,dict) and 'importance' in v],hide_index=True,width='stretch')
+        goals=reference.get('goals') or {}
+        active={k:v for k,v in goals.items() if v is not None and v is not False and v!='any'}
+        if active: st.write('Additional checks and evidence policy' if profile else 'Requirements and evidence policy',active)
+
+
+def requirements(prefix, defaults=None):
+    defaults=defaults or {}
+    initial_goals=defaults.get('goals') or {}
+    initial_context=defaults.get('context') or {}
+    profiles=call('GET','/buyer-profiles')
+    ids=[None]+[p['profile_id'] for p in profiles]
+    initial_profile=defaults.get('buyer_profile_id')
+    if initial_profile not in ids:
+        if initial_profile: st.warning('The previously selected buyer profile is no longer available. Choose another profile or set manual requirements before confirming.')
+        initial_profile=None
+    pid = choice('Buyer profile', ids, prefix+'profile',initial_profile,
         format_func=lambda v: 'Use requirements below' if v is None else next(p['name'] for p in profiles if p['profile_id']==v))
     body = {}
     if pid:
         history = call('GET',f'/buyer-profiles/{pid}/history')
-        revision = choice('Buyer profile revision', [p['revision'] for p in reversed(history)], prefix+pid+'revision')
-        st.json(next(p['requirements'] for p in history if p['revision']==revision))
+        versions=[p['revision'] for p in reversed(history)]
+        initial_revision=defaults.get('buyer_profile_revision') if pid==defaults.get('buyer_profile_id') else None
+        if initial_revision not in versions: initial_revision=None
+        revision = choice('Buyer profile revision', versions, prefix+pid+'revision',initial_revision)
+        selected=next(p for p in history if p['revision']==revision)
+        st.caption('Inspection and assessment profile: '+selected['name']+' · Revision '+str(revision))
+        with st.expander('Selected buyer criteria'): st.json(selected['requirements'])
         body.update(buyer_profile_id=pid, buyer_profile_revision=revision)
-    use_battery = check('Require minimum battery capacity', prefix+'battery', True) if not pid else False
-    minimum = draft_widget('number_input','Minimum capacity (%)',prefix+'minimum',90.0,min_value=0.0,max_value=100.0) if use_battery else None
+    use_battery = check('Require minimum battery capacity', prefix+'battery', initial_goals.get('minimum_battery') is not None if 'minimum_battery' in initial_goals else True) if not pid else False
+    minimum = draft_widget('number_input','Minimum capacity (%)',prefix+'minimum',float(initial_goals['minimum_battery'] if initial_goals.get('minimum_battery') is not None else 90.0),min_value=0.0,max_value=100.0) if use_battery else None
     goals = {'minimum_battery':minimum}
     for field,label in [('carrier_unlocked','Require carrier unlocked'),('no_cracks','Require no visible cracks')]:
-        goals[field] = check(label, prefix+field) if not pid else False
-    for field,label in [('account_unlocked','Require account lock off'),('fully_working','Require fully working')]: goals[field]=check(label,prefix+field)
-    goals['parts'] = choice('Replacement-parts preference',['any','known_history','OEM'],prefix+'parts')
-    goals['evidence'] = choice('Acceptable information',['observable_artifact','seller_statement'],prefix+'evidence')
+        goals[field] = check(label, prefix+field,initial_goals.get(field,False)) if not pid else False
+    for field,label in [('account_unlocked','Require account lock off'),('fully_working','Require fully working')]: goals[field]=check(label,prefix+field,initial_goals.get(field,False))
+    goals['parts'] = choice('Replacement-parts preference',['any','known_history','OEM'],prefix+'parts',initial_goals.get('parts','any'))
+    goals['evidence'] = choice('Acceptable information',['observable_artifact','seller_statement'],prefix+'evidence',initial_goals.get('evidence','observable_artifact'))
     body['goals'] = goals
     with st.expander('Seller access and inventory'):
-        body['context'] = {k:choice(label,opts,prefix+k) for k,label,opts in [
+        body['context'] = {k:choice(label,opts,prefix+k,initial_context.get(k,'unknown')) for k,label,opts in [
             ('inventory','Inventory',['unknown','single','batch']),('access','Seller access to actual phone',['unknown','available','unavailable']),
             ('power','Phone can power on',['unknown','available','unavailable'])]}
-        body['context']['sealed'] = check('Sealed; do not ask to open it',prefix+'sealed')
+        body['context']['sealed'] = check('Sealed; do not ask to open it',prefix+'sealed',initial_context.get('sealed',False))
     return body
 
 
@@ -151,18 +208,21 @@ def get_tracker():
     if not tid:
         st.session_state['notice']='Choose a listing to open its workspace.'
         go('listings')
-    try: return call('GET','/trackers/'+tid)
+    try:
+        record=call('GET','/trackers/'+tid)
+        st.session_state['active_review']={'tracker_id':tid}
+        return record
     except httpx.HTTPStatusError as e:
         if e.response.status_code != 404: raise
+        if st.session_state.get('active_review',{}).get('tracker_id')==tid: st.session_state.pop('active_review',None)
         st.session_state['notice']='This listing was removed or is no longer available.'
         go('listings')
 
 
 def assessment(record):
     st.write('Decision:',record['analysis']['decision'].replace('_',' ').capitalize())
-    st.dataframe([{'Field':f['label'],'Target':str(f.get('target','')),'Seller claim':str(f.get('declared_value',f.get('declared_values',''))),
-        'Qualified reading':str(f.get('observed_value',f.get('observed_values',''))),'Requirement':f['requirement_status'],
-        'Evidence':f['evidence_status'],'Basis':f['basis']} for f in record['analysis']['findings']],hide_index=True,width='stretch')
+    st.dataframe(assessment_rows(record),hide_index=True,width='stretch')
+    st.caption('Extracted readings appear as soon as inspection completes. Requirement outcomes use qualified evidence and your selected buyer requirements.')
 
 
 def photo_readings(image):

@@ -100,3 +100,11 @@ qualification and requirement outcomes remain separate. All tracker sources now
 support confirmed, revision-checked permanent removal and clean reimport.
 See [guided workflow](guided_workflow.md) for use, API details and verification.
 LLM extraction, agent planning and autonomous discovery remain future work.
+
+The buyer-reference follow-up adds confirmed buyer-profile removal and a saved
+profile name/revision/criteria reference on every new inspection. eBay users
+choose requirements before fetching; progress/review and photo history show
+the saved reference, while the workspace shows current assessment requirements.
+Removing a reusable profile preserves pinned tracker and inspection snapshots.
+Verification: 253 backend tests, five profile/reference UI checks and the 11
+existing guided/eBay UI checks passed with isolated data.

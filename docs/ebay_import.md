@@ -39,7 +39,9 @@ access; configuration alone does not prove access. See the official
 ## App workflow
 
 1. Open **Tracked listings → Add listing → eBay URL** at http://localhost:8501.
-2. Paste an HTTPS eBay US listing URL and click **Fetch listing preview**.
+2. Paste an HTTPS eBay US listing URL, select a buyer profile/revision or manual
+   requirements, then click **Fetch listing preview**. The inspection displays
+   that saved requirement reference.
 3. For variants, select the exact option on Review listing, then load it.
 4. Inspection progress automatically processes up to 12 gallery photos with two
    workers, then opens Review listing. Unrecognized views and association remain

@@ -82,7 +82,7 @@ ebay-check:
 	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-ebay-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_ebay -v
 
 guided-check:
-	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-guided-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_inspections test.test_ebay test.test_demo_listings test.test_buyer_profiles test.test_evidence_assessment test.test_vision_integration test.test_agent test.test_contracts -v
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-guided-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_inspections test.test_assessment_view test.test_profile_removal test.test_ebay test.test_demo_listings test.test_buyer_profiles test.test_evidence_assessment test.test_vision_integration test.test_agent test.test_contracts -v
 
 docker-check:
 	$(PYTHON) -m test.check_docker

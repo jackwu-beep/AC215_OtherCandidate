@@ -33,6 +33,17 @@ def page():
         st.session_state['notice']='Saved profile revision '+str(saved['revision'])+'. Existing listings keep their pinned revisions.'
         st.rerun()
     if current:
+        with st.expander('Permanently remove buyer profile'):
+            st.caption('Deletes this reusable profile and all its revisions. Existing listings and saved inspection runs keep their requirement snapshots and history.')
+            confirmed=st.checkbox('Remove this buyer profile and its revisions',key='remove_profile_confirm_'+pid)
+            if st.button('Permanently remove buyer profile',disabled=not confirmed):
+                call('DELETE','/buyer-profiles/'+pid,{'expected_revision':current['revision'],'confirmation':True})
+                drafts=st.session_state.get('drafts',{})
+                for key in list(drafts):
+                    if pid in key: del drafts[key]
+                    elif drafts[key]==pid: drafts[key]=None
+                st.session_state['notice']='Buyer profile removed. Existing listings retain their pinned requirements.'
+                go('preferences',tracker_id=st.query_params.get('tracker_id'))
         with st.expander('Profile revisions'): st.json(call('GET','/buyer-profiles/'+pid+'/history'))
         tid=st.query_params.get('tracker_id')
         if tid:

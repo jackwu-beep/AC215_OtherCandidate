@@ -27,6 +27,17 @@ class UpdateBuyerProfile(CreateBuyerProfile, Action):
     """PUT replaces name and all requirements; omitted criteria become unused."""
 
 
+class RemoveBuyerProfile(Input):
+    expected_revision: int = Field(ge=1)
+    confirmation: bool
+
+    @model_validator(mode='after')
+    def confirmed(self):
+        if self.confirmation is not True:
+            raise ValueError('confirm permanent removal of this buyer profile and its revisions')
+        return self
+
+
 class LinkBuyerProfile(Action):
     profile_id: str | None = Field(min_length=1, max_length=160)
     profile_revision: int | None = Field(ge=1)
@@ -76,6 +87,14 @@ def register_profile_routes(app: FastAPI, store, reassess):
                                              payload.model_dump(mode='json'))
         except KeyError as error:
             raise HTTPException(404, 'buyer profile not found') from error
+
+    @app.delete('/buyer-profiles/{profile_id}')
+    def remove_profile(profile_id: str, payload: RemoveBuyerProfile):
+        try:
+            store.remove_buyer_profile(profile_id, payload.expected_revision)
+        except KeyError as error:
+            raise HTTPException(404, 'buyer profile not found') from error
+        return {'profile_id': profile_id, 'removed': True}
 
     @app.post('/trackers/{tracker_id}/buyer-profile')
     def link_profile(tracker_id: str, payload: LinkBuyerProfile):

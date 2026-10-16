@@ -16,6 +16,8 @@ def progress():
             if e.response.status_code!=404: raise
             st.session_state['notice']='This listing was removed; its inspection was cancelled.';go('listings')
     st.header('Inspection progress')
+    show_requirement_reference(run.get('buyer_requirements'))
+    st.caption('Photo extraction records supported readings. Qualification and buyer thresholds are applied when the listing is assessed.')
     st.write(run['message'])
     st.progress(min(1.0,run['processed']/max(1,run['total'])))
     st.caption(f"{run['processed']} / {run['total']} photos · {run['status']}")

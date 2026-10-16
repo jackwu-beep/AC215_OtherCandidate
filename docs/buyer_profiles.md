@@ -3,8 +3,8 @@
 The API supports reusable, versioned shopping preferences and can pin a profile
 revision to a seller tracker. Linked profiles now drive requirement assessment
 and seller question priorities. See [evidence assessment](evidence_assessment.md)
-for evidence, conflict and correction rules. Candidate search, ranking and the
-new Streamlit workflow are planned for later phases.
+for evidence, conflict and correction rules. The guided Streamlit workflow displays the selected profile and pinned revision.
+Candidate search and ranking are planned for later phases.
 
 ## Requirements
 
@@ -36,8 +36,8 @@ catalog guessing occurs.
 
 ## API
 
-Use the isolated API at `http://localhost:18000/docs` to review and try endpoints.
-The original API at port 8000 remains on its previous image.
+Use your configured API port (normally `http://localhost:18000/docs`) to review
+endpoints. Use isolated temporary storage for mutation tests.
 
 | Method and route | Behavior |
 | --- | --- |
@@ -47,6 +47,7 @@ The original API at port 8000 remains on its previous image.
 | `GET /buyer-profiles/{profile_id}/history` | Get immutable revisions, oldest first |
 | `GET /buyer-profiles/{profile_id}/revisions/{revision}` | Get a specific revision |
 | `PUT /buyer-profiles/{profile_id}` | Replace name and requirements with `event_id` and `expected_revision` |
+| `DELETE /buyer-profiles/{profile_id}` | Confirmed, revision-checked permanent removal of the reusable profile, its revisions and replay events; pinned tracker/run snapshots remain |
 | `POST /trackers/{tracker_id}/buyer-profile` | Pin or explicitly detach a profile and recalculate assessment |
 
 Example creation:
@@ -135,3 +136,35 @@ runner for subsequent work. Use the Phase 2 commands in
 [evidence assessment](evidence_assessment.md) for this machine's current isolated
 Docker stack. These helper scripts and overrides are deliberately Git-ignored
 and are unavailable in a fresh clone.
+
+## Inspection references and removal
+
+Choose a profile and revision before fetching an eBay listing. The preview and
+each inspection run save a `buyer_requirements` reference with the profile name,
+ID, exact revision, criteria and auxiliary manual goals. Progress and review
+show this reference. The workspace separately shows the current assessment
+reference, while Evidence and History retain the reference used by older runs.
+Manual requirements are explicitly labelled; older inspections without a saved
+reference are not retroactively assigned the current profile.
+
+Photo extraction reads supported settings regardless of the buyer threshold.
+The assessment applies the pinned criteria and evidence policy: a qualified 92%
+reading meets a 90% minimum and fails a 95% minimum. Unknown association still
+prevents it from qualifying as offered-unit evidence. Changing the buyer profile
+reassesses existing readings; historical runs retain their original references.
+
+In **Buyer preferences**, select a profile and expand **Permanently remove buyer
+profile**. Confirm **Remove this buyer profile and its revisions**, then click
+**Permanently remove buyer profile**. The API accepts:
+
+```json
+{ "expected_revision": 2, "confirmation": true }
+```
+
+The operation removes the reusable profile, all its revisions and replay events
+in one transaction. Stale revisions return 409; missing/already removed profiles
+return 404; invalid confirmation returns 422. Other profiles and all existing
+tracker and inspection requirement snapshots remain unchanged. Those existing
+listings can still be assessed or reinspected; the removed profile cannot be
+selected for a new listing. Profile selectors reset safely when a saved draft
+references a removed profile.
