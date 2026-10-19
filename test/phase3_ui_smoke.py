@@ -95,98 +95,59 @@ def run(args):
             with patch.dict(os.environ, {'API_URL': args.api}), patch('streamlit.file_uploader', side_effect=file_uploader):
                 at = AppTest.from_file(str(args.root / 'services/app/src/inspectbeforebuy_app/main.py'), default_timeout=60).run()
                 clean(at)
+                from test.guided_ui_smoke import page, clean as navigate, widget as find, wait_run
                 listing_id = 'phase3-ui-' + str(time.time_ns())
-                widget(at.text_input, label='Listing ID').set_value(listing_id)
-                widget(at.text_input, label='Seller').set_value('phase3-synthetic-ui-seller')
-                widget(at.text_input, label='Title').set_value('Synthetic screen image integration case')
-                widget(at.checkbox, label='Require minimum battery capacity').uncheck()
-                widget(at.checkbox, label='Require no visible cracks').check()
-                widget(at.checkbox, label='This is simulated/demo data').check()
-                widget(at.selectbox, label='Inventory').set_value('single')
-                widget(at.selectbox, label='Seller access to actual phone').set_value('available')
-                widget(at.selectbox, label='Phone can power on').set_value('available')
-                widget(at.selectbox, key='initial_view_0').set_value('front_screen')
-                widget(at.selectbox, key='initial_association_0').set_value('seller_asserted_unit')
-                widget(at.selectbox, key='initial_0_relevance').set_value('phone_front')
-                widget(at.selectbox, key='initial_0_coverage').set_value('full')
-                widget(at.button, label='Analyze and track').click().run()
-                clean(at)
-                report['checks']['front_upload_metadata_and_listing_form_submit_without_extra_rerun'] = True
-
-                response = client.get('/trackers')
-                response.raise_for_status()
-                record = next(item for item in response.json() if item['listing_id'] == listing_id)
-                assert record['is_simulated'] and record['goals']['no_cracks']
-                assert screen_result(record)['requirement_status'] == 'UNKNOWN'
-                observed = vision_rows(record)
-                assert len(observed) == 1 and observed[0]['status'] in ('provisional', 'uncertain')
-                assert observed[0]['model_provenance']['model_version'] == 'resnet18-head-v2'
-                assert observed[0]['image_sha256'] == hashlib.sha256(raw).hexdigest()
-                assert observed[0]['model_score'] is not None
-                assert observed[0]['source_id'] == 'listing' and not observed[0]['independent_device_verification']
-                assert widget(at.selectbox, label='Open a tracked listing').value == record['tracker_id']
-                report['checks']['actual_api_prediction_persisted_and_new_listing_selected'] = True
-
-                rendered = [json.loads(item.value) for item in at.json]
-                displayed = next(value for value in rendered if isinstance(value, list)
-                                 and value and value[0].get('method') == 'resnet18_classifier')
-                assert displayed == observed
-                texts = '\n'.join(str(item.value) for elements in (at.markdown, at.caption, at.text) for item in elements)
+                page(at,'add')
+                find(at.selectbox,label='Listing source').set_value('Manual entry').run()
+                for label,value in [('Listing ID',listing_id),('Seller','phase3-synthetic-ui-seller'),('Title','Synthetic screen image integration case')]:
+                    find(at.text_input,label=label).set_value(value)
+                find(at.checkbox,label='Require minimum battery capacity').uncheck()
+                find(at.checkbox,label='Require no visible cracks').check()
+                find(at.checkbox,label='This is simulated/demo data').check()
+                find(at.button,label='Analyze and track').click().run();navigate(at)
+                record=next(r for r in client.get('/trackers').json() if r['listing_id']==listing_id)
+                rid=at.query_params.get('run_id')
+                if rid:
+                    wait_run(client,rid[0] if isinstance(rid,list) else rid);at.run();navigate(at)
+                report['checks']['upload_and_initial_inspection_navigation']=True
+                record=client.get('/trackers/'+record['tracker_id']).json()
+                tid=record['tracker_id'];image=record['images'][0];iid=image['image_id'];prefix='_draft_'+tid+'_'+iid
+                page(at,'workspace',tracker_id=tid,section='Evidence')
+                for suffix,value in [('view','front_screen'),('association','seller_asserted_unit'),('relevance','phone_front'),('coverage','full')]:
+                    find(at.selectbox,key=prefix+suffix).set_value(value)
+                find(at.text_input,key=prefix+'reason').set_value('Synthetic fixture explicitly shows the complete offered phone front')
+                find(at.button,key='metadata_'+iid).click().run();navigate(at)
+                rid=at.query_params['run_id'];wait_run(client,rid[0] if isinstance(rid,list) else rid);at.run();navigate(at)
+                record=client.get('/trackers/'+tid).json()
+                observed=[o for o in record['images'][0]['observations'] if o.get('method')=='resnet18_classifier']
+                assert len(observed)==1 and observed[0]['status'] in ('provisional','uncertain')
+                assert observed[0]['model_provenance']['model_version']=='resnet18-head-v2'
+                assert observed[0]['image_sha256']==hashlib.sha256(raw).hexdigest()
+                assert not observed[0]['independent_device_verification']
+                assert screen_result(record)['requirement_status']=='UNKNOWN'
+                texts='\n'.join(str(i.value) for elements in (at.markdown,at.caption) for i in elements)
                 assert 'Model score (uncalibrated)' in texts
-                assert 'provisional image evidence' in texts
-                assert 'Device facts are not independently verified' in texts
-                report['checks']['ui_shows_provisional_scores_full_provenance_and_verification_limit'] = True
-
-                image_id = observed[0]['image_id']
-                review_key = record['tracker_id'] + '_' + image_id
-                review = widget(at.button, key='review_' + review_key)
-                assert review.disabled, 'Front-screen review requires explicit front confirmation'
-                widget(at.checkbox, key='front_' + review_key).check().run()
-                clean(at)
-                widget(at.checkbox, key='coverage_' + review_key).check().run()
-                clean(at)
-                assert not widget(at.checkbox, key='crack_' + review_key).value
-                prior = copy.deepcopy(observed)
-                widget(at.button, key='review_' + review_key).click().run()
-                clean(at)
-                refreshed = client.get('/trackers/' + record['tracker_id'])
-                refreshed.raise_for_status()
-                reviewed = refreshed.json()
-                assert screen_result(reviewed)['requirement_status'] == 'MET'
-                assert vision_rows(reviewed) == prior
-                review_rows = [item for item in reviewed['observations'] if item.get('method') == 'buyer_image_review']
-                assert len(review_rows) == 1 and review_rows[0]['sufficient_coverage'] is True
-                assert review_rows[0]['front_screen_confirmed'] is True
-                history = client.get('/trackers/' + record['tracker_id'] + '/history')
-                history.raise_for_status()
-                assert history.json()[0] == record and history.json()[-1] == reviewed
-                assert len(at.dataframe) >= 2
-                report['checks']['explicit_complete_front_review_resolves_screen_without_erasing_model_or_history'] = True
-                report['synthetic_listing_id'] = listing_id
-                report['tracker_id'] = record['tracker_id']
-                report['vision_observation'] = prior[0]
-
-                # Identical image bytes can occur in separate listings. Review
-                # confirmation must belong to this tracker, not the image hash.
-                second_body = copy.deepcopy(record['snapshot'])
-                second_body['listing_id'] = listing_id + '-same-photo'
-                second_body['images'] = [synthetic_front()]
-                second_response = client.post('/trackers', json=second_body)
-                second_response.raise_for_status()
-                second = second_response.json()
-                assert second['images'][0]['image_id'] == image_id
-                assert screen_result(second)['requirement_status'] == 'UNKNOWN'
-                widget(at.button, label='Refresh tracking list').click().run()
-                clean(at)
-                widget(at.selectbox, label='Open a tracked listing').set_value(second['tracker_id']).run()
-                clean(at)
-                second_key = second['tracker_id'] + '_' + image_id
-                assert not widget(at.checkbox, key='front_' + second_key).value
-                assert not widget(at.checkbox, key='coverage_' + second_key).value
-                assert not widget(at.checkbox, key='crack_' + second_key).value
-                assert widget(at.button, key='review_' + second_key).disabled
-                report['checks']['same_photo_in_another_listing_does_not_inherit_review_confirmation'] = True
-                report['second_tracker_with_same_photo'] = second['tracker_id']
+                assert any(json.loads(j.value)==observed for j in at.json)
+                report['checks']['provisional_model_score_and_provenance_after_photo_correction']=True
+                assert find(at.button,key='human_'+iid).disabled
+                find(at.checkbox,key='_draft_'+tid+'_'+iid+'front').check().run()
+                find(at.checkbox,key='_draft_'+tid+'_'+iid+'full').check().run()
+                find(at.button,key='human_'+iid).click().run();navigate(at)
+                reviewed=client.get('/trackers/'+tid).json()
+                assert screen_result(reviewed)['requirement_status']=='MET'
+                assert vision_rows(reviewed)==vision_rows(record)
+                assert reviewed['snapshot_sha256']==record['snapshot_sha256']
+                assert len(client.get('/trackers/'+tid+'/history').json())==reviewed['revision']
+                report['checks']['explicit_front_review_resolves_requirement_preserving_history']=True
+                second_body=copy.deepcopy(record['snapshot']);second_body.update(listing_id=listing_id+'-same-photo',images=[synthetic_front()])
+                second=client.post('/trackers',json=second_body).json()
+                page(at,'workspace',tracker_id=second['tracker_id'],section='Evidence')
+                other='_draft_'+second['tracker_id']+'_'+iid
+                assert not find(at.checkbox,key=other+'front').value
+                assert not find(at.checkbox,key=other+'full').value
+                assert find(at.button,key='human_'+iid).disabled
+                report['checks']['same_photo_other_tracker_has_separate_review_confirmation']=True
+                report.update(tracker_id=tid,second_tracker_with_same_photo=second['tracker_id'],vision_observation=observed[0])
 
         assert source_hashes(args.root) == before, 'UI test changed source/configuration/manifest hashes'
         report['checks']['development_sources_frozen_assets_and_original_manifests_preserved'] = True

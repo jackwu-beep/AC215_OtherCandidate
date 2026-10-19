@@ -1,4 +1,4 @@
-# MS2 status — 2026-10-14
+# MS2 status — updated 2026-10-16
 
 The Vision and tracking work from PR #1 is merged into `milestone2` at
 `7f08a37`. The branch includes the profile/evidence fixes in `4619532`.
@@ -75,11 +75,36 @@ judgments alongside the conversation.
 
 ## Later work
 
-Live eBay listing import and messaging, credentialed DeepSeek extraction,
-LLM planning, ranking, price evaluation and the full three-screen UI remain
+The post-MS2 [eBay URL importer](ebay_import.md) adds Production Browse previews,
+explicit variant/requirement/photo review, source-preserving imports and duplicate
+protection on the existing tracking board. It reuses rules/OCR/Vision and keeps
+seller contact manual. This extension is separate from the MS2 acceptance recorded above.
+
+eBay search and automated messaging, credentialed DeepSeek extraction,
+LLM planning, ranking and price evaluation remain
 future work. For Vision, the next useful experiment is an independently reviewed
 seller-photo evaluation set before tuning the backbone. Scratch severity and
 whole-device condition are outside the current two-class screen model.
 
 See [setup](setup.md), [Vision baseline](vision_baseline.md),
 [screen-image assessment](vision_integration.md) and [App testing](app_testing.md).
+
+## Guided workflow update (2026-10-16)
+
+The app now uses six native Streamlit pages and a listing workspace with Overview,
+Evidence, Conversation and History tabs. Saved inspection runs automatically
+inspect up to 12 gallery photos using two workers and a 120-second deadline.
+Photo metadata can be corrected and reprocessed without inventing a seller reply.
+Battery OCR adds a label/geometry-checked mode-12 fallback; raw readings, evidence
+qualification and requirement outcomes remain separate. All tracker sources now
+support confirmed, revision-checked permanent removal and clean reimport.
+See [guided workflow](guided_workflow.md) for use, API details and verification.
+LLM extraction, agent planning and autonomous discovery remain future work.
+
+The buyer-reference follow-up adds confirmed buyer-profile removal and a saved
+profile name/revision/criteria reference on every new inspection. eBay users
+choose requirements before fetching; progress/review and photo history show
+the saved reference, while the workspace shows current assessment requirements.
+Removing a reusable profile preserves pinned tracker and inspection snapshots.
+Verification: 253 backend tests, five profile/reference UI checks and the 11
+existing guided/eBay UI checks passed with isolated data.

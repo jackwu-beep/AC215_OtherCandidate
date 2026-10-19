@@ -20,6 +20,7 @@ model results and end-to-end evidence.
 | Vision data and baseline | Pinned Figshare v1 archive, 391 retained images, grouped train/validation/test split, shared preprocessing and a trained ResNet-18 classifier head |
 | RAG ingestion and retrieval | Seven frozen Apple articles plus four eBay condition/parts sources, scoped retrieval, real embeddings, persistent Qdrant and optional reranking; native and Docker server checks passed |
 | Seller tracking MVP | Registry-based gap selection, manual request/reply tracking, real settings OCR, image association, reassessment, history and a multi-seller Streamlit board |
+| Post-MS2 eBay import | Paste a listing URL, preview its attributes/photos, select an exact variant and confirm import into the existing board; [setup and API](docs/ebay_import.md) |
 
 The merged tracking implementation passed Docker acceptance on Apple Silicon
 on 2026-10-14, including source hashes, locks, indexing, recall, OCR, model tests,
@@ -27,8 +28,8 @@ App/API interaction and restart persistence. `make ms2-check` also passed from
 empty model/application storage on 2026-10-14 and cleaned its isolated resources.
 The local tracking loop runs with rule extraction and manual seller interactions.
 Optional DeepSeek extraction is wired but has not been tested with credentials.
-Live eBay ingestion/messaging, LLM planning, ranking and price evaluation remain
-outside MS2. The system does not independently verify a physical device. The older synthetic contract fixtures remain
+The post-MS2 URL importer uses eBay's read-only Browse API. Automated messaging,
+LLM planning, ranking and price evaluation remain future work. The system does not independently verify a physical device. The older synthetic contract fixtures remain
 hand-authored expected outputs, separate from the executable tracking tests.
 
 ## Services
@@ -71,7 +72,7 @@ images already built from the same source, run
 running and preserves tracking/Qdrant volumes. It writes no test report.
 
 Open [App](http://localhost:8501) and select **Check API connection**.
-For ready-to-use examples, expand **Quick demo listings** and click **Add demo
+For ready-to-use examples, choose **Add listing → Demo** and click **Add demo
 listing**. Start with the battery conversation to try example seller replies and
 compare before/after findings. See [app testing](docs/app_testing.md) for the cases, demo removal
 and the commands to refresh API/App after development changes.
@@ -796,3 +797,7 @@ DeepSeek credentials are now needed to test the optional extraction adapter
 against real model responses. Configure `DEEPSEEK_API_KEY` in ignored `.env` and
 restart the native runner. The rules/RAG/OCR loop works without it; no live LLM
 quality or seller response-rate claim is made.
+
+The app now opens on **Tracked listings** and uses focused pages for adding,
+inspecting and reviewing listings. See [guided workflow](docs/guided_workflow.md)
+for navigation, photo correction, permanent removal and development commands.

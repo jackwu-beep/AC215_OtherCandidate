@@ -1,4 +1,4 @@
-.PHONY: run ms2-check doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
+.PHONY: run ms2-check doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check ebay-check guided-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
@@ -77,6 +77,12 @@ agent-check:
 
 demos-check:
 	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-demo-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_demo_listings -v
+
+ebay-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-ebay-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_ebay -v
+
+guided-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-guided-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_inspections test.test_assessment_view test.test_profile_removal test.test_ebay test.test_demo_listings test.test_buyer_profiles test.test_evidence_assessment test.test_vision_integration test.test_agent test.test_contracts -v
 
 docker-check:
 	$(PYTHON) -m test.check_docker

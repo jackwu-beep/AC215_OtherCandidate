@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     env = dict(os.environ)
-    allow = {'DEEPSEEK_API_KEY','LLM_MODEL','LLM_BASE_URL','API_PORT','APP_PORT'}
+    allow = {'DEEPSEEK_API_KEY','LLM_MODEL','LLM_BASE_URL','API_PORT','APP_PORT',
+             'EBAY_ENVIRONMENT','EBAY_MARKETPLACE_ID','EBAY_CLIENT_ID','EBAY_CLIENT_SECRET'}
     config = ROOT / '.env'
     if config.exists():
         for line in config.read_text().splitlines():
@@ -20,7 +21,7 @@ def main():
                 if key.strip() in allow:
                     env.setdefault(key.strip(),value.strip().strip('\"\''))
     api_port, app_port = int(env.get('API_PORT','8000')), int(env.get('APP_PORT','8501'))
-    env.update(PYTHONPATH=os.pathsep.join([str(ROOT/'services/api/src'),str(ROOT/'services/rag/src'),str(ROOT/'services/vision/src'),str(ROOT)]),
+    env.update(PYTHONPATH=os.pathsep.join([str(ROOT/'services/api/src'),str(ROOT/'services/app/src'),str(ROOT/'services/rag/src'),str(ROOT/'services/vision/src'),str(ROOT)]),
         RAG_ROOT=str(ROOT),QDRANT_LOCAL_PATH=str(ROOT/'data/cache/qdrant_native'),TRACKING_ROOT=str(ROOT/'data/runtime'),
         VISION_ROOT=str(ROOT),VISION_URL='http://127.0.0.1:8002',RAG_URL='http://127.0.0.1:8001',API_URL=f'http://127.0.0.1:{api_port}')
     commands=[('rag',[str(ROOT/'services/rag/.venv/bin/python'),'-m','uvicorn','inspectbeforebuy_rag.main:app','--host','127.0.0.1','--port','8001']),
