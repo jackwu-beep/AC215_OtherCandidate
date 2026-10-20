@@ -1,0 +1,1156 @@
+python3 -m test.check_ms2
+linux/aarch64
+Building for native linux/arm64, one service at a time to limit export disk usage.
+Building api
+ Image ibb-ms2-84910e9800b4-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.98kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.44kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 462B done
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#6 resolve ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 done
+#6 DONE 0.0s
+
+#7 [stage-0  1/11] FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#7 resolve docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 446.56kB done
+#8 DONE 0.0s
+
+#9 [stage-0  9/11] COPY --chown=app:app contracts ./contracts
+#9 CACHED
+
+#10 [stage-0  5/11] COPY --chmod=644 services/api/pyproject.toml services/api/uv.lock services/api/.python-version ./
+#10 CACHED
+
+#11 [stage-0  7/11] RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && mkdir -p /app/runtime && chown app:app /app/runtime
+#11 CACHED
+
+#12 [stage-0  8/11] COPY --chown=app:app services/api/src ./src
+#12 CACHED
+
+#13 [stage-0  3/11] WORKDIR /app
+#13 CACHED
+
+#14 [stage-0  4/11] RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [stage-0 10/11] COPY --chown=app:app config ./config
+#15 CACHED
+
+#16 [stage-0  2/11] COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+#16 CACHED
+
+#17 [stage-0  6/11] RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+#17 CACHED
+
+#18 [stage-0 11/11] RUN chmod -R a+rX /app/src /app/contracts /app/config
+#18 CACHED
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers done
+#19 exporting manifest sha256:cf57915abc03702704371ba07a6026e7eea5e04a6e544f34badbd484267fbb9a done
+#19 exporting config sha256:15293d46f977f420b67339b33de341a0c0fc0fd4831d89c82f7312163d44e6ff done
+#19 exporting attestation manifest sha256:a360990f367a340c21a3c0b5abfa4aeb2a8afdc267db333517b877909853111b done
+#19 exporting manifest list sha256:bfd31e7e929b8943dd9cc43bae289522e718f924d8a7551a134d1f72079a611b done
+#19 naming to docker.io/library/ibb-ms2-84910e9800b4-api:latest done
+#19 unpacking to docker.io/library/ibb-ms2-84910e9800b4-api:latest done
+#19 DONE 0.0s
+
+#20 resolving provenance for metadata file
+#20 DONE 0.0s
+ Image ibb-ms2-84910e9800b4-api Built 
+Building rag
+ Image ibb-ms2-84910e9800b4-rag Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 726B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.11kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 325B done
+#5 DONE 0.0s
+
+#6 [stage-0 1/9] FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#6 resolve docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#7 resolve ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 551B done
+#8 DONE 0.0s
+
+#9 [stage-0 5/9] COPY --chmod=644 pyproject.toml uv.lock .python-version ./
+#9 CACHED
+
+#10 [stage-0 2/9] COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+#10 CACHED
+
+#11 [stage-0 6/9] RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+#11 CACHED
+
+#12 [stage-0 8/9] COPY --chown=app:app src ./src
+#12 CACHED
+
+#13 [stage-0 3/9] WORKDIR /app
+#13 CACHED
+
+#14 [stage-0 7/9] RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+#14 CACHED
+
+#15 [stage-0 4/9] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [stage-0 9/9] RUN chmod -R a+rX /app/src
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:1f0773aeefe9b339ae65cdba066d694f4592441fe8316bccf9bf42b233f7915f done
+#17 exporting config sha256:e62cc0d447f6958ade6be2b97b9f0d951634a4755bd652fc1f857810bc75a372 done
+#17 exporting attestation manifest sha256:68f23d655f5092a535085ee39c7e850c5f105c04eecbdff622673c47165b9b04 done
+#17 exporting manifest list sha256:7eb043112a9100a27470b2227522df8ab4c8d52e37aacba64d14c935a319b4ee done
+#17 naming to docker.io/library/ibb-ms2-84910e9800b4-rag:latest done
+#17 unpacking to docker.io/library/ibb-ms2-84910e9800b4-rag:latest done
+#17 DONE 0.0s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image ibb-ms2-84910e9800b4-rag Built 
+Building vision
+ Image ibb-ms2-84910e9800b4-vision Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 744B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.12kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 325B done
+#5 DONE 0.0s
+
+#6 [stage-0 1/9] FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#6 resolve docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d done
+#6 DONE 0.0s
+
+#7 FROM ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#7 resolve ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 641B done
+#8 DONE 0.0s
+
+#9 [stage-0 6/9] RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+#9 CACHED
+
+#10 [stage-0 7/9] RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+#10 CACHED
+
+#11 [stage-0 5/9] COPY --chmod=644 pyproject.toml uv.lock .python-version ./
+#11 CACHED
+
+#12 [stage-0 4/9] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [stage-0 2/9] COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+#13 CACHED
+
+#14 [stage-0 3/9] WORKDIR /app
+#14 CACHED
+
+#15 [stage-0 8/9] COPY --chown=app:app src ./src
+#15 CACHED
+
+#16 [stage-0 9/9] RUN chmod -R a+rX /app/src
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:8e69dc123b7d69c4741446f27594f527ae80e05de041dc594783f7f852922ee8 done
+#17 exporting config sha256:b51b103b1b98fd202e2a80b69a9805301b971a27b9647d41b9bb43fbeb6bda7c done
+#17 exporting attestation manifest sha256:1b65c0cbeefa1b80d0bd46d4b0eca4e09fa5b62dd6f222c3e568b46e358dcdc2 done
+#17 exporting manifest list sha256:41ba310a98a68f0f3d10219684717475ece075def09de6f0de1e6f212a637318 done
+#17 naming to docker.io/library/ibb-ms2-84910e9800b4-vision:latest done
+#17 unpacking to docker.io/library/ibb-ms2-84910e9800b4-vision:latest done
+#17 DONE 0.0s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image ibb-ms2-84910e9800b4-vision Built 
+Building app
+ Image ibb-ms2-84910e9800b4-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.60kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.08kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#3 DONE 0.0s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 325B done
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21
+#6 resolve ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 done
+#6 DONE 0.0s
+
+#7 [stage-0 1/8] FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+#7 resolve docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 1.58kB done
+#8 DONE 0.0s
+
+#9 [stage-0 7/8] COPY --chown=app:app src ./src
+#9 CACHED
+
+#10 [stage-0 5/8] RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+#10 CACHED
+
+#11 [stage-0 6/8] RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+#11 CACHED
+
+#12 [stage-0 3/8] WORKDIR /app
+#12 CACHED
+
+#13 [stage-0 4/8] COPY --chmod=644 pyproject.toml uv.lock .python-version ./
+#13 CACHED
+
+#14 [stage-0 2/8] COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+#14 CACHED
+
+#15 [stage-0 8/8] RUN chmod -R a+rX /app/src
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:c85f66037d3e63212e7855c629c25c13cae449a3fe1d607af065613278738144 done
+#16 exporting config sha256:45aa35eec568f4d8daf208ff9bb3b9d3c752c549e61c476681651c421139d892 done
+#16 exporting attestation manifest sha256:1459460709bc50698222a77b6650b914e61017b6a6364427fd96841d8eb75e1b done
+#16 exporting manifest list sha256:f9ed09ece96df0048801ecc300a70dd3d7797e7501dfcf02473b4341e456e3e6 done
+#16 naming to docker.io/library/ibb-ms2-84910e9800b4-app:latest done
+#16 unpacking to docker.io/library/ibb-ms2-84910e9800b4-app:latest done
+#16 DONE 0.0s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image ibb-ms2-84910e9800b4-app Built 
+{"host_os": "Darwin", "host_architecture": "arm64", "container_platform": "linux/arm64", "returncode": 0, "status": "passed", "built_services": ["api", "rag", "vision", "app"], "failed_service": null}
+ Volume ibb-ms2-84910e9800b4_qdrant_data Creating 
+ Volume ibb-ms2-84910e9800b4_qdrant_data Creating 
+ Network ibb-ms2-84910e9800b4_default Creating 
+ Network ibb-ms2-84910e9800b4_default Creating 
+ Volume ibb-ms2-84910e9800b4_qdrant_data Created 
+ Volume ibb-ms2-84910e9800b4_qdrant_data Created 
+ Network ibb-ms2-84910e9800b4_default Created 
+ Network ibb-ms2-84910e9800b4_default Created 
+ Container ibb-ms2-84910e9800b4-rag-run-0edeb98d287a Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-0edeb98d287a Created 
+{
+  "corpus_version": "iphone_guidance_v2",
+  "documents": 11,
+  "sections": 80,
+  "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168"
+}
+ Container ibb-ms2-84910e9800b4-rag-run-82d0223f7eb0 Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-82d0223f7eb0 Created 
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 11 files:  18%|█▊        | 2/11 [00:00<00:00, 11.46it/s]Fetching 11 files:  91%|█████████ | 10/11 [00:00<00:00, 39.36it/s]Fetching 11 files: 100%|██████████| 11/11 [00:01<00:00,  7.94it/s]
+Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00, 27.58it/s]Fetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  5.00it/s]Fetching 6 files: 100%|██████████| 6/6 [00:01<00:00,  5.69it/s]
+{
+  "embedding": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker": {
+    "model_id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  }
+}
+ Container ibb-ms2-84910e9800b4-vision-run-813408a55d32 Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-813408a55d32 Created 
+0.3%0.6%0.8%1.1%1.4%1.7%2.0%2.2%2.5%2.8%3.1%3.4%3.6%3.9%4.2%4.5%4.8%5.0%5.3%5.6%5.9%6.2%6.4%6.7%7.0%7.3%7.6%7.8%8.1%8.4%8.7%9.0%9.2%9.5%9.8%10.1%10.4%10.6%10.9%11.2%11.5%11.8%12.0%12.3%12.6%12.9%13.2%13.4%13.7%14.0%14.3%14.6%14.8%15.1%15.4%15.7%16.0%16.2%16.5%16.8%17.1%17.4%17.6%17.9%18.2%18.5%18.8%19.0%19.3%19.6%19.9%20.2%20.4%20.7%21.0%21.3%21.6%21.8%22.1%22.4%22.7%23.0%23.2%23.5%23.8%24.1%24.4%24.6%24.9%25.2%25.5%25.7%26.0%26.3%26.6%26.9%27.1%27.4%27.7%28.0%28.3%28.5%28.8%29.1%29.4%29.7%29.9%30.2%30.5%30.8%31.1%31.3%31.6%31.9%32.2%32.5%32.7%33.0%33.3%33.6%33.9%34.1%34.4%34.7%35.0%35.3%35.5%35.8%36.1%36.4%36.7%36.9%37.2%37.5%37.8%38.1%38.3%38.6%38.9%39.2%39.5%39.7%40.0%40.3%40.6%40.9%41.1%41.4%41.7%42.0%42.3%42.5%42.8%43.1%43.4%43.7%43.9%44.2%44.5%44.8%45.1%45.3%45.6%45.9%46.2%46.5%46.7%47.0%47.3%47.6%47.9%48.1%48.4%48.7%49.0%49.3%49.5%49.8%50.1%50.4%50.7%50.9%51.2%51.5%51.8%52.1%52.3%52.6%52.9%53.2%53.5%53.7%54.0%54.3%54.6%54.9%55.1%55.4%55.7%56.0%56.3%56.5%56.8%57.1%57.4%57.7%57.9%58.2%58.5%58.8%59.1%59.3%59.6%59.9%60.2%60.5%60.7%61.0%61.3%61.6%61.9%62.1%62.4%62.7%63.0%63.3%63.5%63.8%64.1%64.4%64.7%64.9%65.2%65.5%65.8%66.1%66.3%66.6%66.9%67.2%67.5%67.7%68.0%68.3%68.6%68.9%69.1%69.4%69.7%70.0%70.3%70.5%70.8%71.1%71.4%71.7%71.9%72.2%72.5%72.8%73.1%73.3%73.6%73.9%74.2%74.4%74.7%75.0%75.3%75.6%75.8%76.1%76.4%76.7%77.0%77.2%77.5%77.8%78.1%78.4%78.6%78.9%79.2%79.5%79.8%80.0%80.3%80.6%80.9%81.2%81.4%81.7%82.0%82.3%82.6%82.8%83.1%83.4%83.7%84.0%84.2%84.5%84.8%85.1%85.4%85.6%85.9%86.2%86.5%86.8%87.0%87.3%87.6%87.9%88.2%88.4%88.7%89.0%89.3%89.6%89.8%90.1%90.4%90.7%91.0%91.2%91.5%91.8%92.1%92.4%92.6%92.9%93.2%93.5%93.8%94.0%94.3%94.6%94.9%95.2%95.4%95.7%96.0%96.3%96.6%96.8%97.1%97.4%97.7%98.0%98.2%98.5%98.8%99.1%99.4%99.6%99.9%100.0%
+{
+  "architecture": "resnet18",
+  "weights": "IMAGENET1K_V1",
+  "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "path": "data/cache/vision/resnet18-f37072fd.pth",
+  "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+}
+ Container ibb-ms2-84910e9800b4-qdrant-1 Creating 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Created 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Starting 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Started 
+ Container ibb-ms2-84910e9800b4-rag-run-4d82b85446cc Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-4d82b85446cc Created 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7242.11it/s]
+{
+  "ready": true,
+  "backend": "qdrant_server",
+  "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+  "chunks": 102,
+  "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+  "reused": false
+}
+ Container ibb-ms2-84910e9800b4-qdrant-1 Running 
+ Container ibb-ms2-84910e9800b4-vision-1 Creating 
+ Volume ibb-ms2-84910e9800b4_tracking_data Creating 
+ Volume ibb-ms2-84910e9800b4_tracking_data Creating 
+ Container ibb-ms2-84910e9800b4-rag-1 Creating 
+ Volume ibb-ms2-84910e9800b4_tracking_data Created 
+ Volume ibb-ms2-84910e9800b4_tracking_data Created 
+ Container ibb-ms2-84910e9800b4-rag-1 Created 
+ Container ibb-ms2-84910e9800b4-vision-1 Created 
+ Container ibb-ms2-84910e9800b4-api-1 Creating 
+ Container ibb-ms2-84910e9800b4-api-1 Created 
+ Container ibb-ms2-84910e9800b4-app-1 Creating 
+ Container ibb-ms2-84910e9800b4-app-1 Created 
+ Container ibb-ms2-84910e9800b4-vision-1 Starting 
+ Container ibb-ms2-84910e9800b4-rag-1 Starting 
+ Container ibb-ms2-84910e9800b4-vision-1 Started 
+ Container ibb-ms2-84910e9800b4-rag-1 Started 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-1 Starting 
+ Container ibb-ms2-84910e9800b4-api-1 Started 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-app-1 Starting 
+ Container ibb-ms2-84910e9800b4-app-1 Started 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-app-1 Waiting 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-app-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-run-a7fd172f52f5 Creating 
+ Container ibb-ms2-84910e9800b4-api-run-a7fd172f52f5 Created 
+{
+  "query": {
+    "query": "How do I check carrier lock?",
+    "top_k": 3
+  },
+  "retrieval": {
+    "results": [
+      {
+        "section_id": "carrier_unlock:overview",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "Overview",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "0bd3966d-74f4-5c04-89b2-3809e0eb5893",
+        "text": "Your iPhone might be locked to your carrier. Unlocking your iPhone means that you can use it with different carriers.",
+        "char_start": 0,
+        "char_end": 117,
+        "input_tokens": 37,
+        "text_sha256": "962ca8a440ea4401ce37ef06f67851b2a9072032435ea9e67d72dfc152306b68",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5370173,
+        "rerank_score": null
+      },
+      {
+        "section_id": "carrier_unlock:about-unlocking",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "About unlocking",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "08aac209-048c-574b-a530-1408445723b1",
+        "text": "You can find out if your iPhone is locked as follows:\n\nOpen the Settings app.\n\nTap General.\n\nTap About. If \"No SIM restrictions\" appears next to Carrier Lock, your iPhone is unlocked.\n\nIf you don\u2019t want to switch carriers and your device is locked because you forgot the passcode, you don\u2019t need to use the steps in this article. Learn how to reset your passcode .\n\nApple can't unlock your iPhone for use with a different carrier. Only your current carrier can unlock your iPhone.",
+        "char_start": 0,
+        "char_end": 480,
+        "input_tokens": 121,
+        "text_sha256": "fb9f38405097f66a7d841e1602ba84a8e93bc15f9a7cbba5bcd560985318531e",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5360996,
+        "rerank_score": null
+      },
+      {
+        "section_id": "carrier_unlock:contact-your-carrier-if-you-need-to-activate-an-esim-from-a-carrier-other-than-your-current-carrier",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "Contact your carrier > If you need to activate an eSIM from a carrier other than your current carrier",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "88c1b20f-5301-5a3e-8efb-e41ff4367320",
+        "text": "Learn how to set up an eSIM on your iPhone",
+        "char_start": 0,
+        "char_end": 42,
+        "input_tokens": 44,
+        "text_sha256": "7c2a557d1d723355bd1ff2917695bf0042908c5abcf37bb4522f17fbc89990b5",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5243168,
+        "rerank_score": null
+      }
+    ],
+    "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+    "backend": "qdrant_server",
+    "evidence_scope": "general_guidance_only",
+    "scope": {},
+    "corpus_version": "iphone_guidance_v2",
+    "candidate_count": 20,
+    "rerank": false,
+    "reranker_revision": null,
+    "score_semantics": {
+      "vector_score": "cosine similarity",
+      "rerank_score": "cross-encoder logit, not confidence"
+    },
+    "elapsed_ms": 41.752624965738505
+  },
+  "vision": {
+    "image_id": "ms2-readonly-sample",
+    "image_sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba",
+    "scope": "image",
+    "finding": "crack",
+    "model_score": 0.9584818482398987,
+    "score_type": "softmax_uncalibrated",
+    "probabilities": {
+      "no_crack": 0.04151821509003639,
+      "crack": 0.9584818482398987
+    },
+    "reason": null,
+    "model_version": "resnet18-head-v2",
+    "dataset_version": "screen_crack_v1",
+    "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "preprocessing_version": "rgb-letterbox-imagenet-v1",
+    "threshold": 0.5,
+    "execution_mode": "live",
+    "independent_device_verification": false
+  }
+}
+Pipeline: PASS. Open the App at the published port shown by docker compose ps.
+NAME                            IMAGE                                                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ibb-ms2-84910e9800b4-api-1      ibb-ms2-84910e9800b4-api                                                                                  "uvicorn inspectbefo…"   api       18 seconds ago   Up 11 seconds (healthy)   127.0.0.1:55000->8000/tcp
+ibb-ms2-84910e9800b4-app-1      ibb-ms2-84910e9800b4-app                                                                                  "streamlit run src/i…"   app       18 seconds ago   Up 6 seconds (healthy)    127.0.0.1:55001->8501/tcp
+ibb-ms2-84910e9800b4-qdrant-1   docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863   "./entrypoint.sh"        qdrant    24 seconds ago   Up 23 seconds             6333-6334/tcp
+ibb-ms2-84910e9800b4-rag-1      ibb-ms2-84910e9800b4-rag                                                                                  "uvicorn inspectbefo…"   rag       18 seconds ago   Up 17 seconds (healthy)   8001/tcp
+ibb-ms2-84910e9800b4-vision-1   ibb-ms2-84910e9800b4-vision                                                                               "uvicorn inspectbefo…"   vision    18 seconds ago   Up 17 seconds (healthy)   8002/tcp
+ Container ibb-ms2-84910e9800b4-rag-run-364487794fee Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-364487794fee Created 
+{
+  "corpus_version": "iphone_guidance_v2",
+  "documents": 11,
+  "sections": 80,
+  "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168"
+}
+ Container ibb-ms2-84910e9800b4-rag-run-0f9239b75865 Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-0f9239b75865 Created 
+{
+  "embedding": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+  },
+  "reranker": {
+    "model_id": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a"
+  }
+}
+ Container ibb-ms2-84910e9800b4-vision-run-b1d663825eba Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-b1d663825eba Created 
+{
+  "architecture": "resnet18",
+  "weights": "IMAGENET1K_V1",
+  "url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "path": "data/cache/vision/resnet18-f37072fd.pth",
+  "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+}
+ Container ibb-ms2-84910e9800b4-qdrant-1 Running 
+ Container ibb-ms2-84910e9800b4-rag-run-deab1f9166ca Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-deab1f9166ca Created 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 10097.31it/s]
+{
+  "ready": true,
+  "backend": "qdrant_server",
+  "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+  "chunks": 102,
+  "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+  "reused": true
+}
+ Container ibb-ms2-84910e9800b4-vision-1 Running 
+ Container ibb-ms2-84910e9800b4-api-1 Running 
+ Container ibb-ms2-84910e9800b4-app-1 Running 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Running 
+ Container ibb-ms2-84910e9800b4-rag-1 Running 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-app-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Healthy 
+ Container ibb-ms2-84910e9800b4-app-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-run-1e02c0082433 Creating 
+ Container ibb-ms2-84910e9800b4-api-run-1e02c0082433 Created 
+{
+  "query": {
+    "query": "How do I check carrier lock?",
+    "top_k": 3
+  },
+  "retrieval": {
+    "results": [
+      {
+        "section_id": "carrier_unlock:overview",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "Overview",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "0bd3966d-74f4-5c04-89b2-3809e0eb5893",
+        "text": "Your iPhone might be locked to your carrier. Unlocking your iPhone means that you can use it with different carriers.",
+        "char_start": 0,
+        "char_end": 117,
+        "input_tokens": 37,
+        "text_sha256": "962ca8a440ea4401ce37ef06f67851b2a9072032435ea9e67d72dfc152306b68",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5370173,
+        "rerank_score": null
+      },
+      {
+        "section_id": "carrier_unlock:about-unlocking",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "About unlocking",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "08aac209-048c-574b-a530-1408445723b1",
+        "text": "You can find out if your iPhone is locked as follows:\n\nOpen the Settings app.\n\nTap General.\n\nTap About. If \"No SIM restrictions\" appears next to Carrier Lock, your iPhone is unlocked.\n\nIf you don\u2019t want to switch carriers and your device is locked because you forgot the passcode, you don\u2019t need to use the steps in this article. Learn how to reset your passcode .\n\nApple can't unlock your iPhone for use with a different carrier. Only your current carrier can unlock your iPhone.",
+        "char_start": 0,
+        "char_end": 480,
+        "input_tokens": 121,
+        "text_sha256": "fb9f38405097f66a7d841e1602ba84a8e93bc15f9a7cbba5bcd560985318531e",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5360996,
+        "rerank_score": null
+      },
+      {
+        "section_id": "carrier_unlock:contact-your-carrier-if-you-need-to-activate-an-esim-from-a-carrier-other-than-your-current-carrier",
+        "document_id": "carrier_unlock",
+        "document_title": "How to unlock your iPhone for use with a different carrier",
+        "heading": "Contact your carrier > If you need to activate an eSIM from a carrier other than your current carrier",
+        "source_url": "https://support.apple.com/en-us/109316",
+        "raw_sha256": "7dd6dc073f49b45e4a6c59b69ba828b4980c7400c46cbc7d8e738e1137a06e31",
+        "source_edition": "snapshot",
+        "fetched_at": "2026-10-09T18:03:22.011778+00:00",
+        "evidence_scope": "general_guidance_only",
+        "publisher": "apple",
+        "marketplace": "US",
+        "category": "cellphones",
+        "program": "any",
+        "condition_grade": "any",
+        "chunk_id": "88c1b20f-5301-5a3e-8efb-e41ff4367320",
+        "text": "Learn how to set up an eSIM on your iPhone",
+        "char_start": 0,
+        "char_end": 42,
+        "input_tokens": 44,
+        "text_sha256": "7c2a557d1d723355bd1ff2917695bf0042908c5abcf37bb4522f17fbc89990b5",
+        "corpus_hash": "e108b79cf3beba5badcef5fa9d3e4a4aee434caa96fdffb65d33d7f499bbc168",
+        "chunking_version": "section_wordpiece_v1",
+        "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+        "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "vector_score": 0.5243168,
+        "rerank_score": null
+      }
+    ],
+    "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+    "backend": "qdrant_server",
+    "evidence_scope": "general_guidance_only",
+    "scope": {},
+    "corpus_version": "iphone_guidance_v2",
+    "candidate_count": 20,
+    "rerank": false,
+    "reranker_revision": null,
+    "score_semantics": {
+      "vector_score": "cosine similarity",
+      "rerank_score": "cross-encoder logit, not confidence"
+    },
+    "elapsed_ms": 40.81562504870817
+  },
+  "vision": {
+    "image_id": "ms2-readonly-sample",
+    "image_sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba",
+    "scope": "image",
+    "finding": "crack",
+    "model_score": 0.9584818482398987,
+    "score_type": "softmax_uncalibrated",
+    "probabilities": {
+      "no_crack": 0.04151821509003639,
+      "crack": 0.9584818482398987
+    },
+    "reason": null,
+    "model_version": "resnet18-head-v2",
+    "dataset_version": "screen_crack_v1",
+    "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "preprocessing_version": "rgb-letterbox-imagenet-v1",
+    "threshold": 0.5,
+    "execution_mode": "live",
+    "independent_device_verification": false
+  }
+}
+Pipeline: PASS. Open the App at the published port shown by docker compose ps.
+NAME                            IMAGE                                                                                                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ibb-ms2-84910e9800b4-api-1      ibb-ms2-84910e9800b4-api                                                                                  "uvicorn inspectbefo…"   api       29 seconds ago   Up 23 seconds (healthy)   127.0.0.1:55000->8000/tcp
+ibb-ms2-84910e9800b4-app-1      ibb-ms2-84910e9800b4-app                                                                                  "streamlit run src/i…"   app       29 seconds ago   Up 17 seconds (healthy)   127.0.0.1:55001->8501/tcp
+ibb-ms2-84910e9800b4-qdrant-1   docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863   "./entrypoint.sh"        qdrant    35 seconds ago   Up 34 seconds             6333-6334/tcp
+ibb-ms2-84910e9800b4-rag-1      ibb-ms2-84910e9800b4-rag                                                                                  "uvicorn inspectbefo…"   rag       29 seconds ago   Up 28 seconds (healthy)   8001/tcp
+ibb-ms2-84910e9800b4-vision-1   ibb-ms2-84910e9800b4-vision                                                                               "uvicorn inspectbefo…"   vision    29 seconds ago   Up 28 seconds (healthy)   8002/tcp
+ Container ibb-ms2-84910e9800b4-rag-run-400781c1bfaa Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-400781c1bfaa Created 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7775.20it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6679.74it/s]
+{
+  "splits": {
+    "dev": {
+      "baseline": {
+        "hit_at_3": 1.0,
+        "recall_at_3": 0.9444444444444444,
+        "mrr_at_3": 1.0,
+        "recall_at_20": 1.0,
+        "latency_ms_p50": 11.0840835259296,
+        "latency_ms_p95": 34.499356293235884
+      },
+      "reranked": {
+        "hit_at_3": 1.0,
+        "recall_at_3": 0.9722222222222222,
+        "mrr_at_3": 1.0,
+        "recall_at_20": 1.0,
+        "latency_ms_p50": 134.06774998293258,
+        "latency_ms_p95": 178.70791876339354
+      }
+    },
+    "holdout": {
+      "baseline": {
+        "hit_at_3": 1.0,
+        "recall_at_3": 0.9212962962962963,
+        "mrr_at_3": 0.9629629629629629,
+        "recall_at_20": 0.9629629629629629,
+        "latency_ms_p50": 6.225437507964671,
+        "latency_ms_p95": 11.83659817615989
+      },
+      "reranked": {
+        "hit_at_3": 1.0,
+        "recall_at_3": 0.9212962962962963,
+        "mrr_at_3": 1.0,
+        "recall_at_20": 0.9629629629629629,
+        "latency_ms_p50": 113.98281197762117,
+        "latency_ms_p95": 173.8495311816223
+      }
+    }
+  },
+  "policy": {
+    "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+    "query_sha256": "b33112868aaabe5ccc3de71272de3e0ba71fea5a88718352a0201145301547ce",
+    "default_rerank": false,
+    "selected_using": "dev only; higher MRR with no hit/recall regression",
+    "candidate_chunks": 20,
+    "top_k": 3,
+    "distinct_sections": true
+  },
+  "acceptance": {
+    "selected_mode": "baseline",
+    "required_holdout_hit_at_3": 0.8,
+    "passed": true
+  }
+}
+ Container ibb-ms2-84910e9800b4-vision-run-69f9058d9ff8 Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-69f9058d9ff8 Created 
+{
+  "status": "passed",
+  "dataset_version": "screen_crack_v1",
+  "archive_sha256": "05217bfe5c7d04ca7a47ce10959596e0a82a0816447177312150b1f38182f904",
+  "valid_images": 520,
+  "class_counts": {
+    "crack": 257,
+    "no_crack": 263
+  },
+  "cross_split_exact_groups": 2,
+  "training_ready": false,
+  "pillow_version": "12.3.0"
+}
+Report: test/output/vision_data_audit.json
+ Container ibb-ms2-84910e9800b4-vision-run-a1c1df8639d4 Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-a1c1df8639d4 Created 
+{
+  "schema_version": "vision-split-v1",
+  "counts": {
+    "train": {
+      "no_crack": 103,
+      "crack": 171
+    },
+    "val": {
+      "no_crack": 22,
+      "crack": 37
+    },
+    "test": {
+      "no_crack": 22,
+      "crack": 36
+    }
+  },
+  "group_counts": {
+    "train": {
+      "no_crack": 89,
+      "crack": 155
+    },
+    "val": {
+      "no_crack": 22,
+      "crack": 37
+    },
+    "test": {
+      "no_crack": 22,
+      "crack": 36
+    }
+  },
+  "verified_device_ids": false,
+  "publisher_split_used": false,
+  "leakage_checks": {
+    "group_overlap": 0,
+    "sha256_overlap": 0,
+    "pixel_overlap": 0
+  },
+  "input_hashes": {
+    "raw": "8c3bec4fd5d7c13d5fde10cfbe4ce33996cea06c719e501ee09aa72bf7f96a1f",
+    "review": "5c75a9f2ee6982d24866da976a4eb4b0ae9e615b0804d2c2c57a0d4ab24eb9d0",
+    "config": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96"
+  },
+  "included": 391,
+  "excluded": 113,
+  "deduplicated": 16
+}
+ Container ibb-ms2-84910e9800b4-vision-run-6c37aedeeda3 Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-6c37aedeeda3 Created 
+Caching frozen CPU features: train=274, val=59; test is not loaded
+epoch=1 loss=0.60762 val_macro_f1=0.71561
+epoch=2 loss=0.35570 val_macro_f1=0.92607
+epoch=3 loss=0.22363 val_macro_f1=0.94393
+epoch=4 loss=0.16858 val_macro_f1=0.94512
+epoch=5 loss=0.13907 val_macro_f1=0.94512
+epoch=6 loss=0.11743 val_macro_f1=0.94512
+epoch=7 loss=0.10234 val_macro_f1=0.98204
+epoch=8 loss=0.09098 val_macro_f1=0.98204
+epoch=9 loss=0.08077 val_macro_f1=0.98204
+epoch=10 loss=0.07244 val_macro_f1=0.98204
+{
+  "model_dir": "artifacts/vision/ms2-reproduction-a",
+  "selected_epoch": 7,
+  "validation": {
+    "accuracy": 0.9830508474576272,
+    "macro_f1": 0.9820395738203958,
+    "classes": {
+      "no_crack": {
+        "precision": 0.9565217391304348,
+        "recall": 1.0,
+        "f1": 0.9777777777777777,
+        "support": 22
+      },
+      "crack": {
+        "precision": 1.0,
+        "recall": 0.972972972972973,
+        "f1": 0.9863013698630138,
+        "support": 37
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0
+      ],
+      [
+        1,
+        36
+      ]
+    ],
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "coverage": 1.0,
+    "samples": 59
+  },
+  "threshold": 0.5
+}
+ Container ibb-ms2-84910e9800b4-vision-run-2b177dd0e629 Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-2b177dd0e629 Created 
+Caching frozen CPU features: train=274, val=59; test is not loaded
+epoch=1 loss=0.60762 val_macro_f1=0.71561
+epoch=2 loss=0.35570 val_macro_f1=0.92607
+epoch=3 loss=0.22363 val_macro_f1=0.94393
+epoch=4 loss=0.16858 val_macro_f1=0.94512
+epoch=5 loss=0.13907 val_macro_f1=0.94512
+epoch=6 loss=0.11743 val_macro_f1=0.94512
+epoch=7 loss=0.10234 val_macro_f1=0.98204
+epoch=8 loss=0.09098 val_macro_f1=0.98204
+epoch=9 loss=0.08077 val_macro_f1=0.98204
+epoch=10 loss=0.07244 val_macro_f1=0.98204
+{
+  "model_dir": "artifacts/vision/ms2-reproduction-b",
+  "selected_epoch": 7,
+  "validation": {
+    "accuracy": 0.9830508474576272,
+    "macro_f1": 0.9820395738203958,
+    "classes": {
+      "no_crack": {
+        "precision": 0.9565217391304348,
+        "recall": 1.0,
+        "f1": 0.9777777777777777,
+        "support": 22
+      },
+      "crack": {
+        "precision": 1.0,
+        "recall": 0.972972972972973,
+        "f1": 0.9863013698630138,
+        "support": 37
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0
+      ],
+      [
+        1,
+        36
+      ]
+    ],
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "coverage": 1.0,
+    "samples": 59
+  },
+  "threshold": 0.5
+}
+ Container ibb-ms2-84910e9800b4-vision-run-afff6886222c Creating 
+ Container ibb-ms2-84910e9800b4-vision-run-afff6886222c Created 
+{
+  "model_version": "ms2-reproduction-a",
+  "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "threshold_selected_on": "validation_only",
+  "test": {
+    "accuracy": 0.9137931034482759,
+    "macro_f1": 0.9034299034299035,
+    "classes": {
+      "no_crack": {
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "f1": 0.8717948717948718,
+        "support": 22
+      },
+      "crack": {
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "f1": 0.9350649350649352,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "coverage": 1.0,
+    "samples": 58
+  },
+  "test_with_abstention": {
+    "accuracy": 0.9137931034482759,
+    "macro_f1": 0.9034299034299035,
+    "classes": {
+      "no_crack": {
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "f1": 0.8717948717948718,
+        "support": 22
+      },
+      "crack": {
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "f1": 0.9350649350649352,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "coverage": 1.0,
+    "samples": 58
+  },
+  "majority_baseline": {
+    "accuracy": 0.6206896551724138,
+    "macro_f1": 0.3829787234042554,
+    "classes": {
+      "no_crack": {
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0,
+        "support": 22
+      },
+      "crack": {
+        "precision": 0.6206896551724138,
+        "recall": 1.0,
+        "f1": 0.7659574468085107,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        22
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "coverage": 1.0,
+    "samples": 58
+  },
+  "error_count": 5,
+  "limitations": [
+    "candidate groups are not verified device IDs",
+    "small public dataset with stock/render versus damaged-photo bias",
+    "screen-image findings do not establish whole-device condition or seller-device identity"
+  ]
+}
+ Container ibb-ms2-84910e9800b4-app-run-cd01126ee6dd Creating 
+ Container ibb-ms2-84910e9800b4-app-run-cd01126ee6dd Created 
+2026-10-20 22:45:50.298 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+{"passed": true, "restart_verified": false, "profile_checks": 11, "vision_checks": 11, "data": "simulated listing/reply; real OCR, Vision and server Qdrant"}
+ Container ibb-ms2-84910e9800b4-api-1 Restarting 
+ Container ibb-ms2-84910e9800b4-rag-1 Restarting 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Restarting 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Started 
+ Container ibb-ms2-84910e9800b4-api-1 Started 
+ Container ibb-ms2-84910e9800b4-rag-1 Started 
+ Container ibb-ms2-84910e9800b4-vision-1 Running 
+ Container ibb-ms2-84910e9800b4-api-1 Running 
+ Container ibb-ms2-84910e9800b4-app-1 Running 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Running 
+ Container ibb-ms2-84910e9800b4-rag-1 Running 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-api-1 Waiting 
+ Container ibb-ms2-84910e9800b4-app-1 Waiting 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Waiting 
+ Container ibb-ms2-84910e9800b4-rag-1 Waiting 
+ Container ibb-ms2-84910e9800b4-vision-1 Waiting 
+ Container ibb-ms2-84910e9800b4-api-1 Healthy 
+ Container ibb-ms2-84910e9800b4-vision-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-1 Healthy 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Healthy 
+ Container ibb-ms2-84910e9800b4-app-1 Healthy 
+ Container ibb-ms2-84910e9800b4-rag-run-bdcd775fda76 Creating 
+ Container ibb-ms2-84910e9800b4-rag-run-bdcd775fda76 Created 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8838.06it/s]
+{
+  "ready": true,
+  "backend": "qdrant_server",
+  "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+  "chunks": 102,
+  "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27"
+}
+ Container ibb-ms2-84910e9800b4-app-run-71470c8f797d Creating 
+ Container ibb-ms2-84910e9800b4-app-run-71470c8f797d Created 
+{"passed": true, "restart_verified": true, "profile_checks": 12, "vision_checks": 12, "data": "simulated listing/reply; real OCR, Vision and server Qdrant"}
+ Container ibb-ms2-84910e9800b4-app-1 Stopping 
+ Container ibb-ms2-84910e9800b4-app-1 Stopped 
+ Container ibb-ms2-84910e9800b4-app-1 Removing 
+ Container ibb-ms2-84910e9800b4-app-1 Removed 
+ Container ibb-ms2-84910e9800b4-api-1 Stopping 
+ Container ibb-ms2-84910e9800b4-api-1 Stopped 
+ Container ibb-ms2-84910e9800b4-api-1 Removing 
+ Container ibb-ms2-84910e9800b4-api-1 Removed 
+ Container ibb-ms2-84910e9800b4-rag-1 Stopping 
+ Container ibb-ms2-84910e9800b4-vision-1 Stopping 
+ Container ibb-ms2-84910e9800b4-vision-1 Stopped 
+ Container ibb-ms2-84910e9800b4-vision-1 Removing 
+ Container ibb-ms2-84910e9800b4-vision-1 Removed 
+ Container ibb-ms2-84910e9800b4-rag-1 Stopped 
+ Container ibb-ms2-84910e9800b4-rag-1 Removing 
+ Container ibb-ms2-84910e9800b4-rag-1 Removed 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Stopping 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Stopped 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Removing 
+ Container ibb-ms2-84910e9800b4-qdrant-1 Removed 
+ Image ibb-ms2-84910e9800b4-rag:latest Removing 
+ Image ibb-ms2-84910e9800b4-vision:latest Removing 
+ Image ibb-ms2-84910e9800b4-app:latest Removing 
+ Image ibb-ms2-84910e9800b4-api:latest Removing 
+ Dangling images Removing 
+ Volume ibb-ms2-84910e9800b4_qdrant_data Removing 
+ Volume ibb-ms2-84910e9800b4_tracking_data Removing 
+ Network ibb-ms2-84910e9800b4_default Removing 
+ Volume ibb-ms2-84910e9800b4_tracking_data Removed 
+ Image ibb-ms2-84910e9800b4-rag:latest Removed 
+ Volume ibb-ms2-84910e9800b4_qdrant_data Removed 
+ Image ibb-ms2-84910e9800b4-api:latest Removed 
+ Image ibb-ms2-84910e9800b4-app:latest Removed 
+ Image ibb-ms2-84910e9800b4-vision:latest Removed 
+ Dangling images Removed 
+ Network ibb-ms2-84910e9800b4_default Removed 
+MS2 cold-start reproduction: PASS. Temporary files and isolated project resources removed.

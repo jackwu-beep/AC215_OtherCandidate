@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="990" viewBox="0 0 1440 990" role="img" aria-labelledby="title desc">
+<title id="title">InspectBeforeBuy: six-page application wireframe</title>
+<desc id="desc">Implementation-aligned schematic showing Tracked listings, Add listing, Inspection progress, Review listing, Listing workspace and Buyer preferences. Workspace includes Overview, Evidence, Conversation and History. This is a wireframe, not a screenshot.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#172238}.muted{fill:#53647b}.small{font-size:14px}.body{font-size:16px}.title{font-size:22px;font-weight:700}.label{font-size:15px;font-weight:700}.button{fill:white;font-size:14px;font-weight:700}</style>
+<rect width="1440" height="990" fill="#f3f6fa"/>
+<text x="36" y="47" class="title">InspectBeforeBuy / Application wireframe</text>
+<text x="36" y="76" class="body muted">Six implemented pages · schematic created for MS2 · October 20, 2026</text>
+<rect x="36" y="96" width="1368" height="47" fill="#172b45" stroke="none" rx="7"/>
+<text x="54" y="126" style="font:16px Arial;fill:white">Shared navigation: Tracked listings · Add listing · Review listing · Buyer preferences · Back to listings</text>
+<rect x="36" y="165" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="36" y="165" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="36" y="204" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="54" y="200" class="title">1. Tracked listings</text>
+<text x="54" y="245" class="small muted">Landing page / saved trackers</text>
+<text x="54" y="278" class="label">Listing | Status | Next action</text>
+<rect x="54" y="293" width="396" height="1" fill="#d9e2ed" stroke="none" rx="0"/>
+<text x="54" y="319" class="small">Demo phone | UNKNOWN | Review evidence</text>
+<text x="54" y="347" class="small">Imported phone | MET | Open workspace</text>
+<rect x="54" y="369" width="396" height="36" fill="#f3f6fa" stroke="#d4dfeb" rx="7"/>
+<text x="64" y="392" class="small">[ Select tracked listing                           v ]</text>
+<rect x="54" y="423" width="205" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="66" y="444" class="button">Open listing workspace</text>
+<rect x="272" y="423" width="178" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="284" y="444" class="button">Add listing</text>
+<rect x="504" y="165" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="504" y="165" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="504" y="204" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="522" y="200" class="title">2. Add listing</text>
+<text x="522" y="245" class="small muted">Choose source and inspection requirements</text>
+<text x="522" y="278" class="label">eBay URL  |  Manual entry  |  Demo</text>
+<rect x="522" y="298" width="396" height="34" fill="#f3f6fa" stroke="#d4dfeb" rx="7"/>
+<text x="532" y="320" class="small">https://www.ebay.com/itm/...</text>
+<text x="522" y="362" class="small">Buyer profile / revision or manual requirements</text>
+<rect x="522" y="374" width="396" height="30" fill="#f3f6fa" stroke="#d4dfeb" rx="7"/>
+<text x="532" y="394" class="small">[ Buyer profile, pinned revision                 v ]</text>
+<rect x="522" y="423" width="205" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="534" y="444" class="button">Fetch listing preview</text>
+<text x="522" y="478" class="small muted">Demo uses labelled presets and staged replies.</text>
+<rect x="972" y="165" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="972" y="165" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="972" y="204" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="990" y="200" class="title">3. Inspection progress</text>
+<text x="990" y="245" class="small muted">Saved run ID / partial findings</text>
+<text x="990" y="278" class="small">Inspection reference: buyer profile + revision</text>
+<rect x="990" y="298" width="396" height="13" fill="#e2e8f0" stroke="none" rx="7"/>
+<rect x="990" y="298" width="245" height="13" fill="#3b75b3" stroke="none" rx="7"/>
+<text x="990" y="345" class="body">Photo 1  Done         Photo 2  Done</text>
+<text x="990" y="375" class="body">Photo 3  Processing / failure details</text>
+<text x="990" y="409" class="small">Extracted readings and actionable reasons</text>
+<rect x="990" y="431" width="170" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="1002" y="452" class="button">Retry inspection</text>
+<text x="990" y="477" class="small muted">Completion → Review or existing workspace.</text>
+<rect x="36" y="541" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="36" y="541" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="36" y="580" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="54" y="576" class="title">4. Review listing</text>
+<text x="54" y="621" class="small muted">Review before confirmed import</text>
+<text x="54" y="654" class="small">Title · condition · price · shipping · seller</text>
+<rect x="54" y="673" width="104" height="79" fill="#e2e8f0" stroke="none" rx="7"/>
+<text x="72" y="718" class="body muted">Photo</text>
+<text x="173" y="693" class="small">Extracted reading: 100%</text>
+<text x="173" y="719" class="small">Qualification: association unknown</text>
+<text x="173" y="745" class="small">Requirement: UNKNOWN</text>
+<text x="54" y="783" class="small">[ ] I reviewed this exact listing / variant</text>
+<rect x="54" y="805" width="290" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="66" y="826" class="button">Confirm import to tracking board</text>
+<text x="54" y="855" class="small muted">Variants require an explicit choice first.</text>
+<rect x="504" y="541" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="504" y="541" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="504" y="580" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="522" y="576" class="title">5. Listing workspace</text>
+<text x="522" y="621" class="small muted">Tracker header / explicit permanent removal</text>
+<text x="522" y="654" class="label">Overview | Evidence | Conversation | History</text>
+<rect x="522" y="668" width="396" height="1" fill="#d9e2ed" stroke="none" rx="0"/>
+<text x="522" y="694" class="small">Current assessment reference: pinned profile</text>
+<text x="522" y="724" class="small">Battery ≥90%     MET / UNMET / UNKNOWN</text>
+<text x="522" y="754" class="small">Evidence: photo, OCR, provisional Vision + review</text>
+<text x="522" y="784" class="small">Conversation: request → manual send → reply</text>
+<text x="522" y="814" class="small">History: source, revisions and model provenance</text>
+<rect x="522" y="835" width="230" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="534" y="856" class="button">Record reply and reassess</text>
+<rect x="972" y="541" width="432" height="340" fill="#ffffff" stroke="#cbd6e4" rx="12"/>
+<rect x="972" y="541" width="432" height="56" fill="#e9eff7" stroke="none" rx="12"/>
+<rect x="972" y="580" width="432" height="17" fill="#e9eff7" stroke="none" rx="0"/>
+<text x="990" y="576" class="title">6. Buyer preferences</text>
+<text x="990" y="621" class="small muted">Reusable buyer requirements / revisions</text>
+<text x="990" y="654" class="small">[ Select profile / create new                          v ]</text>
+<rect x="990" y="670" width="396" height="1" fill="#d9e2ed" stroke="none" rx="0"/>
+<text x="990" y="698" class="small">Model · storage · budget · battery · carrier · screen</text>
+<text x="990" y="729" class="small">Each: unused / preferred / required + target</text>
+<text x="990" y="759" class="small">Edits create a new revision. Existing listings</text>
+<text x="990" y="781" class="small">keep their pinned requirement snapshots.</text>
+<rect x="990" y="805" width="180" height="32" fill="#305d99" stroke="none" rx="7"/>
+<text x="1002" y="826" class="button">Save buyer profile</text>
+<text x="990" y="855" class="small muted">Apply revision explicitly; removal needs confirmation.</text>
+<text x="36" y="923" class="body">Evidence loop: requirements → inspect → qualify → assess → ask → record reply → reassess</text>
+<text x="36" y="953" class="small muted">Runtime screenshots and successful UI/API restart checks are linked separately in the MS2 report. No automated seller messaging.</text>
+</svg>

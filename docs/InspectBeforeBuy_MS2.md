@@ -1,6 +1,6 @@
 # InspectBeforeBuy — Milestone 2
 
-Harvard AC215 · updated October 19, 2026
+Harvard AC215 · updated October 20, 2026
 
 **Team:** Zhuolun Wu, Yifan Xu, Yanle Lyu, Yuan Zhang, Zheng Ma
 **Repository:** [jackwu-beep/InspectBeforeBuy](https://github.com/jackwu-beep/InspectBeforeBuy)
@@ -26,12 +26,14 @@ in [architecture/API](architecture.md) and [app workflow](app_workflow.md).
 | Application skeleton | Working Streamlit pages and API interaction; profile/evidence/conversation history, demos and eBay import |
 | Required data versioning | Private DVC/GCS release, verified empty-cache download, database recovery and explicit model rollback |
 
-The latest implementation, moved service tests and DVC pointer remain working-tree
-changes until committed. Record/push the final submission commit and update any
-submission links before grading. A separate mock-up/wireframe artifact has not
-been recorded; the current page map and working-app screenshots are available.
-Arrange read-only release access or an alternative private artifact download for
-TAs. **Qdrant's native snapshot is the documented Chroma equivalent; instructor
+The runtime implementation, moved service tests and DVC pointer were committed
+and pushed to `milestone2` as
+[`7fab16b`](https://github.com/jackwu-beep/InspectBeforeBuy/commit/7fab16be23aff33cedbdd25fd1d1812ec57b2ae0).
+The October 20 pipeline and isolated cold-start logs below both end in `PASS`.
+The [README checklist](../README.md#ta-submission-checklist) links each rubric
+criterion to its implementation and evidence, including an implementation-aligned
+wireframe. Arrange read-only release access or an alternative private artifact
+download for TAs. **Qdrant's native snapshot is the documented Chroma equivalent; instructor
 acceptance is needed if the rubric requires literal Chroma.**
 
 ## Environment and containerized pipeline
@@ -59,6 +61,16 @@ This screenshot renders actual Compose status, not Docker Desktop.
 [Dated source status](evidence/ms2/containers.json) accompanies it. The earlier
 [Docker Desktop screenshot](figures/ms2/docker_services.png) belongs to the
 October 14 acceptance.
+
+The [October 20 pipeline log](evidence/ms2/pipeline-run.txt) records successful
+builds of all four Python images, 102-chunk index verification, five running
+services and actual API retrieval/Vision responses. The [small input/output
+artifact](evidence/ms2/pipeline_sample.json) extracts those responses verbatim,
+links its source log by SHA-256 and identifies the input phone image by path/hash.
+The [isolated acceptance log](evidence/ms2/acceptance-run.txt) additionally covers
+cold and repeat startup, training reproduction, App/API workflows and persistence
+after restart. These logs are submission evidence under `docs/evidence/ms2/`;
+ignored local `test/output/` files are not required to inspect them.
 
 ## RAG retrieval example and results
 
@@ -93,6 +105,14 @@ These corpus-derived questions are smoke evaluation, not independent seller-data
 or Chinese-language validation. Reproduce collection/index/evaluation using the
 [RAG service commands](../services/rag/README.md).
 
+Implementation evidence is the [RAG Dockerfile](../services/rag/Dockerfile),
+[collection/index CLI](../scripts/rag.py), [source-linked chunker](../services/rag/src/inspectbeforebuy_rag/chunking.py)
+and [embedding/Qdrant integration](../services/rag/src/inspectbeforebuy_rag/retrieval.py).
+The pipeline log records collection/model preparation and a real carrier-lock
+query; the acceptance log records index creation, retrieval evaluation and
+post-restart verification. Together with the Apple/eBay trace, these satisfy the
+RAG design, usage, run-log and retrieval-example criteria without claiming LLM generation.
+
 ## Vision baseline and architecture choice
 
 The public Figshare archive contains 520 images. Review, conflict quarantine
@@ -123,7 +143,28 @@ Evidence: [ResNet training](../artifacts/vision/resnet18-head-v2/training.json),
 [byte-identical reproduction](../artifacts/vision/resnet18-head-v2/reproduction.json),
 and [architecture comparison](../artifacts/vision/comparison-v1/comparison.json).
 
+The [Vision container/job instructions](../services/vision/README.md#prepare-train-and-activate)
+cover ingestion, audit, preprocessing, training and evaluation. Source entrypoints
+are [data ingestion](../scripts/vision_data.py), [preparation](../services/vision/src/inspectbeforebuy_vision/preparation.py),
+[shared preprocessing](../services/vision/src/inspectbeforebuy_vision/preprocessing.py)
+and [head training/evaluation](../services/vision/src/inspectbeforebuy_vision/training.py).
+The October 20 acceptance log contains the 520-image audit, 391-image cleaned
+split, two ten-epoch training histories and held-out evaluation. The raw audit's
+`training_ready: false` refers to the publisher's uncleaned split; the following
+preparation reports zero known group/file/pixel overlap in our frozen split.
+The [planned next iteration](vision_baseline.md#next-experiments) prioritizes
+reviewed seller-photo evaluation before validation-led augmentation/fine-tuning.
+
 ## Working application demonstration
+
+The [six-page wireframe](figures/ms2/app_wireframe.svg) and
+[navigation diagram](app_workflow.md#implementation-aligned-wireframe) document
+the implemented layout, including review, progress, buyer preferences and the
+four workspace tabs. This is an implementation-aligned mock-up created for the
+submission, not a claim of an earlier design artifact. The actual app is the
+[Streamlit router](../services/app/src/inspectbeforebuy_app/main.py),
+[page implementations](../services/app/src/inspectbeforebuy_app/views) and
+[HTTP API client](../services/app/src/inspectbeforebuy_app/ui.py).
 
 The six-page app supports buyer profiles, eBay/manual/demo inputs, persisted
 photo runs, evidence correction, manual sends/replies and removal. Each inspection
@@ -162,12 +203,16 @@ reorganization, service suites, all 21 real RAG tests and the 261-test shared
 workflow suite passed; 19 infrastructure checks passed in an isolated staged
 checkout. Do not count overlapping suites as independent quality measurements.
 
-The complete cold-start runner passed on October 14 at historical runtime commit
-[`6ede0f8`](https://github.com/jackwu-beep/InspectBeforeBuy/commit/6ede0f82db6fcf32f9cfbc2da2e24139375eac26).
-It was **not repeated for the latest working tree**. Before submission, commit
-new/moved files, run `make ms2-check` on the final checkout, and retain the terminal
-log plus a small actual sample input/output artifact. Local `test/output/` logs
-are ignored and are not automatically handed in.
+The complete cold-start runner was repeated on October 20 against the runtime
+implementation in `7fab16b`. Its [saved terminal log](evidence/ms2/acceptance-run.txt)
+ends with `MS2 cold-start reproduction: PASS` after repeated startup without
+rewriting embeddings, RAG evaluation, cleaned-split verification, two byte-identical
+head-training runs with the active model unchanged, held-out evaluation, demo/profile/
+Vision workflows, and successful restart checks (`restart_verified: true`).
+The runner asserts these properties before its final success message and removes
+only its disposable project resources. The October 14 acceptance is historical;
+the October 19 unit/integration counts above remain separate from this run.
+Documentation/evidence additions after `7fab16b` do not change runtime code.
 
 Next: independently reviewed seller-photo evaluation, bounded LLM extraction
 comparison and a labelled gap/request evaluation set. Search/agents, messaging,

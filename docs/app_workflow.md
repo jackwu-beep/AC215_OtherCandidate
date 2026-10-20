@@ -4,6 +4,36 @@ Start the stack using [setup](setup.md), then open **http://localhost:8501**.
 This guide covers use of the app. Endpoint contracts and evidence policies are
 defined in [architecture and API](architecture.md).
 
+## Implementation-aligned wireframe
+
+![Six implemented pages and workspace controls](figures/ms2/app_wireframe.svg)
+
+This submission wireframe maps the current Streamlit pages; it is a schematic,
+not a runtime screenshot or an earlier design proposal. Actual recorded screens
+are [the tracking board](figures/ms2/app_tracking.png) and
+[battery evidence](figures/ms2/battery_supported.png). The router and API calls
+live in `services/app/src/inspectbeforebuy_app/`; the October 20
+[acceptance run](evidence/ms2/acceptance-run.txt) exercises demo UI/API interaction
+and persisted state after restart.
+
+```mermaid
+flowchart LR
+    Board[Tracked listings] --> Add[Add listing]
+    Add -->|eBay photos / manual images| Progress[Inspection progress]
+    Add -->|eBay variants| Review[Review listing]
+    Review -->|select variant| Progress
+    Progress -->|preview complete| Review
+    Review -->|confirm import| Workspace[Listing workspace]
+    Add -->|demo without photo run| Workspace
+    Progress -->|tracked listing complete| Workspace
+    Workspace -->|correct photo / reinspect| Progress
+    Workspace -->|record reply and reassess| Workspace
+    Workspace -->|permanent removal| Board
+    Preferences[Buyer preferences] -->|select pinned revision| Add
+    Workspace -->|choose / update profile| Preferences
+    Preferences -->|apply revision| Workspace
+```
+
 ## Pages and navigation
 
 | Page | What to do |
