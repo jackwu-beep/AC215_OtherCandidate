@@ -7,6 +7,8 @@ The app preserves evidence and assessment history; seller contact stays manual.
 Harvard AC215 · [MS2 report and evidence](docs/InspectBeforeBuy_MS2.md) ·
 [Demo video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)
 
+[Presentation slides](docs/presentations/InspectBeforeBuy_MS2.pptx)
+
 ## Quick start
 
 Start Docker, then run from the repository root with Git and Python 3.11+:
