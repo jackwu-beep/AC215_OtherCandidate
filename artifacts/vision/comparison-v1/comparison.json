@@ -1,0 +1,369 @@
+{
+  "active_model_unchanged": true,
+  "comparison_version": "frozen-feature-comparison-v1",
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "environment": {
+    "cpu_threads": 4,
+    "device": "cpu",
+    "platform": "Linux-7.0.12-linuxkit-aarch64-with-glibc2.36",
+    "python": "3.11.14",
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0"
+  },
+  "limitations": [
+    "single seed; small biased public dataset",
+    "test partition already reported for baseline; no test-led tuning",
+    "latency is local CPU timing, not HTTP latency",
+    "MobileNet is an offline comparison, not a serving adapter"
+  ],
+  "models": [
+    {
+      "backbone_artifact_bytes": 46830571,
+      "backbone_parameters": 11176512,
+      "cpu_latency_ms": {
+        "batch_size": 1,
+        "median": 21.102979488205165,
+        "p95": 22.072334017138928,
+        "repeats": 50,
+        "scope": "decoded validation image -> preprocessing -> backbone -> head; no file I/O",
+        "warmups": 10
+      },
+      "head_artifact_bytes": 6053,
+      "head_parameters": 1026,
+      "model_version": "resnet18-head-v2",
+      "test": {
+        "ordinary": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9137931034482759,
+          "classes": {
+            "crack": {
+              "f1": 0.9350649350649352,
+              "precision": 0.8780487804878049,
+              "recall": 1.0,
+              "support": 36
+            },
+            "no_crack": {
+              "f1": 0.8717948717948718,
+              "precision": 1.0,
+              "recall": 0.7727272727272727,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              17,
+              5
+            ],
+            [
+              0,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9034299034299035,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 58
+        },
+        "with_abstention": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9137931034482759,
+          "classes": {
+            "crack": {
+              "f1": 0.9350649350649352,
+              "precision": 0.8780487804878049,
+              "recall": 1.0,
+              "support": 36
+            },
+            "no_crack": {
+              "f1": 0.8717948717948718,
+              "precision": 1.0,
+              "recall": 0.7727272727272727,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              17,
+              5
+            ],
+            [
+              0,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9034299034299035,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 58
+        }
+      },
+      "threshold": 0.5,
+      "val": {
+        "ordinary": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9830508474576272,
+          "classes": {
+            "crack": {
+              "f1": 0.9863013698630138,
+              "precision": 1.0,
+              "recall": 0.972972972972973,
+              "support": 37
+            },
+            "no_crack": {
+              "f1": 0.9777777777777777,
+              "precision": 0.9565217391304348,
+              "recall": 1.0,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              22,
+              0
+            ],
+            [
+              1,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9820395738203958,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 59
+        },
+        "with_abstention": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9830508474576272,
+          "classes": {
+            "crack": {
+              "f1": 0.9863013698630138,
+              "precision": 1.0,
+              "recall": 0.972972972972973,
+              "support": 37
+            },
+            "no_crack": {
+              "f1": 0.9777777777777777,
+              "precision": 0.9565217391304348,
+              "recall": 1.0,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              22,
+              0
+            ],
+            [
+              1,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9820395738203958,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 59
+        }
+      }
+    },
+    {
+      "backbone_artifact_bytes": 10306551,
+      "backbone_parameters": 927008,
+      "cpu_latency_ms": {
+        "batch_size": 1,
+        "median": 17.228583514224738,
+        "p95": 17.773750005289912,
+        "repeats": 50,
+        "scope": "decoded validation image -> preprocessing -> backbone -> head; no file I/O",
+        "warmups": 10
+      },
+      "head_artifact_bytes": 6565,
+      "head_parameters": 1154,
+      "model_version": "mobilenetv3-small-head-v1",
+      "test": {
+        "ordinary": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9482758620689655,
+          "classes": {
+            "crack": {
+              "f1": 0.9600000000000001,
+              "precision": 0.9230769230769231,
+              "recall": 1.0,
+              "support": 36
+            },
+            "no_crack": {
+              "f1": 0.9268292682926829,
+              "precision": 1.0,
+              "recall": 0.8636363636363636,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              19,
+              3
+            ],
+            [
+              0,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9434146341463414,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 58
+        },
+        "with_abstention": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9482758620689655,
+          "classes": {
+            "crack": {
+              "f1": 0.9600000000000001,
+              "precision": 0.9230769230769231,
+              "recall": 1.0,
+              "support": 36
+            },
+            "no_crack": {
+              "f1": 0.9268292682926829,
+              "precision": 1.0,
+              "recall": 0.8636363636363636,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              19,
+              3
+            ],
+            [
+              0,
+              36
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.9434146341463414,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 58
+        }
+      },
+      "threshold": 0.5,
+      "val": {
+        "ordinary": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9491525423728814,
+          "classes": {
+            "crack": {
+              "f1": 0.961038961038961,
+              "precision": 0.925,
+              "recall": 1.0,
+              "support": 37
+            },
+            "no_crack": {
+              "f1": 0.9268292682926829,
+              "precision": 1.0,
+              "recall": 0.8636363636363636,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              19,
+              3
+            ],
+            [
+              0,
+              37
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.943934114665822,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 59
+        },
+        "with_abstention": {
+          "abstentions_by_class": [
+            0,
+            0
+          ],
+          "accuracy": 0.9491525423728814,
+          "classes": {
+            "crack": {
+              "f1": 0.961038961038961,
+              "precision": 0.925,
+              "recall": 1.0,
+              "support": 37
+            },
+            "no_crack": {
+              "f1": 0.9268292682926829,
+              "precision": 1.0,
+              "recall": 0.8636363636363636,
+              "support": 22
+            }
+          },
+          "confusion_matrix": [
+            [
+              19,
+              3
+            ],
+            [
+              0,
+              37
+            ]
+          ],
+          "coverage": 1.0,
+          "macro_f1": 0.943934114665822,
+          "matrix_order": [
+            "no_crack",
+            "crack"
+          ],
+          "samples": 59
+        }
+      }
+    }
+  ],
+  "selection_rule": "validation macro F1, then validation coverage, then median CPU latency",
+  "serving_model": "resnet18-head-v2",
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "validation_preferred_model": "resnet18-head-v2"
+}

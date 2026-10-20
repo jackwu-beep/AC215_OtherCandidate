@@ -1,0 +1,7 @@
+{
+  "ready": true,
+  "model_version": "resnet18-head-v2",
+  "finding": "crack",
+  "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "checked_at": "2026-10-20T00:11:44.114203+00:00"
+}

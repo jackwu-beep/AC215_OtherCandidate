@@ -1,0 +1,50 @@
+{
+  "captured_at": "2026-10-20T00:08:50.979578+00:00",
+  "services": [
+    {
+      "Health": "healthy",
+      "Image": "inspectbeforebuy-api",
+      "Name": "inspectbeforebuy-api-1",
+      "Ports": "127.0.0.1:18000->8000/tcp",
+      "Service": "api",
+      "State": "running",
+      "Status": "Up 3 minutes (healthy)"
+    },
+    {
+      "Health": "healthy",
+      "Image": "inspectbeforebuy-app",
+      "Name": "inspectbeforebuy-app-1",
+      "Ports": "127.0.0.1:8501->8501/tcp",
+      "Service": "app",
+      "State": "running",
+      "Status": "Up 3 days (healthy)"
+    },
+    {
+      "Health": "",
+      "Image": "docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863",
+      "Name": "inspectbeforebuy-qdrant-1",
+      "Ports": "6333-6334/tcp",
+      "Service": "qdrant",
+      "State": "running",
+      "Status": "Up 9 days"
+    },
+    {
+      "Health": "healthy",
+      "Image": "sha256:6b169b833560d0506d6e132851bf7df79c574f74837df5ec1a82a3e0dea9c371",
+      "Name": "inspectbeforebuy-rag-1",
+      "Ports": "8001/tcp",
+      "Service": "rag",
+      "State": "running",
+      "Status": "Up 9 days (healthy)"
+    },
+    {
+      "Health": "healthy",
+      "Image": "inspectbeforebuy-vision",
+      "Name": "inspectbeforebuy-vision-1",
+      "Ports": "8002/tcp",
+      "Service": "vision",
+      "State": "running",
+      "Status": "Up 9 days (healthy)"
+    }
+  ]
+}

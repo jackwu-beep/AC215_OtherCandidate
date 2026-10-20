@@ -4,6 +4,73 @@ PYTHON ?= python3
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
 VISION_RUN = docker compose -f compose.yaml -f config/compose.vision-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e VISION_GIT_REVISION="$(shell git rev-parse HEAD)" -e VISION_GIT_CHANGE_COUNT="$(shell git status --porcelain | wc -l | tr -d ' ')" -w /workspace vision
 VISION_ARGS ?=
+RELEASE_ID ?= ms2-data-v1
+BACKUP_ID ?= ms2-runtime-v1
+MODEL_ID ?= resnet18-head-v2
+VERSION_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/versioning --frozen --python 3.11 python
+
+.PHONY: version-setup version-export version-push version-pull version-verify version-restore version-roundtrip version-cloud-check runtime-backup runtime-upload runtime-restore vision-compare vision-activate version-check
+
+version-setup:
+	$(VERSION_RUN) scripts/data_versioning.py remote --gcs-url '$(GCS_URL)'
+
+version-cloud-check:
+	$(VERSION_RUN) scripts/runtime_backup.py cloud-check
+
+version-export:
+	$(VERSION_RUN) scripts/data_versioning.py export --release-id '$(RELEASE_ID)' $(VERSION_ARGS)
+
+version-push: version-cloud-check
+	$(VERSION_RUN) scripts/data_versioning.py push --release-id '$(RELEASE_ID)'
+
+version-pull:
+	$(VERSION_RUN) scripts/data_versioning.py pull --release-id '$(RELEASE_ID)'
+
+version-verify:
+	$(VERSION_RUN) scripts/data_versioning.py verify --release-id '$(RELEASE_ID)'
+
+version-restore:
+	@test -n '$(DEST)' || (echo 'DEST must name a new directory'; exit 1)
+	$(VERSION_RUN) scripts/data_versioning.py restore --release-id '$(RELEASE_ID)' --dest '$(DEST)'
+
+version-roundtrip: version-cloud-check
+	$(VERSION_RUN) scripts/data_versioning.py roundtrip --release-id '$(RELEASE_ID)'
+
+runtime-backup:
+	$(VERSION_RUN) scripts/runtime_backup.py backup --backup-id '$(BACKUP_ID)' $(BACKUP_ARGS)
+
+runtime-upload: version-cloud-check
+	$(VERSION_RUN) scripts/runtime_backup.py upload --backup-id '$(BACKUP_ID)'
+
+runtime-restore:
+	@test -n '$(PROJECT)' || (echo 'PROJECT must name a fresh restore project'; exit 1)
+	$(VERSION_RUN) scripts/runtime_backup.py restore --backup-id '$(BACKUP_ID)' --project '$(PROJECT)'
+
+.PHONY: rag-restore
+rag-restore:
+	@test -n '$(PROJECT)' || (echo 'PROJECT must name a fresh restore project'; exit 1)
+	$(VERSION_RUN) scripts/qdrant_recovery.py --release-id '$(RELEASE_ID)' --project '$(PROJECT)' $(RESTORE_ARGS)
+
+.PHONY: ms2-evidence
+ms2-evidence:
+	$(PYTHON) scripts/ms2_evidence.py
+
+.PHONY: runtime-restore-check
+runtime-restore-check:
+	@test -n '$(PROJECT)' || (echo 'PROJECT must name the restored test volume project'; exit 1)
+	$(PYTHON) scripts/check_runtime_recovery.py --backup-id '$(BACKUP_ID)' --project '$(PROJECT)'
+
+vision-compare:
+	$(VISION_RUN) scripts/vision_compare.py
+
+vision-activate:
+	$(PYTHON) scripts/model_smoke.py --model-id '$(MODEL_ID)' --check-policy-only
+	$(VISION_RUN) scripts/vision.py activate --run-id '$(MODEL_ID)'
+	docker compose up -d --no-build --no-deps --wait --force-recreate vision
+	$(PYTHON) scripts/model_smoke.py --model-id '$(MODEL_ID)'
+
+version-check:
+	$(PYTHON) -m unittest test.test_versioning -v
 
 run:
 	$(PYTHON) scripts/run_pipeline.py
@@ -11,7 +78,19 @@ run:
 ms2-check:
 	$(PYTHON) -m test.check_ms2
 
-.PHONY: vision-models vision-prepare train evaluate vision-check vision-smoke vision-ui-check
+.PHONY: vision-models vision-prepare train evaluate vision-check vision-smoke vision-ui-check api-check app-check rag-unit-check service-check
+
+# Service-owned suites live next to their source. Full-stack workflows remain in test/.
+api-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-api-unit -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace:ro" -w /workspace api -m unittest discover -s services/api/tests -t . -v
+
+app-check:
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -v "$(CURDIR):/workspace:ro" -w /workspace app -m unittest discover -s services/app/tests -t . -v
+
+rag-unit-check:
+	$(RAG_RUN) -m unittest discover -s services/rag/tests -t . -v
+
+service-check: api-check app-check rag-unit-check vision-check
 
 vision-models:
 	$(VISION_RUN) scripts/vision.py models
@@ -26,7 +105,7 @@ evaluate:
 	$(VISION_RUN) scripts/vision.py evaluate $(VISION_ARGS)
 
 vision-check:
-	$(VISION_RUN) -m unittest test.test_vision_model -v
+	$(VISION_RUN) -m unittest discover -s services/vision/tests -t . -v
 
 vision-smoke:
 	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-vision-smoke -v "$(CURDIR):/workspace" -w /workspace api -m test.check_vision_http --api http://api:8000
@@ -82,7 +161,7 @@ ebay-check:
 	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-ebay-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_ebay -v
 
 guided-check:
-	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-guided-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_inspections test.test_assessment_view test.test_profile_removal test.test_ebay test.test_demo_listings test.test_buyer_profiles test.test_evidence_assessment test.test_vision_integration test.test_agent test.test_contracts -v
+	docker compose run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e TRACKING_ROOT=/tmp/ibb-guided-tests -e DEEPSEEK_API_KEY= -e PYTHONPATH=/workspace/services/api/src:/workspace:/app/src -v "$(CURDIR):/workspace" -w /workspace api -m unittest test.test_inspections services.app.tests.test_assessment_view services.api.tests.test_profile_removal test.test_ebay test.test_demo_listings test.test_buyer_profiles test.test_evidence_assessment test.test_vision_integration test.test_agent test.test_contracts -v
 
 docker-check:
 	$(PYTHON) -m test.check_docker

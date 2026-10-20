@@ -1,10 +1,10 @@
 # Screen crack vision baseline
 
-The implemented baseline predicts `crack`, `no_crack`, or `abstain` for a supplied **front-screen image**. It uses real trained weights. Open http://localhost:8501 and expand **Screen crack model preview**, upload a JPEG/PNG, select its view, and click **Run screen crack model**. A listing is not needed.
+The implemented baseline predicts `crack`, `no_crack`, or `abstain` for a supplied **front-screen image**. It uses real trained weights. Open http://localhost:8501, choose **Add listing → Demo**, and expand **Screen crack model preview**, upload a JPEG/PNG, select its view, and click **Run screen crack model**. A listing is not needed.
 
 The current checkpoint is `artifacts/vision/resnet18-head-v2/classifier_head.pt` (about 6 KiB). Its fixed ImageNet ResNet-18 backbone is separately cached in `data/cache/vision/resnet18-f37072fd.pth`. Both are hash-checked at load time. This workflow needs no RAG corpus or API key. The existing Compose API still has a RAG startup dependency; the Vision CLI and training jobs run independently with `--no-deps`.
 
-This is **head-only training with a frozen backbone**: the new classifier learned the crack labels, while the pretrained convolutional layers and batch-normalization statistics were unchanged. There was no backbone fine-tuning. See [MS2 status](ms2_status.md) for the current implementation and submission checks.
+This is **head-only training with a frozen backbone**: the new classifier learned the crack labels, while the pretrained convolutional layers and batch-normalization statistics were unchanged. There was no backbone fine-tuning. See [MS2 report](InspectBeforeBuy_MS2.md#deliverables-and-submission-status) for the current implementation and submission checks.
 
 ## Images to try in the app
 
@@ -23,59 +23,58 @@ To test abstention, upload `data/raw/screen_crack_v1/project_data/test/not_crack
 
 You can also upload your own single-phone front-screen photos to explore generalization. Their predictions are exploratory; they do not inherit the dataset's reported accuracy. `test/fixtures/golden_v1/` images are staged pipeline fixtures, not a suitable real-photo quality benchmark.
 
-## Start and verify
-
-From the repository root, with Docker Desktop running:
-
-```sh
-# Build the runtime code. The supplied small head does not need retraining.
-docker compose build vision api app
-
-# Fetch the pinned public backbone if this machine does not have it.
-make vision-models
-
-# Start/restart the three services, keeping existing RAG/Qdrant running.
-docker compose up -d --no-deps --no-build --wait vision api app
-
-# Data, training, asset integrity, failure paths and real-checkpoint tests.
-make vision-check
-
-# Read-only API -> Vision checks against the running services.
-make vision-smoke
-
-# App preview check with a supplied upload and the live endpoint.
-make vision-ui-check
-```
-
-The default app port is 8501 and the API port is 8000; `.env` can override them. Vision's port 8002 is internal to Compose; call it through `POST /vision/predict` on the API. To start the whole prepared stack use `docker compose up -d --no-build --wait`. Process health can be healthy while the model is unavailable: `/health` reports `model_ready`, and Vision `/ready` returns 503 when weights are missing or invalid. API `/capabilities` reflects actual Vision readiness.
-
 ## Prepare, train, evaluate
 
-Run `make run` first to build the services and install the inference assets. Training and data audit also need the public vision dataset:
+Use [setup](setup.md) for complete startup and the
+[Vision service README](../services/vision/README.md) for component build/test
+commands. `make run` installs inference assets; training also requires raw data:
 
 ```sh
 make data-install
 make data-audit
 make vision-prepare
-
-# First run only: refuses to overwrite an existing experiment.
-make train
-
-# After training: evaluates the selected checkpoint on the frozen test split.
-make evaluate
-```
-
-`make train` verifies/downloads the backbone, verifies the review and split inputs, extracts train/validation features, trains only the head, and records the selected epoch and confidence threshold. It does not read test images for training or selection. `make evaluate` loads the persisted checkpoint and evaluates its held-out test split; it never updates weights or thresholds. It also writes predictions, the confusion matrix and error thumbnails under `test/output/vision/<model-version>/`.
-
-The delivered baseline already exists, so `make train` intentionally refuses to replace it. To repeat training with the same frozen configuration:
-
-```sh
 make train VISION_ARGS='--run-id resnet18-head-my-run'
 make evaluate VISION_ARGS='--run-id resnet18-head-my-run'
-docker compose restart vision
 ```
 
-Each successful training run updates `artifacts/vision/current.json`; restarting Vision activates that pointer. Use a fresh run ID each time. To reactivate the delivered checkpoint, set that file's `model_dir` back to `artifacts/vision/resnet18-head-v2`, then restart Vision. Do not choose runs using test scores. Changes to review/splitting/training configuration need a new frozen version; the current scripts reject changed inputs against the saved split. Keep the baseline configuration for reproduction and create a separately versioned configuration/split for experiments.
+Use a fresh run ID; existing experiments, including the delivered v2 baseline,
+are never overwritten. Training verifies review/split inputs, extracts only
+train/validation features and trains the head. Evaluation reads the frozen test
+partition without changing weights or thresholds and saves error/prediction
+artifacts under `test/output/vision/<model-version>/`.
+
+Training leaves `artifacts/vision/current.json` unchanged. Explicit activation
+checks the API image's approved provenance pin, configuration, split and weight
+hashes before changing the pointer, recreating Vision and checking a prediction.
+A new checkpoint requires reviewing/versioning API's `EXPECTED_MODEL` pin and
+rebuilding API first. Rollback is `make vision-activate MODEL_ID=resnet18-head-v2`
+with matching API/configuration/split assets restored when necessary. The
+[recovery runbook](data_versioning.md#model-regression-and-rollback) owns the full
+activation procedure. Never select runs using test scores; changed data/config
+requires a separately frozen experiment version.
+
+## Measured architecture comparison (October 19)
+
+`make vision-compare` runs a separately recorded, frozen ImageNet MobileNetV3-Small feature extractor with a 576-to-2 linear head. It uses the same 274/59/58 group split, RGB letterboxing, seed 42, AdamW settings, maximum ten epochs, patience three, and validation-only checkpoint/threshold selection. MobileNet selected epoch 3 and threshold 0.5. Its backbone and batch-normalization state remained frozen. This command refuses to overwrite the saved comparison and never changes the runtime model.
+
+| Metric | ResNet-18 | MobileNetV3-Small |
+|---|---:|---:|
+| Validation macro F1 | **0.9820** | 0.9439 |
+| Test accuracy | 91.38% | **94.83%** |
+| Test macro F1 | 0.9034 | **0.9434** |
+| Test confusion matrix (`no_crack`, `crack`) | `[[17,5],[0,36]]` | `[[19,3],[0,36]]` |
+| Frozen feature parameters | 11,176,512 | 927,008 |
+| Trainable head parameters | 1,026 | 1,154 |
+| Downloaded ImageNet weight file | 46,830,571 bytes | 10,306,551 bytes |
+| Head checkpoint | 6,053 bytes | 6,565 bytes |
+| Median CPU preprocessing + inference | 21.10 ms | 17.23 ms |
+| CPU p95 | 22.07 ms | 17.77 ms |
+
+Latency used batch one, four CPU threads, ten warmups and fifty measured repetitions in the same Linux ARM64 container; it excludes decoding/file I/O and HTTP. Downloaded weight sizes include the original ImageNet classifier, which the feature extractor does not use.
+
+ResNet-18 remains the serving baseline because the predeclared comparison prioritizes **validation macro F1**, followed by validation coverage and then latency. MobileNet's better test score is reported honestly but does not override the validation decision. MobileNet is attractive for a later resource-constrained deployment; this one-seed, small-dataset comparison does not establish universal architecture superiority. The train-majority reference remains 62.07% test accuracy and 0.3830 macro F1. No additional architectures are claimed as tested.
+
+Full reports and hashes: [comparison](../artifacts/vision/comparison-v1/comparison.json), [MobileNet training](../artifacts/vision/mobilenetv3-small-head-v1/training.json), [manifest](../artifacts/vision/mobilenetv3-small-head-v1/manifest.json). Data/model recovery is documented in [data versioning](data_versioning.md).
 
 For source changes during development:
 
@@ -159,9 +158,9 @@ All five errors are no-crack publisher labels predicted as crack. Several show d
 
 Vision accepts `{data_base64, image_id?, view_type?}` on `POST /predict`; the API forwards the same body through `POST /vision/predict`. Its typed response preserves the image hash, image scope, model/dataset/preprocessing versions, head/backbone hashes, validation threshold and `execution_mode: live`. Missing or corrupt model assets return 503. Invalid base64/view labels return 422. Unsupported views, undecodable/blank images and low confidence return `abstain` with a reason and null score/type.
 
-The standalone preview does not change a tracker. Eligible listing/reply front photos use the same model and store provisional observations with source and model hashes. Screen requirement results still need explicit human review. See [screen-image assessment](vision_integration.md) for the evidence rules.
+The standalone preview does not change a tracker. Eligible listing/reply front photos use the same model and store provisional observations with source and model hashes. Screen requirement results still need explicit human review. See [screen-image assessment](architecture.md#photo-inspection-and-screen-review) for the evidence rules.
 
-The original preview checks covered 13 Vision tests, 45 API/contract tests, archive/audit and Compose checks, plus live HTTP/UI uploads. Current combined acceptance is described in [MS2 status](ms2_status.md). The live smoke checks wiring and nonconstant scores; it does not require the two example images to be correctly classified. Quality is reported separately on the full held-out test set.
+The original preview checks covered 13 Vision tests, 45 API/contract tests, archive/audit and Compose checks, plus live HTTP/UI uploads. Current combined acceptance is described in [MS2 report](InspectBeforeBuy_MS2.md#deliverables-and-submission-status). The live smoke checks wiring and nonconstant scores; it does not require the two example images to be correctly classified. Quality is reported separately on the full held-out test set.
 
 ## Next experiments
 

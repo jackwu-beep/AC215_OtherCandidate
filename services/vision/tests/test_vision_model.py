@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'services/vision/src'))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT), str(ROOT / 'services/vision/src')]
 
 import torch
 from PIL import Image
@@ -19,7 +19,7 @@ from inspectbeforebuy_vision.main import create_app
 from inspectbeforebuy_vision.model import Predictor, load_backbone, state_digest
 from inspectbeforebuy_vision.preparation import make_split, read_json, sha256, verified_split
 from inspectbeforebuy_vision.preprocessing import decode_image, letterbox, transform
-from inspectbeforebuy_vision.training import fit_head, metrics
+from inspectbeforebuy_vision.training import activate, fit_head, metrics, train
 
 CONFIG = read_json(ROOT / 'config/vision_v1.json')
 
@@ -110,6 +110,41 @@ class SplitTests(unittest.TestCase):
 
 
 class TrainingTests(unittest.TestCase):
+    def test_training_does_not_activate_and_checkpoint_can_be_rolled_back(self):
+        import shutil
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'data').mkdir()
+            for name in ('raw','cache','manifests'):
+                (root/'data'/name).symlink_to(ROOT/'data'/name,target_is_directory=True)
+            shutil.copytree(ROOT/'config',root/'config')
+            for name in ('scripts','services'):
+                (root/name).symlink_to(ROOT/name,target_is_directory=True)
+            shutil.copytree(ROOT/'artifacts/vision/resnet18-head-v2',root/'artifacts/vision/resnet18-head-v2')
+            pointer=root/'artifacts/vision/current.json'
+            shutil.copyfile(ROOT/'artifacts/vision/current.json',pointer)
+            original=pointer.read_bytes()
+            # Exercise full checkpoint creation with a tiny synthetic feature set;
+            # real frozen-backbone integrity is still checked by train/activate.
+            x=torch.arange(8*512,dtype=torch.float32).reshape(8,512)/4096
+            y=torch.tensor([0,1]*4)
+            with patch('inspectbeforebuy_vision.training.features',return_value=(x,y)):
+                train(root,'rollback-trial')
+            self.assertEqual(pointer.read_bytes(),original)
+            activate(root,'rollback-trial')
+            self.assertEqual(read_json(pointer)['model_dir'],'artifacts/vision/rollback-trial')
+            activate(root,'resnet18-head-v2')
+            self.assertEqual(read_json(pointer),json.loads(original))
+            head=root/'artifacts/vision/rollback-trial/classifier_head.pt'
+            head.write_bytes(b'corrupt')
+            with self.assertRaises(ValueError): activate(root,'rollback-trial')
+            self.assertEqual(read_json(pointer),json.loads(original))
+            manifest=read_json(root/'artifacts/vision/rollback-trial/manifest.json')
+            manifest['architecture']='mobilenet_v3_small'
+            (root/'artifacts/vision/rollback-trial/manifest.json').write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,'offline only'): activate(root,'rollback-trial')
+
     def test_letterbox_preserves_edges_and_shared_transform(self):
         image = Image.new('RGB', (100, 200), 'white')
         for y in range(200):

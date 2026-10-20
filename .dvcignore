@@ -1,0 +1,5 @@
+# No live runtime databases or credentials enter release artifact bundles.
+data/runtime
+data/backups
+secret.txt
+.env

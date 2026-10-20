@@ -1,0 +1,41 @@
+{
+  "active_model": "resnet18-head-v2",
+  "api_provenance_activation_preflight": true,
+  "app_port": 8501,
+  "checked_at": "2026-10-20T00:14:46.619095+00:00",
+  "git_release_tag_created": false,
+  "isolated_recovery": [
+    "sqlite_corruption_unit_test",
+    "private_gcs_backup_download",
+    "sqlite_api_history_images_restart",
+    "qdrant_native_snapshot",
+    "qdrant_saved_vectors"
+  ],
+  "note": "Commit reviewed implementation and DVC pointer before tagging; original full cold-start suite was not repeated.",
+  "release_id": "ms2-data-v1",
+  "release_manifest_sha256": "eed0098c8c827a0fc2b9ce742034f4f3f23447f1959d660384fe62d3dbc263a7",
+  "service_dependency_locks": "passed in pinned uv 0.12.23 container",
+  "tests": {
+    "guided_api": {
+      "passed": 260,
+      "run": 261,
+      "skip_reason": "original photo 4 regression is opt-in",
+      "skipped": 1
+    },
+    "rag_real_integration": {
+      "passed": 21,
+      "run": 21
+    },
+    "versioning": {
+      "passed": 13,
+      "run": 13
+    },
+    "vision": {
+      "passed": 14,
+      "run": 14
+    }
+  },
+  "total_passed": 308,
+  "total_run": 309,
+  "total_skipped": 1
+}

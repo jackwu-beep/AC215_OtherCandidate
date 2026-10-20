@@ -1,0 +1,19 @@
+{
+  "after": {
+    "buyer_profiles": 1,
+    "served_image_checks": 21,
+    "tracker_history_rows": 9,
+    "trackers": 3
+  },
+  "backup_id": "ms2-runtime-v2",
+  "before": {
+    "buyer_profiles": 1,
+    "served_image_checks": 21,
+    "tracker_history_rows": 9,
+    "trackers": 3
+  },
+  "checked_at": "2026-10-20T00:07:52.959107+00:00",
+  "main_volume_unchanged": true,
+  "restart_persistence": true,
+  "restored_volume": "ms2-runtime-restore-proof_tracking_data"
+}

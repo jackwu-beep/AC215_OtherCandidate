@@ -18,7 +18,7 @@ Trackers pin a profile revision separately from their original listing snapshot.
 Linked metadata reports `applied_to_assessment: true`; the six profile criteria
 drive assessment without rewriting stored legacy goals. Trackers without a
 profile retain the existing planner. Explicit auxiliary Activation Lock, working
-and parts goals still apply. See [buyer-profile API](../docs/buyer_profiles.md).
+and parts goals still apply. See [buyer-profile API](../docs/architecture.md#contracts-and-buyer-requirements).
 
 `evidence_assessment.py` adds v2 `BuyerRequirementAssessment` and
 `BuyerEvidenceAssessment` results, with source IDs, named supersessions, required
@@ -27,7 +27,7 @@ evidence always leaves a requirement unknown. Typed USD purchase totals need a
 fixed price and known shipping, excluding tax. Advertised model/storage and
 purchase price support listing attributes; associated OCR and image reviews
 retain their narrower scope and never authenticate the physical device.
-See [assessment and corrections](../docs/evidence_assessment.md).
+See [assessment and corrections](../docs/architecture.md#evidence-conflicts-and-questions).
 
 `vision_evidence.py` adds v3 `VisionEvidenceObservation`: an image-scoped,
 provisional classifier signal with raw-image SHA-256, model/checkpoint versions,
@@ -35,7 +35,7 @@ uncalibrated scores, eligibility declarations and listing/reply provenance.
 Abstentions and failures retain reasons without invented scores. These signals
 do not replace the v1/v2 contracts or establish device verification; supported
 screen assessment requires explicit associated front-screen human review and
-adequate coverage for a no-crack finding. See [Vision integration](../docs/vision_integration.md).
+adequate coverage for a no-crack finding. See [Vision integration](../docs/architecture.md#photo-inspection-and-screen-review).
 
 ## Semantics
 
@@ -90,7 +90,7 @@ New replies retain the original snapshot, prior claims and prior evidence.
 ## Checks
 
 For development review in this existing checkout, use the isolated commands in
-[buyer-profile API](../docs/buyer_profiles.md#isolated-testing) to preserve the
+[buyer-profile API](../docs/setup.md#development-checks-and-service-updates) to preserve the
 running original application. The general build command below is for a normal
 project setup and does not provide that isolation.
 

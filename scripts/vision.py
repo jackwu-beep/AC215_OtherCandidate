@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'services/vision/src'))
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['models', 'prepare', 'train', 'evaluate', 'predict'])
+    parser.add_argument('command', choices=['models', 'prepare', 'train', 'evaluate', 'predict', 'activate'])
     parser.add_argument('--run-id')
     parser.add_argument('--image', type=Path)
     parser.add_argument('--view-type', default='front_screen')
@@ -24,6 +24,9 @@ def main():
     elif args.command == 'train':
         from inspectbeforebuy_vision.training import train
         result = train(ROOT, args.run_id)
+    elif args.command == 'activate':
+        from inspectbeforebuy_vision.training import activate
+        result = activate(ROOT, args.run_id)
     elif args.command == 'evaluate':
         from inspectbeforebuy_vision.training import evaluate
         result = evaluate(ROOT, ROOT / 'artifacts/vision' / args.run_id if args.run_id else None)

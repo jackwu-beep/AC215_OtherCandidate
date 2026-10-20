@@ -1,0 +1,15 @@
+{
+  "adc_project": "ac215-507917",
+  "bucket": "ac215-507917-artifacts",
+  "checked_at": "2026-10-20T00:13:10.345420+00:00",
+  "credential_type": "google.oauth2.credentials.Credentials",
+  "object_permissions": [
+    "create",
+    "get",
+    "list"
+  ],
+  "prefix": "inspectbeforebuy/releases",
+  "public_access_prevention": "enforced",
+  "public_iam_members": false,
+  "service_account": null
+}

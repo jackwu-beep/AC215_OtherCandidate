@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-10-20T00:03:24.932500+00:00",
+  "isolated_volume": "ms2-snapshot-proof_qdrant_data",
+  "main_collection_unchanged": true,
+  "query": {
+    "query": "How should I check battery maximum capacity and screen condition before buying a used iPhone on eBay?",
+    "top_k": 5
+  },
+  "recovery_method": "native_snapshot",
+  "restored_chunk_ids": [
+    "74daa595-ec12-5d87-ac3a-d5873dec5764",
+    "34179525-8c62-5578-87df-6b00ae0d0a69",
+    "95933800-0adb-595b-a367-d79e63f243b6",
+    "aa964e08-35d7-59ce-bb46-a359fe6249e1",
+    "942b2578-3368-5402-bb30-ea8abf7ff615"
+  ],
+  "retrieval_matches_saved_example": true,
+  "verified": {
+    "backend": "qdrant_server",
+    "chunks": 102,
+    "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+    "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27",
+    "ready": true
+  }
+}

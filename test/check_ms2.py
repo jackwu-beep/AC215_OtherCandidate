@@ -104,6 +104,7 @@ def check(root=ROOT):
             saved = pointer.read_bytes()
             for name in ('ms2-reproduction-a', 'ms2-reproduction-b'):
                 run(job('vision', 'scripts/vision.py', 'train', '--run-id', name, environment=provenance))
+                assert pointer.read_bytes() == saved, 'Training changed the active model'
             a, b = (clone / 'artifacts/vision' / name for name in ('ms2-reproduction-a', 'ms2-reproduction-b'))
             assert (a / 'classifier_head.pt').read_bytes() == (b / 'classifier_head.pt').read_bytes(), 'Training heads differ between repeats'
             assert json.loads((a / 'training.json').read_text()) == json.loads((b / 'training.json').read_text()), 'Training histories differ between repeats'

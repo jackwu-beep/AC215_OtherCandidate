@@ -1,0 +1,8 @@
+# Explicit opt-in only. Restored volumes must already exist and pass verification.
+volumes:
+  tracking_data:
+    external: true
+    name: ${RESTORED_TRACKING_VOLUME:?Set the verified restored tracking volume}
+  qdrant_data:
+    external: true
+    name: ${RESTORED_QDRANT_VOLUME:?Set the verified restored Qdrant volume}

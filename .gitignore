@@ -74,3 +74,9 @@ data/runtime/
 
 #Local secrets and credentials
 secret.txt
+
+# Immutable release bytes live in DVC/GCS; pointers remain in Git.
+data/releases/*
+!data/releases/*.dvc
+!data/releases/.gitignore
+data/backups/

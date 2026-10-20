@@ -1,0 +1,73 @@
+{
+  "architecture": "mobilenet_v3_small",
+  "backbone_path": "data/cache/vision/mobilenet_v3_small-047dcff4.pth",
+  "backbone_sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+  "backbone_url": "https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth",
+  "backbone_weights": "IMAGENET1K_V1",
+  "confidence_threshold": 0.5,
+  "config": {
+    "batch_size": 32,
+    "confidence_threshold_candidates": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "cpu_threads": 4,
+    "epochs": 10,
+    "label_map": {
+      "crack": 1,
+      "no_crack": 0
+    },
+    "learning_rate": 0.001,
+    "minimum_eval_groups_per_class": 10,
+    "model_version": "resnet18-head-v2",
+    "patience": 3,
+    "preprocessing": {
+      "augmentation": null,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "padding_rgb": [
+        123,
+        116,
+        103
+      ],
+      "resize": "bilinear",
+      "size": 224,
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "version": "rgb-letterbox-imagenet-v1"
+    },
+    "seed": 42,
+    "split_fractions": {
+      "test": 0.15,
+      "train": 0.7,
+      "val": 0.15
+    },
+    "split_manifest": "data/manifests/vision_split_v2.json",
+    "threshold_objective": "validation macro F1 with abstentions counted as false negatives; ties prefer coverage",
+    "version": "vision-config-v1",
+    "weight_decay": 0.0001
+  },
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "environment": {
+    "device": "cpu",
+    "python": "3.11.14",
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0"
+  },
+  "feature_dimension": 576,
+  "head_sha256": "b834cd3d8d83a0e2a29fec6001e3ad98957bf3f5ba2b1a9871f0cf170fab5e78",
+  "model_version": "mobilenetv3-small-head-v1",
+  "runtime_compatible": false,
+  "schema_version": "vision-comparison-model-v1",
+  "selected_epoch": 3,
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1"
+}

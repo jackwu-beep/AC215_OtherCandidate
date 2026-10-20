@@ -40,7 +40,7 @@ def main():
         recall = json.loads((ROOT / 'test/output' / f'rag-recall-{version}.json').read_text())
         if not recall['acceptance']['passed'] or recall['backend'] != 'qdrant_server':
             raise RuntimeError('server recall acceptance failed')
-        run('unit_checks', [*base, '-m', 'unittest', 'test.test_rag', '-v'])
+        run('unit_checks', [*base, '-m', 'unittest', 'services.rag.tests.test_rag', '-v'])
         run('services_start', ['docker', 'compose', 'up', '-d', '--no-build', '--wait', '--wait-timeout', '180', 'api'])
         http_base = ['docker', 'compose', 'run', '--rm', '--no-deps', '--entrypoint', 'python',
             '--user', f'{os.getuid()}:{os.getgid()}', '-e', 'PYTHONPATH=/workspace',

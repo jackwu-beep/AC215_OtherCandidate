@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'services/rag/src'))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT), str(ROOT / 'services/rag/src')]
 from inspectbeforebuy_rag.corpus import clean_document, clean_source, collect, sha256
 from inspectbeforebuy_rag.evaluation import metrics
 
@@ -94,7 +94,7 @@ class CorpusTests(unittest.TestCase):
     def test_partial_collection_resumes_and_cache_corruption_is_rejected(self):
         class Response(io.BytesIO):
             url = 'https://example.test/a'
-        with tempfile.TemporaryDirectory(dir=ROOT / 'test/output') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'config').mkdir()
             config = {'corpus_version': 'example', 'documents': [
@@ -124,7 +124,7 @@ class CorpusTests(unittest.TestCase):
 
     def test_model_file_corruption_is_rejected(self):
         from inspectbeforebuy_rag.models import verified_snapshot
-        with tempfile.TemporaryDirectory(dir=ROOT / 'test/output') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'snapshot').mkdir()
             file = root / 'snapshot/model.safetensors'
@@ -269,7 +269,7 @@ class RealRetrievalTests(unittest.TestCase):
     def test_http_missing_index_returns_503(self):
         from fastapi.testclient import TestClient
         from inspectbeforebuy_rag.main import create_app
-        with tempfile.TemporaryDirectory(dir=ROOT / 'test/output') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             with TestClient(create_app(Path(directory))) as client:
                 self.assertEqual(client.get('/health').status_code, 200)
                 self.assertFalse(client.get('/health').json()['ready'])

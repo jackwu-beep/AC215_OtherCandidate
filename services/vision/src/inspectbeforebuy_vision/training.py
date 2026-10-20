@@ -160,9 +160,35 @@ def train(root: Path, run_id=None):
     write_json(output / 'manifest.json', manifest)
     # Native reruns must match the container's configured non-root service UID permissions.
     (output / 'classifier_head.pt').chmod(0o644)
-    write_json(root / 'artifacts/vision/current.json', {'model_dir': str(output.relative_to(root))})
+    # Creating an experiment must never silently deploy it to the running app.
     return {'model_dir': str(output.relative_to(root)), 'selected_epoch': training['selected_epoch'],
             'validation': training['selected_validation_metrics'], 'threshold': training['selected_threshold']}
+
+
+def activate(root: Path, run_id):
+    """Validate the complete supported checkpoint before atomically replacing its pointer."""
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', run_id or ''):
+        raise ValueError('invalid run ID')
+    directory = root / 'artifacts/vision' / run_id
+    manifest = read_json(directory / 'manifest.json')
+    if manifest.get('architecture') != 'resnet18':
+        raise ValueError('runtime supports ResNet-18; comparison architectures are offline only')
+    config = manifest['config']
+    # Original config serialization need not match this serialization; compare parsed config too.
+    config_path = root / 'config/vision_v1.json'
+    if manifest['config_sha256'] != sha256(config_path) or read_json(config_path) != config:
+        raise ValueError('restore the matching versioned preprocessing/configuration first')
+    verified_split(root)
+    if manifest['split_sha256'] != sha256(root / config['split_manifest']):
+        raise ValueError('checkpoint split mismatch')
+    predictor = Predictor(root, directory)  # Checks backbone/head hashes and state loading.
+    pointer = root / 'artifacts/vision/current.json'
+    previous = read_json(pointer) if pointer.exists() else None
+    pending = pointer.with_suffix('.pending')
+    write_json(pending, {'model_dir': str(directory.relative_to(root))})
+    pending.replace(pointer)
+    return {'active': run_id, 'previous': previous, 'restart_required': True,
+            'head_sha256': predictor.manifest['head_sha256']}
 
 
 def error_gallery(root, records, config, output):

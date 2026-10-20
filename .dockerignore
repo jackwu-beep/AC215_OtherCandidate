@@ -1,4 +1,6 @@
 .git
+.dvc
+tools/versioning/.venv
 secret.txt
 .env
 .env.*

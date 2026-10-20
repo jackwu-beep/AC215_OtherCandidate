@@ -3,10 +3,14 @@ import copy
 import sqlite3
 import tempfile
 import unittest
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT), str(ROOT / 'services/api/src')]
 
 from inspectbeforebuy_api.main import create_app
 from inspectbeforebuy_api.tracking_store import Store

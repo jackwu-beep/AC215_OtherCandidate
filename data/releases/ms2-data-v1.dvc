@@ -1,0 +1,6 @@
+outs:
+- md5: 65913cb052630f6569db7a2356dd1901.dir
+  size: 1262587051
+  nfiles: 1383
+  hash: md5
+  path: ms2-data-v1
