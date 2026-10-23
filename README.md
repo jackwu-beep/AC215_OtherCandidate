@@ -7,7 +7,7 @@ The app preserves evidence and assessment history; seller contact stays manual.
 Harvard AC215 · [MS2 report and evidence](docs/InspectBeforeBuy_MS2.md) ·
 [Demo video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)
 
-[Presentation slides](docs/presentations/InspectBeforeBuy_MS2.pptx)
+[Presentation slides](https://docs.google.com/presentation/d/17uudf5Yii7CukiizFsgc4SpZJ89EQNj-J_kz7NN7vNs/edit?usp=sharing)
 
 ## Quick start
 
