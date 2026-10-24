@@ -21,7 +21,7 @@ class ToolRuntimeTests(unittest.TestCase):
         self.repo = self.app.state.agent_repository
         self.job = self.repo.claim('test-worker')
         self.count = 0
-        def action(record):
+        def action(record, inputs):
             self.count += 1
             return {'suitability': 'INSUFFICIENTLY_VERIFIED', 'findings': []}
         self.runtime = ToolRuntime(self.repo, self.job, self.record, {'assess_requirements': action})

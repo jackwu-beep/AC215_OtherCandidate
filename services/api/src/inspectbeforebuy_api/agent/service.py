@@ -9,7 +9,7 @@ from ..planner import draft_questions
 from ..tracking import refresh_analysis
 from ..object_storage import ArtifactError
 from .policy import POLICY_VERSION, apply_seller_updates, associate_reply_images, candidates, inspect_existing, pending_task
-from .skills import applicable_skills
+from .skills import applicable_skills, SkillRunner
 from .tools import ToolRuntime
 
 
@@ -55,7 +55,7 @@ class PurchaseExecutor:
         self.inspections = inspection_service
 
     def tool(self, job, name, inputs, operation):
-        self.runtime.handlers[name] = operation
+        self.runtime.handlers[name] = lambda record, params: operation(record)
         return self.runtime.call(name, inputs, operation)
 
     def inspect_gallery(self, record, job):
@@ -118,6 +118,17 @@ class PurchaseExecutor:
             self.repo.finish_model(call, {'reason_code': str(exc)}, 'FAILED')
             return fallback, {**info, 'mode': 'rules_fallback', 'reason_code': str(exc)}
 
+    @staticmethod
+    def evidence_actions(record, ids):
+        options, buyer = candidates(record)
+        available = {c['candidate_id']: c for c in options}
+        if any(i not in available for i in ids):
+            raise ModelError('plan_unknown_candidate')
+        state = ('STOPPED' if suitability(record) == 'UNSUITABLE' else
+                 'WAITING_SELLER_AND_HUMAN' if ids and buyer else 'WAITING_SELLER' if ids else
+                 'WAITING_HUMAN' if buyer else 'STOPPED_UNKNOWN' if suitability(record) != 'SUITABLE' else 'COMPLETE')
+        return {'candidate_ids': ids, 'buyer_tasks': buyer, 'state': state}
+
     def execute(self, job):
         run = self.repo.get(job['run_id'])
         original = self.store.get(run['tracker_id'])
@@ -146,6 +157,11 @@ class PurchaseExecutor:
             refresh_analysis(record)
         verdict = self.tool(job, 'assess_requirements', {'policy_version': POLICY_VERSION}, lambda record: {
             'suitability': suitability(record), 'findings': copy.deepcopy(record['analysis']['findings'])})
+
+        self.runtime.handlers['evidence_actions'] = lambda record, params: self.evidence_actions(record, params['candidate_ids'])
+        for skill in applicable_skills(record):
+            ids = [o['candidate_id'] for o in candidates(record)[0] if not skill['fields'] or o['field'] in skill['fields']]
+            SkillRunner(self.runtime).execute(skill['name'], skill['version'], {'candidate_ids': ids})
 
         options, buyer_tasks = candidates(record)
         waiting = [r for r in record['requests'] if r['status'] in ('AWAITING_REPLY', 'NO_REPLY')]

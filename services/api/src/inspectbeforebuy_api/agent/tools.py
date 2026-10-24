@@ -175,7 +175,7 @@ class ToolRuntime:
             'run_id': self.job['run_id'], 'execution_id': self.job['execution_id'], 'key': key}}, status='STARTED')
         if not self.repo.workflow_put(self.job, self.revision, key, 'tool', 'STARTED', {'call_id': call}):
             raise ToolError('stale_worker')
-        operation = operation or self.handlers[name]
+        operation = operation or (lambda record: self.handlers[name](record, inputs))
         for attempt in range(spec.retries + 1):
             private = copy.deepcopy(self.record)
             ready = queue.Queue(maxsize=1)
