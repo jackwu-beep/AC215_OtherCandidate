@@ -4,6 +4,7 @@ import json
 import re
 
 VERSION = 'semantic-verifier-v1'
+PROMPT_VERSION = 'semantic-prompt-v2'
 FIELDS = {'battery_capacity_pct', 'access', 'battery_artifact'}
 ACK = re.compile(r"\b(?:I|the|it|its|this|phone|device|unit|just|double|checked|confirmed|now|is|was|and|also|my|of|for|but|however|whereas|here|a|current|screenshot)\b|我|过|电池|手机|但|也", re.I)
 
@@ -99,7 +100,11 @@ def validate_response(data, reply):
             or not isinstance(data['reason'], str) or len(data['reason']) > 1000
             or not isinstance(data['facts'], list) or len(data['facts']) > 6):
         raise ValueError('semantic_response_schema')
+    if not data['facts']:
+        raise ValueError('semantic_model_abstained')
     accepted = []
+    battery_interpreted = False
+    unresolved = False
     for row in data['facts']:
         if not isinstance(row, dict) or set(row) != {'field', 'value', 'quote', 'number_quote', 'unit', 'time', 'certainty'}:
             raise ValueError('semantic_fact_schema')
@@ -115,11 +120,22 @@ def validate_response(data, reply):
                     or quote.count(row['number_quote']) != 1 or percentage(row['number_quote']) != row['value']
                     or not re.search(r'battery|health|maximum capacity|电池|健康|容量', quote, re.I)):
                 raise ValueError('semantic_battery_anchor')
-        elif (row['value'] not in ('available', 'unavailable') or row['number_quote'] is not None
-                or not re.search(r'settings|设置' if row['field'] == 'access' else r'screenshot|capture|photo|截图|照片', quote, re.I)):
-            raise ValueError('semantic_capability_anchor')
+            battery_interpreted = True
+        else:
+            if row['value'] not in ('available', 'unavailable') or row['number_quote'] is not None:
+                raise ValueError('semantic_capability_value')
+            if row['unit'] == 'offered' and row['time'] == 'current' and row['certainty'] == 'asserted':
+                if not re.search(r'settings|设置' if row['field'] == 'access' else r'screenshot|capture|photo|截图|照片', quote, re.I):
+                    raise ValueError('semantic_capability_anchor')
+        if row['unit'] == 'unknown' or row['time'] == 'unknown':
+            unresolved = True
         if row['unit'] == 'offered' and row['time'] == 'current' and row['certainty'] == 'asserted':
             accepted.append(copy.deepcopy(row))
+    if (re.search(r'%|％|percent|百分之', text, re.I) and re.search(r'battery|health|capacity|电池|健康|容量', text, re.I)
+            and not battery_interpreted):
+        raise ValueError('semantic_battery_interpretation_missing')
+    if unresolved and not accepted:
+        raise ValueError('semantic_scope_unknown')
     for field in FIELDS:
         if len({json.dumps(r['value']) for r in accepted if r['field'] == field}) > 1:
             raise ValueError('semantic_conflicting_current_facts')

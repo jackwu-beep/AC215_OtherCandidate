@@ -27,6 +27,11 @@ class ProviderBudget:
     def connect(self):
         return sqlite3.connect(self.path, timeout=15)
 
+    @property
+    def remaining(self):
+        with self.connect() as db:
+            return max(0, self.limit - db.execute('SELECT COUNT(*) FROM provider_requests').fetchone()[0])
+
     def reserve(self, round_id, label):
         if round_id is not None and (type(round_id) is not int or not 1 <= round_id <= (self.limit + 2) // 3):
             raise ValueError('provider_budget_round_invalid')

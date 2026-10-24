@@ -1,6 +1,7 @@
 """A small deterministic executor with a constrained, replaceable action planner."""
 import copy
 import json
+import os
 import time
 from uuid import uuid4
 
@@ -93,6 +94,8 @@ class PurchaseExecutor:
             return fallback, info
         if not self.model.settings.configured:
             return fallback, {**info, 'mode': 'rules_fallback', 'reason_code': 'model_configuration_incomplete'}
+        if not self.provider_budget_available():
+            return fallback, {**info, 'mode': 'rules_fallback', 'reason_code': 'shared_provider_budget_exhausted'}
         example = copy.deepcopy(fallback)
         example['plan_id'] = 'proposed_plan'
         messages = [{'role': 'system', 'content': (
@@ -157,7 +160,7 @@ class PurchaseExecutor:
         return {'candidate_ids': ids}
 
     def verify_seller_semantics(self, job, record):
-        from ..semantic_verifier import VERSION, apply_review, needs_review, receipt, sha
+        from ..semantic_verifier import VERSION, PROMPT_VERSION, apply_review, needs_review, receipt, sha
         output = {'verified': [], 'unavailable': [], 'covered': []}
         pending = [r for r in record['replies'] if needs_review(r, record)]
         for reply in pending:
@@ -168,7 +171,8 @@ class PurchaseExecutor:
         if not pending:
             return output
         reply = pending[-1]
-        if self.model.settings.provider == 'offline' or not self.model.settings.configured or len(reply['message']) > 3000:
+        if (self.model.settings.provider == 'offline' or not self.model.settings.configured
+                or not self.provider_budget_available() or len(reply['message']) > 3000):
             output['unavailable'].append({'source_id': reply['reply_id'], 'reason': 'semantic_model_unavailable_or_input_limit'})
             return output
         messages = [{'role': 'system', 'content': (
@@ -176,6 +180,12 @@ class PurchaseExecutor:
             'schema_version, source_sha256, facts, reason. Copy schema_version and source_sha256 from input. '
             'Facts contain only field, value, quote, number_quote, unit, time, certainty. '
             'field: battery_capacity_pct, access, battery_artifact. unit: offered, other, unknown. '
+            'FIELD DEFINITIONS: battery_capacity_pct is the NUMERIC BATTERY HEALTH / MAXIMUM CAPACITY percentage. '
+            'Battery health expressed in percent, including Chinese 电池健康百分比, MUST use battery_capacity_pct. '
+            'For example a statement of fifty percent battery health is value 50 in battery_capacity_pct. '
+            'battery_artifact ONLY means ability/refusal to PROVIDE A SCREENSHOT/PHOTO; it never means the numeric health reading. '
+            'access ONLY means ability to open settings. Do not invent availability facts from a numeric reading or from opening a screen. '
+            'Emit only fields actually stated, not all three fields. '
             'time: current, past, conditional, unknown. certainty: asserted, negated, uncertain. '
             'Battery value is a number 0..100; number_quote is its EXACT percent expression (digits, English words or Chinese) from text. '
             'For access or battery_artifact, value is available or unavailable and number_quote is null. '
@@ -184,14 +194,17 @@ class PurchaseExecutor:
             'Only current facts about the offered device may be affirmed. Examples in manuals, relatives\' devices, '
             'historical readings, guesses, disowned/negated measurements are not current facts. '
             'Charge level is never battery health. Declining a capture does not imply all settings are inaccessible. '
-            'Explicit capability recovery supersedes refusal. Return facts=[] if no attributable assertion exists. '
+            'Explicit capability recovery supersedes refusal. Classify historical, quoted or negated readings as non-current facts; '
+            'facts=[] means abstention and cannot authorize reuse of the old recommendation. '
             'Never infer a buyer verdict, approve images, change requirements, send messages, or return commands. Max 6 facts.'
         )}, {'role': 'user', 'content': json.dumps({'schema_version': VERSION,
             'source_sha256': sha(reply['message']), 'text': reply['message'],
             'thread': 'single offered device' if record['context']['inventory'] == 'single' else 'multiple devices; require explicit offered-unit attribution'}, ensure_ascii=False)}]
-        key = 'semantic-request:' + sha(VERSION + reply['reply_id'] + sha(reply['message']) + json.dumps(self.model.settings.public(), sort_keys=True))
+        key = 'semantic-request:' + sha(VERSION + PROMPT_VERSION + reply['reply_id'] + sha(reply['message']) + json.dumps(self.model.settings.public(), sort_keys=True))
         reservation = self.repo.reserve_model(job, self.model.settings.call_cost_ceiling_usd, messages,
-            {**self.model.settings.public(), 'semantic_version': VERSION}, tool='model.semantic_verifier', request_key=key)
+            {**self.model.settings.public(), 'semantic_version': VERSION, 'prompt_version': PROMPT_VERSION,
+             'max_output_tokens': self.model.settings.max_output_tokens, 'timeout_seconds': self.model.settings.timeout},
+            tool='model.semantic_verifier', request_key=key)
         if reservation is None:
             output['unavailable'].append({'source_id': reply['reply_id'], 'reason': 'model_budget_or_stale_worker'})
             return output
@@ -220,6 +233,13 @@ class PurchaseExecutor:
                     'usage': completion.usage if completion else {}}, 'UNKNOWN' if str(error) in ('model_timeout', 'model_connection_failed') else 'REJECTED')
             output['unavailable'].append({'source_id': reply['reply_id'], 'reason': 'semantic_response_rejected_or_unavailable', 'call_id': call})
         return output
+
+    @staticmethod
+    def provider_budget_available():
+        if not os.getenv('IBB_PROVIDER_BUDGET_DB'):
+            return True
+        from ..provider_budget import ProviderBudget
+        return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).remaining > 0
 
     def execute(self, job):
         run = self.repo.get(job['run_id'])

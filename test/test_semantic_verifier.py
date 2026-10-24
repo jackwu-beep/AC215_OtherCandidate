@@ -73,10 +73,18 @@ class SemanticContractTests(unittest.TestCase):
 
     def test_other_unit_past_negated_and_uncertain_assertions_never_become_facts(self):
         text = 'A spare handset may have 88% battery health.'
-        for key, value in (('unit', 'other'), ('unit', 'unknown'), ('time', 'past'), ('time', 'conditional'),
+        for key, value in (('unit', 'other'), ('time', 'past'), ('time', 'conditional'),
                            ('certainty', 'negated'), ('certainty', 'uncertain')):
             row = {**fact(text), key: value}
             self.assertEqual(validate_response(response(text, [row]), {'message': text}), [])
+        with self.assertRaisesRegex(ValueError, 'scope_unknown'):
+            validate_response(response(text, [{**fact(text), 'unit': 'unknown'}]), {'message': text})
+
+    def test_non_applicable_extra_fact_does_not_discard_valid_battery_fact(self):
+        text = 'The settings page shows maximum capacity at 73%.'
+        extra = {**fact(text, 'battery_artifact', 'available', None), 'unit': 'unknown'}
+        accepted = validate_response(response(text, [extra, fact(text, value=73, number='73%')]), {'message': text})
+        self.assertEqual([r['field'] for r in accepted], ['battery_capacity_pct'])
 
     def test_existing_supported_benchmark_replies_need_no_new_model_step(self):
         from inspectbeforebuy_api.planner import extract
@@ -188,6 +196,22 @@ class SemanticExecutionTests(unittest.TestCase):
             self.assertEqual(self.finding(adapter, case)['declared_value'], 88)
             self.assertEqual(len(model.calls), 1)
 
+    def test_exhausted_shared_budget_uses_gated_rule_plan_without_provider_intent(self):
+        import os
+        from inspectbeforebuy_api.provider_budget import ProviderBudget
+        model = SemanticFixture(lambda t: response(t, [fact(t)]))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'budget.sqlite3'
+            budget = ProviderBudget(path)
+            for i in range(6):
+                budget.reserve(None, str(i))
+            with patch.dict(os.environ, {'IBB_PROVIDER_BUDGET_DB': str(path)}), PurchaseAgentAdapter(Path(directory) / 'case', model) as adapter:
+                case = adapter.start_case(payload('Battery health 92%'))
+                adapter.advance(case)
+                state = adapter.observe(case)
+                self.assertEqual(state['run']['current_result']['planner']['reason_code'], 'shared_provider_budget_exhausted')
+                self.assertEqual(model.calls, [])
+                self.assertEqual(state['run']['model_calls'], 0)
     def test_capability_review_closes_and_reopens_only_declared_paths(self):
         denied = 'The settings menu is inaccessible and a Battery Health capture is out of reach.'
         recovered = 'Settings is open again and I can get a Battery Health capture after all.'
