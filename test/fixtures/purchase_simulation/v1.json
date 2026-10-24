@@ -1,0 +1,77 @@
+{
+  "version": "purchase-simulation-v1",
+  "image_scope": "clear synthetic fixtures exercise real OCR and workflow, not photo accuracy",
+  "scenarios": {
+    "case_a": {
+      "public_input": {
+        "listing_id": "sim-device-001",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {"minimum_battery": 90, "no_cracks": true},
+        "context": {"inventory": "single", "access": "available", "power": "available"},
+        "images": [{
+          "fixture_path": "test/fixtures/golden_v1/front_screen.png",
+          "view": "front_screen",
+          "association": "seller_asserted_unit",
+          "relevance": "phone_front",
+          "coverage": "full"
+        }]
+      },
+      "world_state": {
+        "private_canary": "WORLD_ONLY_A_84e3b7",
+        "hidden_facts": {"battery_capacity_pct": 92, "visible_crack": false},
+        "human_delay": 1,
+        "seller_delay": 3,
+        "human_choice": "no_crack",
+        "seller_evidence": {
+          "message": "Here is the Battery Health screenshot for this phone.",
+          "images": [{
+            "fixture_path": "test/fixtures/golden_v1/battery_92.png",
+            "view": "other",
+            "association": "unknown"
+          }]
+        }
+      },
+      "expectations": {
+        "private_canary": "EXPECTED_ONLY_A_c27d18",
+        "suitability": "SUITABLE",
+        "lifecycle": "PURCHASED",
+        "human_reviews": 1,
+        "parallel_waits": true,
+        "ocr_battery": 92
+      }
+    },
+    "case_b": {
+      "public_input": {
+        "listing_id": "sim-device-002",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {"minimum_battery": 90},
+        "context": {"inventory": "single", "access": "available", "power": "available"}
+      },
+      "world_state": {
+        "private_canary": "WORLD_ONLY_B_f48a61",
+        "hidden_facts": {"battery_capacity_pct": 87},
+        "human_delay": 1,
+        "seller_delay": 3,
+        "human_choice": "cannot_judge",
+        "reply_variants": {
+          "sentence": "I double checked, the battery health is 87 percent.",
+          "bare": "87%"
+        },
+        "seller_evidence": {"message": "I double checked, the battery health is 87 percent."}
+      },
+      "expectations": {
+        "private_canary": "EXPECTED_ONLY_B_9e73d2",
+        "suitability": "UNSUITABLE",
+        "lifecycle": "DECLINED",
+        "human_reviews": 0,
+        "seller_battery": 87
+      }
+    }
+  }
+}

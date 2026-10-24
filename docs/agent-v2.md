@@ -110,3 +110,30 @@ PYTHONPATH=services/api/src:. uv run --project services/api --locked python -m u
 ## 2026-10-23 本次 Codex 复核
 
 当前结果见[本次验收](evidence/codex-acceptance-2026-10-23.json)。共享 373、API 6、App 8 项通过，photo4 1 项按用户要求跳过；共享计数包含六项真实 PostgreSQL 测试。SQLite/PostgreSQL 的独立 API/双 worker 容器 TCP、OCR、重启恢复、购买或放弃及购买面板交互验收均通过。真实 DeepSeek 三次响应通过。已修复关闭后人工事件重放失去幂等性的缺陷。GCS 运行 bucket 未配置，现有两种身份无归档 bucket 对象权限，云端原图/version/hash/recovery 仍阻塞；本地和协议测试不作云端通过依据。以上取代前文历史环境关于本轮 PostgreSQL、Docker 与 LLM 不可用的描述，历史记录继续保留。
+
+## 可重复购买仿真
+
+2026-10-24 起从 `/Users/tonylyu/Downloads/InspectBeforeBuy` 主工程执行。`inspectbeforebuy_api.simulation` 提供 Python 薄适配层，没有新增生产 HTTP 端点或改写 assessment、队列、租约及预算逻辑。
+
+`PurchaseAgentAdapter` 每个隔离目录只持有一个 case，通过现有应用接口创建任务、读取状态、接收外部事件和导出 trace；`advance(case_id, AdvanceLimits(...))` 调用现有 worker，以步数、模型调用及无进展上限结束本段推进。返回值明确区分等待、关闭、上限及执行失败；worker 返回 True 不等于验收成功。适配层拒绝使用非空的业务目录或非模拟商品，默认模型离线；可注入具有相同 completion 契约的模型实现进行比较。
+
+场景 fixture 是 `test/fixtures/purchase_simulation/v1.json`。只有 `public_input` 交给适配层；`world_state` 的隐藏事实、未来材料及虚拟时间由 `ScriptedWorld` 保管，`expectations` 只由 `EpisodeRunner` 独立断言。世界根据实际电池请求和有效人工任务交付事件，虚拟时间直接推进到下一次响应；唯一短暂真实等待用于测试实际租约到期。所有发送、人工响应和买家决定均标为模拟，没有连接卖家发送或付款。
+
+场景 A 验证电池截图真实 OCR、必要 screen_review、双方等待并存、任一方先完成、SUITABLE 时仍保持 OPEN，再由模拟买家记录 PURCHASED。场景 B 验证完整自然更新和关联请求下的 `87%` 变体、旧结论即时失效、旧声明保留，以及 UNSUITABLE 后才记录 DECLINED。关闭前先核对预期审核及必要人工步骤；每个事件均检查重复投递与不同内容的冲突，关闭后重建应用再次重放。
+
+默认离线运行不会生成报告 JSON：
+
+```sh
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/simulate_purchase.py
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/simulate_purchase.py \
+  --order seller_first --reply bare --crash-before-plan
+```
+
+真实模式读取主工程 .env，先验证 DNS、TLS 和 OAuth。每轮两个场景共用硬上限 3 次调用，fallback 不算通过。依赖为 API 环境及固定 Google-auth 附加包；本机附加包保存在忽略目录 `test/output/google-auth-native`，运行时加入路径。`--storage-root` 必须是新目录，以保留原生 SQLite、附件和现有 trace；省略时使用临时目录。
+
+```sh
+PYTHONPATH=services/api/src:.:test/output/google-auth-native services/api/.venv/bin/python \
+  scripts/simulate_purchase.py --live --storage-root test/output/new-simulation-round
+```
+
+本阶段两轮真实验收均成功：人工先完成/完整卖家回复，以及卖家先完成/简短回复并模拟领取丢失；每轮各 2 次调用，合计 4 次、2,907 tokens。各案均有真实 planner 响应、usage 和 provider request ID，初始、等待、开放推荐、关闭后的重建恢复均通过。第二轮另确认原 attempt 过期、generation 提升和新 worker 完成执行。记录保存在主工程 `test/output/simulation-live-2026-10-24-round-{1,2}/case-{1,2}/tracking.sqlite3`；这验证集成和约束，不代表真实设备照片准确率或广泛场景的模型质量。

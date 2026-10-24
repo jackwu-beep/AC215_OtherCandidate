@@ -1,5 +1,13 @@
 # InspectBeforeBuy 本次接管与验收
 
+2026-10-24 主工程已统一到 `/Users/tonylyu/Downloads/InspectBeforeBuy`。该入口解析到当前 Codex 项目的 `InspectBeforeBuy` 目录，分支为 `agent/simulation-v1`。开发副本的 71 个文件已逐项核验后同步，本地基线为 `4bc3504`，标签为 `baseline/purchase-agent-2026-10-24`；同步前 HEAD 另有 `baseline/pre-agent-sync-2026-10-24` 标签。主工程独有 manifest 修改、数据、虚拟环境、其他 .env 字段和既有凭据位置均保留，未推送。以下 2026-10-23 记录保留为历史，关于当时采用 Documents 副本及无需同步的说明不再是本阶段工程入口。
+
+本阶段可重复仿真入口为 `scripts/simulate_purchase.py`，契约及用法见 [Agent V2 的仿真说明](agent-v2.md#可重复购买仿真)。两个场景及两种响应顺序均通过离线测试；两轮真实 DeepSeek 分别调用 2 次，共 4 次、2,907 tokens，完成购买与放弃闭环，包括实际 OCR、必要人工检查、同时等待、事件重放、领取丢失后租约恢复及四个阶段的应用重建。真实模型仅参与现有候选行动选择，其余步骤复用现有代码；角色及设备材料均为模拟。
+
+本阶段不新增验收报告 JSON，结果直接显示在终端和聊天。原生 agent SQLite/附件及完整模型 trace 保存在 `test/output/simulation-live-2026-10-24-round-1/` 与 `test/output/simulation-live-2026-10-24-round-2/`，每轮两个 case 目录。可通过适配层 `observe`、`export_trace` 读取，读取和关闭后的 `advance` 不会调用模型。eBay/GCS 不计作本阶段阻塞。
+
+## 2026-10-23 历史记录
+
 2026-10-23 本次 Codex agent 已直接完成可用范围的修复与验收。当前结果以 [本次完整记录](evidence/codex-acceptance-2026-10-23.json) 为准；历史 Work 阻塞和用户 Terminal 成功报告继续保留。
 
 ## 工程位置与权限
