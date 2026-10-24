@@ -1,5 +1,6 @@
 import base64
 import os
+from ..config_env import runtime_env
 
 from .tools import ToolError
 
@@ -24,7 +25,7 @@ def handlers(store):
         for image in record['images']:
             if image['image_id'] in inputs['image_ids']:
                 raw = base64.b64encode(store.image_bytes(image['sha256'])).decode()
-                result = inspect_vision(image, raw, os.environ['VISION_URL'], 'agent-adapter', record['is_simulated'])
+                result = inspect_vision(image, raw, runtime_env()['VISION_URL'], 'agent-adapter', record['is_simulated'])
                 if result.get('status') == 'unavailable':
                     raise ToolError('vision_unavailable')
                 results.append(result)
@@ -42,7 +43,7 @@ def handlers(store):
         requested = {g['field'] for g in record['analysis']['selected']}
         if set(inputs['fields']) - requested:
             raise ToolError('rag_unrequested_field')
-        add_guidance(record, os.environ['RAG_URL'])
+        add_guidance(record, runtime_env()['RAG_URL'])
         if record['guidance_status'] == 'unavailable':
             raise ToolError('rag_unavailable')
         return {'guidelines': record['guidelines'], 'scope': 'general_guidance_only'}

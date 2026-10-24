@@ -131,12 +131,13 @@ class ToolRuntime:
         self.cache_hits = 0
 
     def available(self, name):
-        import os
+        from ..config_env import runtime_env
         import shutil
+        env = runtime_env()
         spec = CATALOG[name]
         if name not in self.handlers:
             return False, 'adapter_not_bound'
-        if spec.permission == 'adapter' and any(not os.getenv(key) for key in spec.configuration):
+        if spec.permission == 'adapter' and any(not env.get(key) for key in spec.configuration):
             return False, 'configuration_missing:' + ','.join(spec.configuration)
         if name == 'ocr_read' and not shutil.which('tesseract'):
             return False, 'dependency_missing:tesseract'
@@ -164,11 +165,12 @@ class ToolRuntime:
 
     @staticmethod
     def catalog():
-        import os
+        from ..config_env import runtime_env
         import shutil
+        env = runtime_env()
         result = []
         for spec in CATALOG.values():
-            missing = [key for key in spec.configuration if not os.getenv(key)] if spec.permission == 'adapter' else []
+            missing = [key for key in spec.configuration if not env.get(key)] if spec.permission == 'adapter' else []
             reason = 'configuration_missing:' + ','.join(missing) if missing else None
             if spec.name == 'ocr_read' and not shutil.which('tesseract'):
                 reason = 'dependency_missing:tesseract'

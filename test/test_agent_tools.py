@@ -134,3 +134,12 @@ class ToolRuntimeTests(unittest.TestCase):
             self.assertEqual(self.runtime.available(name), (False, 'adapter_not_bound'))
             with self.assertRaisesRegex(ToolError, 'tool_permission_denied'):
                 self.runtime.call(name, {})
+
+    def test_adapter_configuration_uses_the_same_local_loader_as_production(self):
+        self.runtime.handlers['ebay_read'] = lambda r, p: {}
+        with patch('inspectbeforebuy_api.config_env.runtime_env', return_value={'EBAY_CLIENT_ID': 'fixture', 'EBAY_CLIENT_SECRET': 'fixture'}):
+            self.assertEqual(self.runtime.available('ebay_read'), (True, None))
+        with patch('inspectbeforebuy_api.config_env.runtime_env', return_value={}):
+            available, reason = self.runtime.available('ebay_read')
+            self.assertFalse(available)
+            self.assertIn('EBAY_CLIENT_SECRET', reason)
