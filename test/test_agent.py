@@ -43,7 +43,8 @@ class PlannerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT/'test/output') as directory:
             with patch.dict(os.environ,{'TRACKING_ROOT':directory}), patch.object(api,'__file__','/app/src/inspectbeforebuy_api/main.py'):
                 self.assertEqual(api.create_app().state.store.root,Path(directory))
-        namespace={'__file__':'/app/src/inspectbeforebuy_api/planner.py'}
+        namespace={'__file__':'/app/src/inspectbeforebuy_api/planner.py',
+                   '__name__':'inspectbeforebuy_api.planner', '__package__':'inspectbeforebuy_api'}
         with patch.dict(os.environ,{'FIELD_REGISTRY_PATH':str(ROOT/'config/field_registry_v1.json')}):
             source=(ROOT/'services/api/src/inspectbeforebuy_api/planner.py').read_text()
             exec(compile(source,namespace['__file__'],'exec'),namespace)

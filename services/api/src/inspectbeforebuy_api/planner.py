@@ -1,6 +1,7 @@
 import json
 import os
 import re
+from .seller_semantics import BATTERY_PATTERN, evidence_path_unavailable
 
 from pathlib import Path
 
@@ -9,7 +10,7 @@ REGISTRY = json.loads(REGISTRY_PATH.read_text())
 FIELDS = REGISTRY['fields']
 
 PATTERNS = {
-    'battery_capacity_pct': [(r'(?:maximum\s*capacity|battery(?:\s+health|\s+capacity))\s*(?:is|at|of|:|-)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)', lambda m: float(m[1]))],
+    'battery_capacity_pct': [(BATTERY_PATTERN, lambda m: float(m[1]))],
     'carrier_lock': [(r'no sim restrictions|carrier unlocked|factory unlocked|network unlocked', lambda m: 'unlocked'),
                      (r'carrier\s+locked|carrier\s+lock\s*:\s*(?:locked|sim\s+locked)|locked to (?:at&t|verizon|t-mobile)', lambda m: 'locked')],
     'activation_lock': [(r'(?:no|without|free of)\s+(?:a\s+)?(?:previous.owner\s+)?activation lock|activation lock\s*(?:is\s*)?(?:off|removed)|no icloud lock', lambda m: 'unlocked'),
@@ -175,7 +176,7 @@ def analyze_legacy(record):
             gap['suppression_reason'] = 'no feasible observable validation path; repeating a declaration would not satisfy the evidence requirement'
         if unavailable and not batch and kind not in ('CONFLICT', 'AMBIGUOUS_UNIT'):
             gap['suppression_reason'] = 'required artifact unavailable; preserve unknown rather than demand access or repair'
-        if any(field in r.get('declined_fields', []) for r in record['replies']):
+        if evidence_path_unavailable(record, field):
             gap['suppression_reason'] = 'seller declined this evidence path'
         gaps.append(gap)
     photo_count = 0
@@ -308,7 +309,7 @@ def analyze(record):
                 and i.get('association') == 'seller_asserted_unit' and i.get('relevance') == 'phone_front'
                 and i.get('coverage') == 'full' and usable_front_image(i) for i in record['images']):
             gap['suppression_reason'] = 'associated complete front image already supplied; buyer image review is required before a screen result'
-        if any(field in r.get('declined_fields', []) for r in record['replies']):
+        if evidence_path_unavailable(record, field):
             gap['suppression_reason'] = 'seller declined this evidence path'
         if stop:
             gap['suppression_reason'] = 'listing unavailable or required criterion failed; outreach stopped'

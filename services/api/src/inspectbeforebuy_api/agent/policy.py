@@ -6,6 +6,7 @@ import json
 import re
 
 from ..evidence import active_rows
+from ..seller_semantics import VERSION as SEMANTIC_VERSION, current_declaration, normalize_reply
 from ..ocr import OCR_VERSION, inspect_attachment
 from ..object_storage import ArtifactError
 from ..tracking_store import now
@@ -27,31 +28,23 @@ def apply_seller_updates(record):
     processed = set(record.get('agent_processed_replies', []))
     for reply in record['replies']:
         source = reply['reply_id']
-        if source in processed:
+        if source in processed and reply.get('semantic_version') == SEMANTIC_VERSION:
             continue
         processed.add(source)
         current_variant = reply.get('variant', None if record.get('identity_backfill_disabled') else record['variant'])
-        if current_variant != record['variant'] or NON_CURRENT.search(reply['message']):
+        if current_variant != record['variant']:
             continue
-        request = next((r for r in record['requests'] if r['request_id'] == reply['request_id']), {})
-        candidates = [c for c in record['claims'] if c.get('source_id') == source]
-        # "87%" is meaningful in an answer to this unit's battery question.
-        bare = re.fullmatch(r'\s*(\d{1,3}(?:\.\d+)?)\s*(?:%|percent)[.!]?\s*', reply['message'], re.I)
-        if bare and 'battery_capacity_pct' in request.get('fields', []) and 0 <= float(bare[1]) <= 100:
-            candidate = {'field': 'battery_capacity_pct', 'value': float(bare[1]), 'quote': bare[0].strip(),
-                         'start': len(reply['message']) - len(reply['message'].lstrip()),
-                         'end': len(reply['message'].rstrip()), 'source_id': source,
-                         'claim_id': source + ':targeted-battery', 'method': 'targeted_seller_reply'}
-            if not candidates:
-                record['claims'].append(candidate)
-                candidates.append(candidate)
+        facts = normalize_reply(record, reply)
+        changes.extend(facts)
+        candidates = [c for c in record['claims'] if c.get('source_id') == source and current_declaration(c, record)]
+        earlier = {'listing', 'listing_facts:initial'} | {r['reply_id'] for r in record['replies'][:record['replies'].index(reply)]}
         for field in {c['field'] for c in candidates}:
             values = {json.dumps(c['value'], sort_keys=True) for c in candidates if c['field'] == field}
             if len(values) != 1:
                 continue
             replacement = next(c for c in candidates if c['field'] == field)
             older = [c['claim_id'] for c in active_rows(record['claims'], record)
-                     if c['field'] == field and c.get('source_id') != source
+                     if c['field'] == field and c.get('source_id') in earlier
                      and c['value'] != replacement['value']]
             if older:
                 correction = {'correction_id': 'update:' + source + ':' + field,

@@ -174,6 +174,8 @@ def add_reply(record, payload, images, extraction):
             if observation['image_id'] == image_id:
                 observation['association'] = 'seller_asserted_unit'
     request['status'] = 'REPLIED'
+    from .seller_semantics import normalize_reply
+    normalize_reply(record, record['replies'][-1])
     previous = record['analysis']['findings']
     refresh_analysis(record)
     record['last_change'] = {'before': previous, 'after': record['analysis']['findings'], 'reply_id': reply_id}
