@@ -1,5 +1,95 @@
 # Agent V2：持久化、原图与故障恢复
 
+## 2026-10-24：统一 Tool、可执行 Skill 与 DAG 验收
+
+主工程仍为 `/Users/tonylyu/Downloads/InspectBeforeBuy`，实际目录为本 ChatGPT 项目内的 `InspectBeforeBuy`。本轮直接基线是含语义修复的 `9b2626f`，不是更早的生命周期版本；`ba02410` 仅补文档。候选实际验收版本为 `bc78650b1bc4d790e8815143d1bfd021dae810d3`，分支 `agent/tools-skills-dag`。分阶段提交为 Tool `f0133b7`、Skill `6d4e6a5`、DAG/预算 `f0e1061`、配置适配修复 `bc78650`。均为本地提交，没有推送。
+
+原有 manifest 改动保留在工作区，SHA256 仍为 `78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437`；数据、凭据、虚拟环境和旧验收证据保留。本轮未修改 `seller_semantics.py`、领域 policy、买家要求、原场景、隐藏世界、种子、金标、评分器或冻结运行器。
+
+### 实际执行边界
+
+`agent/tools.py` 的 ToolSpec 定义名称、版本、输入/输出 schema、权限、副作用、超时、重试、幂等、缓存、成本和配置。当前 Executor 的读取、语义更新、图片检查/关联、评估、规划、核验与发布均经过 ToolRuntime；规划工具为版本 2，其他本轮工具为版本 1。审计保留契约 hash 和可信 run/execution/revision；模型不能传入其他案例、文件路径或提升权限。
+
+输入和输出均校验。工具在私有工作副本上运行，超时不会被当成底层操作已停止；迟到结果可登记为 LATE_RESULT，但不能回写领域状态。只对明确允许且幂等的暂时失败重试；未知结果不自动重做有副作用操作。缓存键包含契约、版本、参数和必要输入上下文；图片读取另按实际材料及其元数据复用。外部事件后旧计划失效，仍适用的材料检查结果可复用。
+
+OCR、Vision、eBay、RAG 的端口位于 `agent/adapters.py`，复用现有实现，只接收案例中的受验证引用。缺少配置或依赖会显示不可用；运行时服务失败也不会伪装为空的成功。可用性表示适配器已绑定且配置齐全，不表示 GET 时已探测远端健康。模型规划只开放安全的评估/汇总工具及已注册 Skill，不开放发送、支付、最终发布或上述外部服务的任意调用。现有图片检查工具包含实际 OCR/图库处理；RAG 仍只是指导，Vision 仍是临时图像信号。
+
+`agent/skills.py` 的五项流程都已可执行，分别有独立版本 1 和内容 hash：battery_inspection、carrier_lock_inspection、screen_inspection、identity_purchase_total、conflict_outreach。每项固定输入输出、前置条件、工具版本、步骤、受限绑定、证据条件和结束状态，最多四个工具步骤、零模型步骤。`$input`、`$context`、`$step` 只能访问允许的数据引用，不执行表达式。Skill 调用、步骤输出和等待状态写入原数据库；等待后释放 Worker，由原事件队列唤醒。
+
+`agent/dag.py` 接收 `purchase-dag-v1`。模型直接返回节点、参数、depends_on 和 `$ref`，不是返回 candidate_ids 再由执行器包装成图。门禁检查唯一 ID、环/依赖/引用、注册版本、可用性、权限、前置条件及预算。最多 8 节点、深度 5、32 次工具调用、120 秒计划执行，模型请求不包含在节点执行时间内；节点不额外重试。首版按确定拓扑序执行，前驱失败后停止并阻塞剩余节点。
+
+非法模型计划记录具体原因及原始响应，不发模型修复请求；规则回退也经过同一门禁。最终适合性、核验和发布继续由代码控制，购买/放弃/取消沿用原接口，不新增购买生命周期。推荐适合后仍可 OPEN，新证据使旧推荐立即过期。
+
+`agent_checkpoints` 新表与原 run/job/attempt/audit/result 共用数据库和 case 锁。它保存 Tool attempt、缓存、Skill invocation、计划和节点结果，trace 接口增加 checkpoints 字段；大输出仍走原 artifact 机制。所有 checkpoint 写入都检查 owner、generation、租约及输入 revision，发布仍使用原 fenced transaction。新事件把旧计划/节点/Skill 标为 INVALIDATED，保留其输入、结果和已完成节点信息。恢复时复用相同输入下完成的节点，失效的部分重新检查；原 OCR 指纹和人工作业 ID 继续防止重复工作。迁移表清单已加入新表，网络/OCR 不放入数据库写事务。
+
+实际 DeepSeek 的 s23 返回并执行了如下结构，三个 Skill 均在评估前驱完成后运行，汇总节点读取其 candidate_ids 输出：
+
+```mermaid
+flowchart LR
+  A[assess_requirements] --> B[battery_inspection]
+  A --> S[screen_inspection]
+  A --> C[conflict_outreach]
+  B --> R[collect_evidence_actions]
+  S --> R
+  C --> R
+```
+
+### 配对结果与调用账本
+
+工具依赖、模型配置和原预算均保持冻结值；增加的 Tool/Skill/trace/Plan 版本在原生 metadata 与 checkpoint 中显式记录。直接基线离线证据复用上一轮 `seller-semantics-v1-offline-after`，其代码为 `9b2626f`，条件和来源匹配。真实基线与候选本轮各重新运行 3 例，没有把更早版本的真实结果计入比较。
+
+| 范围 | 语义修复后的直接基线 | 本轮候选 |
+|---|---:|---:|
+| 原 24 例离线全约束 | 24/24 | 24/24 |
+| 离线检查点 | 73/73 | 73/73 |
+| 离线错误购买推荐 / 多余卖家转发 / 多余视觉人工 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 重点真实模型场景 | 3/3 | 3/3 |
+| 真实检查点 | 12/12 | 12/12 |
+| 真实 provider 请求 | 3 | 3 |
+| 真实 tokens | 2304 | 5389 |
+
+Tool 单独接入、Skill 接入和最终 DAG 三个阶段的离线 24 例均通过。最终与直接基线配对为 24 ties、0 wins、0 losses；真实配对为 3 ties。现有通过率被保持，不能把上一轮的三个语义修复计为本轮质量收益。
+
+冻结种子 s01=`215001`、s05=`215005`、s23=`215023`，前后世界哈希相同。s01 保持卖家/人工并存等待，经真实 OCR 与必要人工检查后由模拟买家记录 PURCHASED；s05 收到自然 87% 更新后停止追问并记录 DECLINED；s23 实际发生领取后租约过期、重领，再完成模型 DAG、人工/卖家流程和 PURCHASED。节点完成后进程重建的续跑另外通过离线故障注入验证，没有将它夸大为远端模型故障实验。
+
+候选三例均为真实响应、合法 DAG、实际 Tool/Skill/依赖执行，**没有规则回退**。s01 执行 4 节点，s05 执行 4 节点，s23 执行 5 节点；后两例由模型增加 assess_requirements 前驱。原始计划、请求 ID、usage、Tool 审计、Skill 步骤以及计划的完整 completed 列表均已核对。
+
+| 轮次 | 场景 | provider request ID | tokens |
+|---|---|---|---:|
+| 1：直接基线 | s01 | 85f393bf-139d-4796-8311-503f7fb2e021 | 844 |
+| 1：直接基线 | s05 | 78d2e02d-cfb9-43f6-8a26-35f34075e851 | 606 |
+| 1：直接基线 | s23 | b3e65312-d634-483a-b0b3-431f13d85d2e | 854 |
+| 2：候选 | s01 | af9f59fe-8fbb-4620-af38-dddbac1451b5 | 1802 |
+| 2：候选 | s05 | 8f4259f5-6069-4442-8947-24fee4d6c41e | 1559 |
+| 2：候选 | s23 | 51ae0d8d-e99c-4277-837f-46189cf314d0 | 2028 |
+
+本任务新增请求 **6/6**，两轮各 **3/3**；全部成功，无失败/未知请求。输入 6196、输出 1497，合计 **7693 tokens**。模型仍是 Vertex `deepseek-ai/deepseek-v4.1-flash-maas`，项目 `ac215-508614`、global、ADC、JSON mode、输出上限 1200、超时 90 秒。DNS、TLS、OAuth 和 Vertex 均由本次获准的执行环境实际访问；未改变宿主普通受限命令的永久网络策略，未输出凭据或令牌。教育 credit 抵扣未取得账单证据，不作确认。
+
+共享硬预算由 `provider_budget.py` 在请求前持久化预留，JsonModel 接受 `IBB_PROVIDER_BUDGET_DB` / `IBB_PROVIDER_BUDGET_ROUND` 的任务级守卫。跨实例、进程重启和脚本共用账本，STARTED/超时/无效输出不释放额度，模型无自动重试。本轮固定账本为 `test/output/architecture-v1/provider-budget.sqlite3`。基线运行时仅临时切回同一主工程的 `9b2626f`；两个无凭据的验收入口/预算模块暂存于临时目录以执行同一个守卫，没有复制项目。验收后恢复到候选分支。
+
+结构化计划和持久化增加开销：本次三例 tokens 为基线的约 2.34 倍；真实 active 均值从 4.06 秒到 5.20 秒。离线 active 均值从 0.34 秒到 1.14 秒；执行时宿主负载不同，不能据单次时间差作稳定性能结论。本轮交付是可执行和可恢复的架构及保持原行为，不宣称降低成本或提高已有基准准确率。
+
+### 测试、证据与未验证范围
+
+专项测试包括非法输入/输出、版本/越权/跨案例引用、超时迟到、可重试与确定失败、未知副作用保护、缓存与材料变化、五项 Skill 实际步骤、受限绑定、前置条件、等待重启、DAG 分支/真实引用/环/预算/前驱失败、部分完成后重建应用续跑、租约 fencing、新事件失效、模型非法计划明确回退以及共享 provider 预算竞争。测试验证实际调用和副作用，HTTP fixture 不计作真实 DeepSeek 通过。
+
+完整共享回归 **446 项：439 通过、7 跳过**；最后的配置加载修复另补测 9 项（其中新增 1 项，其余复测），全部通过。API **6/6**、App **8/8**。按独立测试方法合计 **454 通过、7 跳过、0 未修复失败**；Tool/Skill/DAG/预算 24 项专项方法已包含在此数中，不重复相加。开发时暴露并修复的导入遗漏、旧 fixture schema 和超时预期均留有初次日志，未通过改金标或删检查点消除失败。
+
+7 项跳过仍为 PostgreSQL 6 项（本轮缺少测试 DSN）及用户已暂缓的 photo4 1 项。本轮没有新增真实 PostgreSQL 迁移/并发、eBay Production、GCS bucket/IAM/generation 恢复或真实 Vision/RAG 服务验收；已有本地/协议回归不代替这些外部检查。carrier_lock_inspection 与 identity_purchase_total 的执行有离线 profile 覆盖，本轮三次候选真实请求主要覆盖 battery、screen、conflict，不能报告五项 Skill 都已获新的真实模型验收。其余 21 个冻结场景只有本轮离线结果；不引入新语言挑战集，也不据已见验证集证明泛化。
+
+原金标、场景、评分器和运行器 hash 未变。基线和候选的原生 trace 均已独立重算，逐字段匹配存储评分。没有新增重复报告 JSON。
+
+| 原生证据 | 相对主工程路径 | benchmark.sqlite3 SHA256 |
+|---|---|---|
+| 直接基线离线 | `test/output/seller-semantics-v1-offline-after/` | `e6e1f1e10eff0bba20ea4b4a143da3c3bff74ad1a25d218055ccce881d7cf93b` |
+| 最终候选离线 | `test/output/architecture-v1-offline-final/` | `1da0fca1ac786b4676e81c1c9e285efcf42dc3fc54962d6310fc7eeefd8004fe` |
+| 本轮直接基线真实 | `test/output/architecture-v1/baseline/` | `1e8826343dec4cdc6bf9170e6b0fa7967ce8162fd0eba8b82cd22698cdfb4604` |
+| 本轮候选真实 | `test/output/architecture-v1/candidate/` | `81de32074eef86fa847ddd3c87bb262eb9c7043cda015cefbc938b2ba3863d1b` |
+
+每例原应用数据库仍为上述目录的 `cases/<id>/tracking.sqlite3`。候选 run_id：s01=`buy_f667c1f859c54fab93d0405a5dc81e99`，s05=`buy_36d11c681fb84b619c4bc9ea96e7b706`，s23=`buy_f766d0811dd046e7833144c61dd01398`。可从 trace 的 model.plan 审计项的 output.raw_plan 对照 checkpoints 中对应 plan_id、completed、Skill 步骤及 Tool call_id；旧计划被后续事件标为 INVALIDATED 是预期失效，不代表此前未执行。
+
+阶段证据为 `test/output/architecture-stage-{a,b}-offline/`；最终回归日志为 `architecture-regression-committed.log`、`architecture-tool-config.log`、`architecture-api.log`、`architecture-app.log`，真实及重算/配对日志使用 `architecture-v1-` 前缀。入口是 `scripts/architecture_acceptance.py` 与原 `scripts/benchmark_purchase.py` 的 score/compare。真实入口拒绝复写已有结果，当前任务的共享预算已经用尽；只读重算不调用模型。
+
 V2延续V1的购买任务周期、自动证据处理和OpenAI/DeepSeek适配，增加可选择的PostgreSQL仓储、GCS对象存储、独立attempt记录，以及SQLite迁移工具。默认仍可离线运行，不需要LLM API。
 
 Google托管DeepSeek的OAuth配置和有界真实验收见[Vertex接入](llm-vertex.md)。

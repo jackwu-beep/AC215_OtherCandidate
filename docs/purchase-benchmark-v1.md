@@ -2,6 +2,8 @@
 
 后续单因素修复及配对证据见 [卖家语义事实边界验收](evidence/seller-semantics-v1.md)：不改变本页的原始基线记录，修复后离线 24/24；重点 live 配置四例 4/4，其中三例实际调用 DeepSeek，中文决定性更新零调用结束。
 
+后续 Tool/可执行 Skill/DAG 架构及配对验收见 [Agent V2](agent-v2.md)：直接比较基线包含 `9b2626f`，候选 `bc78650` 保持离线 24/24，本轮真实前后各 3/3，候选三例均有实际模型 DAG 执行、无回退；新增总请求严格为 3+3。
+
 2026-10-24，主工程 `/Users/tonylyu/Downloads/InspectBeforeBuy`。比较起点固定为 `4cf82cb7159d84b58fb5b3ce379dde4015a8bb3b`，本阶段没有修改其 agent、候选生成、语言提取、评估或队列实现。新增评测入口、场景、金标、评分器与测试；eBay/GCS 不参与本阶段。
 
 ## 冻结与划分
