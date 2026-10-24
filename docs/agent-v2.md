@@ -1,5 +1,81 @@
 # Agent V2：持久化、原图与故障恢复
 
+## 2026-10-24：语义 Verifier 有限预算实验，尚未整体验收
+
+本阶段先冻结未用于先前修复的表达挑战集，再测上一阶段代码，最后接入受约束的语义 Verifier。当前分支为 `agent/semantic-verifier-v1`，最终代码为 `d55bb68306895fa99be7c127627e542f31a6f4f2`；提交仅在本地。主工程位置及原 manifest 改动均保留，没有复制另一套工程、修改凭据或推送代码。
+
+### 冻结、实现与配对条件
+
+`test/fixtures/semantic_challenge/v1/` 在 `f4c68b6` 冻结，生产 API 代码与上一阶段 `47f69a841724dcecc36a87cf6dafc377563af291` 相同。24 例包含英文、中文各 12 例，12 个表达族，开发/验证各 12 例且族不交叉：文字百分比、口语读数、引用样例、其他设备、历史、估计、否定旧说法、电量/健康边界、设置不可访问、只拒绝截图、能力恢复、声明与图片冲突。隐藏事实与金标继续隔离，使用原独立评分器及运行器，agent 不读取金标。
+
+新 scenarios SHA256 为 `7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b`，gold 为 `8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4`。原 24 例、原金标、评分器及运行器哈希均未改；本阶段没有改挑战集金标以消除失败。t01、t02、t23 实测后已经可见，不再据它们声称保留集泛化。
+
+`semantic_verifier.py` 只归一化规则不能可靠处理的卖家声明：电池健康百分比、设置访问能力、截图提供能力。模型接收公开文本、来源 hash 和对话，不接收购买阈值、金标或隐藏事实，也不直接决定购买/发送。只接受受限 schema、原文唯一引用及数字锚点；对象归属、时间和确定性分别标注，只有本机/当前/明确声明可进入有效事实。中文数字与英文数字均有离线契约测试。原始 OCR 观察不被卖家文字覆盖。
+
+未核验、无效响应或未知结果保持 PENDING，阻止复用旧的适合购买结论，并避免在理解未完成时继续追问；其他明确不合格条件仍可结束。每个 Worker turn 最多新增核验一条最新未覆盖回复，已有规则覆盖的原场景不新增语义请求。controller Tool `verify_seller_semantics` 为版本 2，旧缓存因此失效；未改变现有 Skill/DAG 体系。
+
+调用意图、request_key 与原生模型审计持久化，租约恢复复用已收到结果。修复中发现 trace 缺少模型审计 SQL call_id，现已补齐。新版门禁允许保留合规数值事实并丢弃不适用的额外能力事实；可以重新校验同来源已收到的拒绝响应，但保留原 REJECTED 审计并追加复核记录，不能伪装成新的远端成功。未知归属不能被无关能力事实掩盖，卖家注入不能绕过新事实核验。
+
+前后使用相同世界、种子、模型配置、工具依赖和请求上限。真实入口显式固定每段最多 2 次请求，双方 metadata 都记录 `semantic live segment limit 2`；任务共享总额 6、每轮 3。基线在同一主工程临时切至 `f4c68b6`，只把无凭据的单文件验收入口暂存到临时目录；验收后恢复候选分支。世界种子不能保证远端采样结果相同。
+
+### 结果与真实失败
+
+| 测量 | 直接基线 | Verifier 候选 |
+|---|---:|---:|
+| 原 24 场景离线全约束 | 24/24 | 24/24，73/73 检查点 |
+| 新 24 场景离线全约束 | 2/24 | 4/24，8/48 检查点 |
+| 新集离线最终判断正确 | 8/24 | 20/24 |
+| 新集离线错误购买推荐 | 2 | 0 |
+| 新集离线多余卖家转发 | 8 | 0 |
+| 首次真实代表集 t01/t02/t23 全约束 | 0/3 | 0/3 |
+| 首次真实代表集错误购买推荐 | 1 | 0 |
+
+离线配对是 2 wins、0 losses、22 ties。候选离线没有模型，主要收益来自未核验时停止推进；**4/24 不代表新表达理解通过**。其余失败仍包括数值未入账、归属/能力未知及必要行动被抑制，不能用最终判断正确率替代全约束通过率。
+
+首次候选代码为 `8359306`。三次远端请求都收到 JSON，但都被领域门禁拒绝：提示词没有明确区分“健康百分比”与“截图可提供”，导致模型误填 battery_artifact。t01 同时包含合规的 86% 数值事实，却被旧版整包门禁一并拒绝；t02 和 t23 的原响应没有可恢复的数值事实。安全等待减少了误推荐，却没有完成预期流程。首次验收入口在第一次语义拒绝后仍跑了其余两例，未及时停止排错；已补拒绝/未知响应后停止的检查及离线测试，三次原失败完整保留。
+
+修复提示词字段定义、逐事实门禁和共享预算耗尽回退后，仅剩 1 次额度，用于风险最高的 t23，代码为 `749d683`。**新实时响应正确提取本机当前 88%，保留原图 OCR 92%，发布 CONFLICTING / UNKNOWN / INSUFFICIENTLY_VERIFIED，完成一次必要澄清后等待卖家；全约束 1/1、检查点 2/2。** 同场景基线把未识别的新 88% 忽略，错误推荐 SUITABLE 并由模拟买家记录 PURCHASED。配对为 1 win，新增 1 次语义请求、670 tokens，active 时间增加约 4.15 秒；单例不足以推断稳定性能。
+
+t23 的真实语义核验消耗了最后额度，后续 DAG 规划明确使用 `shared_provider_budget_exhausted` 规则回退，不能报告该次新实时 DAG 验收。原评分器的 real_model_participated 只统计 model.plan，所以该字段为 false；实际语义请求由 model.semantic_verifier 原生审计及共享账本独立证明，未改评分器口径。
+
+之后在 `7bd16f7`，对 t01 **原先已收到的真实响应**用新版门禁本地重新校验，接纳其中 86% 数值，进入 UNSUITABLE，再由模拟买家完成 DECLINED。数据库追加 `reused_receipt=true / original_status=REJECTED`；原模型拒绝记录仍在，模型审计仍只有 1 条，共享请求总数仍为 6。初次 benchmark 的 0/3 评分与快照没有重写。这是已有真实响应的本地复核，**不是新版提示词的英文新增实时测试**。
+
+最终 `d55bb68` 补充了未知归属/注入门禁、拒绝后停止、复核恢复和 Tool 缓存版本测试。**中文 t02 的新版提示词尚未实测，另外 21 个新场景仅有离线结果；本阶段不能报告全面通过。** 文字数字、能力拒绝/恢复、引用、其他设备、历史与不确定表达的广泛真实收益尚待测量。
+
+### 六次请求与环境证据
+
+模型固定为 Vertex `deepseek-ai/deepseek-v4.1-flash-maas`，教育项目 `ac215-508614`，global、ADC、JSON mode、输出上限 1200、超时 90 秒。本次通过获准的执行通道实际访问 DNS、TLS、OAuth 与 Vertex；普通受限命令的永久网络策略没有改变，未输出或入库令牌/私钥。credit 抵扣没有账单证据。
+
+| 轮次 | 标签 | provider request ID | 输入 / 输出 / 总 tokens |
+|---|---|---|---:|
+| 1 | baseline:t01，DAG | 201eeabb-3ddd-484f-b4f9-411455a34b9f | 1180 / 352 / 1532 |
+| 1 | baseline:t02，DAG | 69ed1ea3-a29b-48bd-966f-9ca5c86d4345 | 1257 / 510 / 1767 |
+| 1 | candidate:t01，语义拒绝 | 1fb8c428-86a1-421b-a280-6cd3caaacae2 | 374 / 189 / 563 |
+| 2 | candidate:t02，语义拒绝 | a9024451-f6db-4dd3-ae11-4d8339651af0 | 371 / 154 / 525 |
+| 2 | candidate:t23，语义拒绝 | 49749e3c-fd35-4b38-8510-2026b9db1326 | 371 / 130 / 501 |
+| 2 | candidate-repair:t23，语义通过 | d56871a8-a3c9-42be-b82e-ad9010b71bb7 | 521 / 149 / 670 |
+
+合计 **6/6 请求，两轮各 3/3；输入 4074、输出 1484、总计 5558 tokens**。网络/传输均 SUCCEEDED，不代表三次被拒绝的语义内容通过。基线 2 次共 3299 tokens；候选首次 3 次共 1589，修复后 1 次 670。比较双方请求数及任务不同，不计算整体 token 倍率作为效率收益。预算已用尽，未再请求；失败/未知请求占额及重启不重置的守卫有回归覆盖。
+
+### 原生证据与回归
+
+| 证据 | 相对主工程路径 |
+|---|---|
+| 冻结新表达基线 | `test/output/semantic-challenge-v1-baseline/` |
+| 最终原 24 例回归 | `test/output/semantic-verifier-acceptance-original24/` |
+| 最终新 24 例离线 | `test/output/semantic-verifier-acceptance-challenge-offline/` |
+| 初次真实基线与候选失败 | `test/output/semantic-verifier-v1/live/{baseline,candidate}/` |
+| t23 修复后真实结果 | `test/output/semantic-verifier-v1/live/candidate-repair-t23/` |
+| 六次调用硬账本 | `test/output/semantic-verifier-v1/provider-budget.sqlite3` |
+
+各结果目录的 `benchmark.sqlite3` 保存冻结条件、检查点、评分和预算，`cases/<id>/tracking.sqlite3` 保存应用原生审计、请求原文、响应、usage、事件与恢复记录。t23 修复 run_id 为 `buy_7165fd3781a649f0abbeab63000c7432`；t01 原响应复核及 DECLINED 为 `buy_2d649ba1bbd745d8ad843c324440da3f`。入口为 `scripts/benchmark_semantics.py`、`scripts/check_semantic_verifier_live.py`、`scripts/repair_semantic_verifier_live.py`；真实入口保留已有结果且不能绕过耗尽的共享账本。
+
+最终代码完整共享测试 **469 项：462 通过、7 跳过**，API **6/6**、App **8/8**；独立测试方法合计 **476 通过、7 跳过、0 未修复框架失败**。专项覆盖来源/数字锚点、未知对象、文字百分比、非法 schema、截图能力、注入、原规则免调用、pending 门禁、预算耗尽、意图幂等、崩溃后成功响应复用、原拒绝响应重核和 trace call_id。它们是离线/fixture 测试，不冒充新场景真实 DeepSeek 理解通过。
+
+最终日志为 `test/output/semantic-verifier-acceptance-{regression,api,app,original24,challenge-offline,rescore,provenance}.log`。原 24 例、新集前后和三组真实结果已用原评分器从原生 trace 独立重算，全字段匹配存储评分；初次失败仍保留。
+
+7 项跳过为 PostgreSQL 6 项（缺少测试 DSN）及用户暂缓 photo4 1 项。eBay、GCS、真实 PostgreSQL 迁移/并发、外部 Vision/RAG 仍不在本阶段实测范围。当前交付是可追溯的 Verifier 候选、已证实的一例冲突修复和明确失败边界，尚不构成全面语义验收。
+
 ## 2026-10-24：统一 Tool、可执行 Skill 与 DAG 验收
 
 主工程仍为 `/Users/tonylyu/Downloads/InspectBeforeBuy`，实际目录为本 ChatGPT 项目内的 `InspectBeforeBuy`。本轮直接基线是含语义修复的 `9b2626f`，不是更早的生命周期版本；`ba02410` 仅补文档。候选实际验收版本为 `bc78650b1bc4d790e8815143d1bfd021dae810d3`，分支 `agent/tools-skills-dag`。分阶段提交为 Tool `f0133b7`、Skill `6d4e6a5`、DAG/预算 `f0e1061`、配置适配修复 `bc78650`。均为本地提交，没有推送。
