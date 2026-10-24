@@ -39,6 +39,11 @@ def limits(**kwargs):
     return AdvanceLimits(**{**kwargs, 'max_model_calls': 2})
 
 
+def semantic_failure(database):
+    with sqlite3.connect(database) as db:
+        return bool(db.execute("SELECT 1 FROM agent_audit WHERE tool='model.semantic_verifier' AND status IN ('REJECTED','UNKNOWN') LIMIT 1").fetchone())
+
+
 def main():
     parser = argparse.ArgumentParser(description='Shared six-request paired semantic verification acceptance')
     parser.add_argument('--phase', required=True, choices=('baseline', 'candidate'))
@@ -67,6 +72,9 @@ def main():
         with patch.object(benchmark, 'AdvanceLimits', limits):
             row = benchmark.run_case(store, next(c for c in cases if c['id'] == name), gold[name], funded)
         print(json.dumps({'case': name, 'score': row['score'], 'stop': row['runtime']['stop']}, ensure_ascii=False), flush=True)
+        if args.phase == 'candidate' and semantic_failure(row['runtime']['database']):
+            print(json.dumps({'stopped_after_case': name, 'reason': 'diagnose_rejected_or_unknown_semantic_response_before_more_requests'}), flush=True)
+            break
     print(json.dumps(benchmark.summary(store), ensure_ascii=False, indent=2))
 
 

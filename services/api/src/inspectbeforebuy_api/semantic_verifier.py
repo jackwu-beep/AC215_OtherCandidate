@@ -37,9 +37,17 @@ def needs_review(reply, record):
     capability = re.search(r"can|won't|isn't|inaccessible|open|access|get into|拿不到|进不去|走不通|能进|能截图|无法|不能|没法", text, re.I)
     if not factual and not capability:
         return False
-    if DIRECTIVE.search(text):
-        return False
     claims = [c for c in record['claims'] if c.get('source_id') == reply['reply_id'] and c['field'] == 'battery_capacity_pct']
+    directive = DIRECTIVE.search(text)
+    if directive and claims:
+        prefix = re.sub(BATTERY_PATTERN, '', text[:directive.start()], flags=re.I)
+        prefix = re.sub(r'\b(?:seller\s+)?(?:note|message)\s*:\s*', '', prefix, flags=re.I)
+        prefix = ACK.sub('', CURRENT.sub('', PRESENT.sub('', prefix)))
+        if not re.sub(r'[\s\W_]+', '', prefix):
+            covered = all(any(c['start'] <= m.start() < c['end'] for c in claims)
+                          for m in re.finditer(r'%|％|percent|百分之', text, re.I))
+            if covered:
+                return False
     if claims and not any(current_declaration(c, record) for c in claims):
         return False
     rest = re.sub(BATTERY_PATTERN, '', text, flags=re.I)
@@ -134,6 +142,8 @@ def validate_response(data, reply):
     if (re.search(r'%|％|percent|百分之', text, re.I) and re.search(r'battery|health|capacity|电池|健康|容量', text, re.I)
             and not battery_interpreted):
         raise ValueError('semantic_battery_interpretation_missing')
+    if unresolved and not any(r['field'] == 'battery_capacity_pct' for r in accepted) and battery_interpreted:
+        raise ValueError('semantic_battery_scope_unknown')
     if unresolved and not accepted:
         raise ValueError('semantic_scope_unknown')
     for field in FIELDS:
