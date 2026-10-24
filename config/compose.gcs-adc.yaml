@@ -1,0 +1,23 @@
+# Local Docker only: mount existing service-account or authorized-user ADC read-only.
+# Use: IBB_ADC_FILE=/absolute/path/to/adc.json docker compose -f compose.yaml -f config/compose.gcs-adc.yaml up
+services:
+  api:
+    environment:
+      GCS_AUTH_MODE: adc
+      LLM_AUTH_MODE: adc
+      GOOGLE_APPLICATION_CREDENTIALS: /run/gcp/adc.json
+    volumes:
+      - type: bind
+        source: ${IBB_ADC_FILE:?Set IBB_ADC_FILE to the existing ADC JSON}
+        target: /run/gcp/adc.json
+        read_only: true
+  agent-worker:
+    environment:
+      GCS_AUTH_MODE: adc
+      LLM_AUTH_MODE: adc
+      GOOGLE_APPLICATION_CREDENTIALS: /run/gcp/adc.json
+    volumes:
+      - type: bind
+        source: ${IBB_ADC_FILE:?Set IBB_ADC_FILE to the existing ADC JSON}
+        target: /run/gcp/adc.json
+        read_only: true

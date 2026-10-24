@@ -125,6 +125,7 @@ def add_reply(record, payload, images, extraction):
     record['extraction_mode'] = mode
     record['replies'].append({'reply_id': reply_id, 'message': payload['message'], 'received_at': now(),
         'request_id': request['request_id'], 'conversation_id': payload['conversation_id'],
+        'variant': record['variant'], 'listing_id': record['listing_id'],
         'image_ids': [i['image_id'] for i in images], 'declined_fields': payload.get('declined_fields', [])})
     if payload.get('listing_facts') is not None:
         record['replies'][-1]['listing_facts'] = copy.deepcopy(payload['listing_facts'])

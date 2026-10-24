@@ -63,6 +63,8 @@ def process_images(entries, root, vision_url, source_id, is_simulated, existing=
                 image['vision'] = observation
                 if observation['evidence_id'] not in {o['evidence_id'] for o in image['observations']}:
                     image['observations'].append(observation)
+        if image['sha256'] != digest:
+            raise ValueError('image processor digest does not match the supplied original bytes')
         duplicate = next((i for i, value in enumerate(images) if value['sha256'] == digest), None)
         if duplicate is None:
             images.append(image)

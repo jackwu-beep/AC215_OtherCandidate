@@ -43,6 +43,7 @@ def check(OUT):
                    RAG_ROOT=str(isolated), QDRANT_LOCAL_PATH=str(isolated / 'qdrant'),
                    TRACKING_ROOT=str(isolated / 'tracking'), VISION_ROOT=str(ROOT),
                    RAG_URL=urls['rag'], VISION_URL=urls['vision'], API_URL=urls['api'], DEEPSEEK_API_KEY='',
+                   LLM_PROVIDER='offline', LLM_API_KEY='', OPENAI_API_KEY='', IBB_DATABASE_URL='', IBB_GCS_BUCKET='',
                    FIELD_REGISTRY_PATH=str(ROOT / 'config/field_registry_v1.json'))
 
         def start(service):

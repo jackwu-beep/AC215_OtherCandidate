@@ -1,0 +1,40 @@
+{
+  "status": "blocked",
+  "checks": {},
+  "maximum_model_calls": 3,
+  "tokens_saved": false,
+  "validation_scope": "real_provider_integration",
+  "cloud_integration_passed": false,
+  "model_responses_received": 0,
+  "calls": [],
+  "model": {
+    "provider": "vertex",
+    "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+    "configured": true,
+    "mode": "live",
+    "json_mode": true,
+    "auth_mode": "adc"
+  },
+  "endpoint": "https://aiplatform.googleapis.com/v1/projects/ac215-508614/locations/global/endpoints/openapi/chat/completions",
+  "network": {
+    "dns_resolved": false,
+    "unresolved_hosts": [
+      "aiplatform.googleapis.com",
+      "oauth2.googleapis.com"
+    ]
+  },
+  "reason_code": "live_check_dns_unavailable",
+  "execution_permission_request": {
+    "action": "Run bounded GCP acceptance with native network access",
+    "status": "rejected_by_automatic_approval",
+    "reason": "Current managed policy disables sandbox_approval and request_permissions"
+  },
+  "local_regression": {
+    "total": 39,
+    "status": "passed",
+    "is_real_gcp_validation": false
+  },
+  "native_entrypoint": "scripts/verify_gcp.command",
+  "native_dependencies_prepared": true,
+  "native_entrypoint_preview_verified": true
+}

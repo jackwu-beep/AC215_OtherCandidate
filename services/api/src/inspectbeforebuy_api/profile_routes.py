@@ -114,4 +114,9 @@ def register_profile_routes(app: FastAPI, store, reassess):
                     request['status'] = 'STALE'
             return reassess(record)
 
-        return store.update(tracker_id, payload.event_id, payload.expected_revision, body, transform)
+        current = store.get(tracker_id)
+        from .tracking_store import Conflict
+        if current['revision'] != payload.expected_revision:
+            raise Conflict('revision changed; refresh before linking this profile')
+        prepared = transform(copy.deepcopy(current))
+        return store.update(tracker_id, payload.event_id, payload.expected_revision, body, lambda _: prepared)

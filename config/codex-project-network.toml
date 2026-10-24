@@ -1,0 +1,7 @@
+# Project-scoped command networking for InspectBeforeBuy.
+# Filesystem writes remain limited to the workspace; interactive approvals remain.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = true

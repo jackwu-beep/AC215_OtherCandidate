@@ -1,0 +1,6 @@
+# Service-account OAuth add-on, including its complete required dependency set.
+# Uses the existing locked httpx transport rather than adding requests.
+google-auth==2.47.0
+pyasn1==0.6.2
+pyasn1-modules==0.4.2
+rsa==4.9.1

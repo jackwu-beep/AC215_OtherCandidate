@@ -1,18 +1,17 @@
 from inspectbeforebuy_app.ui import *
 st.session_state["current_page"] = "workspace"
 from inspectbeforebuy_app.workspace_components import conversation
+from inspectbeforebuy_app.agent_panel import purchase_panel
 
 
 def overview(record):
+    purchase_panel(record)
     if record.get('last_change'):
         st.success('Assessment updated. Compare the previous and current outcomes below.')
         change=record['last_change'];before={f['field']:f for f in change['before']}
         st.dataframe([{'Field':f['label'],'Before':before.get(f['field'],{}).get('requirement_status','Not evaluated'),
             'After':f['requirement_status']} for f in change['after']],hide_index=True,width='stretch')
     assessment(record)
-    if any(i['association']=='unknown' for i in record['images']):
-        st.info('Review existing photos and confirm their association before requesting more evidence.')
-        if st.button('Review existing evidence'): go('workspace',tracker_id=record['tracker_id'],section='Evidence')
     if st.button('Open seller conversation'): go('workspace',tracker_id=record['tracker_id'],section='Conversation')
     with st.expander('Information gaps and why we ask / stop'):
         st.dataframe([{'Field':g['field'],'Missing information':g['gap_type'],'Why it matters':g['decision_impact'],

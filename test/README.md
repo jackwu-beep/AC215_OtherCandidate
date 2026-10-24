@@ -23,6 +23,12 @@ network dependency. Do not copy shared fixtures into each service.
 
 Common entry points:
 
+- Vertex OAuth contracts: `PYTHONPATH=services/api/src:. python -m unittest test.test_vertex_llm -v`. [Live acceptance](../docs/llm-vertex.md) requires `scripts/check_llm_live.py --run`; fixture success never counts as a live API pass.
+
+- Shared .env/service-account/eBay preview contracts: `PYTHONPATH=services/api/src:. python -m unittest test.test_external_integrations -v`, with the pinned Google-auth add-on installed. `scripts/check_ebay_live.py --run` performs the separate real Production read.
+
+- Purchase storage V2: `PYTHONPATH=services/api/src:. python -m unittest test.test_agent_storage_v2 -v` in the API environment; see [setup, migration and verification](../docs/agent-v2.md). Real PostgreSQL requires the explicit `IBB_TEST_POSTGRES_URL` suite.
+
 - `make guided-check`: in-process API/evidence workflows using isolated storage;
   also includes the relocated API and presentation regressions.
 - `make version-check`: local data versioning/recovery boundary tests.
@@ -41,3 +47,5 @@ indexes and local logs belong in ignored `test/output/`; selected submission
 evidence belongs in `docs/evidence/`. Plain root unittest discovery is not the
 canonical all-project runner: use the Make commands so each suite gets its own
 dependencies and integration prerequisites.
+
+- Purchase containers: `test/check_purchase_containers.py --image IMAGE --ui-python APP_PYTHON` runs isolated real TCP API/dual-worker SQLite and PostgreSQL lifecycles plus the purchase panel. Build IMAGE from the current checkout with `IBB_WITH_POSTGRES=1`. It creates disposable containers/volumes/network and removes them after preserving traces; it never enables model calls. Standalone panel acceptance is `test/check_purchase_ui.py --api URL --output REPORT`; use only a disposable API because it creates synthetic tracker records.

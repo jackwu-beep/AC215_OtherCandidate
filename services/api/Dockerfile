@@ -5,6 +5,11 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 COPY --chmod=644 services/api/pyproject.toml services/api/uv.lock services/api/.python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+COPY --chmod=644 services/api/requirements-google-auth.txt /tmp/requirements-google-auth.txt
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install --python /app/.venv/bin/python --no-deps -r /tmp/requirements-google-auth.txt
+ARG IBB_WITH_POSTGRES=0
+COPY --chmod=644 services/api/requirements-postgres.txt /tmp/requirements-postgres.txt
+RUN --mount=type=cache,target=/root/.cache/uv if [ "$IBB_WITH_POSTGRES" = "1" ]; then uv pip install --python /app/.venv/bin/python --no-deps -r /tmp/requirements-postgres.txt; fi
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && mkdir -p /app/runtime && chown app:app /app/runtime
 COPY --chown=app:app services/api/src ./src
 COPY --chown=app:app contracts ./contracts

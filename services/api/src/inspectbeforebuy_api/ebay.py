@@ -16,6 +16,7 @@ import httpx
 
 from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
 from .tracking_store import now
+from .config_env import runtime_env
 
 
 class EbayError(Exception):
@@ -33,8 +34,9 @@ class EbaySettings:
 
     @classmethod
     def from_env(cls):
-        return cls(os.getenv('EBAY_CLIENT_ID', ''), os.getenv('EBAY_CLIENT_SECRET', ''),
-                   os.getenv('EBAY_ENVIRONMENT', 'production'), os.getenv('EBAY_MARKETPLACE_ID', 'EBAY_US'))
+        env = runtime_env()
+        return cls(env.get('EBAY_CLIENT_ID', ''), env.get('EBAY_CLIENT_SECRET', ''),
+                   env.get('EBAY_ENVIRONMENT', 'production'), env.get('EBAY_MARKETPLACE_ID', 'EBAY_US'))
 
     @property
     def configured(self):

@@ -1,0 +1,48 @@
+{
+  "recorded_at_local": "2026-10-23T21:41:48.529269-04:00",
+  "status": "passed_with_supported_elevated_execution",
+  "current_task_networking_fixed": true,
+  "scope": "Necessary task commands use approved require_escalated; default sandbox and its network-disabled flag are unchanged",
+  "default_sandbox_networking_fixed": false,
+  "host_configuration_changed": false,
+  "actual_oauth_and_vertex_dns_https": true,
+  "actual_oauth_authentication": true,
+  "real_model_responses_received": 3,
+  "current_request_permissions_effectively_available": true,
+  "previous_false_flags_do_not_describe_this_run": true,
+  "source_checkout": "/Users/tonylyu/Documents/Codex/2026-10-23/new-chat/InspectBeforeBuy",
+  "downloads_sync_required_for_this_run": false,
+  "evidence": "codex-acceptance-2026-10-23.json",
+  "previous_session": {
+    "root_cause": "command networking disabled in effective execution permissions",
+    "effective_network_disabled": true,
+    "disk_sandbox_mode": "workspace-write",
+    "disk_approval_policy": "on-request",
+    "disk_network_access_enabled": false,
+    "effective_sandbox_approval": false,
+    "one_time_setup_prepared": true,
+    "setup_applied_to_host": false,
+    "setup_regressions": {
+      "passed": 4,
+      "cases": [
+        "preserve unrelated settings",
+        "idempotent backup and scoped trust",
+        "reject incompatible profiles",
+        "reject concurrent config changes"
+      ]
+    },
+    "current_task_environment": "ChatGPT Work with a local restricted executor",
+    "current_task_networking_fixed": false,
+    "configuration_scope": "Prepared local config applies to compatible Codex tasks; it does not change current ChatGPT Work execution permissions.",
+    "unsupported_previous_guidance": "The Custom (config.toml) composer selector was not available in the user's current Work interface. Do not instruct the user to locate it there.",
+    "next_action": "The host must allow command networking for the execution task. No current tool can modify this task's networking policy. A Codex local task is a separate supported coding environment, subject to its own effective policy.",
+    "acceptance": "Assistant must observe networking enabled and execute the real GCP acceptance directly before signing off the executor setup.",
+    "docs": [
+      "https://developers.openai.com/codex/agent-approvals-security",
+      "https://developers.openai.com/codex/permission-modes",
+      "https://developers.openai.com/codex/config-basic/",
+      "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+      "https://help.openai.com/en/articles/20001548-agent-security-and-local-work-sync-in-chatgpt"
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+"""Run with python -m inspectbeforebuy_api.agent.worker; --once drains one job."""
+import argparse
+import os
+from pathlib import Path
+import threading
+from uuid import uuid4
+
+from ..tracking_store import Store
+from .repository import AgentRepository
+from .service import PurchaseExecutor
+
+
+class Worker:
+    def __init__(self, store, *, model=None, inspection_service=None):
+        self.repo = AgentRepository(store)
+        self.executor = PurchaseExecutor(store, self.repo, model=model, inspection_service=inspection_service)
+        self.owner = 'worker_' + uuid4().hex
+        self.stop_event = threading.Event()
+
+    def run_once(self):
+        job = self.repo.claim(self.owner)
+        if job is None:
+            return False
+        done = threading.Event()
+        def keep_lease():
+            while not done.wait(20):
+                if not self.repo.heartbeat(job):
+                    break
+        heartbeat = threading.Thread(target=keep_lease, daemon=True)
+        heartbeat.start()
+        try:
+            self.executor.execute(job)
+        except Exception as exc:
+            self.repo.audit(job, 'execution_error', {}, {'reason_code': type(exc).__name__}, 'FAILED')
+            self.repo.fail(job, type(exc).__name__)
+        finally:
+            done.set()
+            heartbeat.join(timeout=1)
+        return True
+
+    def serve(self):
+        while not self.stop_event.is_set():
+            if not self.run_once():
+                self.stop_event.wait(.5)
+
+    def close(self):
+        self.stop_event.set()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--once', action='store_true')
+    args = parser.parse_args()
+    root = Path(os.getenv('TRACKING_ROOT') or Path(__file__).resolve().parents[5] / 'data/runtime')
+    from ..ebay import EbayClient
+    from ..inspections import InspectionService
+    store = Store(root)
+    inspections = InspectionService(store, EbayClient(), root, os.getenv('VISION_URL', 'http://vision:8002'))
+    worker = Worker(store, inspection_service=inspections)
+    try:
+        if args.once:
+            worker.run_once()
+        else:
+            worker.serve()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        worker.close()
+        inspections.close()
+
+
+if __name__ == '__main__':
+    main()
