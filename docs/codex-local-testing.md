@@ -1,5 +1,7 @@
 # InspectBeforeBuy 本次接管与验收
 
+2026-10-24 第二阶段已建立[冻结场景集与基线评分](purchase-benchmark-v1.md)：以 4cf82cb 为比较起点，24 个场景、整族划分的开发/验证集、独立金标和固定评分器。正式离线 21/24 全约束通过，真实模型代表集 5/6，通过 SQLite trace 保留三类语言边界失败；本阶段 6 次调用预算已用尽，后续不得将其余 18 例称为真实模型通过。
+
 2026-10-24 主工程已统一到 `/Users/tonylyu/Downloads/InspectBeforeBuy`。该入口解析到当前 Codex 项目的 `InspectBeforeBuy` 目录，分支为 `agent/simulation-v1`。开发副本的 71 个文件已逐项核验后同步，本地基线为 `4bc3504`，标签为 `baseline/purchase-agent-2026-10-24`；同步前 HEAD 另有 `baseline/pre-agent-sync-2026-10-24` 标签。主工程独有 manifest 修改、数据、虚拟环境、其他 .env 字段和既有凭据位置均保留，未推送。以下 2026-10-23 记录保留为历史，关于当时采用 Documents 副本及无需同步的说明不再是本阶段工程入口。
 
 本阶段可重复仿真入口为 `scripts/simulate_purchase.py`，契约及用法见 [Agent V2 的仿真说明](agent-v2.md#可重复购买仿真)。两个场景及两种响应顺序均通过离线测试；两轮真实 DeepSeek 分别调用 2 次，共 4 次、2,907 tokens，完成购买与放弃闭环，包括实际 OCR、必要人工检查、同时等待、事件重放、领取丢失后租约恢复及四个阶段的应用重建。真实模型仅参与现有候选行动选择，其余步骤复用现有代码；角色及设备材料均为模拟。
