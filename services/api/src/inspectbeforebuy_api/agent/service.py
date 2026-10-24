@@ -10,6 +10,7 @@ from ..tracking import refresh_analysis
 from ..object_storage import ArtifactError
 from .policy import POLICY_VERSION, apply_seller_updates, associate_reply_images, candidates, inspect_existing, pending_task
 from .skills import applicable_skills
+from .tools import ToolRuntime
 
 
 def suitability(record):
@@ -54,14 +55,8 @@ class PurchaseExecutor:
         self.inspections = inspection_service
 
     def tool(self, job, name, inputs, operation):
-        call = self.repo.audit(job, name, inputs, status='STARTED')
-        try:
-            result = operation()
-            self.repo.finish_model(call, result, 'SUCCEEDED')
-            return result
-        except Exception as exc:
-            self.repo.finish_model(call, {'reason_code': type(exc).__name__}, 'FAILED')
-            raise
+        self.runtime.handlers[name] = operation
+        return self.runtime.call(name, inputs, operation)
 
     def inspect_gallery(self, record, job):
         if self.inspections is None:
@@ -127,28 +122,29 @@ class PurchaseExecutor:
         run = self.repo.get(job['run_id'])
         original = self.store.get(run['tracker_id'])
         record = copy.deepcopy(original)
-        self.tool(job, 'read_case', {'tracker_id': record['tracker_id']}, lambda: {
+        self.runtime = ToolRuntime(self.repo, job, record)
+        self.tool(job, 'read_case', {'tracker_id': record['tracker_id']}, lambda record: {
             'tracker_revision': record['revision'], 'snapshot_sha256': record['snapshot_sha256'],
             'requirements': record.get('buyer_profile') or record['goals'],
             'policy_version': POLICY_VERSION, 'skills': applicable_skills(record)})
 
         self.tool(job, 'resolve_current_seller_updates', {'reply_ids': [r['reply_id'] for r in record['replies']]},
-                  lambda: apply_seller_updates(record))
+                  lambda record: apply_seller_updates(record))
         if record != original:
             refresh_analysis(record)
         assessed = copy.deepcopy(record)
 
-        def inspect():
+        def inspect(record):
             gallery = self.inspect_gallery(record, job)
             existing = inspect_existing(record, self.store.root, image_reader=self.store.image_bytes)
             return {'gallery': gallery, 'existing': existing, 'raw_image_results': copy.deepcopy(record['images'])}
         # An already decisive failure does not trigger additional paid/image work.
         if suitability(record) != 'UNSUITABLE':
             self.tool(job, 'inspect_existing_evidence', {'image_ids': [i['image_id'] for i in record['images']]}, inspect)
-            self.tool(job, 'qualify_seller_supplied_images', {}, lambda: associate_reply_images(record))
+            self.tool(job, 'qualify_seller_supplied_images', {}, lambda record: associate_reply_images(record))
         if record != assessed:
             refresh_analysis(record)
-        verdict = self.tool(job, 'assess_requirements', {'policy_version': POLICY_VERSION}, lambda: {
+        verdict = self.tool(job, 'assess_requirements', {'policy_version': POLICY_VERSION}, lambda record: {
             'suitability': suitability(record), 'findings': copy.deepcopy(record['analysis']['findings'])})
 
         options, buyer_tasks = candidates(record)
@@ -167,7 +163,7 @@ class PurchaseExecutor:
                                                   sent_at=request['sent_at'], deadline=request['deadline']))
             if not any(t['kind'] == 'seller_reply' for t in tasks) and options:
                 selected, planner = self.tool(job, 'plan_next_actions', {'candidate_ids': [o['candidate_id'] for o in options]},
-                                             lambda: self.choose(job, record, options))
+                                             lambda record: self.choose(job, record, options))
                 if len([r for r in record['requests'] if r['sent_at']]) < 2:
                     text = draft_questions([{'field': o['field'], 'question': o['question'],
                                              'requested_artifact': o['requested_artifact']} for o in selected])
@@ -198,10 +194,9 @@ class PurchaseExecutor:
                   'independent_device_verification': False,
                   'unresolved': [f['field'] for f in verdict['findings'] if f['requirement_status'] == 'UNKNOWN'],
                   'next_actions': copy.deepcopy(tasks)}
-        self.tool(job, 'verify_final_result', {'suitability': verdict['suitability']}, lambda: self.verify(record, result))
-        published = self.repo.publish(job, original, record, result, tasks)
-        self.repo.audit(job, 'publish_result', {'tracker_revision': original['revision']},
-                        {'applied': published}, 'SUCCEEDED' if published else 'STALE')
+        self.tool(job, 'verify_final_result', {'suitability': verdict['suitability']}, lambda record: self.verify(record, result))
+        self.tool(job, 'publish_result', {'tracker_revision': original['revision']},
+                  lambda record: {'applied': self.repo.publish(job, original, record, result, tasks)})
 
     @staticmethod
     def verify(record, result):

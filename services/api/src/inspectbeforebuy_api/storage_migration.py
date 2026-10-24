@@ -18,7 +18,7 @@ from .tracking_store import now
 TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'ebay_previews', 'trackers', 'revisions', 'events', 'ebay_imports', 'tracker_submissions',
     'inspections', 'inspection_cache', 'agent_runs', 'agent_events', 'agent_jobs',
-    'agent_results', 'agent_audit', 'agent_attempts')
+    'agent_results', 'agent_audit', 'agent_attempts', 'agent_checkpoints')
 CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit'))
 
 

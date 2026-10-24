@@ -30,6 +30,8 @@ def initialize(db):
         CREATE INDEX IF NOT EXISTS agent_audit_run ON agent_audit(run_id);
         CREATE TABLE IF NOT EXISTS agent_attempts(execution_id TEXT,generation INTEGER,run_id TEXT NOT NULL,
             status TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(execution_id,generation));
+        CREATE TABLE IF NOT EXISTS agent_checkpoints(run_id TEXT,checkpoint_key TEXT,kind TEXT NOT NULL,
+            status TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(run_id,checkpoint_key));
     ''')
 
 
@@ -98,6 +100,37 @@ def wake(db, record, event_id, action):
 class AgentRepository:
     def __init__(self, store):
         self.store = store
+
+    def workflow_live(self, job, revision, db=None):
+        if db is None:
+            with self.store.connect() as connection:
+                return self.workflow_live(job, revision, connection)
+        return bool(db.execute('''SELECT 1 FROM agent_jobs j JOIN agent_runs r ON r.id=j.run_id
+            JOIN trackers t ON t.id=r.tracker_id WHERE j.id=? AND j.owner=? AND j.generation=?
+            AND j.status='RUNNING' AND j.lease_until>? AND t.revision=?''',
+            (job['execution_id'], job['owner'], job['generation'], db.clock(), revision)).fetchone())
+
+    def workflow_get(self, run_id, key):
+        with self.store.connect() as db:
+            row = db.execute('SELECT status,payload FROM agent_checkpoints WHERE run_id=? AND checkpoint_key=?', (run_id, key)).fetchone()
+        return {**self.store.artifacts.unpack(json.loads(row[1])), 'status': row[0]} if row else None
+
+    def workflow_put(self, job, revision, key, kind, status, payload, *, published=False):
+        packed = self.store.artifacts.pack({**payload, 'input_revision': revision, 'execution_id': job['execution_id'],
+                                            'generation': job['generation'], 'at': now()})
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if not _lock_run(db, job['run_id']):
+                return False
+            committed = published and db.execute("SELECT 1 FROM agent_jobs WHERE id=? AND owner=? AND generation=? AND status='SUCCEEDED'",
+                (job['execution_id'], job['owner'], job['generation'])).fetchone()
+            if not committed and not self.workflow_live(job, revision, db):
+                return False
+            db.execute('''INSERT INTO agent_checkpoints VALUES(?,?,?,?,?) ON CONFLICT(run_id,checkpoint_key)
+                DO UPDATE SET kind=excluded.kind,status=excluded.status,payload=excluded.payload''',
+                (job['run_id'], key, kind, status, json.dumps(packed)))
+            self.store.artifacts.bind_payload(db, 'checkpoint', job['run_id'] + ':' + key, packed)
+        return True
 
     def for_tracker(self, tracker_id):
         self.store.get(tracker_id)
@@ -240,7 +273,8 @@ class AgentRepository:
             if not _lock_run(db, row[1]):
                 return
             current = db.execute('SELECT status FROM agent_audit WHERE id=?', (call_id,)).fetchone()
-            if current is None or current[0] not in ('STARTED', 'INTERRUPTED'):
+            if current is None or (current[0] not in ('STARTED', 'INTERRUPTED')
+                    and not (status == 'LATE_RESULT' and current[0] in ('TIMED_OUT', 'UNKNOWN'))):
                 return
             final_status = 'LATE_RESULT' if current[0] == 'INTERRUPTED' else status
             db.execute('UPDATE agent_audit SET status=?,payload=? WHERE id=?', (final_status, json.dumps(packed), call_id))
@@ -357,5 +391,7 @@ class AgentRepository:
             calls = db.execute('SELECT tool,status,payload FROM agent_audit WHERE run_id=? ORDER BY rowid', (run_id,)).fetchall()
             results = [json.loads(r[0]) for r in db.execute('SELECT payload FROM agent_results WHERE run_id=? ORDER BY rowid', (run_id,))]
             attempts = [json.loads(r[0]) for r in db.execute('SELECT payload FROM agent_attempts WHERE run_id=? ORDER BY rowid', (run_id,))]
+            checkpoints = db.execute('SELECT checkpoint_key,kind,status,payload FROM agent_checkpoints WHERE run_id=? ORDER BY rowid', (run_id,)).fetchall()
         return {'events': events, 'calls': [{'tool': r[0], 'status': r[1], **self.store.artifacts.unpack(json.loads(r[2]))} for r in calls],
-                'results': results, 'attempts': attempts}
+                'results': results, 'attempts': attempts,
+                'checkpoints': [{**self.store.artifacts.unpack(json.loads(r[3])), 'key': r[0], 'kind': r[1], 'status': r[2]} for r in checkpoints]}
