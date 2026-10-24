@@ -94,6 +94,8 @@ class SkillRunner:
         for step in spec['steps']:
             if spec['allowed_tools'].get(step['tool']) != step['version'] or step['tool'] not in CATALOG:
                 raise ToolError('skill_tool_permission')
+            if CATALOG[step['tool']].cost == 'llm' or CATALOG[step['tool']].permission != 'case_internal':
+                raise ToolError('skill_tool_budget_or_permission')
         return spec
 
     def execute(self, name, version, inputs, *, invocation=None):

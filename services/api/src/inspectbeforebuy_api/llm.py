@@ -5,6 +5,7 @@ No provider name, model ID, or credential is embedded in business logic.
 """
 from dataclasses import dataclass, field, replace
 import json
+import os
 import re
 from urllib.parse import urlparse
 
@@ -114,6 +115,13 @@ class JsonModel:
                                               quota_project=self.settings.google_project)
 
     def complete(self, messages):
+        if os.getenv('IBB_PROVIDER_BUDGET_DB'):
+            from .provider_budget import ProviderBudget
+            return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).complete(self._complete, messages,
+                int(os.environ['IBB_PROVIDER_BUDGET_ROUND']), os.getenv('IBB_PROVIDER_BUDGET_LABEL', 'unspecified'))
+        return self._complete(messages)
+
+    def _complete(self, messages):
         cfg = self.settings
         if cfg.provider == 'offline':
             raise ModelError('offline_mode_no_model_call')

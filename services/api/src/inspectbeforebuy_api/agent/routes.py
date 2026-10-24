@@ -63,7 +63,11 @@ def register_agent_routes(app, store, process_images, *, background=False):
 
     @app.get('/agent/capabilities')
     def capabilities():
+        from .tools import ToolRuntime
+        from .skills import SKILLS
         return {'schema_version': 'purchase-agent-v2', 'model': ModelSettings.from_env().public(),
+                'plan_schema': 'purchase-dag-v1', 'tools': ToolRuntime.catalog(),
+                'executable_skills': [{'name': name, 'version': s['version'], 'content_hash': s['content_hash']} for name, s in SKILLS.items()],
                 'storage_backend': store.dialect, 'artifact_backend': store.artifacts.objects.backend,
                 'durable_attempts': True, 'per_case_locks': store.dialect == 'postgres',
                 'durable_events': True, 'parallel_waits': True,

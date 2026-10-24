@@ -417,7 +417,7 @@ class PurchaseEpisodeTests(unittest.TestCase):
             self.assertEqual(restored['reserved_cost_usd'], .05)
         self.assertFalse(self.worker.run_once())
         call = next(c for c in self.repo.trace(run['run_id'])['calls'] if c['tool'] == 'model.plan')
-        self.assertEqual(call['status'], 'FAILED')
+        self.assertEqual(call['status'], 'UNKNOWN')
         self.assertNotIn('test-secret', json.dumps(call))
 
     def test_verifier_rejects_forged_verdict_and_unresolvable_evidence(self):

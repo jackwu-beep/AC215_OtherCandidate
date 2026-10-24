@@ -16,8 +16,13 @@ class Worker:
         self.executor = PurchaseExecutor(store, self.repo, model=model, inspection_service=inspection_service)
         self.owner = 'worker_' + uuid4().hex
         self.stop_event = threading.Event()
+        self._run_lock = threading.Lock()
 
     def run_once(self):
+        with self._run_lock:
+            return self._run_claimed()
+
+    def _run_claimed(self):
         job = self.repo.claim(self.owner)
         if job is None:
             return False

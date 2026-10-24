@@ -72,7 +72,7 @@ class ToolRuntimeTests(unittest.TestCase):
             attempts.append(1)
             if len(attempts) == 1:
                 raise TransientToolError('connection_reset_before_response')
-            return {'suitability': 'UNKNOWN', 'findings': []}
+            return {'suitability': 'INSUFFICIENTLY_VERIFIED', 'findings': []}
         with patch.dict(CATALOG, assess_requirements=replace(CATALOG['assess_requirements'], retries=1)):
             self.call(operation=transient)
         self.assertEqual(len(attempts), 2)
@@ -93,7 +93,7 @@ class ToolRuntimeTests(unittest.TestCase):
             released.wait(2)
             record['title'] = 'late-mutation'
             ended.set()
-            return {'suitability': 'UNKNOWN', 'findings': []}
+            return {'suitability': 'INSUFFICIENTLY_VERIFIED', 'findings': []}
         with patch.dict(CATALOG, assess_requirements=replace(CATALOG['assess_requirements'], timeout=.01)):
             with self.assertRaises(UnknownOutcome):
                 self.call(operation=slow)
@@ -123,7 +123,7 @@ class ToolRuntimeTests(unittest.TestCase):
             with self.app.state.store.connect() as db:
                 db.execute('UPDATE agent_jobs SET lease_until=0 WHERE id=?', (self.job['execution_id'],))
             record['title'] = 'stale'
-            return {'suitability': 'UNKNOWN', 'findings': []}
+            return {'suitability': 'INSUFFICIENTLY_VERIFIED', 'findings': []}
         with self.assertRaises(ToolError):
             self.call(operation=stale)
         self.assertNotEqual(self.record['title'], 'stale')

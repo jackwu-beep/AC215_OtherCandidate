@@ -19,8 +19,16 @@ def fixture_model():
     def handle(request):
         body = json.loads(request.content)
         requests.append(body['messages'])
-        options = json.loads(body['messages'][-1]['content'])['candidates']
-        data = {'candidate_ids': [options[0]['candidate_id']], 'reason': 'Request missing evidence.'}
+        public = json.loads(body['messages'][-1]['content'])
+        if 'plan_context' not in public:
+            return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': '{"budget_probe":true}'}}]})
+        options = public['candidates']
+        skill = next(s for s in public['skills'] if options[0]['field'] in s['fields'])
+        data = {**public['plan_context'], 'plan_id': 'fixture_plan', 'reason': 'Request missing evidence.', 'nodes': [
+            {'id': 'inspect', 'kind': 'skill', 'name': skill['name'], 'version': skill['version'],
+             'params': {'candidate_ids': [options[0]['candidate_id']]}, 'depends_on': []},
+            {'id': 'collect', 'kind': 'tool', 'name': 'collect_evidence_actions', 'version': '1',
+             'params': {'groups': [{'$ref': 'inspect.candidate_ids'}]}, 'depends_on': ['inspect']}]}
         return httpx.Response(200, headers={'x-request-id': 'fixture-' + str(len(requests))}, json={
             'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(data)}}],
             'usage': {'prompt_tokens': 100, 'completion_tokens': 20, 'total_tokens': 120}})

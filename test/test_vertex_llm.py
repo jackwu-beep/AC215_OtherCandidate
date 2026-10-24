@@ -125,8 +125,14 @@ class VertexProviderTests(unittest.TestCase):
             if len(requests) == 1:
                 content = {'status': 'OK'}
             else:
-                options = json.loads(body['messages'][-1]['content'])['candidates']
-                content = {'candidate_ids': [options[0]['candidate_id']], 'reason': 'Request the current battery evidence.'}
+                public = json.loads(body['messages'][-1]['content'])
+                options = public['candidates']
+                content = {**public['plan_context'], 'plan_id': 'vertex_fixture_plan', 'reason': 'Request the current battery evidence.',
+                    'nodes': [
+                        {'id': 'battery', 'kind': 'skill', 'name': 'battery_inspection', 'version': '1',
+                         'params': {'candidate_ids': [options[0]['candidate_id']]}, 'depends_on': []},
+                        {'id': 'collect', 'kind': 'tool', 'name': 'collect_evidence_actions', 'version': '1',
+                         'params': {'groups': [{'$ref': 'battery.candidate_ids'}]}, 'depends_on': ['battery']}]}
             return httpx.Response(200, json={'choices': [{'finish_reason': 'stop',
                 'message': {'content': json.dumps(content)}}], 'usage': {'prompt_tokens': 10, 'completion_tokens': 20}})
         bounded = BoundedModel(JsonModel(self.settings(), token_provider=lambda: 'fixture-oauth',

@@ -90,6 +90,7 @@ def wake(db, record, event_id, action):
     db.execute('INSERT INTO agent_events VALUES(?,?,?)', (run['run_id'], event_id, json.dumps(event)))
     if run['lifecycle'] in TERMINAL:
         return run
+    db.execute("UPDATE agent_checkpoints SET status='INVALIDATED' WHERE run_id=? AND kind IN ('plan','node','skill') AND status<>'INVALIDATED'", (run['run_id'],))
     db.execute('INSERT INTO agent_jobs(id,run_id,event_id,status,payload) VALUES(?,?,?,?,?)',
                ('exe_' + uuid4().hex, run['run_id'], event_id, 'QUEUED', json.dumps(event)))
     run.update(phase='QUEUED', updated_at=now(), revision=run['revision'] + 1)
