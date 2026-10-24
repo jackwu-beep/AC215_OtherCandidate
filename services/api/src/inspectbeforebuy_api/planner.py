@@ -219,6 +219,11 @@ def draft_questions(selected):
 
 
 def analyze(record):
+    from .semantic_verifier import guard_pending
+    return guard_pending(_analyze(record), record)
+
+
+def _analyze(record):
     """Preserve the legacy planner and adapt pinned profiles to its bounded outreach."""
     from .vision_assessment import attach_screen_signals, legacy_observations, usable_front_image
     from .evidence import active_rows

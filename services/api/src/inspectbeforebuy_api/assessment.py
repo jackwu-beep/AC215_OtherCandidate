@@ -143,6 +143,8 @@ def _qualified_declaration(row, record):
     from .seller_semantics import current_declaration
     if not current_declaration(row, record):
         return False
+    if row.get('method') == 'semantic-verifier-v1':
+        return True
     source_id = row.get('source_id')
     snapshot = record.get('snapshot', {})
     text = (snapshot.get('title', '') + '\n' + snapshot.get('description', '')

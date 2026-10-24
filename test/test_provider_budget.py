@@ -11,6 +11,19 @@ from inspectbeforebuy_api.provider_budget import ProviderBudget
 
 
 class SharedProviderBudgetTests(unittest.TestCase):
+    def test_new_authorized_policy_is_persistent_and_rounds_never_exceed_three(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'new-task.sqlite3'
+            ProviderBudget(path, limit=12)
+            for index in range(12):
+                ProviderBudget(path).reserve(None, str(index))
+            with self.assertRaises(ModelError):
+                ProviderBudget(path).reserve(None, 'retry')
+            with self.assertRaisesRegex(ValueError, 'immutable'):
+                ProviderBudget(path, limit=24)
+            with ProviderBudget(path).connect() as db:
+                self.assertEqual(db.execute('SELECT round_id,COUNT(*) FROM provider_requests GROUP BY round_id').fetchall(), [(1, 3), (2, 3), (3, 3), (4, 3)])
+
     def test_shared_across_instances_rounds_restarts_and_unknown_results(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'budget.sqlite3'

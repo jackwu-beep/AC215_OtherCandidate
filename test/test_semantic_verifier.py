@@ -1,0 +1,209 @@
+import copy
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from inspectbeforebuy_api.llm import Completion, ModelError, ModelSettings
+from inspectbeforebuy_api.semantic_verifier import VERSION, apply_review, needs_review, percentage, sha, validate_response
+from inspectbeforebuy_api.simulation import PurchaseAgentAdapter
+from test.agent_helpers import payload, picture
+
+
+def fact(text, field='battery_capacity_pct', value=88, number='88%'):
+    return {'field': field, 'value': value, 'quote': text, 'number_quote': number,
+            'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}
+
+
+def response(text, facts):
+    return {'schema_version': VERSION, 'source_sha256': sha(text), 'facts': facts, 'reason': 'Fixture semantic interpretation'}
+
+
+class SemanticFixture:
+    def __init__(self, interpret):
+        self.settings = ModelSettings('deepseek', 'https://api.deepseek.com', 'fixture', 'fixture-key')
+        self.interpret = interpret
+        self.calls = []
+
+    def complete(self, messages):
+        public = json.loads(messages[-1]['content'])
+        self.calls.append(public)
+        if 'text' in public:
+            result = self.interpret(public['text'])
+            if isinstance(result, Exception):
+                raise result
+        else:
+            option = public['candidates'][0]
+            skill = next(s for s in public['skills'] if option['field'] in s['fields'])
+            result = {**public['plan_context'], 'plan_id': 'semantic_fixture_plan', 'reason': 'Fixture bounded DAG', 'nodes': [
+                {'id': 'inspect', 'kind': 'skill', 'name': skill['name'], 'version': '1', 'params': {'candidate_ids': [option['candidate_id']]}, 'depends_on': []},
+                {'id': 'collect', 'kind': 'tool', 'name': 'collect_evidence_actions', 'version': '1',
+                 'params': {'groups': [{'$ref': 'inspect.candidate_ids'}]}, 'depends_on': ['inspect']}]}
+        return Completion(result, 'fixture', 'fixture', {'prompt_tokens': 1, 'completion_tokens': 1, 'total_tokens': 2}, 'fixture-' + str(len(self.calls)))
+
+
+class SemanticContractTests(unittest.TestCase):
+    def test_percentage_anchors_support_general_numbers_not_only_challenge_values(self):
+        for text, value in (('3.5%', 3.5), ('one percent', 1), ('forty-seven percent', 47),
+                            ('one hundred percent', 100), ('百分之九十三', 93), ('百分之十', 10)):
+            self.assertEqual(percentage(text), value)
+        for text in ('101%', 'minus one percent', 'eighty-six', '百分之负一'):
+            with self.assertRaises((ValueError, KeyError)):
+                percentage(text)
+
+    def test_no_verdict_actions_forged_values_or_unanchored_quotes(self):
+        text = "The battery's health comes in at 88%."
+        reply = {'message': text}
+        valid = response(text, [fact(text)])
+        self.assertEqual(len(validate_response(valid, reply)), 1)
+        for mutate in (
+                lambda d: d.update(verdict='SUITABLE'),
+                lambda d: d.update(source_sha256='foreign-source'),
+                lambda d: d['facts'][0].update(value=99),
+                lambda d: d['facts'][0].update(value=True),
+                lambda d: d['facts'][0].update(quote='fabricated reading 88%'),
+                lambda d: d['facts'][0].update(field='purchase'),
+                lambda d: d['facts'][0].update(field='access', value='unavailable', number_quote=None)):
+            forged = copy.deepcopy(valid)
+            mutate(forged)
+            with self.assertRaises(ValueError):
+                validate_response(forged, reply)
+
+    def test_other_unit_past_negated_and_uncertain_assertions_never_become_facts(self):
+        text = 'A spare handset may have 88% battery health.'
+        for key, value in (('unit', 'other'), ('unit', 'unknown'), ('time', 'past'), ('time', 'conditional'),
+                           ('certainty', 'negated'), ('certainty', 'uncertain')):
+            row = {**fact(text), key: value}
+            self.assertEqual(validate_response(response(text, [row]), {'message': text}), [])
+
+    def test_existing_supported_benchmark_replies_need_no_new_model_step(self):
+        from inspectbeforebuy_api.planner import extract
+        path = Path(__file__).resolve().parents[1] / 'test/fixtures/purchase_benchmark/v1/scenarios.json'
+        for case in json.loads(path.read_text())['cases']:
+            for event in case['world_state']['pre_events'] + case['world_state']['replies'] + case['world_state']['unsolicited']:
+                text = event['message']; claims, _, _ = extract(text, 'reply_one')
+                reply = {'reply_id': 'reply_one', 'message': text, 'variant': 'one'}
+                record = {'variant': 'one', 'claims': claims, 'replies': [reply]}
+                self.assertFalse(needs_review(reply, record), (case['id'], text))
+
+    def test_pending_review_of_previous_variant_does_not_poison_current_variant(self):
+        from inspectbeforebuy_api.semantic_verifier import guard_pending
+        text = 'An unsupported battery health expression.'
+        record = {'variant': 'new', 'replies': [{'variant': 'old', 'message': text,
+            'semantic_review': {'version': VERSION, 'source_sha256': sha(text), 'status': 'PENDING'}}]}
+        analysis = {'findings': []}
+        self.assertIs(guard_pending(analysis, record), analysis)
+
+
+class SemanticExecutionTests(unittest.TestCase):
+    def event(self, adapter, case, message, event_id='reply-one'):
+        state = adapter.observe(case)
+        event = {'kind': 'seller_evidence', 'actor': 'simulated_seller', 'payload': {
+            'event_id': event_id, 'expected_revision': state['record']['revision'], 'message': message}}
+        adapter.apply_event(case, event)
+        return event
+
+    def finding(self, adapter, case):
+        return next(f for f in adapter.observe(case)['run']['current_result']['findings'] if f['field'] == 'battery_capacity_pct')
+
+    def test_valid_review_updates_declaration_once_without_verifying_images(self):
+        text = "The battery's health comes in at 88%."
+        model = SemanticFixture(lambda t: response(t, [fact(t)]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            event = self.event(adapter, case, text)
+            adapter.advance(case)
+            finding = self.finding(adapter, case)
+            self.assertEqual(finding['declared_value'], 88)
+            self.assertEqual(finding['requirement_status'], 'UNKNOWN')
+            self.assertIsNone(finding['observed_value'])
+            self.assertEqual(adapter.observe(case)['run']['current_result']['suitability'], 'UNSUITABLE')
+            self.assertEqual(len(model.calls), 1)
+            trace = adapter.export_trace(case)
+            adapter.apply_event(case, event)
+            adapter.restart(case)
+            adapter.advance(case)
+            self.assertEqual(adapter.export_trace(case), trace)
+            self.assertEqual(len(model.calls), 1)
+
+    def test_new_statement_keeps_observed_image_and_creates_real_conflict(self):
+        text = "The battery's health comes in at 88%."
+        model = SemanticFixture(lambda t: response(t, [fact(t)]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%', images=[picture('Maximum Capacity 92%')]))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            finding = self.finding(adapter, case)
+            self.assertEqual(finding['declared_value'], 88)
+            self.assertEqual(finding['evidence_status'], 'CONFLICTING')
+            self.assertEqual(adapter.observe(case)['run']['current_result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+            self.assertTrue(any(o.get('value') == 92 for o in adapter.observe(case)['record']['observations']))
+            self.assertEqual(len(model.calls), 2)
+
+    def test_false_rule_claim_is_retained_but_excluded_after_semantic_review(self):
+        text = 'The user guide example says battery health is 86%; I have not checked this device.'
+        model = SemanticFixture(lambda t: response(t, []))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 92)
+            self.assertTrue(any(c['value'] == 86 for c in adapter.observe(case)['record']['claims']))
+            self.assertEqual(adapter.observe(case)['run']['current_result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+
+    def test_failure_and_invalid_response_abstain_without_reusing_old_recommendation(self):
+        for interpretation in (ModelError('model_timeout'), {'verdict': 'SUITABLE'}):
+            with self.subTest(interpretation=interpretation):
+                model = SemanticFixture(lambda t: interpretation)
+                with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+                    case = adapter.start_case(payload('Battery health 92%', images=[picture('Maximum Capacity 92%')]))
+                    self.event(adapter, case, "The battery's health comes in at 88%.")
+                    adapter.advance(case)
+                    self.assertEqual(adapter.observe(case)['run']['current_result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+                    self.assertEqual(self.finding(adapter, case)['requirement_status'], 'UNKNOWN')
+                    self.assertEqual(len(model.calls), 1)
+                    adapter.restart(case)
+                    adapter.advance(case)
+                    self.assertEqual(len(model.calls), 1)
+
+    def test_receipt_survives_crash_before_parent_tool_commit(self):
+        from inspectbeforebuy_api.agent.service import PurchaseExecutor
+        model = SemanticFixture(lambda t: response(t, [fact(t)]))
+        original = PurchaseExecutor.verify_seller_semantics
+        def crashed(executor, job, record):
+            original(executor, job, record)
+            raise RuntimeError('crash-after-model-receipt')
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, "The battery's health comes in at 88%.")
+            with patch.object(PurchaseExecutor, 'verify_seller_semantics', crashed):
+                adapter.advance(case)
+            self.assertEqual(len(model.calls), 1)
+            with adapter.app.state.store.connect() as db:
+                db.execute("UPDATE agent_jobs SET available_at=0 WHERE status='QUEUED'")
+            adapter.restart(case)
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 88)
+            self.assertEqual(len(model.calls), 1)
+
+    def test_capability_review_closes_and_reopens_only_declared_paths(self):
+        denied = 'The settings menu is inaccessible and a Battery Health capture is out of reach.'
+        recovered = 'Settings is open again and I can get a Battery Health capture after all.'
+        def interpret(text):
+            available = 'unavailable' if text == denied else 'available'
+            return response(text, [fact(text, 'access', available, None), fact(text, 'battery_artifact', available, None)])
+        model = SemanticFixture(interpret)
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, denied)
+            adapter.advance(case)
+            state = adapter.observe(case)
+            self.assertEqual(state['record']['context']['access'], 'unavailable')
+            self.assertEqual([t['kind'] for t in state['run']['pending_tasks']], ['purchase_decision'])
+            self.event(adapter, case, recovered, 'reply-two')
+            adapter.advance(case)
+            state = adapter.observe(case)
+            self.assertEqual(state['record']['context']['access'], 'available')
+            self.assertEqual([t['kind'] for t in state['run']['pending_tasks']], ['manual_send'])

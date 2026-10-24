@@ -118,7 +118,8 @@ class JsonModel:
         if os.getenv('IBB_PROVIDER_BUDGET_DB'):
             from .provider_budget import ProviderBudget
             return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).complete(self._complete, messages,
-                int(os.environ['IBB_PROVIDER_BUDGET_ROUND']), os.getenv('IBB_PROVIDER_BUDGET_LABEL', 'unspecified'))
+                None if os.environ['IBB_PROVIDER_BUDGET_ROUND'] == 'auto' else int(os.environ['IBB_PROVIDER_BUDGET_ROUND']),
+                os.getenv('IBB_PROVIDER_BUDGET_LABEL', 'unspecified'))
         return self._complete(messages)
 
     def _complete(self, messages):

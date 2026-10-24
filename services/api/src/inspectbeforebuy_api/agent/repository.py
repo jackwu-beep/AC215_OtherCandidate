@@ -237,14 +237,19 @@ class AgentRepository:
             self.store.artifacts.bind_payload(db, 'audit', audit_id, packed)
         return audit_id
 
-    def reserve_model(self, job, ceiling, messages, metadata=None):
+    def reserve_model(self, job, ceiling, messages, metadata=None, *, tool='model.plan', request_key=None):
         intent = self.store.artifacts.pack({'at': now(), 'attempt': job['attempt'], 'generation': job['generation'],
             'messages': messages, 'model_config': metadata or {},
-            'logical_call_key': job['execution_id'] + ':model.plan', 'reserved_ceiling_usd': ceiling})
+            'logical_call_key': request_key or job['execution_id'] + ':' + tool, 'reserved_ceiling_usd': ceiling})
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             if not _lock_run(db, job['run_id']):
                 return None
+            if request_key:
+                existing = db.execute('SELECT payload FROM agent_checkpoints WHERE run_id=? AND checkpoint_key=?',
+                    (job['run_id'], request_key)).fetchone()
+                if existing:
+                    return json.loads(existing[0])['call_id'], False
             run = json.loads(db.execute('SELECT payload FROM agent_runs WHERE id=?', (job['run_id'],)).fetchone()[0])
             active = db.execute("SELECT 1 FROM agent_jobs WHERE id=? AND owner=? AND generation=? AND status='RUNNING' AND lease_until>?",
                                 (job['execution_id'], job['owner'], job['generation'], db.clock())).fetchone()
@@ -256,10 +261,18 @@ class AgentRepository:
             _save(db, run)
             call_id = 'llm_' + uuid4().hex
             db.execute('INSERT INTO agent_audit VALUES(?,?,?,?,?,?)',
-                       (call_id, job['run_id'], job['execution_id'], 'model.plan', 'STARTED',
+                       (call_id, job['run_id'], job['execution_id'], tool, 'STARTED',
                         json.dumps(intent)))
             self.store.artifacts.bind_payload(db, 'audit', call_id, intent)
-        return call_id
+            if request_key:
+                db.execute('INSERT INTO agent_checkpoints VALUES(?,?,?,?,?)',
+                    (job['run_id'], request_key, 'model_intent', 'RESERVED', json.dumps({'call_id': call_id})))
+        return (call_id, True) if request_key else call_id
+
+    def model_receipt(self, call_id):
+        with self.store.connect() as db:
+            row = db.execute('SELECT status,payload FROM agent_audit WHERE id=?', (call_id,)).fetchone()
+        return {'status': row[0], **self.store.artifacts.unpack(json.loads(row[1]))} if row else None
 
     def finish_model(self, call_id, output, status):
         with self.store.connect() as db:
