@@ -162,6 +162,23 @@ class PurchaseExecutor:
     def verify_seller_semantics(self, job, record):
         from ..semantic_verifier import VERSION, PROMPT_VERSION, apply_review, needs_review, receipt, sha
         output = {'verified': [], 'unavailable': [], 'covered': []}
+        for reply in record['replies'][-1:]:
+            previous = receipt(reply)
+            if (not previous or previous['status'] != 'PENDING'
+                    or reply.get('variant', record['variant']) != record['variant']):
+                continue
+            for call in reversed(self.repo.trace(job['run_id'])['calls']):
+                raw = (call.get('output') or {}).get('raw_review')
+                if (call['tool'] != 'model.semantic_verifier' or call['status'] not in ('SUCCEEDED', 'LATE_RESULT', 'REJECTED')
+                        or not isinstance(raw, dict) or raw.get('source_sha256') != sha(reply['message'])):
+                    continue
+                try:
+                    accepted = apply_review(record, reply, raw, call['call_id'])
+                    accepted.update(reused_receipt=True, original_status=call['status'])
+                    output['verified'].append(accepted)
+                except (ValueError, TypeError, KeyError):
+                    pass
+                break
         pending = [r for r in record['replies'] if needs_review(r, record)]
         for reply in pending:
             reply['semantic_review'] = {'version': VERSION, 'source_sha256': sha(reply['message']), 'status': 'PENDING'}

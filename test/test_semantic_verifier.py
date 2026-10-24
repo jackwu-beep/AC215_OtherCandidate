@@ -132,6 +132,17 @@ class SemanticContractTests(unittest.TestCase):
 
 
 class SemanticExecutionTests(unittest.TestCase):
+    def test_chinese_written_percentage_has_a_complete_offline_contract_path(self):
+        text = '设置里显示本机电池健康百分之七十五。'
+        model = SemanticFixture(lambda t: response(t, [fact(t, value=75, number='百分之七十五')]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 75)
+            self.assertEqual(adapter.observe(case)['run']['current_result']['suitability'], 'UNSUITABLE')
+            self.assertEqual(len(model.calls), 1)
+
     def event(self, adapter, case, message, event_id='reply-one'):
         state = adapter.observe(case)
         event = {'kind': 'seller_evidence', 'actor': 'simulated_seller', 'payload': {
@@ -217,6 +228,27 @@ class SemanticExecutionTests(unittest.TestCase):
             self.assertEqual(len(model.calls), 1)
             with adapter.app.state.store.connect() as db:
                 db.execute("UPDATE agent_jobs SET available_at=0 WHERE status='QUEUED'")
+            adapter.restart(case)
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 88)
+            self.assertEqual(len(model.calls), 1)
+
+    def test_known_rejected_receipt_can_be_revalidated_without_another_request(self):
+        model = SemanticFixture(lambda t: response(t, [fact(t)]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, "The battery's health comes in at 88%.")
+            with patch('inspectbeforebuy_api.semantic_verifier.validate_response', side_effect=ValueError('old_validator_rejection')):
+                adapter.advance(case)
+            self.assertEqual(len(model.calls), 1)
+            record = adapter.observe(case)['record']
+            adapter.app.state.agent_repository.start(record['tracker_id'], 'revalidate-known-receipt')
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 88)
+            self.assertEqual(len(model.calls), 1)
+            calls = [c for c in adapter.export_trace(case)['calls'] if c['tool'] == 'model.semantic_verifier']
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0]['status'], 'REJECTED')
             adapter.restart(case)
             adapter.advance(case)
             self.assertEqual(self.finding(adapter, case)['declared_value'], 88)

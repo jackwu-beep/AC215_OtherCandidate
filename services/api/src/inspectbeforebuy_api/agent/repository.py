@@ -402,10 +402,10 @@ class AgentRepository:
         self.get(run_id)
         with self.store.connect() as db:
             events = [json.loads(r[0]) for r in db.execute('SELECT payload FROM agent_events WHERE run_id=? ORDER BY rowid', (run_id,))]
-            calls = db.execute('SELECT tool,status,payload FROM agent_audit WHERE run_id=? ORDER BY rowid', (run_id,)).fetchall()
+            calls = db.execute('SELECT id,tool,status,payload FROM agent_audit WHERE run_id=? ORDER BY rowid', (run_id,)).fetchall()
             results = [json.loads(r[0]) for r in db.execute('SELECT payload FROM agent_results WHERE run_id=? ORDER BY rowid', (run_id,))]
             attempts = [json.loads(r[0]) for r in db.execute('SELECT payload FROM agent_attempts WHERE run_id=? ORDER BY rowid', (run_id,))]
             checkpoints = db.execute('SELECT checkpoint_key,kind,status,payload FROM agent_checkpoints WHERE run_id=? ORDER BY rowid', (run_id,)).fetchall()
-        return {'events': events, 'calls': [{'tool': r[0], 'status': r[1], **self.store.artifacts.unpack(json.loads(r[2]))} for r in calls],
+        return {'events': events, 'calls': [{**self.store.artifacts.unpack(json.loads(r[3])), 'call_id': r[0], 'tool': r[1], 'status': r[2]} for r in calls],
                 'results': results, 'attempts': attempts,
                 'checkpoints': [{**self.store.artifacts.unpack(json.loads(r[3])), 'key': r[0], 'kind': r[1], 'status': r[2]} for r in checkpoints]}
