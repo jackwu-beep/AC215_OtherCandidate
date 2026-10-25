@@ -25,9 +25,13 @@ def digest(value):
 
 
 def receipts(phase):
-    if phase == 'coverage':
+    if phase in ('coverage', 'repaired'):
         result = receipts('final')
-        for path in sorted((ROOT / 'test/output/semantic-coverage-v1/remaining21/cases').glob('*/tracking.sqlite3')):
+        paths = sorted((ROOT / 'test/output/semantic-coverage-v1/remaining21/cases').glob('*/tracking.sqlite3'))
+        if phase == 'repaired':
+            paths += [ROOT / 'test/output/semantic-five-repair-v1' / ('live-' + name) / 'cases' / name / 'tracking.sqlite3'
+                      for name in ('t13', 't14')]
+        for path in paths:
             with sqlite3.connect('file:' + str(path) + '?mode=ro', uri=True) as db:
                 for call, payload in db.execute("SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier'"):
                     data = json.loads(payload)
@@ -130,7 +134,7 @@ def breakdown(store, gold):
 
 def main():
     parser = argparse.ArgumentParser(description='Offline rules and explicitly labelled semantic response replay; never calls providers')
-    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair', 'received-final', 'received-coverage'), required=True)
+    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair', 'received-final', 'received-coverage', 'received-repaired'), required=True)
     parser.add_argument('--cases', nargs='+')
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--agent-ref', required=True)
@@ -147,7 +151,7 @@ def main():
         provenance = {'origin': 'hand_authored_contract_fixture', 'fixture_sha256': benchmark.file_hash(FIXTURES)}
     elif args.mode.startswith('received-'):
         rows = receipts(args.mode.removeprefix('received-'))
-        if args.mode != 'received-coverage':
+        if args.mode not in ('received-coverage', 'received-repaired'):
             cases = [c for c in cases if any(e['message'] == r['text'] for e in c['world_state']['pre_events'] for r in rows.values())]
         model = ReplayModel(rows, 'original')
         provenance = {'origin': 'received_provider_response', 'receipts': [{k: v for k, v in r.items() if k not in ('text', 'response')} for r in rows.values()]}
