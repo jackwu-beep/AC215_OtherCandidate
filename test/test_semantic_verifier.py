@@ -145,6 +145,10 @@ class SemanticContractTests(unittest.TestCase):
             row.pop('support')
         accepted = validate_response(data, {'message': text})
         self.assertEqual([r['field'] for r in accepted], ['battery_capacity_pct'])
+        record = {'claims': [], 'context': {}}
+        reply = {'reply_id': 'reply', 'message': text}
+        apply_review(record, reply, data, 'known-receipt')
+        self.assertEqual([r['field'] for r in reply['semantic_review']['interpretations']], ['battery_capacity_pct'])
 
     def test_existing_supported_benchmark_replies_need_no_new_model_step(self):
         from inspectbeforebuy_api.planner import extract

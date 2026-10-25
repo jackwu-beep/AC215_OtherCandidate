@@ -167,7 +167,7 @@ def interpret_response(data, reply):
             raise ValueError('semantic_fact_schema')
         row = {**row, 'support': row.get('support', 'SUPPORTED')}
         if (row['field'] not in FIELDS or any(row[k] not in FACT_CONTRACT[k]
-                for k in ('unit', 'time', 'certainty', 'support'))):
+                for k in ('unit', 'time', 'certainty', 'support')) or legacy and row['unit'] == 'example'):
             raise ValueError('semantic_fact_enum')
         quote = row['quote']
         if not isinstance(quote, str) or len(quote) < 6 or text.count(quote) != 1:
@@ -181,9 +181,10 @@ def interpret_response(data, reply):
         else:
             if row['value'] not in ('available', 'unavailable') or row['number_quote'] is not None:
                 raise ValueError('semantic_capability_value')
-            if not legacy or row['unit'] == 'offered' and row['time'] == 'current' and row['certainty'] == 'asserted':
-                if not re.search(r'settings|设置' if row['field'] == 'access' else r'screenshot|capture|photo|截图|照片', quote, re.I):
+            if not re.search(r'settings|设置' if row['field'] == 'access' else r'screenshot|capture|photo|截图|照片', quote, re.I):
+                if not legacy or row['unit'] == 'offered' and row['time'] == 'current' and row['certainty'] == 'asserted':
                     raise ValueError('semantic_capability_anchor')
+                continue
         interpretations.append(copy.deepcopy(row))
         if row['support'] != 'SUPPORTED' or row['unit'] == 'unknown' or row['time'] == 'unknown':
             unresolved = True
