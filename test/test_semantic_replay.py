@@ -9,6 +9,17 @@ from scripts.replay_semantic_verifier import FIXTURES, ReplayModel, ReplayStore,
 
 
 class SemanticReplayTests(unittest.TestCase):
+    def test_supplemental_counts_keep_live_provider_calls_distinct_from_replay(self):
+        from scripts.replay_semantic_verifier import breakdown
+        for mode in ('live', 'offline'):
+            with tempfile.TemporaryDirectory() as directory:
+                store = ReplayStore(directory, {'mode': mode, 'completion_replay_limit': 4,
+                    'budgets': {'case_model_requests': 2}})
+                store.reserve('one', 0)
+                result = breakdown(store, {})
+                self.assertEqual(result['provider_requests'], int(mode == 'live'))
+                self.assertEqual(result['completion_replays'], int(mode == 'offline'))
+
     def test_diagnosis_distinguishes_extraction_rejection_writeback_and_assessment(self):
         from scripts.diagnose_semantic_failures import classify
         record = {'replies': []}

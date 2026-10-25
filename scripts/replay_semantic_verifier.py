@@ -103,11 +103,13 @@ def breakdown(store, gold):
             for i in episode['score']['issues'])
         rows.append({'case': name, 'facts_and_context': fields, 'reasonable_actions': actions,
                      'false_recommendation': episode['score']['false_recommendation'], 'full_pass': episode['score']['passed']})
+    count = len(store.calls())
+    live = store.metadata.get('mode') == 'live'
     return {'cases': rows, 'facts_and_context': sum(r['facts_and_context'] for r in rows),
             'reasonable_actions': sum(r['reasonable_actions'] for r in rows),
             'false_recommendations': sum(r['false_recommendation'] for r in rows),
-            'full_pass': sum(r['full_pass'] for r in rows), 'provider_requests': 0,
-            'completion_replays': len(store.calls())}
+            'full_pass': sum(r['full_pass'] for r in rows), 'provider_requests': count if live else 0,
+            'completion_replays': 0 if live else count}
 
 
 def main():
