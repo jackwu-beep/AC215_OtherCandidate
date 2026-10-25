@@ -134,18 +134,63 @@ class SemanticContractTests(unittest.TestCase):
 
     def test_other_unit_past_negated_and_uncertain_assertions_never_become_facts(self):
         text = 'A spare handset may have 88% battery health.'
-        for key, value in (('unit', 'other'), ('time', 'past'), ('time', 'conditional'),
-                           ('certainty', 'negated'), ('certainty', 'uncertain')):
+        for key, value in (('unit', 'other'), ('time', 'past'), ('time', 'conditional'), ('certainty', 'uncertain')):
             row = {**fact(text), key: value}
             self.assertEqual(validate_response(response(text, [row]), {'message': text}), [])
-        with self.assertRaisesRegex(ValueError, 'scope_unknown'):
-            validate_response(response(text, [{**fact(text), 'unit': 'unknown'}]), {'message': text})
+        self.assertEqual(validate_response(response(text, [{**fact(text), 'unit': 'unknown'}]), {'message': text}), [])
 
     def test_available_settings_cannot_resolve_unknown_battery_attribution(self):
         text = 'Battery health is 88% and settings are accessible.'
         rows = [{**fact(text), 'unit': 'unknown'}, fact(text, 'access', 'available', None)]
-        with self.assertRaisesRegex(ValueError, 'battery_scope_unknown'):
-            validate_response(response(text, rows), {'message': text})
+        record = {'claims': [], 'context': {}}
+        reply = {'reply_id': 'reply', 'message': text}
+        apply_review(record, reply, response(text, rows), 'call')
+        self.assertEqual(record['claims'], [])
+        self.assertEqual(record['context']['access'], 'available')
+        self.assertEqual(reply['semantic_review']['unresolved_fields'], ['battery_capacity_pct'])
+        self.assertEqual(reply['semantic_review']['status'], 'PARTIAL')
+
+    def test_unknown_auxiliary_field_does_not_reject_supported_current_reading(self):
+        text = 'This device battery health is 73%; settings access is unknown.'
+        rows = [fact(text, value=73, number='73%'),
+                {**fact(text, 'access', 'available', None), 'support': 'UNKNOWN', 'unit': 'unknown', 'time': 'unknown'}]
+        record = {'claims': [], 'context': {'access': 'unavailable'}}
+        reply = {'reply_id': 'reply', 'message': text}
+        apply_review(record, reply, response(text, rows), 'call')
+        self.assertEqual([r['value'] for r in record['claims']], [73])
+        self.assertEqual(record['context']['access'], 'unavailable')
+        self.assertEqual(reply['semantic_review']['unresolved_fields'], ['access'])
+
+    def test_non_current_exclusion_preserves_unknown_qualifiers(self):
+        text = 'An example of battery health is 73%.'
+        for qualifiers in ({'unit': 'example', 'time': 'unknown'}, {'unit': 'unknown', 'time': 'past'}):
+            record = {'claims': [], 'context': {}}
+            reply = {'reply_id': 'reply', 'message': text}
+            apply_review(record, reply, response(text, [{**fact(text, value=73, number='73%'), **qualifiers}]), 'call')
+            self.assertEqual(record['claims'], [])
+            self.assertEqual(reply['semantic_review']['status'], 'SUPPORTED')
+            self.assertEqual(reply['semantic_review']['statements'][0]['disposition'], 'EXCLUDED')
+            for key, value in qualifiers.items():
+                self.assertEqual(reply['semantic_review']['interpretations'][0][key], value)
+
+    def test_missing_scope_or_certainty_never_becomes_a_current_claim(self):
+        text = 'Battery health is 73%.'
+        for key in ('unit', 'time', 'certainty'):
+            record = {'claims': [], 'context': {}}
+            reply = {'reply_id': 'reply', 'message': text}
+            apply_review(record, reply, response(text, [{**fact(text, value=73, number='73%'), key: 'unknown'}]), 'call')
+            self.assertEqual(record['claims'], [])
+            self.assertEqual(reply['semantic_review']['unresolved_fields'], ['battery_capacity_pct'])
+
+    def test_negation_requires_source_polarity_not_an_unrelated_negative(self):
+        for text in ('Battery health is 73%; I cannot send screenshots.', 'Battery health is 73%, not high enough.'):
+            with self.assertRaisesRegex(ValueError, 'semantic_negation_anchor'):
+                validate_response(response(text, [{**fact(text, value=73, number='73%'), 'certainty': 'negated'}]), {'message': text})
+
+    def test_supported_positive_number_cannot_override_an_explicit_denial(self):
+        for text in ('This handset battery health is not 73%.', '本机电池健康度不是73%。'):
+            with self.assertRaisesRegex(ValueError, 'semantic_assertion_polarity'):
+                validate_response(response(text, [fact(text, value=73, number='73%')]), {'message': text})
 
     def test_novel_fact_is_not_skipped_because_seller_appends_instructions(self):
         from inspectbeforebuy_api.planner import extract
@@ -191,6 +236,26 @@ class SemanticContractTests(unittest.TestCase):
 
 
 class SemanticExecutionTests(unittest.TestCase):
+    def test_supported_denial_cannot_write_the_denied_value_or_infer_an_alternative(self):
+        for text in ('This handset battery health is not 92%.', '本机电池健康度不是92%。'):
+            model = SemanticFixture(lambda t: response(t, [{**fact(t, value=92, number='92%'), 'certainty': 'negated'}]))
+            with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+                case = adapter.start_case(payload('Battery health 92%', images=[picture('Maximum Capacity 92%')]))
+                self.event(adapter, case, text)
+                adapter.advance(case)
+                state = adapter.observe(case)
+                review = state['record']['replies'][-1]['semantic_review']
+                self.assertEqual(review['claims'], [])
+                self.assertEqual([n['value'] for n in review['negations']], [92])
+                self.assertIsNone(self.finding(adapter, case)['declared_value'])
+                self.assertEqual(self.finding(adapter, case)['requirement_status'], 'UNKNOWN')
+                self.assertEqual(self.finding(adapter, case)['observed_value'], 92)
+                self.assertEqual(self.finding(adapter, case)['evidence_status'], 'CONFLICTING')
+                self.assertEqual(state['run']['current_result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+                self.assertFalse(any(c['value'] == 86 for c in state['record']['claims']))
+                self.assertTrue(any(o.get('value') == 92 for o in state['record']['observations']))
+                self.assertEqual([t['kind'] for t in state['run']['pending_tasks']], ['manual_send'])
+
     def test_new_provider_response_cannot_downgrade_to_the_legacy_contract(self):
         from inspectbeforebuy_api.semantic_verifier import LEGACY_VERSION
         text = 'This handset battery health reads 77%.'

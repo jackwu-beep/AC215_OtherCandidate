@@ -25,6 +25,20 @@ def digest(value):
 
 
 def receipts(phase):
+    if phase == 'coverage':
+        result = receipts('final')
+        for path in sorted((ROOT / 'test/output/semantic-coverage-v1/remaining21/cases').glob('*/tracking.sqlite3')):
+            with sqlite3.connect('file:' + str(path) + '?mode=ro', uri=True) as db:
+                for call, payload in db.execute("SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier'"):
+                    data = json.loads(payload)
+                    output = data['output']
+                    raw = output['raw_review']
+                    text = json.loads(data['messages'][-1]['content'])['text']
+                    result[raw['source_sha256']] = {'text': text, 'response': raw,
+                        'origin': 'received_provider_response', 'source_database': str(path.relative_to(ROOT)),
+                        'source_call_id': call, 'source_payload_sha256': digest(data),
+                        'original_request_id': output['provider_request_id']}
+        return result
     result = {}
     cases = ('t01', 't02', 't23') if phase in ('initial', 'final') else ('t23',)
     folder = 'candidate' if phase == 'initial' else 'candidate-repair-t23'
@@ -116,7 +130,8 @@ def breakdown(store, gold):
 
 def main():
     parser = argparse.ArgumentParser(description='Offline rules and explicitly labelled semantic response replay; never calls providers')
-    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair', 'received-final'), required=True)
+    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair', 'received-final', 'received-coverage'), required=True)
+    parser.add_argument('--cases', nargs='+')
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--agent-ref', required=True)
     args = parser.parse_args()
@@ -132,10 +147,15 @@ def main():
         provenance = {'origin': 'hand_authored_contract_fixture', 'fixture_sha256': benchmark.file_hash(FIXTURES)}
     elif args.mode.startswith('received-'):
         rows = receipts(args.mode.removeprefix('received-'))
-        cases = [c for c in cases if any(e['message'] == r['text'] for e in c['world_state']['pre_events'] for r in rows.values())]
+        if args.mode != 'received-coverage':
+            cases = [c for c in cases if any(e['message'] == r['text'] for e in c['world_state']['pre_events'] for r in rows.values())]
         model = ReplayModel(rows, 'original')
         provenance = {'origin': 'received_provider_response', 'receipts': [{k: v for k, v in r.items() if k not in ('text', 'response')} for r in rows.values()]}
     metadata = copy.deepcopy(lock)
+    if args.cases:
+        if set(args.cases) - {c['id'] for c in cases}:
+            parser.error('unknown or unavailable case')
+        cases = [c for c in cases if c['id'] in args.cases]
     metadata.update(mode='offline', factor='semantic-contract-v2', semantic_execution=args.mode,
         replay_provenance=provenance, provider_requests=0, completion_replay_limit=24)
     metadata['runner_files']['scripts/replay_semantic_verifier.py'] = benchmark.file_hash(__file__)

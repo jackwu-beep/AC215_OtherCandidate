@@ -67,6 +67,12 @@ def current_declaration(row, record):
     if reply and reply.get('variant', record.get('variant')) != record.get('variant'):
         return False
     from .semantic_verifier import receipt, supported, VERSIONS
+    if row.get('field') == 'battery_capacity_pct':
+        source = next((i for i, r in enumerate(record.get('replies', [])) if r['reply_id'] == row.get('source_id')), -1)
+        if any(supported(receipt(r)) and any(n['value'] == row['value'] for n in receipt(r).get('negations', []))
+               for r in record.get('replies', [])[source + 1:]
+               if r.get('variant', record.get('variant')) == record.get('variant')):
+            return False
     review = receipt(reply) if reply else None
     if row.get('method') in VERSIONS:
         return bool(supported(review) and row in review['claims'])

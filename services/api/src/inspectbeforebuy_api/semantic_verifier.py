@@ -6,7 +6,7 @@ import re
 VERSION = 'semantic-verifier-v2'
 LEGACY_VERSION = 'semantic-verifier-v1'
 VERSIONS = {VERSION, LEGACY_VERSION}
-PROMPT_VERSION = 'semantic-prompt-v5'
+PROMPT_VERSION = 'semantic-prompt-v6'
 FIELDS = {'battery_capacity_pct', 'access', 'battery_artifact'}
 RESPONSE_KEYS = ('schema_version', 'source_sha256', 'facts', 'reason')
 MAX_FACTS, MIN_QUOTE, MAX_REASON = 6, 6, 1000
@@ -16,19 +16,19 @@ FACT_CONTRACT = {
     'number_quote': 'exact percentage expression occurring once inside quote for battery_capacity_pct; otherwise null',
     'unit': ['offered', 'other', 'example', 'unknown'],
     'time': ['current', 'past', 'conditional', 'unknown'],
-    'certainty': ['asserted', 'negated', 'uncertain'],
+    'certainty': ['asserted', 'negated', 'uncertain', 'unknown'],
     'support': ['SUPPORTED', 'UNSUPPORTED', 'UNKNOWN'],
 }
 DEFINITIONS = {
     'battery_capacity_pct': 'numeric battery HEALTH / MAXIMUM CAPACITY percentage, including 电池健康百分比; never charge level',
     'access': 'ability to open device settings; quote must contain settings or 设置; opening settings does not imply a screenshot can be provided',
     'battery_artifact': 'ability/refusal to PROVIDE a battery-health screenshot/photo/capture; quote must contain screenshot, capture, photo, 截图 or 照片; never the numeric reading',
-    'SUPPORTED': 'the quoted seller text supports this interpretation, including its qualifiers; not independent verification of the device',
+    'SUPPORTED': 'the quoted seller text supports the COMPLETE proposition, including negation and qualifiers; not independent verification of the device',
     'UNSUPPORTED': 'interpretation is not supported by the quoted text; never applied',
     'UNKNOWN': 'interpretation cannot be determined; requires review, never authorizes the old recommendation',
     'unit': 'offered = device for sale; other = another device; example = quoted/hypothetical example; unknown = unresolved',
     'time': 'current = present assertion; past = historical; conditional = hypothetical; unknown = unresolved',
-    'certainty': 'asserted = seller affirms the statement; negated = seller disowns it; uncertain = estimate/guess',
+    'certainty': 'asserted = seller affirms the value; negated = seller denies or withdraws the value; uncertain = estimate/guess; unknown = unresolved',
     'capability': 'unavailable is an asserted inability/refusal, not certainty=negated; recovery is available/current/asserted',
 }
 ACK = re.compile(r"\b(?:I|the|it|its|this|phone|device|unit|just|double|checked|confirmed|now|is|was|and|also|my|of|for|but|however|whereas|here|a|current|screenshot)\b|我|过|电池|手机|但|也", re.I)
@@ -47,7 +47,7 @@ def receipt(reply):
 
 
 def supported(review):
-    return bool(review and review.get('status') in ('SUPPORTED', 'VERIFIED'))
+    return bool(review and review.get('status') in ('SUPPORTED', 'PARTIAL', 'VERIFIED'))
 
 
 def response_schema():
@@ -77,7 +77,12 @@ def messages(reply, record):
         'Emit battery_artifact ONLY when its exact quote contains screenshot, capture, photo, 截图 or 照片. Otherwise OMIT that capability field. '
         'Include non-current/other/example/negated/uncertain interpretations with their qualifiers; '
         'SUPPORTED does not mean applicable to the current offered device. '
-        'UNKNOWN/UNSUPPORTED support or unknown unit/time keeps the review pending; do not drop qualifiers to avoid abstention. '
+        'Evaluate each fact separately. Preserve unknown qualifiers; an unknown auxiliary fact does not invalidate another supported fact. '
+        'A known other/example device or past/conditional time excludes that fact from current-device writeback even if another qualifier is unknown. '
+        'Support describes the COMPLETE proposition, not the positive number alone: '
+        'if text says battery health is not 79%, emit value=79, certainty=negated, support=SUPPORTED. '
+        'If the seller withdraws a percentage as a typo, the supported interpretation is that negation, never an asserted reading. '
+        'Never infer an alternative number from a denial. UNSUPPORTED means your interpretation lacks source support, not that the seller denies the number. '
         'For a refusal, unavailable is the value and asserted is the certainty. '
         'Extract numeric battery health using battery_capacity_pct for digits, English words and Chinese numbers. '
         'Do not infer device verification, buyer verdicts, thresholds, image validity or actions. '
@@ -182,7 +187,6 @@ def interpret_response(data, reply):
     legacy = data['schema_version'] == LEGACY_VERSION
     accepted, interpretations = [], []
     battery_interpreted = False
-    unresolved = False
     for row in data['facts']:
         keys = set(FACT_CONTRACT) - ({'support'} if legacy else set())
         if not isinstance(row, dict) or set(row) != keys:
@@ -208,24 +212,41 @@ def interpret_response(data, reply):
                     raise ValueError('semantic_capability_anchor')
                 continue
         interpretations.append(copy.deepcopy(row))
-        if row['support'] != 'SUPPORTED' or row['unit'] == 'unknown' or row['time'] == 'unknown':
-            unresolved = True
+        if row['support'] == 'SUPPORTED' and row['certainty'] == 'negated' and row['field'] == 'battery_capacity_pct':
+            if not negation_anchored(row):
+                raise ValueError('semantic_negation_anchor')
+        if (row['support'] == 'SUPPORTED' and row['certainty'] == 'asserted'
+                and row['field'] == 'battery_capacity_pct' and negation_anchored(row)):
+            raise ValueError('semantic_assertion_polarity')
         if (row['support'] == 'SUPPORTED' and row['unit'] == 'offered'
                 and row['time'] == 'current' and row['certainty'] == 'asserted'):
             accepted.append(copy.deepcopy(row))
     if (re.search(r'%|％|percent|百分之', text, re.I) and re.search(r'battery|health|capacity|电池|健康|容量', text, re.I)
-            and not battery_interpreted):
+            and not battery_interpreted and not accepted):
         raise ValueError('semantic_battery_interpretation_missing')
-    if unresolved and not any(r['field'] == 'battery_capacity_pct' for r in accepted) and battery_interpreted:
-        raise ValueError('semantic_battery_scope_unknown')
-    if unresolved and not accepted:
-        raise ValueError('semantic_scope_unknown')
-    if unresolved and not legacy:
-        raise ValueError('semantic_interpretation_unresolved')
     for field in FIELDS:
         if len({json.dumps(r['value']) for r in accepted if r['field'] == field}) > 1:
             raise ValueError('semantic_conflicting_current_facts')
     return accepted, interpretations
+
+
+def negation_anchored(row):
+    quote, number = row['quote'], row['number_quote']
+    start = quote.index(number)
+    before, after = quote[:start], quote[start + len(number):]
+    return bool(re.search(r"\b(?:not|isn't|is not|wasn't|was not)\s*$|(?:不是|并非|不等于)\s*$", before, re.I)
+        or re.match(r"\s*(?:is\s+not\s+(?:a\s+)?(?:measurement|reading|value)|这个说法不成立|的?说法(?:不成立|有误))", after, re.I)
+        or re.match(r"\s*(?:(?:was|is)\s+)?(?:typed|entered|written)\s+(?:by\s+mistake|in\s+error)\b|\s*(?:是)?(?:输|填|写)错|\s*(?:是)?笔误", after, re.I))
+
+
+def statement_state(row):
+    if row['support'] != 'SUPPORTED':
+        return 'UNKNOWN'
+    if row['unit'] in ('other', 'example') or row['time'] in ('past', 'conditional'):
+        return 'EXCLUDED'
+    if row['unit'] == 'unknown' or row['time'] == 'unknown' or row['certainty'] == 'unknown':
+        return 'UNKNOWN'
+    return {'asserted': 'APPLY', 'negated': 'NEGATED', 'uncertain': 'UNCERTAIN'}[row['certainty']]
 
 
 def validate_response(data, reply):
@@ -235,6 +256,8 @@ def validate_response(data, reply):
 def apply_review(record, reply, data, call_id):
     accepted = validate_response(data, reply)
     _, interpretations = interpret_response(data, reply)
+    statements = [{**row, 'disposition': statement_state(row)} for row in interpretations]
+    unresolved = sorted({r['field'] for r in statements if r['disposition'] == 'UNKNOWN'})
     claims, capabilities = [], []
     for index, fact in enumerate(accepted):
         start = reply['message'].index(fact['quote'])
@@ -245,7 +268,9 @@ def apply_review(record, reply, data, call_id):
             claims.append({**common, 'method': VERSION, 'claim_id': reply['reply_id'] + ':semantic:' + str(index)})
         else:
             capabilities.append({**common, 'field': 'battery_capacity_pct' if fact['field'] == 'battery_artifact' else 'access', 'version': VERSION})
-    reply['semantic_review'] = {'version': VERSION, 'source_sha256': sha(reply['message']), 'status': 'SUPPORTED',
+    reply['semantic_review'] = {'version': VERSION, 'source_sha256': sha(reply['message']),
+        'status': 'PARTIAL' if unresolved else 'SUPPORTED', 'statements': statements, 'unresolved_fields': unresolved,
+        'negations': [r for r in statements if r['disposition'] == 'NEGATED' and r['field'] == 'battery_capacity_pct'],
         'response_contract': data['schema_version'], 'validator_prompt_version': PROMPT_VERSION,
         'device_verification': 'not_independently_verified', 'interpretations': interpretations,
         'call_id': call_id, 'claims': claims, 'capabilities': capabilities}
@@ -260,7 +285,9 @@ def apply_review(record, reply, data, call_id):
 
 def guard_pending(analysis, record):
     pending = [r for r in record.get('replies', []) if r.get('variant', record.get('variant')) == record.get('variant')
-               and receipt(r) and not supported(receipt(r))]
+               and receipt(r) and (not supported(receipt(r))
+                   or 'battery_capacity_pct' in receipt(r).get('unresolved_fields', [])
+                   or receipt(r).get('negations'))]
     if not pending:
         return analysis
     last = pending[-1]
@@ -272,14 +299,33 @@ def guard_pending(analysis, record):
     finding = next((f for f in analysis['findings'] if f['field'] == 'battery_capacity_pct'), None)
     if not finding:
         return analysis
-    finding.update(requirement_status='UNKNOWN', evidence_status='UNKNOWN', observed_value=None,
-                   decision='REVIEW_EVIDENCE', material_conflict=False, declared_failure=False)
+    review = receipt(last)
+    denied = any(n['value'] in (finding.get('declared_value'), finding.get('observed_value'))
+                 for n in review.get('negations', []))
+    if supported(review) and not denied and 'battery_capacity_pct' not in review.get('unresolved_fields', []):
+        return analysis
+    finding.update(requirement_status='UNKNOWN', evidence_status='CONFLICTING' if denied else 'UNKNOWN',
+                   observed_value=finding.get('observed_value') if denied else None,
+                   decision='REVIEW_CONFLICT' if denied else 'REVIEW_EVIDENCE', material_conflict=denied, declared_failure=False)
     failed = record.get('listing_status', 'active') != 'active' or any(f['field'] != 'battery_capacity_pct'
         and f.get('importance', 'required') == 'required' and (f['requirement_status'] == 'UNMET'
         or f.get('declared_failure') or f.get('decision') == 'DECLINE_ON_DISCLOSURE') for f in analysis['findings'])
     analysis['decision'] = 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION' if failed else 'MORE_INFORMATION_NEEDED'
     if 'suitability' in analysis:
         analysis['suitability'] = 'UNSUITABLE' if failed else 'INSUFFICIENTLY_VERIFIED'
+    if supported(review):
+        if any(g['field'] == 'battery_capacity_pct' and g.get('question') for g in analysis['gaps']):
+            return analysis
+        if not failed:
+            gap = {'field': 'battery_capacity_pct', 'gap_id': 'gap:battery_capacity_pct', 'gap_type': 'CONFLICT' if denied else 'SEMANTIC_REVIEW',
+                'question': 'What is the current battery health of the offered unit? Please clarify the denied or unresolved reading and its timing.',
+                'requested_artifact': None, 'importance': 'required', 'capability': 'unknown', 'scope': 'offered_unit',
+                'suppression_reason': None}
+            analysis['gaps'].append(gap)
+            analysis['selected'].append(gap)
+            from .planner import draft_questions
+            analysis['draft'] = draft_questions(analysis['selected'])
+        return analysis
     analysis['gaps'] = [g for g in analysis['gaps'] if g['field'] != 'battery_capacity_pct']
     gap = {'field': 'battery_capacity_pct', 'gap_id': 'gap:battery_capacity_pct', 'gap_type': 'SEMANTIC_REVIEW',
         'question': '', 'requested_artifact': None, 'importance': 'required', 'capability': 'unknown',
