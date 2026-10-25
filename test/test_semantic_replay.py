@@ -9,6 +9,20 @@ from scripts.replay_semantic_verifier import FIXTURES, ReplayModel, ReplayStore,
 
 
 class SemanticReplayTests(unittest.TestCase):
+    def test_diagnosis_distinguishes_extraction_rejection_writeback_and_assessment(self):
+        from scripts.diagnose_semantic_failures import classify
+        record = {'replies': []}
+        issue = {'kind': 'finding_declared_value', 'field': 'battery_capacity_pct', 'expected': 77}
+        call = {'tool': 'model.semantic_verifier', 'status': 'REJECTED'}
+        self.assertEqual(classify(record, [], [issue]), 'EXTRACTION_NOT_EXECUTED')
+        self.assertEqual(classify(record, [call], [issue]), 'VERIFIER_REJECTED_OR_UNKNOWN')
+        call['status'] = 'SUCCEEDED'
+        record['replies'] = [{'semantic_review': {'status': 'SUPPORTED', 'claims': []}}]
+        self.assertEqual(classify(record, [call], [issue]), 'EXTRACTION_SEMANTIC_MISMATCH')
+        record['replies'][0]['semantic_review']['claims'] = [{'field': 'battery_capacity_pct', 'value': 77}]
+        self.assertEqual(classify(record, [call], [issue]), 'WRITEBACK_FAILURE')
+        self.assertEqual(classify(record, [call], [{'kind': 'wrong_verdict'}]), 'ASSESSMENT_OR_ACTION')
+
     def test_fixture_replay_is_anchored_to_public_text_and_distinguishable_from_provider_response(self):
         fixture = json.loads(FIXTURES.read_text())
         self.assertEqual(fixture['origin'], 'hand_authored_contract_fixture')

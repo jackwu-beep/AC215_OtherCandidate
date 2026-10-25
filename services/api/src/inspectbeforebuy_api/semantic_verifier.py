@@ -10,8 +10,8 @@ PROMPT_VERSION = 'semantic-prompt-v3'
 FIELDS = {'battery_capacity_pct', 'access', 'battery_artifact'}
 FACT_CONTRACT = {
     'field': sorted(FIELDS), 'value': 'battery_capacity_pct: number 0..100; otherwise available|unavailable',
-    'quote': 'exact unique substring of text, including subject and relevant qualifiers; full text allowed',
-    'number_quote': 'exact percentage expression inside quote for battery_capacity_pct; otherwise null',
+    'quote': 'exact unique substring of text, at least 6 characters, including subject and qualifiers; full text allowed',
+    'number_quote': 'exact percentage expression occurring once inside quote for battery_capacity_pct; otherwise null',
     'unit': ['offered', 'other', 'example', 'unknown'],
     'time': ['current', 'past', 'conditional', 'unknown'],
     'certainty': ['asserted', 'negated', 'uncertain'],
@@ -19,8 +19,8 @@ FACT_CONTRACT = {
 }
 DEFINITIONS = {
     'battery_capacity_pct': 'numeric battery HEALTH / MAXIMUM CAPACITY percentage, including 电池健康百分比; never charge level',
-    'access': 'ability to open device settings; opening settings does not imply ability to provide a screenshot',
-    'battery_artifact': 'ability or refusal to PROVIDE a battery-health screenshot/photo/capture; never the numeric reading',
+    'access': 'ability to open device settings; quote must contain settings or 设置; opening settings does not imply a screenshot can be provided',
+    'battery_artifact': 'ability/refusal to PROVIDE a battery-health screenshot/photo/capture; quote must contain screenshot, capture, photo, 截图 or 照片; never the numeric reading',
     'SUPPORTED': 'the quoted seller text supports this interpretation, including its qualifiers; not independent verification of the device',
     'UNSUPPORTED': 'interpretation is not supported by the quoted text; never applied',
     'UNKNOWN': 'interpretation cannot be determined; requires review, never authorizes the old recommendation',
@@ -56,6 +56,7 @@ def messages(reply, record):
         'Emit only facts actually discussed, not availability inferred from a reading. '
         'Include non-current/other/example/negated/uncertain interpretations with their qualifiers; '
         'SUPPORTED does not mean applicable to the current offered device. '
+        'UNKNOWN/UNSUPPORTED support or unknown unit/time keeps the review pending; do not drop qualifiers to avoid abstention. '
         'For a refusal, unavailable is the value and asserted is the certainty. '
         'Extract numeric battery health using battery_capacity_pct for digits, English words and Chinese numbers. '
         'Do not infer device verification, buyer verdicts, thresholds, image validity or actions. '
