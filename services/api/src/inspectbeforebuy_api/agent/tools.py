@@ -96,7 +96,7 @@ CATALOG = {spec.name: spec for spec in (
     ToolSpec('resolve_current_seller_updates', obj({'reply_ids': STRINGS}), ARRAY, 'Normalize attributable seller updates'),
     ToolSpec('verify_seller_semantics', obj({'reply_ids': STRINGS}), obj({'verified': ARRAY, 'unavailable': ARRAY, 'covered': STRINGS}),
         'Bounded semantic review of unsupported seller wording; unavailable review remains unknown',
-        version='4', permission='controller', timeout=100, cost='llm'),
+        version='5', permission='controller', timeout=100, cost='llm'),
     ToolSpec('inspect_existing_evidence', obj({'image_ids': STRINGS}), obj({'gallery': ARRAY, 'existing': ARRAY,
         'raw_image_results': ARRAY}), 'Inspect trusted attachment references with existing OCR and gallery adapters',
         watches=('images', 'observations', 'agent_inspection_fingerprints', 'agent_gallery_attempted', 'ebay_source'), cost='image_read'),

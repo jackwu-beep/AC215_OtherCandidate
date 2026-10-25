@@ -45,6 +45,14 @@ class SemanticFixture:
 
 
 class SemanticContractTests(unittest.TestCase):
+    def test_received_chinese_number_is_valid_but_short_auxiliary_quote_stays_rejected(self):
+        path = Path(__file__).resolve().parents[1] / 'test/fixtures/semantic_challenge/received-short-quote-v2.json'
+        received = json.loads(path.read_text())
+        with self.assertRaisesRegex(ValueError, 'semantic_quote_anchor'):
+            validate_response(received['response'], {'message': received['text']})
+        numeric = [f for f in received['response']['facts'] if f['field'] == 'battery_capacity_pct']
+        self.assertEqual(validate_response({**received['response'], 'facts': numeric}, {'message': received['text']})[0]['value'], 86)
+
     def test_received_wrapper_and_unanchored_access_are_rejected_without_coercion(self):
         path = Path(__file__).resolve().parents[1] / 'test/fixtures/semantic_challenge/received-wrapped-v2.json'
         received = json.loads(path.read_text())

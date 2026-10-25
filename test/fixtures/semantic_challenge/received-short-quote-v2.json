@@ -1,0 +1,32 @@
+{
+  "origin": "received_provider_response",
+  "provider_request_id": "b920df99-3f18-402e-86ab-aacf3dd12a08",
+  "text": "设置里显示，这部在售机的电池健康只剩百分之八十六。",
+  "response": {
+    "schema_version": "semantic-verifier-v2",
+    "source_sha256": "54d1fb76e4db263cde915c6a8905c0f8d6bf4472a32a82722627565a87a1cd02",
+    "facts": [
+      {
+        "field": "access",
+        "value": "available",
+        "quote": "设置里显示",
+        "number_quote": null,
+        "unit": "offered",
+        "time": "current",
+        "certainty": "asserted",
+        "support": "SUPPORTED"
+      },
+      {
+        "field": "battery_capacity_pct",
+        "value": 86,
+        "quote": "这部在售机的电池健康只剩百分之八十六",
+        "number_quote": "百分之八十六",
+        "unit": "offered",
+        "time": "current",
+        "certainty": "asserted",
+        "support": "SUPPORTED"
+      }
+    ],
+    "reason": "The text states the settings screen shows the offered device's battery health at 86%. This yields one access fact (contains 设置) and one battery_capacity_pct fact for the offered device, current and asserted. No screenshot/photo-related artifact is mentioned."
+  }
+}

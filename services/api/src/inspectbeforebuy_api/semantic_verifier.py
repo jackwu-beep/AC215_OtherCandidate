@@ -6,7 +6,7 @@ import re
 VERSION = 'semantic-verifier-v2'
 LEGACY_VERSION = 'semantic-verifier-v1'
 VERSIONS = {VERSION, LEGACY_VERSION}
-PROMPT_VERSION = 'semantic-prompt-v4'
+PROMPT_VERSION = 'semantic-prompt-v5'
 FIELDS = {'battery_capacity_pct', 'access', 'battery_artifact'}
 RESPONSE_KEYS = ('schema_version', 'source_sha256', 'facts', 'reason')
 MAX_FACTS, MIN_QUOTE, MAX_REASON = 6, 6, 1000
@@ -70,6 +70,8 @@ def messages(reply, record):
         'Do NOT wrap the response in contract, definitions, schema, result, or any other key. '
         'The JSON Schema below describes the output; never output schema metadata. '
         'all listed keys are required and no extra keys are allowed. Max 6 facts. '
+        'For quote, default to copying the ENTIRE input text verbatim for each fact; this preserves the device and qualifiers. '
+        'Never use a fragment shorter than 6 Unicode characters: each Chinese character counts as ONE character, not bytes. '
         'Emit only facts actually discussed, not availability inferred from a reading. '
         'Emit access ONLY when its exact quote contains settings or 设置; opening a Battery Health screen alone is not an access fact in this contract. '
         'Emit battery_artifact ONLY when its exact quote contains screenshot, capture, photo, 截图 or 照片. Otherwise OMIT that capability field. '
