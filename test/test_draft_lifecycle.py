@@ -63,6 +63,9 @@ class DraftLifecycleTests(unittest.TestCase):
             record.pop('current_request_id')
             record['requests'][0].pop('draft_signature')
             record['requests'].append({**record['requests'][0], 'request_id': 'legacy-duplicate'})
+            with self.assertRaisesRegex(ValueError, 'current executable'):
+                mark_sent(record, {'request_id': record['requests'][0]['request_id'],
+                    'mode': 'simulation', 'confirmation': True, 'deadline_hours': 48})
             refresh_analysis(record)
             self.assertEqual(record['current_request_id'], 'legacy-duplicate')
             self.assertEqual([r['status'] for r in record['requests']], ['STALE', 'DRAFT'])

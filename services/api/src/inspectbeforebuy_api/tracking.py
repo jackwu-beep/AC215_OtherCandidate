@@ -123,7 +123,9 @@ def mark_sent(record, payload):
     request = next((r for r in record['requests'] if r['request_id'] == payload['request_id']), None)
     if request is None or request['status'] != 'DRAFT' or record['status'] != 'DRAFT_READY':
         raise ValueError('request is absent, already sent or stale')
-    if 'current_request_id' in record and record['current_request_id'] != payload['request_id']:
+    current = record.get('current_request_id') if 'current_request_id' in record else next((r['request_id']
+        for r in reversed(record['requests']) if r['status'] == 'DRAFT' and r['text'] == record['analysis']['draft']), None)
+    if current != payload['request_id']:
         raise ValueError('request is not the current executable draft')
     if not payload['confirmation'] or payload['mode'] == 'simulation' and not record['is_simulated']:
         raise ValueError('manual confirmation required; simulation only allowed for demo data')
