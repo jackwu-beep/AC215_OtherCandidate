@@ -3,7 +3,7 @@ st.session_state["current_page"] = "review"
 
 @guarded
 def page():
-    st.header('Review listing')
+    st.header('Review the exact item')
     keys=('preview_id','run_id','tracker_id')
     target={k:st.query_params[k] for k in keys if st.query_params.get(k)}
     if not target:
@@ -34,7 +34,7 @@ def page():
 
     preview=call('GET','/ebay/previews/'+pid)
     if st.button('Back'): go('add')
-    st.caption(preview['canonical_url']+' · fetched '+preview['fetched_at'])
+    st.caption('Fetched '+preview['fetched_at'])
     if preview['requires_variant_selection']:
         ids=[i['item_id'] for i in preview['items']]
         selected=st.selectbox('Choose the exact listing variant',ids,index=None,format_func=lambda v:next(i['title']+' · '+', '.join(a['name']+': '+a['value'] for a in i['aspects'])+' · '+v for i in preview['items'] if i['item_id']==v))
@@ -42,12 +42,16 @@ def page():
             start_preview(call('POST','/ebay/previews',{'url':preview['canonical_url'].split('?')[0]+'?var='+selected.split('|')[-1],**reference_input(preview.get('buyer_requirements') or {})}))
         return
     item=preview['items'][0]
-    st.subheader(item['title'])
+    photo,summary=st.columns([1,3])
+    if item.get('gallery'): photo.image(item['gallery'][0],width=160)
+    summary.subheader(item['title'])
     st.write('Seller:',item['seller'],' · Condition:',item['condition'])
     st.write('Advertised price:',item['price_display'])
     st.write('Shipping options:',item['shipping_options'])
-    st.text(item['description'])
-    st.write('Advertised attributes',item['listing_facts'])
+    with st.expander('Original listing details'):
+        st.link_button('View on eBay',preview['canonical_url'])
+        st.text(item['description'])
+        st.write('Advertised attributes',item['listing_facts'])
     for warning in item['warnings']: st.warning(warning)
     rid=st.query_params.get('run_id')
     run=call('GET','/inspections/'+rid) if rid else None
@@ -63,15 +67,18 @@ def page():
         for fail in run['failures']: st.warning(fail['message'])
     else:
         st.info('Photos have not been inspected. You can inspect them now or import and review them in the workspace.')
-        if st.button('Inspect listing photos'): start_preview(preview)
+        if st.button('Inspect listing photos'):
+            inspection=call('POST','/inspections',{'event_id':uuid4().hex,'preview_id':pid})
+            go('progress',run_id=inspection['run_id'])
     st.caption(f"{len(item['gallery'])} gallery references retained. Each inspection handles up to 12 photos.")
-    req=requirements('review_'+pid+'_',reference_input(preview.get('buyer_requirements') or {}))
+    with st.expander('Confirm or change purchase requirements'):
+        req=requirements('review_'+pid+'_',reference_input(preview.get('buyer_requirements') or {}))
     if run and run.get('buyer_requirements'):
         original=reference_input(run['buyer_requirements'])
         if any(req.get(k)!=original.get(k) for k in ('buyer_profile_id','buyer_profile_revision','goals')):
             st.info('The final assessment will use your revised selection below. The photo run retains its original requirement reference; extracted readings are reused.')
     confirmed=check('I reviewed this listing and want to track this exact item or variant','confirm_'+pid)
-    if st.button('Confirm import to tracking board',type='primary',disabled=bool(item.get('unavailable_reason'))):
+    if st.button('Start purchase assessment',type='primary',disabled=bool(item.get('unavailable_reason'))):
         if not confirmed: st.error('Confirm the reviewed listing before importing.');return
         body=dict(preview_id=pid,confirmation=True,**req)
         if run and run['status'] in ('completed','partial'): body['inspection_id']=rid

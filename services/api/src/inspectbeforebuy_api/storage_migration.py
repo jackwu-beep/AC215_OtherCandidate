@@ -18,8 +18,9 @@ from .tracking_store import now
 TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'ebay_previews', 'trackers', 'revisions', 'events', 'ebay_imports', 'tracker_submissions',
     'inspections', 'inspection_cache', 'agent_runs', 'agent_events', 'agent_jobs',
-    'agent_results', 'agent_audit', 'agent_attempts', 'agent_checkpoints')
-CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit'))
+    'agent_results', 'agent_audit', 'agent_attempts', 'agent_checkpoints',
+    'messaging_sessions', 'messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider')
+CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions'))
 
 
 def canonical(rows, columns):
@@ -184,6 +185,7 @@ def migrate(source_root, target):
                 for sha in images(json.loads(payload)):
                     target.artifacts.bind(db, 'inspection_cache', key, sha)
 
+            db.execute('UPDATE messaging_sessions SET lease_until=0,owner=NULL,next_poll=0')
             for job_id, run_id, generation in db.execute("SELECT id,run_id,generation FROM agent_jobs WHERE status='RUNNING'").fetchall():
                 db.execute("UPDATE agent_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0,available_at=0 WHERE id=?", (job_id,))
                 db.execute("UPDATE agent_audit SET status='INTERRUPTED' WHERE execution_id=? AND status='STARTED'", (job_id,))

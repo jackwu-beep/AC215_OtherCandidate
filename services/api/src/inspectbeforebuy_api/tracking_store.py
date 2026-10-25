@@ -52,6 +52,8 @@ class Store:
             ''')
             from .agent.repository import initialize
             initialize(db)
+            from .messaging import initialize as initialize_messaging
+            initialize_messaging(db)
             from .artifacts import initialize as initialize_artifacts
             initialize_artifacts(db)
         from .artifacts import ArtifactRepository, configured_object_store
@@ -155,6 +157,9 @@ class Store:
             db.execute('DELETE FROM ebay_imports WHERE tracker_id=?', (tracker_id,))
             db.execute('DELETE FROM trackers WHERE id=?', (tracker_id,))
             db.execute('DELETE FROM tracker_submissions WHERE tracker_id=?',(tracker_id,))
+            for table in ('messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider'):
+                db.execute('DELETE FROM ' + table + ' WHERE tracker_id=?', (tracker_id,))
+            db.execute('DELETE FROM messaging_sessions WHERE id=?', (tracker_id,))
             run = db.execute('SELECT id FROM agent_runs WHERE tracker_id=?', (tracker_id,)).fetchone()
             if run:
                 for (call_id,) in db.execute('SELECT id FROM agent_audit WHERE run_id=?', (run[0],)).fetchall():

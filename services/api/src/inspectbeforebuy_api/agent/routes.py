@@ -82,6 +82,25 @@ def register_agent_routes(app, store, process_images, *, background=False):
     def by_tracker(tracker_id: str):
         return repo.for_tracker(tracker_id)
 
+    @app.get('/agent/trackers')
+    def summaries():
+        return repo.summaries()
+
+    @app.get('/agent/budget')
+    def budget():
+        import os
+        import sqlite3
+        from pathlib import Path
+        path = os.getenv('IBB_PROVIDER_BUDGET_DB')
+        if not path:
+            return {'enabled': False, 'remaining': None, 'exhausted': False}
+        if not Path(path).exists():
+            return {'enabled': True, 'limit': 6, 'used': 0, 'remaining': 6, 'exhausted': False}
+        with sqlite3.connect('file:' + str(Path(path).resolve()) + '?mode=ro', uri=True) as db:
+            total = db.execute('SELECT total_limit FROM provider_budget_policy WHERE id=1').fetchone()[0]
+            used = db.execute('SELECT COUNT(*) FROM provider_requests').fetchone()[0]
+        return {'enabled': True, 'limit': total, 'used': used, 'remaining': max(0, total - used), 'exhausted': used >= total}
+
     @app.get('/agent/runs/{run_id}')
     def get(run_id: str):
         return repo.get(run_id)

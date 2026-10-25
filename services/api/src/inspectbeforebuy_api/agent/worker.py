@@ -17,20 +17,28 @@ class Worker:
         self.owner = 'worker_' + uuid4().hex
         self.stop_event = threading.Event()
         self._run_lock = threading.Lock()
+        from ..messaging import MessagingLoop
+        self.messaging = MessagingLoop(store)
 
     def run_once(self):
         with self._run_lock:
             return self._run_claimed()
 
+    def heartbeat_file(self):
+        path = os.getenv('IBB_WORKER_HEARTBEAT')
+        if path:
+            Path(path).touch()
+
     def _run_claimed(self):
         job = self.repo.claim(self.owner)
         if job is None:
-            return False
+            return self.messaging.run_once()
         done = threading.Event()
         def keep_lease():
             while not done.wait(20):
                 if not self.repo.heartbeat(job):
                     break
+                self.heartbeat_file()
         heartbeat = threading.Thread(target=keep_lease, daemon=True)
         heartbeat.start()
         try:
@@ -45,6 +53,7 @@ class Worker:
 
     def serve(self):
         while not self.stop_event.is_set():
+            self.heartbeat_file()
             if not self.run_once():
                 self.stop_event.wait(.5)
 

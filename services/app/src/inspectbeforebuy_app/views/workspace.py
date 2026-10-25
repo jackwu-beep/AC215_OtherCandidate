@@ -2,17 +2,11 @@ from inspectbeforebuy_app.ui import *
 st.session_state["current_page"] = "workspace"
 from inspectbeforebuy_app.workspace_components import conversation
 from inspectbeforebuy_app.agent_panel import purchase_panel
+from inspectbeforebuy_app.purchase_view import money
 
 
 def overview(record):
     purchase_panel(record)
-    if record.get('last_change'):
-        st.success('Assessment updated. Compare the previous and current outcomes below.')
-        change=record['last_change'];before={f['field']:f for f in change['before']}
-        st.dataframe([{'Field':f['label'],'Before':before.get(f['field'],{}).get('requirement_status','Not evaluated'),
-            'After':f['requirement_status']} for f in change['after']],hide_index=True,width='stretch')
-    assessment(record)
-    if st.button('Open seller conversation'): go('workspace',tracker_id=record['tracker_id'],section='Conversation')
     with st.expander('Information gaps and why we ask / stop'):
         st.dataframe([{'Field':g['field'],'Missing information':g['gap_type'],'Why it matters':g['decision_impact'],
             'Deferred / stopped':g['suppression_reason']} for g in record['analysis']['gaps']],hide_index=True,width='stretch')
@@ -31,9 +25,8 @@ def overview(record):
             call('POST',f"/trackers/{record['tracker_id']}/update",action(record,status=status,goals=goals,variant=variant))
             go('workspace',tracker_id=record['tracker_id'],section='Overview')
     if record.get('buyer_profile'): st.caption('Pinned buyer-profile revision; change profiles explicitly under Buyer preferences.')
-    if st.button('Choose / update buyer profile'): go('preferences',tracker_id=record['tracker_id'])
-    if record['is_simulated']:
-        with st.expander('Demo workflow walkthrough',expanded=True):
+    if record['is_simulated'] and not record['listing_id'].startswith('loop-demo-'):
+        with st.expander('Demo workflow walkthrough'):
             st.write('1. Review requirements and initial assessment. 2. Open Conversation and record a simulated send. 3. Choose a sample reply. 4. Compare before/after outcomes here; review photos under Evidence.')
             st.caption('Replies recorded: '+str(len(record['replies'])))
             sample=next((s for s in DEMO_LISTINGS if record['listing_id'].startswith('demo-'+s['id']+'-')),None)
@@ -117,11 +110,28 @@ def history(record):
 @guarded
 def page():
     record=get_tracker();tid=record['tracker_id']
-    st.header(record['title']);st.caption(f"{record['seller']} · {record['status']} · Revision {record['revision']}")
-    show_requirement_reference({'mode':'buyer_profile' if record.get('buyer_profile') else 'manual',
-        'profile':record.get('buyer_profile',{}).get('profile'),'goals':record['goals']},'Current assessment reference')
-    if record['is_simulated']: st.info('Demo listing and staged replies; no real seller contact.')
-    with st.expander('Permanently remove listing'):
+    if st.button('← My listings',key='workspace_back'): go('listings')
+    facts=record.get('listing_facts') or {}
+    thumbnail,product,price=st.columns([0.6,2.4,1])
+    if record['images']:
+        image=httpx.get(API+'/trackers/'+tid+'/images/'+record['images'][0]['image_id'],timeout=10,trust_env=False)
+        if image.status_code==200: thumbnail.image(image.content,width=90)
+    elif record.get('ebay_source',{}).get('gallery'):
+        thumbnail.image(record['ebay_source']['gallery'][0],width=90)
+    product.header(record['title'])
+    product.caption(record['seller']+' · '+str(facts.get('model') or 'Model not provided')+' · '+
+        (str(facts['storage_gb'])+' GB' if facts.get('storage_gb') is not None else 'Storage not provided'))
+    product.caption('Selected option: '+(record['variant'] or 'Not provided'))
+    price.metric('Advertised price',money(facts.get('item_price')))
+    price.caption('Shipping: '+money(facts.get('shipping_price')))
+    source_url=record.get('ebay_source',{}).get('canonical_url') or record.get('snapshot',{}).get('url')
+    if source_url: price.link_button('View on eBay',source_url)
+    if record['is_simulated']: st.caption('Simulated listing and evidence · No real order or payment')
+    overview(record)
+    with st.expander('Buyer requirements & listing settings'):
+        if st.button('Choose / update buyer profile'): go('preferences',tracker_id=tid)
+        show_requirement_reference({'mode':'buyer_profile' if record.get('buyer_profile') else 'manual',
+            'profile':record.get('buyer_profile',{}).get('profile'),'goals':record['goals']},'Current assessment reference')
         st.caption('Removes this tracker, conversations and history. Reusable profiles and shared images are retained.')
         confirm=st.checkbox('Remove this listing and its history',key='remove_'+tid)
         if st.button('Permanently remove listing',disabled=not confirm):
@@ -134,16 +144,17 @@ def page():
             st.session_state.pop('active_review',None)
             st.session_state['notice']='Listing permanently removed. You can import it again as a fresh tracker.'
             go('listings')
-    labels=['Overview','Evidence','Conversation','History']
+    labels=['Evidence','Conversation','History']
     requested=st.query_params.get('section','Overview')
-    if requested not in labels: requested='Overview'
+    if requested not in labels: requested='Evidence'
     # Keep section in the URL without binding it: switch_page must be able to
     # redirect within this workspace after a reply or image review.
     tab_key='workspace_tabs_'+tid
     if st.session_state.get(tab_key)!=requested: st.session_state[tab_key]=requested
     def tab_changed(): st.query_params['section']=st.session_state[tab_key]
-    tabs=st.tabs(labels,default='Overview',key=tab_key,on_change=tab_changed)
-    for tab,render in zip(tabs,(overview,evidence,conversation,history)):
-        if tab.open:
-            with tab: render(record)
+    with st.expander('Evidence, conversation & history',expanded=st.query_params.get('section','Overview')!='Overview'):
+        tabs=st.tabs(labels,default='Evidence',key=tab_key,on_change=tab_changed)
+        for tab,render in zip(tabs,(evidence,conversation,history)):
+            if tab.open:
+                with tab: render(record)
 page()

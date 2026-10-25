@@ -163,6 +163,10 @@ class AgentRepository:
             run = wake(db, json.loads(row[0]), 'start:' + event_id, 'start_requested')
         return self.get(run['run_id'])
 
+    def summaries(self):
+        with self.store.connect() as db:
+            return [_projection(db, json.loads(r[0])) for r in db.execute('SELECT payload FROM agent_runs ORDER BY rowid DESC').fetchall()]
+
     def claim(self, owner, lease_seconds=120):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -377,6 +381,7 @@ class AgentRepository:
             if run['revision'] != expected_revision:
                 raise Conflict('purchase task changed; refresh before deciding')
             if decision == 'reopen':
+                db.execute("UPDATE messaging_sessions SET status='ACTIVE',next_poll=0 WHERE id=? AND status='CLOSED'", (run['tracker_id'],))
                 if run['lifecycle'] not in TERMINAL:
                     raise ValueError('only a closed purchase task can be reopened')
                 run.update(lifecycle='OPEN', phase='QUEUED', revision=run['revision'] + 1)

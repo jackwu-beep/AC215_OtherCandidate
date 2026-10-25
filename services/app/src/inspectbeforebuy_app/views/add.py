@@ -4,16 +4,32 @@ st.session_state["current_page"] = "add"
 @guarded
 def page():
     st.header('Add listing')
-    source=choice('Listing source',['eBay URL','Manual entry','Demo'],'add_source')
+    st.caption('Paste a listing link, or try the automatic message loop with a simulated seller.')
+    source=choice('Listing source',['eBay URL','Automatic demo','Manual entry','Demo'],'add_source')
     if source=='eBay URL':
         caps=call('GET','/capabilities')
         ready=caps.get('ebay_configured')
         if not ready: st.info('Configure eBay credentials in the API environment to enable import. Manual entry and demos remain available.')
         url=text('eBay listing URL','ebay_url')
-        st.caption('Choose the buyer requirements this inspection will refer to before fetching photos.')
-        req=requirements('ebay_')
+        with st.expander('Your purchase requirements'):
+            req=requirements('ebay_')
+        goals=req.get('goals',{})
+        st.caption('Battery minimum: '+str(goals.get('minimum_battery') if goals.get('minimum_battery') is not None else 'Not required')+
+            ' · Evidence: '+('Photo support' if goals.get('evidence')=='observable_artifact' else 'Seller statement'))
         if st.button('Fetch listing preview',disabled=not ready or not url.strip(),type='primary'):
             start_preview(call('POST','/ebay/previews',{'url':url.strip(),**req}))
+    elif source=='Automatic demo':
+        scenario=st.selectbox('Try a complete purchase path',['purchase','decline','conflict'],
+            format_func=lambda s:{'purchase':'Qualified evidence → purchase','decline':'Battery below minimum → do not buy',
+                'conflict':'Conflicting readings → automatic clarification → continue'}[s])
+        st.info('Simulated listing, message API and seller replies. The agent sends and receives automatically; no real seller is contacted.')
+        if st.button('Start automatic demo',type='primary'):
+            saved=st.session_state.setdefault('automatic_demo_submission',{})
+            if saved.get('scenario')!=scenario:
+                saved.update(scenario=scenario,event_id=uuid4().hex)
+            result=call('POST','/messaging/demos',{'event_id':saved['event_id'],'scenario':scenario})
+            st.session_state.pop('automatic_demo_submission',None)
+            open_created(result['tracker'])
     elif source=='Demo':
         sid=choice('Demo listing',[s['id'] for s in DEMO_LISTINGS],'demo_preset',format_func=lambda v:next(s['label'] for s in DEMO_LISTINGS if s['id']==v))
         sample=next(s for s in DEMO_LISTINGS if s['id']==sid)

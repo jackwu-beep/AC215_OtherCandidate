@@ -65,16 +65,19 @@ def guarded(fn):
 
 
 def shell(current):
-    st.title('InspectBeforeBuy')
-    st.caption('Add listing → Inspect photos → Review → Track and reassess')
+    from .theme import apply_theme
+    apply_theme()
     st.session_state['current_page'] = current
-    with st.sidebar:
-        for page in ('listings','add','review','preferences'):
-            if st.button(PAGES[page][1], key='nav_'+page, width='stretch'): go(page)
-        if st.button('Check API connection'):
-            try: st.json(call('GET','/health'))
-            except httpx.HTTPError: st.error('API unavailable')
-    if current != 'listings' and st.button('Back to listings'): go('listings')
+    with st.container(key='app_navigation'):
+        brand, listings, add, settings = st.columns([4, 1.3, 1.3, 1])
+        brand.markdown('### InspectBeforeBuy')
+        if listings.button('My listings', key='nav_listings', width='stretch'): go('listings')
+        if add.button('Add listing', key='nav_add', width='stretch'): go('add')
+        with settings.popover('Settings', width='stretch'):
+            if st.button('Buyer preferences', key='nav_preferences'): go('preferences')
+            if st.button('Check API connection'):
+                try: st.json(call('GET','/health'))
+                except httpx.HTTPError: st.error('API unavailable')
 
 
 def draft_widget(kind, label, key, default=None, **kwargs):
@@ -191,15 +194,10 @@ def add_demo(sample):
 
 
 def start_preview(preview):
-    if preview['requires_variant_selection']: go('review',preview_id=preview['preview_id'])
-    run=call('POST','/inspections',{'event_id':'preview-initial','preview_id':preview['preview_id']})
-    go('progress',run_id=run['run_id'])
+    go('review',preview_id=preview['preview_id'])
 
 
 def open_created(record):
-    if record['images']:
-        run=call('POST','/inspections',{'event_id':'initial','tracker_id':record['tracker_id'],'expected_revision':record['revision']})
-        go('progress',run_id=run['run_id'])
     go('workspace',tracker_id=record['tracker_id'],section='Overview')
 
 
