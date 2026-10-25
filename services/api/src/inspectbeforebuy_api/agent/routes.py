@@ -72,7 +72,9 @@ def register_agent_routes(app, store, process_images, *, background=False):
                 'durable_attempts': True, 'per_case_locks': store.dialect == 'postgres',
                 'durable_events': True, 'parallel_waits': True,
                 'automatic_seller_updates': True, 'automatic_evidence_reuse': True,
-                'embedded_worker': background, 'seller_send': 'manual', 'purchase': 'buyer_records_outcome'}
+                'embedded_worker': background,
+                'seller_send': 'per_listing_ebay_api' if app.state.messaging.auth.status()['message_scope_verified'] else 'manual',
+                'purchase': 'buyer_records_outcome'}
 
     @app.post('/agent/runs', status_code=202)
     def start(payload: Start):

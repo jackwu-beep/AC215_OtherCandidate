@@ -14,17 +14,32 @@ class DemoInput(Input):
     scenario: Literal['purchase', 'decline', 'conflict']
 
 
+class LiveInput(Input):
+    expected_revision: int = Field(ge=1)
+    confirmation: bool
+
+
 def register_messaging_routes(app, store, process_images):
     loop = MessagingLoop(store, process_images=process_images)
     app.state.messaging = loop
 
     @app.get('/messaging/capabilities')
     def capabilities():
-        return {'automatic_mock_loop': True, 'live_message_connected': False,
-            'live_message_reason': 'Buyer OAuth consent and commerce.message scope have not been connected or verified.',
+        auth = loop.auth.status()
+        return {'automatic_mock_loop': True, 'live_message_connected': auth['message_scope_verified'],
+            'buyer_authorization': auth,
+            'live_message_reason': None if auth['message_scope_verified'] else 'Buyer OAuth consent and commerce.message scope require verification.',
             'api': 'eBay Commerce Message v1', 'send_method': 'sendMessage',
             'receive_methods': ['getConversations', 'getConversation'],
             'real_platform_send': False}
+
+    @app.post('/messaging/buyer/verify')
+    def verify_buyer():
+        return loop.auth.verify()
+
+    @app.post('/messaging/trackers/{tracker_id}/enable')
+    def enable_live(tracker_id: str, payload: LiveInput):
+        return loop.enable_live(tracker_id, payload.expected_revision, payload.confirmation)
 
     @app.get('/messaging/trackers/{tracker_id}')
     def status(tracker_id: str):

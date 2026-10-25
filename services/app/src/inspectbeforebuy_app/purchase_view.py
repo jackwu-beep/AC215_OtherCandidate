@@ -15,7 +15,7 @@ def presentation(record, run, messaging=None):
             'next_step': 'Retry checks' if run['phase'] == 'NEEDS_RETRY' else 'Automatic assessment in progress',
             'task': None, 'fresh': False, 'reasons': []}
     result = run['current_result']
-    automatic = messaging.get('mode') == 'mock' and messaging.get('status') == 'ACTIVE'
+    automatic = messaging.get('mode') in ('mock', 'live') and messaging.get('status') == 'ACTIVE'
     tasks = [t for t in run['pending_tasks'] if t['owner'] == 'buyer' and not (automatic and t['kind'] == 'manual_send')]
     priority = {'manual_send': 0, 'screen_review': 1, 'purchase_decision': 2}
     task = min(tasks, key=lambda t: priority.get(t['kind'], 9)) if tasks else None
@@ -23,7 +23,7 @@ def presentation(record, run, messaging=None):
         next_step = {'manual_send': 'Connect messaging or send question', 'screen_review': 'Review the screen photo',
             'purchase_decision': 'Record your decision'}.get(task['kind'], task['title'])
     elif any(t['kind'] == 'manual_send' for t in run['pending_tasks']) and automatic:
-        next_step = 'Agent is contacting the simulated seller'
+        next_step = 'Agent is contacting the seller' if messaging.get('mode') == 'live' else 'Agent is contacting the simulated seller'
     else:
         next_step = 'Waiting for seller' if 'seller' in run.get('waiting_parties', []) else 'Automatic checks in progress'
     reasons = sorted(result.get('findings', []), key=lambda f: (not f.get('material_conflict'),

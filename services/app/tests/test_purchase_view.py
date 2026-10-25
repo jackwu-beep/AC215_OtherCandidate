@@ -25,6 +25,16 @@ class PurchaseViewTests(unittest.TestCase):
         self.assertEqual(shown['task']['kind'], 'screen_review')
         self.assertTrue(shown['automatic'])
 
+    def test_live_send_is_automatic_only_while_the_session_is_active(self):
+        run = self.run_state()
+        run['pending_tasks'] = run['pending_tasks'][:1]
+        shown = presentation({}, run, {'mode': 'live', 'status': 'ACTIVE'})
+        self.assertIsNone(shown['task'])
+        self.assertEqual(shown['next_step'], 'Agent is contacting the seller')
+        blocked = presentation({}, run, {'mode': 'live', 'status': 'BLOCKED'})
+        self.assertEqual(blocked['task']['kind'], 'manual_send')
+        self.assertFalse(blocked['automatic'])
+
     def test_stale_running_or_failed_results_never_offer_old_actions(self):
         for phase in ('QUEUED', 'RUNNING', 'NEEDS_RETRY'):
             run = self.run_state(); run['phase'] = phase

@@ -17,7 +17,7 @@ def image_body(entry):
     return body
 
 def process_images(entries, root, vision_url, source_id, is_simulated, existing=(),
-                   attachment_reader=inspect_attachment, vision_reader=inspect_vision):
+                   attachment_reader=inspect_attachment, vision_reader=inspect_vision, auto_detect=False):
     images, known = [], {i['sha256']: i for i in existing}
     for entry in entries:
         entry = image_body(entry)
@@ -27,7 +27,7 @@ def process_images(entries, root, vision_url, source_id, is_simulated, existing=
             raise ValueError('invalid or oversized PNG/JPEG image') from error
         previous = known.get(digest)
         if previous is None:
-            image = attachment_reader(entry, root)
+            image = attachment_reader(entry, root, auto_detect=True) if auto_detect else attachment_reader(entry, root)
         else:
             image = copy.deepcopy(previous)
             old_view = image['view']

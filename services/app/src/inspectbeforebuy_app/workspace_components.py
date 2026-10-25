@@ -33,12 +33,15 @@ def conversation(record):
     from inspectbeforebuy_app.agent_panel import evidence_form
     run=call('GET','/agent/trackers/'+record['tracker_id'])
     messaging=call('GET','/messaging/trackers/'+record['tracker_id'])
-    if messaging['mode']=='mock':
-        st.caption('Automatic simulated message API · no real seller contact')
+    if messaging['mode'] in ('mock','live'):
+        live=messaging['mode']=='live'
+        st.caption('eBay Message API · real seller conversation' if live else 'Automatic simulated message API · no real seller contact')
         for event in messaging.get('events',[]):
             if event.get('text'):
-                with st.chat_message('assistant' if event['kind']=='simulated_api_send' else 'user'):
-                    st.caption(('Agent → simulated seller' if event['kind']=='simulated_api_send' else 'Simulated seller → agent')+' · '+event['at'])
+                sent=event['kind'] in ('simulated_api_send','ebay_api_send')
+                with st.chat_message('assistant' if sent else 'user'):
+                    label=('Agent → seller' if sent else 'Seller → agent') if live else ('Agent → simulated seller' if sent else 'Simulated seller → agent')
+                    st.caption(label+' · '+event['at'])
                     st.write(event['text'])
     else:
         st.caption('eBay automatic messaging is not connected. Saved messages and added evidence appear below.')

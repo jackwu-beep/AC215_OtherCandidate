@@ -66,10 +66,19 @@ def task_action(run, current, view, messaging):
             call('POST', '/agent/runs/' + run_id + '/human-response', action(current, task_id=task['task_id'], choice=choice))
             st.rerun()
     elif task and task['kind'] == 'manual_send':
-        st.info('Automatic eBay messaging is not connected. Buyer OAuth and Message API permission are still required.')
+        connection = call('GET', '/messaging/capabilities')
+        connected = connection['live_message_connected'] and not current['is_simulated'] and bool(current.get('ebay_source'))
+        st.info('Allow the agent to send questions to this seller and collect replies.' if connected else
+            'Automatic eBay messaging is not connected. Buyer OAuth and Message API permission are still required.')
         active = current_request(current, result_fresh=view['fresh'])
         if active and active['request_id'] == task['request_id']:
             st.code(task['text'], language=None)
+            if connected and messaging['status'] == 'NOT_CONNECTED':
+                st.caption('Questions will be sent from your connected eBay account to ' + current['seller'] + '.')
+                if st.button('Enable automatic seller messages', type='primary', key='enable_' + task['task_id']):
+                    call('POST', '/messaging/trackers/' + tracker_id + '/enable',
+                        {'expected_revision': current['revision'], 'confirmation': True})
+                    st.rerun()
             with st.expander('Manual fallback'):
                 st.caption('Copy this message to eBay, then confirm it was sent.')
                 if st.button('Record simulated send' if current['is_simulated'] else 'I sent this message', key='send_' + task['task_id']):
@@ -89,7 +98,7 @@ def task_action(run, current, view, messaging):
         else:
             st.write('Required evidence is still missing. Add evidence or stop considering this listing.')
     else:
-        st.write('The agent sends questions and checks for the simulated seller’s reply automatically.' if view.get('automatic')
+        st.write('The agent sends questions and checks for the seller’s reply automatically.' if view.get('automatic')
             else 'No action is needed while you wait for the seller.')
     if view.get('additional_tasks'):
         st.caption(str(view['additional_tasks']) + ' more required step will follow.')
@@ -109,6 +118,8 @@ def _task(run_id, tracker_id, shown_revision):
     view = presentation(current, run, messaging)
     if messaging['mode'] == 'mock':
         st.caption('Automatic message loop · Simulated seller and API responses · No real seller contact')
+    elif messaging['mode'] == 'live':
+        st.caption('Connected to eBay · Questions and seller replies are collected automatically')
     left, right = st.columns([1.6, 1], gap='large')
     with left, st.container(border=True, key='purchase_recommendation'):
         st.caption('PURCHASE RECOMMENDATION')
@@ -173,11 +184,15 @@ def _task(run_id, tracker_id, shown_revision):
             task_action(run, current, view, messaging)
         if messaging.get('last_error'):
             st.warning('Message processing needs attention. Saved messages have been retained.')
+        if messaging.get('media_warnings'):
+            st.warning('Some seller attachments need manual review and have not been used as verified evidence.')
         if budget.get('exhausted'):
             st.warning('The trial model allowance is used up. Evidence remains saved; unavailable semantic checks stay unverified.')
     with st.expander('Add a seller reply or new evidence'):
         if messaging['mode'] == 'mock':
             st.caption('Simulated replies are collected automatically. You can also add extra evidence here.')
+        elif messaging['mode'] == 'live':
+            st.caption('eBay replies are collected automatically. You can also add extra evidence here.')
         evidence_form(run, current)
     with st.expander('Activity & technical details'):
         st.write({'phase': run['phase'], 'result_fresh': run['result_fresh'], 'model_calls': run['model_calls'],

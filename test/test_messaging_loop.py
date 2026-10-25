@@ -119,6 +119,79 @@ class MessagingLoopTests(unittest.TestCase):
         self.assertEqual(self.worker.messaging.status(self.tracker_id)['status'], 'BLOCKED')
         self.assertFalse(any(r['sent_at'] for r in self.record()['requests']))
 
+    def test_crash_during_dispatch_is_not_resent_after_restart(self):
+        self.create('purchase')
+        self.worker.run_once()
+        with patch.object(MockMessageClient, 'send', side_effect=SystemExit('process stopped after network dispatch')):
+            with self.assertRaises(SystemExit):
+                self.worker.messaging.run_once()
+        self.worker = Worker(self.app.state.store)
+        self.worker.messaging.poll_seconds = 0
+        with patch.object(MockMessageClient, 'send') as send:
+            self.drain(4)
+            send.assert_not_called()
+        self.assertEqual(self.worker.messaging.status(self.tracker_id)['status'], 'BLOCKED')
+
+    def test_read_status_changes_do_not_reapply_a_reply(self):
+        self.create('purchase')
+        self.drain()
+        before = self.record()
+        session = self.worker.messaging.status(self.tracker_id)
+        client = MockMessageClient(self.app.state.store, self.tracker_id, 'purchase')
+        message = copy.deepcopy(client.rows()[0]['reply'])
+        message['readStatus'] = 'READ'
+        self.worker.messaging._receive(before, session, client, message)
+        self.assertEqual(self.record(), before)
+
+    def test_live_wire_loop_writes_real_transport_provenance_with_zero_model_calls(self):
+        import base64
+        from inspectbeforebuy_api.messaging import demo_image
+        from inspectbeforebuy_api.tracking_store import now
+        self.create('decline')
+        store = self.app.state.store
+        record = self.record()
+        store.update(self.tracker_id, 'wire-real-source', record['revision'], {'action': 'fixture'},
+            lambda r: {**r, 'is_simulated': False, 'ebay_source': {'legacy_item_id': '123456789012', 'environment': 'production'}})
+        with store.connect() as db:
+            db.execute('DELETE FROM messaging_sessions WHERE id=?', (self.tracker_id,))
+        self.worker.run_once()
+        loop = self.worker.messaging
+        with patch.object(loop.auth, 'verify', return_value={'buyer': 'wire-buyer'}):
+            loop.enable_live(self.tracker_id, self.record()['revision'], True)
+        calls, outgoing, reply_at = [], {}, now()
+        def handle(request):
+            calls.append(request)
+            if request.url.host == 'i.ebayimg.com':
+                self.assertNotIn('authorization', request.headers)
+                return httpx.Response(200, content=base64.b64decode(demo_image('Maximum Capacity 87%')['data_base64']))
+            self.assertEqual(request.url.host, 'api.ebay.com')
+            if request.method == 'POST':
+                outgoing.update(json.loads(request.content))
+                return httpx.Response(200, json={'messageId': 'wire-sent', 'messageBody': outgoing['messageText']})
+            if request.url.path.endswith('/conversation'):
+                return httpx.Response(200, json={'conversations': [{'conversationId': 'wire-conversation',
+                    'referenceId': '123456789012', 'conversationType': 'FROM_MEMBERS'}]})
+            return httpx.Response(200, json={'messages': [
+                {'messageId': 'old-reply', 'messageBody': 'Battery health 99%.', 'senderUsername': self.record()['seller'],
+                    'recipientUsername': 'wire-buyer', 'createdDate': '2020-01-01T00:00:00Z'},
+                {'messageId': 'wire-sent', 'messageBody': outgoing['messageText'], 'senderUsername': 'wire-buyer',
+                    'recipientUsername': self.record()['seller']},
+                {'messageId': 'wire-reply', 'messageBody': 'Battery health 87%.', 'senderUsername': self.record()['seller'],
+                    'recipientUsername': 'wire-buyer', 'createdDate': reply_at, 'messageMedia': [
+                        {'mediaType': 'IMAGE', 'mediaUrl': 'https://i.ebayimg.com/battery.png'}]}]})
+        loop.client_factory = lambda *_: EbayMessageClient(lambda: 'fixture-user-token', transport=httpx.MockTransport(handle))
+        self.drain()
+        self.assertEqual(sum(r.method == 'POST' for r in calls), 1)
+        self.assertEqual(len(self.record()['replies']), 1)
+        self.assertEqual(self.record()['replies'][0]['transport'], 'ebay_message_api')
+        self.assertTrue(any('87%' in image.get('ocr_text', '') for image in self.record()['images']))
+        self.assertTrue(all(image['association'] == 'unknown' for image in self.record()['images']))
+        self.assertFalse(self.record()['is_simulated'])
+        self.assertTrue(loop.status(self.tracker_id)['real_platform_send'])
+        self.assertIsNone(loop.status(self.tracker_id)['last_error'])
+        self.assertEqual(self.run_state()['current_result']['suitability'], 'UNSUITABLE')
+        self.assertEqual(self.run_state()['model_calls'], 0)
+
     def test_known_send_receipt_survives_conversation_lookup_failure(self):
         self.create('purchase')
         self.worker.run_once()
@@ -214,6 +287,35 @@ class MessagingLoopTests(unittest.TestCase):
 
 
 class MessageWireTests(unittest.TestCase):
+    def test_read_timeout_can_retry_while_send_timeout_remains_unknown(self):
+        def handle(request):
+            raise httpx.ReadTimeout('fixture timeout', request=request)
+        client = EbayMessageClient(lambda: 'fixture', transport=httpx.MockTransport(handle))
+        with self.assertRaisesRegex(MessageError, 'message_read_unavailable'):
+            client.messages('conversation')
+        with self.assertRaisesRegex(MessageError, 'message_outcome_unknown'):
+            client.send({'seller': 'seller', 'listing_id': '123456789012'}, {'text': 'Question?'}, 'intent')
+
+    def test_media_download_never_sends_user_token_or_follows_untrusted_hosts(self):
+        from inspectbeforebuy_api.messaging import demo_image
+        import base64
+        data = base64.b64decode(demo_image('Maximum Capacity 92%')['data_base64'])
+        calls = []
+        def handle(request):
+            calls.append(request)
+            self.assertNotIn('authorization', request.headers)
+            return httpx.Response(200, content=data)
+        client = EbayMessageClient(lambda: 'private-token', transport=httpx.MockTransport(handle))
+        images = client.images({'messageMedia': [
+            {'mediaType': 'IMAGE', 'mediaUrl': 'https://i.ebayimg.com/image.jpg'},
+            {'mediaType': 'IMAGE', 'mediaUrl': 'https://127.0.0.1/private'},
+            {'mediaType': 'PDF', 'mediaUrl': 'https://i.ebayimg.com/doc.pdf'}]})
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(images), 1)
+        self.assertEqual(images[0]['association'], 'unknown')
+        self.assertEqual(images[0]['view'], 'other')
+        self.assertEqual(len(client.media_warnings), 2)
+
     def test_official_send_shape_and_user_oauth_are_required(self):
         calls = []
         def handle(request):
