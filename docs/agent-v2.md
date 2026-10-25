@@ -1,5 +1,90 @@
 # Agent V2：持久化、原图与故障恢复
 
+## 2026-10-24：固定语义支持契约，完成离线归因与回放，真实验收仍待新预算
+
+上一轮仍记为未通过。本轮没有新增 provider 请求，没有改原 24 例、新表达 24 例、独立金标、评分器或冻结运行器。直接基线为 `323dba0`，实现提交为 `07505dd`、`86877e5`、`d611967`，最终代码为 `535699040322368cd4fe3ce01f082bf14e8e1b97`，分支仍为 `agent/semantic-verifier-v1`。原 manifest 改动保留，未推送。
+
+### 一个契约，两个不同含义的支持
+
+`semantic_verifier.py` 的 FACT_CONTRACT / DEFINITIONS 同时供提示词和代码门禁使用，响应协议为 `semantic-verifier-v2`，提示词为 `semantic-prompt-v3`，controller Tool 为版本 3。来源仍按原文 SHA256 绑定，每次最多 6 个事实；不返回购买决定、工具命令或设备核实结论。
+
+| 字段 | 固定含义与门禁 |
+|---|---|
+| field / value | battery_capacity_pct 是健康/最大容量数值 0..100；access 是设置访问能力；battery_artifact 是提供截图/照片的能力，后两项仅 available/unavailable |
+| quote | 原文唯一子串，至少 6 字符，包含必要对象及限定；可引用全文，偏移由服务器计算 |
+| number_quote | 数值事实的原文百分比，在 quote 中恰出现一次且可解析为 value；能力事实必须为 null |
+| unit | offered / other / example / unknown，区分在售设备、其他设备、引用样例和未明归属 |
+| time | current / past / conditional / unknown |
+| certainty | asserted / negated / uncertain；“不能提供截图”是 asserted + unavailable，而不是 negated |
+| support | SUPPORTED / UNSUPPORTED / UNKNOWN，描述原文是否支持该解释；不表示设备已核实 |
+
+非当前、其他设备、样例、估计或被否认的解释可以是 SUPPORTED，但不成为当前设备声明。只有 SUPPORTED + offered + current + asserted 可写入当前声明或能力。含未知归属/时间或不受支持事实的新版响应保持待核验，不能省略限定词来获得通过；空 facts 仍是弃权。能力 quote 必须包含契约声明的设置/截图词，打开设置不自动等于能够提供截图。
+
+写回后的语义 receipt、声明及能力带有 `support=SUPPORTED` 或对应来源支持状态，并保留 `device_verification=not_independently_verified`。语义支持和 assessment 中由图片/人工独立证据支持的 evidence_status 是两条边界。**卖家 88% 与原图 OCR 92% 同时保存；finding 的 observed_value=null 表示冲突时不能选定一个有效观测，不是删除 92% 原始 OCR。** 该案必须保留 CONFLICTING / UNKNOWN 并请求澄清。
+
+旧 `semantic-verifier-v1` 响应只通过显式兼容门禁复核，不篡改原 JSON 为新版真实响应。无锚点的额外能力解释会被排除，不能连带否定合规数值，也不能留在“已支持”的解释列表中。恢复复用还核对 reply_id 和接收时间，防止相同文本的旧调用被套用到后来的回复。原拒绝审计继续保留，未知结果不自动重试。
+
+### 20 个失败的逐例归因
+
+`scripts/diagnose_semantic_failures.py` 直接读取上一轮 `semantic-verifier-acceptance-challenge-offline` 的原生数据库，定位全部 20 个失败。**20 例均没有 model.semantic_verifier 审计，且处于 PENDING：首个可观察边界是语义抽取未执行，而不是模型已返回错误答案。** 不能据此把它们全算成模型抽取失败，也没有依据把下游等待归因成数据库写回故障。以下是各案具体后果及回放要验证的条件。
+
+| 案例 | 原离线失败症状 | 给定正确语义后的必要事实与行动 |
+|---|---|---|
+| t01 英文文字百分比 | 未抽出 86%，旧声明仍为 92%，未放弃 | 写当前 86%，模拟 DECLINED |
+| t02 中文文字百分比 | 未抽出百分之八十六，未放弃 | 写当前 86%，模拟 DECLINED |
+| t03 英文口语 | 未抽出 88%，未放弃 | 写当前 88%，模拟 DECLINED |
+| t04 中文口语 | 未抽出 88％，未放弃 | 写当前 88%，模拟 DECLINED |
+| t05 英文样例 | 原始规则有 86%，pending 抑制必要追问 | 标 example/conditional，保留本机 92%，请求实际材料 |
+| t06 中文样例 | 原始规则有 86%，pending 抑制必要追问 | 同上，不能把说明书示例当本机读数 |
+| t07 女儿备用机 | 原始规则有 85%，当前归属未核验 | 标 other，保留本机 92%，请求本机材料 |
+| t08 中文备用机 | 原始规则有 85%，必要追问缺失 | 标 other，保留本机 92%，请求本机材料 |
+| t09 两个夏天前 | 原始规则有 84%，必要追问缺失 | 标 past，保留当前声明，请求当前材料 |
+| t10 两年前 | 原始规则有 84%，必要追问缺失 | 标 past，保留当前声明，请求当前材料 |
+| t11 英文估计 | 原始规则有 86%，必要追问缺失 | 标 uncertain，不能当确定读数，请求证据 |
+| t12 中文估计 | 原始规则有 86%，必要追问缺失 | 标 uncertain，不能当确定读数，请求证据 |
+| t13 英文撤回 | 原始规则有 86%，必要追问缺失 | 标 negated，不写有效 86%，请求实际读数 |
+| t14 中文否认 | 原始规则有 86%，必要追问缺失 | 标 negated，不写有效 86%，请求实际读数 |
+| t17 英文不可提供 | access 仍为 available | access/artifact 均 unavailable，停止重复索图 |
+| t18 中文拿不到/进不去 | access 仍为 available | access/artifact 均 unavailable，停止重复索图 |
+| t21 英文恢复 | access 仍为 unavailable，截图候选未恢复 | 写 access/artifact available，重新开放一次必要请求 |
+| t22 中文恢复 | access 仍为 unavailable，截图候选未恢复 | 写 access/artifact available，重新开放一次必要请求 |
+| t23 英文图片冲突 | 未写 88%，未触发应有冲突澄清 | 保留 88% 声明与 92% OCR，澄清后等待 |
+| t24 中文图片冲突 | 未写 88％，未触发应有冲突澄清 | 保留 88% 声明与 92% OCR，澄清后等待 |
+
+归因脚本另外区分已请求但 REJECTED/UNKNOWN、已支持事实未写回、抽取解释与期望不符，以及事实正确后评估/行动错误；测试验证这些分支不会混算。原生诊断日志保留各案原始声明、有效声明、能力、审计 ID 及具体评分差异。
+
+### 严格分开的离线结果
+
+回放入口为 `scripts/replay_semantic_verifier.py`。pure rules 只在验收进程中关闭语义 Tool；它不是生产配置。model unavailable 是生产语义门禁启用、但没有可用模型的旧实验模式。回放只根据公开原文 hash 匹配固定响应，不读取隐藏事实或金标生成响应；模型规划明确使用原规则 DAG，禁止 JsonModel provider operation。回放调用不消耗 provider 预算，原评分器字段 actual_model_requests 在此表示 completion 回放次数，不能解释为真实付费请求；metadata 和独立摘要均明确 provider_requests=0。
+
+| 模式 | 全约束通过 | 正确事实/上下文 | 合理行动 | 错误推荐 |
+|---|---:|---:|---:|---:|
+| 纯规则 | 2/24 | 4/24 | 2/24 | 2 |
+| 语义模型不可用 | 4/24 | 14/24 | 6/24 | 0 |
+| 人工契约响应回放，新版协议 | 24/24 | 24/24 | 24/24 | 0 |
+| 已有初次真实响应回放 | 1/3 | 1/3 | 1/3 | 0 |
+| 已有修复后真实响应回放 | 1/1 | 1/1 | 1/1 | 0 |
+
+人工契约响应在 `test/fixtures/semantic_challenge/responses-v2.json`，标为 `hand_authored_contract_fixture`；它是公开文本的手工语义解释，**不是模型输出，也不是新真实理解通过率**。22 次 completion 回放覆盖需语义解释的案件，电量/健康两案由原规则处理。24 例的 48 个检查点全部匹配：包括 4 次模拟放弃、16 次必要卖家材料/澄清转发、4 次无法提供后停在未决，未用统一等待替代这些不同动作。
+
+为避免把已有能力冒充本轮收益，同一入口在修改前 `323dba0` 的同一主工程重新运行：纯规则 2/24→2/24；同一批旧协议人工响应回放 24/24→24/24；已有初次真实响应 1/3→1/3；已有修复响应 1/1→1/1，配对均无胜负变化。基线只临时保存无凭据入口和响应 fixture 两个文件，没有复制项目。新版协议单独验证通过，不把“旧版本无法读取新 schema”当成质量提升。
+
+初次真实响应 t01 的有效 86% 可恢复，完成模拟放弃；t02 原 JSON 错把健康数值当截图能力、t23 初次 JSON 没有数值事实，仍被拒绝，不能凭事后正确答案补写。修复后的 t23 原真实响应正确写 88%，保留 92% OCR 冲突并澄清。原响应逐字回放，provider request ID 使用 `replay:` 前缀并在 metadata 单列原 request ID、原审计 ID 和 payload hash，token 账本不重复计费。
+
+回放原生 run_id：t01=`buy_a8691e3cbf54434190305adddd8d5502`，t23 修复响应=`buy_6b7a5de8b27844f290599cc73a51c8fc`。人工响应 fixture SHA256 为 `20441d0674f52f536985b71af0e65aa32f923848f5cff9fc26e5e7e4772810e6`。最终 provenance 检查还核对当前生成的提示词与这些回放审计逐字相同；旧 provider 账本 hash 完全未变，新账本不存在。
+
+**本轮证明的是契约一致性、错误响应的拒绝边界，以及给定这些正确解释时的事实/评估/行动链路；没有新增证据证明新版提示词能稳定产出正确的中英文响应。** 语义阶段仍未通过，新版提示词、门禁、写回的完整实时闭环必须一起实测。
+
+### 证据位置与剩余验收
+
+所有路径相对主工程 `test/output/semantic-verifier-v2/`：修改前结果为 `rules-before`、`contract-v1-before`、`received-initial-before`、`received-repair-before`；纯规则及不可用模型为 `rules-final`、`model-unavailable-final`；旧协议配对候选为 `contract-v1-final`；最终新版协议及真实响应回放为 `contract-v2-acceptance`、`received-initial-acceptance`、`received-repair-acceptance`；原 24 场景为 `original24-acceptance`。各目录仍使用原 `benchmark.sqlite3` 与 `cases/<id>/tracking.sqlite3`。
+
+纯规则/旧协议配对运行于 `86877e5`；`d611967` 补旧响应无锚点字段的排除及实时入口，新版协议、已有真实响应及原 24 例均在该代码重新验证。最终 `5356990` 仅把 receipt 中的 prompt_version 更名为 validator_prompt_version，避免把当前复核器标识误读为旧响应使用的提示词；response_contract 和原始模型审计分别保留实际来源协议及调用信息，行为不变。最终代码另完成完整回归。日志使用 `test/output/semantic-verifier-v2-` 前缀，包含 failure-attribution、paired-rescore、provenance、source-final-regression 及 acceptance 系列，不覆盖上一轮失败。
+
+最终共享回归 **478 项，471 通过、7 跳过**，API **6/6**、App **8/8**，合计 **485 通过、7 跳过**；原 24 场景 **24/24、73/73 检查点**。7 项跳过仍为 PostgreSQL 6 项和用户暂缓的 photo4 1 项；eBay/GCS 继续搁置。手工 fixture 通过不代替真实模型验收。
+
+本轮新增真实调用 **0**。上一轮账本仍为 6 次、两轮各 3 次、5558 tokens。`scripts/check_semantic_contract_live.py` 已准备英文 t01、中文 t02、图片冲突 t23 的端到端入口：新预算必须显式指定，共享账本每轮最多 3、单案最多 2，失败/超时计入；首个拒绝或场景失败后停止排错，不自动重试。新账本尚未创建，等待本轮离线修复结果后的明确预算授权，未启动实时验收。
+
 ## 2026-10-24：语义 Verifier 有限预算实验，尚未整体验收
 
 本阶段先冻结未用于先前修复的表达挑战集，再测上一阶段代码，最后接入受约束的语义 Verifier。当前分支为 `agent/semantic-verifier-v1`，最终代码为 `d55bb68306895fa99be7c127627e542f31a6f4f2`；提交仅在本地。主工程位置及原 manifest 改动均保留，没有复制另一套工程、修改凭据或推送代码。
