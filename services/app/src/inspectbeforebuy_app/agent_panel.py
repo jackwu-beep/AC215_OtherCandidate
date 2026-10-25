@@ -5,6 +5,7 @@ from uuid import uuid4
 import streamlit as st
 
 from .ui import API, action, call
+from .request_view import current_request
 
 
 def purchase_panel(record):
@@ -55,6 +56,9 @@ def _task(run_id, tracker_id, shown_revision):
     if run['result_fresh']:
         for task in run['pending_tasks']:
             if task['kind'] == 'manual_send':
+                active = current_request(current)
+                if active is None or active['request_id'] != task['request_id']:
+                    continue
                 with st.container(border=True):
                     st.write(task['title'])
                     st.code(task['text'], language=None)

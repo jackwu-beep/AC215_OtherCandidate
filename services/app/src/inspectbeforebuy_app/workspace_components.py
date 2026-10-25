@@ -1,4 +1,5 @@
 from inspectbeforebuy_app.ui import *
+from inspectbeforebuy_app.request_view import current_request
 
 def shown_value(finding, singular, plural):
     value = finding.get(singular)
@@ -30,7 +31,8 @@ def front_metadata(prefix):
 
 def conversation(record):
     selected=record["tracker_id"]
-    outstanding=next((q for q in reversed(record["requests"]) if q["status"] in ("DRAFT","AWAITING_REPLY","NO_REPLY")),None)
+    run=call('GET','/agent/trackers/'+selected)
+    outstanding=current_request(record,result_fresh=run.get('result_fresh',True) if run else True)
     if outstanding:
         st.subheader('Request to seller')
         st.code(outstanding['text'], language=None)

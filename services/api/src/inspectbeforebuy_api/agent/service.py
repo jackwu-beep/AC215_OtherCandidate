@@ -3,11 +3,10 @@ import copy
 import json
 import os
 import time
-from uuid import uuid4
 
 from ..llm import JsonModel, ModelError
 from ..planner import draft_questions
-from ..tracking import refresh_analysis
+from ..tracking import refresh_analysis, set_current_draft
 from ..object_storage import ArtifactError
 from .policy import POLICY_VERSION, apply_seller_updates, associate_reply_images, candidates, inspect_existing, pending_task
 from .skills import applicable_skills, SkillRunner
@@ -303,15 +302,7 @@ class PurchaseExecutor:
                     text = draft_questions([{'field': o['field'], 'question': o['question'],
                                              'requested_artifact': o['requested_artifact']} for o in selected])
                     fields = [o['field'] for o in selected]
-                    request = next((r for r in reversed(record['requests']) if r['status'] == 'DRAFT' and r['text'] == text), None)
-                    if request is None:
-                        for old in record['requests']:
-                            if old['status'] == 'DRAFT':
-                                old['status'] = 'STALE'
-                        request = {'request_id': 'req_' + uuid4().hex, 'text': text,
-                                   'gap_ids': [o['candidate_id'] for o in selected], 'fields': fields,
-                                   'status': 'DRAFT', 'sent_at': None, 'mode': None, 'deadline': None}
-                        record['requests'].append(request)
+                    request = set_current_draft(record, text, [o['candidate_id'] for o in selected], fields)
                     record['status'] = 'DRAFT_READY'
                     tasks.append(pending_task('manual_send', 'buyer', fields, 'Send the prepared seller request',
                                               scope=request['request_id'], request_id=request['request_id'], text=request['text'],

@@ -26,10 +26,12 @@ def digest(value):
 
 def receipts(phase):
     result = {}
-    cases = ('t01', 't02', 't23') if phase == 'initial' else ('t23',)
+    cases = ('t01', 't02', 't23') if phase in ('initial', 'final') else ('t23',)
     folder = 'candidate' if phase == 'initial' else 'candidate-repair-t23'
     for name in cases:
         path = ROOT / 'test/output/semantic-verifier-v1/live' / folder / 'cases' / name / 'tracking.sqlite3'
+        if phase == 'final':
+            path = ROOT / 'test/output/semantic-verifier-v2/live/final-contract/cases' / name / 'tracking.sqlite3'
         with sqlite3.connect(path) as db:
             for call, payload in db.execute("SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier'"):
                 data = json.loads(payload)
@@ -114,7 +116,7 @@ def breakdown(store, gold):
 
 def main():
     parser = argparse.ArgumentParser(description='Offline rules and explicitly labelled semantic response replay; never calls providers')
-    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair'), required=True)
+    parser.add_argument('--mode', choices=('rules', 'contract-v1', 'contract-v2', 'received-initial', 'received-repair', 'received-final'), required=True)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--agent-ref', required=True)
     args = parser.parse_args()
