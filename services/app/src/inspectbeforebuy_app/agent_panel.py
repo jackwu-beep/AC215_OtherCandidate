@@ -79,12 +79,15 @@ def task_action(run, current, view, messaging):
                     call('POST', '/messaging/trackers/' + tracker_id + '/enable',
                         {'expected_revision': current['revision'], 'confirmation': True})
                     st.rerun()
-            with st.expander('Manual fallback'):
-                st.caption('Copy this message to eBay, then confirm it was sent.')
-                if st.button('Record simulated send' if current['is_simulated'] else 'I sent this message', key='send_' + task['task_id']):
-                    call('POST', '/trackers/' + tracker_id + '/sent', action(current, request_id=task['request_id'],
-                        mode='simulation' if current['is_simulated'] else 'manual', confirmation=True))
-                    st.rerun()
+            if messaging.get('last_error') == 'message_outcome_unknown':
+                st.warning('eBay may have received this question. Check the eBay conversation before sending again.')
+            else:
+                with st.expander('Manual fallback'):
+                    st.caption('Copy this message to eBay, then confirm it was sent.')
+                    if st.button('Record simulated send' if current['is_simulated'] else 'I sent this message', key='send_' + task['task_id']):
+                        call('POST', '/trackers/' + tracker_id + '/sent', action(current, request_id=task['request_id'],
+                            mode='simulation' if current['is_simulated'] else 'manual', confirmation=True))
+                        st.rerun()
     elif task and task['kind'] == 'purchase_decision':
         verdict = run['current_result']['suitability']
         if verdict == 'SUITABLE':

@@ -34,6 +34,8 @@ class PurchaseViewTests(unittest.TestCase):
         blocked = presentation({}, run, {'mode': 'live', 'status': 'BLOCKED'})
         self.assertEqual(blocked['task']['kind'], 'manual_send')
         self.assertFalse(blocked['automatic'])
+        uncertain = presentation({}, run, {'mode': 'live', 'status': 'BLOCKED', 'last_error': 'message_outcome_unknown'})
+        self.assertEqual(uncertain['next_step'], 'Check whether eBay received the question')
 
     def test_stale_running_or_failed_results_never_offer_old_actions(self):
         for phase in ('QUEUED', 'RUNNING', 'NEEDS_RETRY'):

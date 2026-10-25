@@ -14,7 +14,8 @@ RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app 
 COPY --chown=app:app services/api/src ./src
 COPY --chown=app:app contracts ./contracts
 COPY --chown=app:app config ./config
-RUN chmod -R a+rX /app/src /app/contracts /app/config
+COPY --chmod=644 scripts/connect_ebay_buyer.py ./scripts/connect_ebay_buyer.py
+RUN chmod -R a+rX /app/src /app/contracts /app/config /app/scripts
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src:/app FIELD_REGISTRY_PATH=/app/config/field_registry_v1.json TRACKING_ROOT=/app/runtime
 USER app
 EXPOSE 8000

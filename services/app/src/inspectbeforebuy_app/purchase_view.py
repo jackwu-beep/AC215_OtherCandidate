@@ -22,6 +22,8 @@ def presentation(record, run, messaging=None):
     if task:
         next_step = {'manual_send': 'Connect messaging or send question', 'screen_review': 'Review the screen photo',
             'purchase_decision': 'Record your decision'}.get(task['kind'], task['title'])
+        if task['kind'] == 'manual_send' and messaging.get('last_error') == 'message_outcome_unknown':
+            next_step = 'Check whether eBay received the question'
     elif any(t['kind'] == 'manual_send' for t in run['pending_tasks']) and automatic:
         next_step = 'Agent is contacting the seller' if messaging.get('mode') == 'live' else 'Agent is contacting the simulated seller'
     else:
