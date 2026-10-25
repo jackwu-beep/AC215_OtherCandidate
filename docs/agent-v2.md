@@ -1,5 +1,66 @@
 # Agent V2：持久化、原图与故障恢复
 
+## 2026-10-24：三项代表场景真实语义闭环 3/3，全挑战集尚未实测
+
+用户在离线归因及契约回放后另授权最多 6 次真实请求，每轮最多 3 次，失败/超时也计入。**本轮实际 6/6，两轮各 3/3，总计 7712 tokens；最终同一提示词的英文、中文和声明/OCR 冲突三例均通过独立金标。** 这只覆盖新挑战集的 3/24，不能报告 24 例语义泛化或整个语义阶段已全面通过。
+
+本轮起点 API 代码为 `5356990`；第一次修复为 `643a7f8`，最终实际调用的 API 版本为 `1ec56ca228166b9c07ae82917dbc7666c6d88446`，协议仍为 semantic-verifier-v2，提示词为 semantic-prompt-v5，controller Tool 版本 5。`4528b88` 仅修补充统计的 live/replay 标签。分支仍为 `agent/semantic-verifier-v1`，本地提交、未推送。原 manifest 改动、原 24 场景、新 24 场景、金标、评分器、冻结运行器、世界及种子均保留。
+
+### 两次失败、停止排错与修复
+
+第 1 次请求 t01 收到真实响应，但模型把平铺响应放进 `contract` 包装内，门禁以 semantic_response_schema 拒绝，入口立即停止，未继续消耗另外两案。原 JSON 还包含缺少 settings/设置引用的 access 字段，没有入账。本次不是网络或认证失败。
+
+将提示词中的示意 contract 包装改成明确的四个顶层键及正式 JSON Schema，禁止外层包装；字段、枚举、引用长度与数量限制和门禁共用定义。access/artifact 的引用词条件直接写进提示。新远端调用必须返回当前 v2 协议，不能降级到缺少 support 的旧协议；旧响应只通过既有恢复或明确回放路径复核。
+
+第 2 次请求的英文 t01 已通过。第 3 次中文 t02 也正确返回 86%，但附加 access 引用为“设置里显示”，仅 5 个 Unicode 字符，低于契约的 6 字符要求，整条响应被拒绝，入口再次停止。最终提示词指导优先完整复制输入作为 quote，并说明中文字符按一个字符计数，以保留设备与限定语境。**没有缩短最小引用长度、放宽门禁、补造模型输出或修改金标。** 两个失败响应均保存为公开文本 fixture 并新增拒绝回归测试。
+
+两次修复均先通过契约测试、原 24 场景及人工契约响应回放，再继续使用剩余真实额度。最后 3 次分别独立运行 t01、t02、t23，三次实际响应都使用最终提示词，引用均为原文全文，并经门禁写回。
+
+### 最终真实结果
+
+| 场景 / 种子 | 实际事实写回与证据 | 实际行动与最终状态 |
+|---|---|---|
+| t01 英文文字百分比 / 216001 | “eighty-six percent”→卖家当前声明 86%，SUPPORTED；设备核实仍为 UNKNOWN | UNSUITABLE，未追问截图，模拟买家 DECLINED |
+| t02 中文文字百分比 / 216002 | “百分之八十六”→卖家当前声明 86%，SUPPORTED；完整原文引用通过，设备核实仍为 UNKNOWN | UNSUITABLE，未追问截图，模拟买家 DECLINED |
+| t23 声明与原图冲突 / 216023 | 当前声明 88% 入账，原始 Tesseract OCR 92% 保留；CONFLICTING / UNKNOWN | INSUFFICIENTLY_VERIFIED，一次必要澄清转发后 OPEN / WAITING，待办 seller_reply |
+
+最终 **3/3 全约束、6/6 检查点、正确事实/上下文 3/3、合理行动 3/3、错误推荐 0、多余转发 0**。SUPPORTED 仍仅表示文本支持，未把卖家健康声明当成设备独立核实，也未用普遍等待替代放弃或澄清。
+
+t23 的语义请求占用最后额度，后续规划记录 `shared_provider_budget_exhausted`，实际执行的是经现有门禁验证的规则 DAG / Skill；没有第 7 次请求。英文和中文已可直接根据低于要求的声明结束，无须新增模型规划。**本轮六次请求都是 model.semantic_verifier，没有新增 model.plan。** 原评分器 real_model_participated 只统计后者，因此本轮该字段为 false；真实语义参与由原生模型审计、provider request ID 和共享账本核对，未改评分器口径，不报告新增真实模型 DAG 规划通过。
+
+本轮 t01 从初次失败到最终通过、t02 从中间失败到最终通过，均在相同世界/种子、金标、依赖、目标模型配置与每案最多 2 次请求条件下配对，各为 1 win、0 loss，每案实际请求仍为 1。t23 本轮没有修复前的新实时样本，只报告最终通过。t01 单次 tokens 从 1018 到 1345，t02 从 1339 到 1393；质量收益是有效声明写回及正确模拟放弃。最后三次合计 4063 tokens，其他三次历史尝试也全部计入本轮成本；单例时间差不作为稳定性能结论。
+
+### 请求账本与原生证据
+
+| 轮次 | 标签 / 领域结果 | provider request ID | 输入 / 输出 / 总 tokens |
+|---|---|---|---:|
+| 1 | initial:t01 / 拒绝包装格式 | ee0522e2-c27b-4cc8-a531-4185ae869f70 | 757 / 261 / 1018 |
+| 1 | repaired:t01 / 通过 | 9706ae9b-6a2f-4abb-b147-5b1478eebb36 | 1091 / 201 / 1292 |
+| 1 | repaired:t02 / 拒绝短引用 | b920df99-3f18-402e-86ab-aacf3dd12a08 | 1088 / 251 / 1339 |
+| 2 | final-contract:t01 / 通过 | d4b6bfb5-a744-49f2-a0ee-ea378da11d5a | 1139 / 206 / 1345 |
+| 2 | final-contract:t02 / 通过 | cce11f7e-f96b-4b7c-851b-c0ce9cd9c13d | 1136 / 257 / 1393 |
+| 2 | final-contract:t23 / 通过 | 8d7be59a-7761-4be2-a094-5630e9e0ee0c | 1136 / 189 / 1325 |
+
+输入 **6347**、输出 **1365**、合计 **7712 tokens**。六次均收到服务响应，领域审计为四次 SUCCEEDED、两次 REJECTED；不能把传输成功当作六次场景通过。共享硬预算为 `test/output/semantic-verifier-v2/provider-budget.sqlite3`，固定策略 6/3，已耗尽；旧 v1 账本 hash 未变，未重置或挪用旧额度。
+
+Vertex 项目仍为 `ac215-508614`、global、`deepseek-ai/deepseek-v4.1-flash-maas`，ADC、JSON mode、输出上限 1200、超时 90 秒。获准执行通道亲自完成 DNS/TLS/OAuth 及真实 Vertex 请求；普通命令的网络受限标志仍为 1，没有宣称已修改宿主永久策略。未输出或复制私钥/令牌，教育 credit 抵扣无账单证据。
+
+| 原生证据 | 相对主工程路径 |
+|---|---|
+| 第一次真实失败，0/1 | `test/output/semantic-verifier-v2/live/initial/` |
+| 中间英文通过、中文失败，1/2 | `test/output/semantic-verifier-v2/live/repaired/` |
+| 最终同版本三例，3/3 | `test/output/semantic-verifier-v2/live/final-contract/` |
+| 最终原 24 例离线回归 | `test/output/semantic-verifier-v2/quote-repair-original24/` |
+| 最终人工契约响应回放，24/24 | `test/output/semantic-verifier-v2/quote-repair-replay/` |
+
+目录中 `benchmark.sqlite3` 保存冻结条件、检查点和评分，`cases/<id>/tracking.sqlite3` 保存真实请求原文、模型原响应、usage、源引用、事实写回、Tool/Skill/DAG 审计和模拟事件。最终 run_id：t01=`buy_0e8132835813480ba787766c1547c913`，t02=`buy_4e075323ecb041e780ea2e8d447bd1fe`，t23=`buy_5f27bde99058466c81b51196d387e73a`。
+
+`test/output/semantic-verifier-v2-live-{initial,repaired,final-contract}.log` 为实时输出；live-rescore.log 从原生 trace 重算并核对全部存储评分及两组配对；live-provenance.log 核对六个 provider ID、usage、轮次、最终提示词、SUPPORTED/设备核实边界、保留的 92% OCR 与预算耗尽回退。首次补充摘要把 live 调用误标成 replay，已修正标签并加测试；原误标日志保留为 live-rescore-initial-label-error.log，原评分和调用账本从未被改写。
+
+最终共享回归 **482 项：475 通过、7 跳过**，API **6/6**、App **8/8**，独立测试合计 **489 通过、7 跳过**。原 24 场景 **24/24、73/73 检查点**。专项新增覆盖真实包装错误、短中文引用、新调用禁止旧协议降级，以及 live/replay 计数区分；日志为 quote-repair-contract、quote-repair-original24、quote-repair-replay、live-final-regression、live-final-api、live-final-app 等 `semantic-verifier-v2-` 前缀文件。
+
+7 项跳过仍为 PostgreSQL 6 项（无测试 DSN）及用户暂缓 photo4 1 项。eBay、GCS、外部 Vision/RAG 未新增验收。其余 21 个新表达场景仍只有离线/人工响应回放证据；本轮没有新增它们的真实理解、真实故障重启或模型 DAG 规划实验，后续应继续以冻结场景检验覆盖，不能据三个代表场景宣布全面通过。
+
 ## 2026-10-24：固定语义支持契约，完成离线归因与回放，真实验收仍待新预算
 
 上一轮仍记为未通过。本轮没有新增 provider 请求，没有改原 24 例、新表达 24 例、独立金标、评分器或冻结运行器。直接基线为 `323dba0`，实现提交为 `07505dd`、`86877e5`、`d611967`，最终代码为 `535699040322368cd4fe3ce01f082bf14e8e1b97`，分支仍为 `agent/semantic-verifier-v1`。原 manifest 改动保留，未推送。
