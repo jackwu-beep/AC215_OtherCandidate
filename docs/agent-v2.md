@@ -1,5 +1,61 @@
 # Agent V2：持久化、原图与故障恢复
 
+## 2026-10-25：本机试用、真实商品读取与自动模拟消息闭环
+
+**本轮本机试用验收通过：真实浏览器三条路径 3/3、eBay Production 商品读取及界面导入通过、Docker 重建及独立卷恢复通过。自动发问/收件使用明确标注的模拟 Message API；真实 eBay 消息收发未启用或验收。** 用户本轮明确允许先用 mocked responses 验证完整流程。买家不再承担这三条自动演示路径的消息转发，只完成必要屏幕检查及最终决定。
+
+本轮新授权的 6 次额度与后续试用共用，真实 DeepSeek **使用 2/6，剩余 4 次**，共 **3142 tokens**。三条浏览器闭环及回归均零新增模型请求；真实模型另在已部署的 Docker API/worker 中执行一次语义核验和一次规划。原先已耗尽的 36 次实验账本保持原样，新账本是持久卷中的 `/app/runtime/trial-provider-budget.sqlite3`，没有恢复或增加旧额度。
+
+### 实现与验收范围
+
+主实现 `0926ab0`；链接表单、真实导入及恢复验收补齐于 `193e88b`。运行中 API、worker、App 的全部 Python 源文件已逐文件与当前 checkout 比对一致。`.env` 为本地忽略文件、权限 0600，已补入用户提供的 Production App ID、Cert ID、Dev ID 及 Production/US 配置；实际凭据没有进入 Git 跟踪文件、镜像构建上下文或验收输出。既有 RAG manifest 改动原样保留，本轮未推送。
+
+界面以商品、建议、关键理由、当前等待及唯一主要操作为中心。列表与详情统一读取 Agent 待办；旧 record.status 不再推导“下一步”。买家与卖家可同时等待，自动发送任务不再要求买家转发；结果过期时不展示旧购买操作。图像观察与声明分开，规划模式、版本及完整审计移入详情。链接输入改成可直接提交的表单，修复粘贴后按钮禁用、必须先按 Enter 的问题；运费 JSON 等原始数据收进详情，不假设免费配送。
+
+模拟平台通过 HTTP mock transport 执行官方 Commerce Message API 的发送和读取结构，保留独立 provider receipt、outbox/inbox、会话与商品/variant 绑定、租约及消息审计。收到回复后复用现有领域事件、OCR、worker、Tools/Skills/DAG 和确定性判断，不从 UI 人为指定建议。已验证重复投递、消息内容篡改、错误发送方、变更 variant、并发领取、未知发送结果禁止重发、已知成功后会话查询失败、提交中断和重启恢复。已知成功 receipt 在任何会话查询或本地发送登记之前持久化；本地提交重放不会重发平台消息。mock 的去重保证不能冒充真实 eBay 的幂等能力。
+
+| 最终浏览器路径 | 自动流程 | 买家操作 | 结果 |
+|---|---|---|---|
+| purchase | 自动提问 → 卖家 92% + OCR92% → 自动重评 | 必要前屏人工检查、确认模拟购买 | SUITABLE → PURCHASED；发送/收件各 1 次 |
+| decline | 自动提问 → 卖家 87% + OCR87% → 自动重评 | 确认放弃；无额外屏幕检查 | UNSUITABLE → DECLINED；发送/收件各 1 次 |
+| conflict | 自动提问 → 声明88%/OCR92%冲突 → 自动澄清 → 第二次回复92%/OCR92% → 自动重评 | 必要前屏检查、确认模拟购买 | INSUFFICIENTLY_VERIFIED → SUITABLE → PURCHASED；发送/收件各 2 次 |
+
+三案均从运行中的 App 页面点击创建、检查和关闭，刷新后状态保留；浏览器没有访问 Docker 内部的 `http://api:8000`。最终原生 run ID：purchase=`buy_83caf3002185470a8a93ca1e65611927`，decline=`buy_1c944a7aa06443788eea350e815aec66`，conflict=`buy_f77e12b00d62461c9d83250595c0b48d`。商品、卖家回复、图片和买家行为均为模拟；没有真实平台发送、付款或订单。
+
+### 真实外部服务与剩余接入
+
+eBay Production 使用本次写入的凭据成功取得 application OAuth token、搜索真实商品、读取商品并通过应用预览。随后又从浏览器粘贴链接、预览并导入具体 variant，保存真实商品来源与 hash；该界面流程新增模型请求 0。商品为 `Apple iPhone 13 128GB Fully Unlocked - Very Good Condition`，item ID `v1|226523060489|525707284134`，商品价格 25999 美分，运费仍按接口实际情况保留未知或服务选项；不能从商品读取通过推出真实消息已接通。
+
+真实消息选型已由 [Buy Communication Guide](https://developer.ebay.com/develop/guides/buy/buy-communication-guide) 和 [官方 OpenAPI](https://developer.ebay.com/api-docs/master/commerce/message/openapi/3/commerce_message_v1_oas3.json) 核实：Commerce Message v1 的 sendMessage、getConversations、getConversation。买家需经 User OAuth 授权及 commerce.message scope；截图中的 App/Dev/Cert keyset 不等于买家授权。本轮未取得该授权，也未验证 scope 实际可用性。实时连接、真实媒体处理和指定卖家对话的收发验收仍是后续接入工作，不将 mocked responses 或应用 token 计为这项通过。具体接入边界见 [本机试用说明](trial-v1.md)。
+
+真实 DeepSeek 在部署的 API/worker 上验证了原推荐 SUITABLE → 收到自然语言88%更新 → 新声明写回 → 原 OCR92%保留 → CONFLICTING/INSUFFICIENTLY_VERIFIED → 合法澄清待办。实际目标项目为 ac215-508614、global、deepseek-ai/deepseek-v4.1-flash-maas，ADC；恢复验收从容器内部读取的实际 endpoint/config 与此一致。没有取得账单 credit 抵扣证据。
+
+| 新调用 | request ID | 输入 / 输出 / 总 tokens |
+|---|---|---|
+| 语义核验 | 10cfd505-5f83-4f70-9377-cf87da35bf23 | 1266 / 188 / 1454 |
+| DAG 规划 | 7d385783-c219-4418-ac2a-b3e06ddcac66 | 1186 / 502 / 1688 |
+
+两次真实传输及领域校验均成功，合计输入2452、输出690、总3142；都在新账本第1轮，不超过单轮3次。接着切回离线执行剩余界面验收，再恢复 Vertex 试用模式；预算在所有容器切换与独立卷恢复后仍为 used=2、remaining=4，没有自动付费重试。
+
+### 部署、回归与证据
+
+最终六个 Docker 服务已运行；API/App 仅绑定 127.0.0.1:8000 / 8501，其余服务不发布端口。复用原 tracking 与 Qdrant 卷，新增 worker 心跳健康检查。为读取现有 0600 ADC 文件，API/worker 使用宿主用户的非 root UID 并只读挂载原文件，没有复制私钥进仓库或改变原凭据权限。本轮没有公网入口、GCP 云资源、登录或多租户改造。
+
+实际停止写入并制作私有备份后，API/worker 重建保留三案购买结果及真实商品导入；另恢复到全新的独立 Docker 卷，核对 SQLite 记录、全部内容哈希和模型账本。原卷和私有备份保留，只有该独立恢复测试卷被清理。恢复证据与实际容器源码/镜像指纹均已保存。
+
+共享测试 **510项：503通过、7跳过**，API **6/6**、App **16/16**，独立单元测试合计 **525通过、7跳过**；消息12项已包含在共享510项中，不重复计数。7项仍是 PostgreSQL 缺少测试 DSN 的6项、photo4按用户要求暂缓1项。本轮迁移与恢复兼容测试通过，未声称新增真实 PostgreSQL 或 GCS 验收。
+
+原购买基准 **24/24、73/73检查点、错误推荐0**；固定语义挑战的历史真实响应组合回放 **24/24、48/48检查点、错误推荐0**，回放新增 provider 请求0。原场景、金标、评分器及语义提示词没有改动；不是新版模型重新实测24例。
+
+主证据 `test/output/trial-v1/`：
+
+- `browser-final/browser.json`、截图及三案 `*-trace.json`：最终浏览器自动消息闭环。
+- `ebay-production.json`、`ebay-browser.json`、`ebay-preview.png`、`ebay-imported.png`：真实 Production 读取、预览与界面导入。
+- `deepseek-live.json`：两次新真实响应、request ID、usage、完整 trace 和写回结果。
+- `recovery.json`：真实容器重建、独立卷恢复、endpoint 与 remaining=4；其引用的私有 snapshot 保存实际 tracking.sqlite3、附件和预算账本。
+- `source-and-secret-audit.json`：API/worker/App 当前源码逐文件一致、实际凭据不在跟踪文件中。
+- `original24/`、`semantic24/`、`ui-panel.json`、`logs/`：回归、旧面板兼容及原始执行日志；初次界面输入/测试定位失败记录另行保留。
+
 ## 2026-10-25：只修五个语义失败，配对验收 5/5
 
 **本次五例全部达到原金标，合理行动 5/5、错误推荐 0。** t05/t08/t10 使用已有真实响应原样回放修复，无新增模型请求；t13/t14 的旧响应仍按原契约判为不合格，修订提示词后分别完成新的真实语义核验和模型规划，共新增 **4 次、6317 tokens**。沿用原共享账本，累计 **36/36、53069 tokens，剩余 0**。没有扩充冻结场景、修改金标、评分器或增加 DAG/Skill 架构。
