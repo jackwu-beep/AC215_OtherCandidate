@@ -209,6 +209,8 @@ class PurchaseExecutor:
             if created:
                 completion = self.model.complete(prompt)
                 data = completion.data
+                if completion.provider != 'replay' and (not isinstance(data, dict) or data.get('schema_version') != VERSION):
+                    raise ValueError('semantic_response_contract_mismatch')
             else:
                 previous = self.repo.model_receipt(call)
                 if not previous or previous['status'] not in ('SUCCEEDED', 'LATE_RESULT'):

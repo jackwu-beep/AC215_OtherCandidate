@@ -45,11 +45,22 @@ class SemanticFixture:
 
 
 class SemanticContractTests(unittest.TestCase):
+    def test_received_wrapper_and_unanchored_access_are_rejected_without_coercion(self):
+        path = Path(__file__).resolve().parents[1] / 'test/fixtures/semantic_challenge/received-wrapped-v2.json'
+        received = json.loads(path.read_text())
+        for data in (received['response'], received['response']['contract']):
+            with self.assertRaises(ValueError):
+                validate_response(data, {'message': received['text']})
+
     def test_prompt_and_validator_share_the_same_contract(self):
-        from inspectbeforebuy_api.semantic_verifier import FACT_CONTRACT, messages
+        from inspectbeforebuy_api.semantic_verifier import FACT_CONTRACT, RESPONSE_KEYS, messages, response_schema
         prompt = messages({'message': 'Battery health is fifty percent.'}, {'context': {'inventory': 'single'}})
-        contract = json.loads(prompt[0]['content'][prompt[0]['content'].index('{'):])['contract']
-        self.assertEqual(contract['facts'], [FACT_CONTRACT])
+        contract = json.loads(prompt[0]['content'].split('OUTPUT_JSON_SCHEMA:\n')[1])
+        self.assertEqual(contract, response_schema())
+        self.assertEqual(set(contract['properties']), set(RESPONSE_KEYS))
+        self.assertFalse(contract['additionalProperties'])
+        for key in ('field', 'unit', 'time', 'certainty', 'support'):
+            self.assertEqual(contract['properties']['facts']['items']['properties'][key]['enum'], FACT_CONTRACT[key])
         self.assertEqual(json.loads(prompt[1]['content'])['schema_version'], VERSION)
         self.assertIn('not independent verification', prompt[0]['content'])
 
@@ -172,6 +183,22 @@ class SemanticContractTests(unittest.TestCase):
 
 
 class SemanticExecutionTests(unittest.TestCase):
+    def test_new_provider_response_cannot_downgrade_to_the_legacy_contract(self):
+        from inspectbeforebuy_api.semantic_verifier import LEGACY_VERSION
+        text = 'This handset battery health reads 77%.'
+        data = response(text, [fact(text, value=77, number='77%')])
+        data['schema_version'] = LEGACY_VERSION
+        data['facts'][0].pop('support')
+        model = SemanticFixture(lambda t: data)
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 92)
+            calls = [c for c in adapter.export_trace(case)['calls'] if c['tool'] == 'model.semantic_verifier']
+            self.assertEqual(calls[0]['status'], 'REJECTED')
+            self.assertEqual(calls[0]['output']['reason_code'], 'semantic_response_contract_mismatch')
+
     def test_supported_is_source_support_and_never_independent_device_verification(self):
         text = 'This device battery health reads 96%.'
         model = SemanticFixture(lambda t: response(t, [fact(t, value=96, number='96%')]))
