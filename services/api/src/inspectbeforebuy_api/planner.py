@@ -124,7 +124,8 @@ def analyze_legacy(record):
         claims = [c for c in record['claims'] if c['field'] == field]
         images = [e for e in record['observations'] if e.get('field') == field and e['association'] == 'seller_asserted_unit']
         unlinked = [e for e in record['observations'] if e.get('field') == field and e['association'] != 'seller_asserted_unit']
-        values = {json.dumps(c['value']) for c in claims + images}
+        values = {('number', c['value']) if type(c['value']) in (int, float)
+                  else ('json', json.dumps(c['value'], sort_keys=True)) for c in claims + images}
         conflict = len(values) > 1
         material_conflict = conflict and (field != 'battery_capacity_pct' or
             len({meets(c['value'], operator, target) for c in claims + images}) > 1)
