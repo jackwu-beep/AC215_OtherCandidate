@@ -149,6 +149,8 @@ class SemanticContractTests(unittest.TestCase):
         reply = {'reply_id': 'reply', 'message': text}
         apply_review(record, reply, data, 'known-receipt')
         self.assertEqual([r['field'] for r in reply['semantic_review']['interpretations']], ['battery_capacity_pct'])
+        self.assertEqual(reply['semantic_review']['response_contract'], LEGACY_VERSION)
+        self.assertNotIn('prompt_version', reply['semantic_review'])
 
     def test_existing_supported_benchmark_replies_need_no_new_model_step(self):
         from inspectbeforebuy_api.planner import extract

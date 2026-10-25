@@ -224,7 +224,7 @@ def apply_review(record, reply, data, call_id):
         else:
             capabilities.append({**common, 'field': 'battery_capacity_pct' if fact['field'] == 'battery_artifact' else 'access', 'version': VERSION})
     reply['semantic_review'] = {'version': VERSION, 'source_sha256': sha(reply['message']), 'status': 'SUPPORTED',
-        'response_contract': data['schema_version'], 'prompt_version': PROMPT_VERSION,
+        'response_contract': data['schema_version'], 'validator_prompt_version': PROMPT_VERSION,
         'device_verification': 'not_independently_verified', 'interpretations': interpretations,
         'call_id': call_id, 'claims': claims, 'capabilities': capabilities}
     known = {c['claim_id'] for c in record['claims']}
