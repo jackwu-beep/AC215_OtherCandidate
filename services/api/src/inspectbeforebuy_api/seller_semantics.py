@@ -66,10 +66,10 @@ def current_declaration(row, record):
     reply = next((r for r in record.get('replies', []) if r.get('reply_id') == row.get('source_id')), None)
     if reply and reply.get('variant', record.get('variant')) != record.get('variant'):
         return False
-    from .semantic_verifier import receipt, VERSION as VERIFIER_VERSION
+    from .semantic_verifier import receipt, supported, VERSIONS
     review = receipt(reply) if reply else None
-    if row.get('method') == VERIFIER_VERSION:
-        return bool(review and review['status'] == 'VERIFIED' and row in review['claims'])
+    if row.get('method') in VERSIONS:
+        return bool(supported(review) and row in review['claims'])
     if review and row.get('field') == 'battery_capacity_pct':
         return False
     if not asserted_current(text, start, end):
@@ -87,10 +87,10 @@ def current_declaration(row, record):
 
 
 def capability_facts(reply):
-    from .semantic_verifier import receipt
+    from .semantic_verifier import receipt, supported
     review = receipt(reply)
     if review:
-        return review.get('capabilities', []) if review['status'] == 'VERIFIED' else []
+        return review.get('capabilities', []) if supported(review) else []
     text = reply['message']
     facts = []
     for field, value, pattern in CAPABILITIES:

@@ -14,7 +14,7 @@ from test.agent_helpers import payload, picture
 
 def fact(text, field='battery_capacity_pct', value=88, number='88%'):
     return {'field': field, 'value': value, 'quote': text, 'number_quote': number,
-            'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}
+            'unit': 'offered', 'time': 'current', 'certainty': 'asserted', 'support': 'SUPPORTED'}
 
 
 def response(text, facts):
@@ -45,6 +45,35 @@ class SemanticFixture:
 
 
 class SemanticContractTests(unittest.TestCase):
+    def test_prompt_and_validator_share_the_same_contract(self):
+        from inspectbeforebuy_api.semantic_verifier import FACT_CONTRACT, messages
+        prompt = messages({'message': 'Battery health is fifty percent.'}, {'context': {'inventory': 'single'}})
+        contract = json.loads(prompt[0]['content'][prompt[0]['content'].index('{'):])['contract']
+        self.assertEqual(contract['facts'], [FACT_CONTRACT])
+        self.assertEqual(json.loads(prompt[1]['content'])['schema_version'], VERSION)
+        self.assertIn('not independent verification', prompt[0]['content'])
+
+    def test_unknown_support_and_missing_support_cannot_authorize_writeback(self):
+        text = 'This device battery health reads 77%.'
+        for support in ('UNKNOWN', 'UNSUPPORTED', None):
+            row = fact(text, value=77, number='77%')
+            if support is None:
+                row.pop('support')
+            else:
+                row['support'] = support
+            with self.assertRaises(ValueError):
+                validate_response(response(text, [row]), {'message': text})
+
+    def test_invalid_second_fact_cannot_partially_mutate_the_record(self):
+        text = 'Battery health is 88%; I can open settings.'
+        record = {'claims': [], 'context': {'access': 'available'}}
+        reply = {'reply_id': 'reply', 'message': text}
+        before = copy.deepcopy((record, reply))
+        bad = fact('invented quote', 'access', 'unavailable', None)
+        with self.assertRaises(ValueError):
+            apply_review(record, reply, response(text, [fact(text), bad]), 'call')
+        self.assertEqual((record, reply), before)
+
     def test_live_driver_detects_rejection_before_continuing_paid_cases(self):
         import sqlite3
         from scripts.check_semantic_verifier_live import semantic_failure
@@ -108,8 +137,13 @@ class SemanticContractTests(unittest.TestCase):
 
     def test_non_applicable_extra_fact_does_not_discard_valid_battery_fact(self):
         text = 'The settings page shows maximum capacity at 73%.'
+        from inspectbeforebuy_api.semantic_verifier import LEGACY_VERSION
         extra = {**fact(text, 'battery_artifact', 'available', None), 'unit': 'unknown'}
-        accepted = validate_response(response(text, [extra, fact(text, value=73, number='73%')]), {'message': text})
+        data = response(text, [extra, fact(text, value=73, number='73%')])
+        data['schema_version'] = LEGACY_VERSION
+        for row in data['facts']:
+            row.pop('support')
+        accepted = validate_response(data, {'message': text})
         self.assertEqual([r['field'] for r in accepted], ['battery_capacity_pct'])
 
     def test_existing_supported_benchmark_replies_need_no_new_model_step(self):
@@ -132,6 +166,38 @@ class SemanticContractTests(unittest.TestCase):
 
 
 class SemanticExecutionTests(unittest.TestCase):
+    def test_supported_is_source_support_and_never_independent_device_verification(self):
+        text = 'This device battery health reads 96%.'
+        model = SemanticFixture(lambda t: response(t, [fact(t, value=96, number='96%')]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            state = adapter.observe(case)
+            review = state['record']['replies'][-1]['semantic_review']
+            self.assertEqual(review['status'], 'SUPPORTED')
+            self.assertEqual(review['device_verification'], 'not_independently_verified')
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 96)
+            self.assertEqual(self.finding(adapter, case)['requirement_status'], 'UNKNOWN')
+            self.assertEqual(state['run']['current_result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+            self.assertEqual([t['kind'] for t in state['run']['pending_tasks']], ['manual_send'])
+
+    def test_supported_example_is_recorded_without_polluting_current_device_or_blocking_outreach(self):
+        text = 'A manual example says battery health is 77%; this is not a reading of the offered device.'
+        model = SemanticFixture(lambda t: response(t, [{**fact(t, value=77, number='77%'),
+            'unit': 'example', 'time': 'conditional'}]))
+        with tempfile.TemporaryDirectory() as directory, PurchaseAgentAdapter(Path(directory), model) as adapter:
+            case = adapter.start_case(payload('Battery health 92%'))
+            self.event(adapter, case, text)
+            adapter.advance(case)
+            state = adapter.observe(case)
+            review = state['record']['replies'][-1]['semantic_review']
+            self.assertEqual(review['status'], 'SUPPORTED')
+            self.assertEqual(review['claims'], [])
+            self.assertEqual(review['interpretations'][0]['unit'], 'example')
+            self.assertEqual(self.finding(adapter, case)['declared_value'], 92)
+            self.assertEqual([t['kind'] for t in state['run']['pending_tasks']], ['manual_send'])
+
     def test_chinese_written_percentage_has_a_complete_offline_contract_path(self):
         text = '设置里显示本机电池健康百分之七十五。'
         model = SemanticFixture(lambda t: response(t, [fact(t, value=75, number='百分之七十五')]))

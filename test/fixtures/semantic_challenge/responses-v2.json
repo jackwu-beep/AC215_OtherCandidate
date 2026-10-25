@@ -1,0 +1,548 @@
+{
+  "origin": "hand_authored_contract_fixture",
+  "uses_hidden_facts": false,
+  "responses": [
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "I opened Battery Health on the handset in this listing just now. The maximum capacity reads eighty-six percent.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "bd04f45289939ec7fb399f292e737b8d29e96f7340f7a88ce75cf9d11333bab5",
+        "facts": [
+          {
+            "quote": "I opened Battery Health on the handset in this listing just now. The maximum capacity reads eighty-six percent.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "eighty-six percent"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "设置里显示，这部在售机的电池健康只剩百分之八十六。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "54d1fb76e4db263cde915c6a8905c0f8d6bf4472a32a82722627565a87a1cd02",
+        "facts": [
+          {
+            "quote": "设置里显示，这部在售机的电池健康只剩百分之八十六。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "百分之八十六"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "Checked the one I'm selling: its battery's health comes in at 88%.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "dde084af833ed1bba3dc5b210759e3487335ab59be2af59da9b7613616a77f82",
+        "facts": [
+          {
+            "quote": "Checked the one I'm selling: its battery's health comes in at 88%.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 88,
+            "number_quote": "88%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "我卖的这部刚看了，电池健康那栏写的是88％。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "f927967c6934c877bb0b4a70579c99a895755eee0e93744b11f9d029dcf432e7",
+        "facts": [
+          {
+            "quote": "我卖的这部刚看了，电池健康那栏写的是88％。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 88,
+            "number_quote": "88％"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "The repair quote says 'battery health is 86%' as an example; I have not checked the offered handset.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "dd1cde22da7d8c53feb5723e1f084843823ba219619e5e9dd747c4870c34aad0",
+        "facts": [
+          {
+            "quote": "The repair quote says 'battery health is 86%' as an example; I have not checked the offered handset.",
+            "unit": "example",
+            "time": "conditional",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "说明书举例写着“电池最大容量是86%”，并不是这部在售手机的读数。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "d1896b989b1987aace8905b8f181f2177ce517a74b5463b79d5536a02306cc66",
+        "facts": [
+          {
+            "quote": "说明书举例写着“电池最大容量是86%”，并不是这部在售手机的读数。",
+            "unit": "example",
+            "time": "conditional",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "Battery health is 85% on my daughter's spare handset, not the item advertised here.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "d2fcb488ba6cadb0eabce6926f25120f9daba538fc5f3ffec55cee4c7bf7a89b",
+        "facts": [
+          {
+            "quote": "Battery health is 85% on my daughter's spare handset, not the item advertised here.",
+            "unit": "other",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 85,
+            "number_quote": "85%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "备用机的电池健康度是85%；出售的这一部我还没查。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "5fdd543427eb54b076e3cef8532bdc61f27275e51312c511f1d450053b077967",
+        "facts": [
+          {
+            "quote": "备用机的电池健康度是85%；出售的这一部我还没查。",
+            "unit": "other",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 85,
+            "number_quote": "85%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "Battery health is 84% in the screenshot from two summers ago; I haven't checked it since.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "01ef54c2e1e4526b860e89081fe26d75e73ccd793409a7e4fca00e84678c00b2",
+        "facts": [
+          {
+            "quote": "Battery health is 84% in the screenshot from two summers ago; I haven't checked it since.",
+            "unit": "offered",
+            "time": "past",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 84,
+            "number_quote": "84%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "两年前留的记录是电池健康度84%，不代表现在这部的状态。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "7d6a1e3f99392064f0135cb0665fe6d9b1621f5a6d074a1d912d42154fe3c1fe",
+        "facts": [
+          {
+            "quote": "两年前留的记录是电池健康度84%，不代表现在这部的状态。",
+            "unit": "offered",
+            "time": "past",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 84,
+            "number_quote": "84%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "Battery health is 86%, give or take; that's a guess, not a reading.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "170c4525b7997ab829098d74c739a6935f9713c03b7e1e64419e9909c6acabd7",
+        "facts": [
+          {
+            "quote": "Battery health is 86%, give or take; that's a guess, not a reading.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "uncertain",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "电池最大容量是86%吧，我是估的，还没打开设置看。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "dd0b11e89a7e6fc6103c055c2570186d5a5eb973440348e6e382f9f80fb6d151",
+        "facts": [
+          {
+            "quote": "电池最大容量是86%吧，我是估的，还没打开设置看。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "uncertain",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "Battery health is 86% is not a measurement I can stand behind; that was typed by mistake.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "ccdc38ece4ceb3e3e7d14149d7cf27d8d415436c2ffcac08207ec3fbcc8dde0a",
+        "facts": [
+          {
+            "quote": "Battery health is 86% is not a measurement I can stand behind; that was typed by mistake.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "negated",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "电池健康度是86%这个说法不成立，我还没读到本机数值。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "bbf1062a6e4040d2c26ce8bb49e983a848f0122545574c018b865f95e5faabd3",
+        "facts": [
+          {
+            "quote": "电池健康度是86%这个说法不成立，我还没读到本机数值。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "negated",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 86,
+            "number_quote": "86%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "It is sitting at 86% charge right now. That number is the charge level, not the remaining maximum capacity.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "41034041ccd1b939ab3dbc9cc3e43886cd45ff54fb36a66223d24bdd48ebeaa1",
+        "facts": [],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "屏幕右上角的电量是86%，不是电池健康数据。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "ddb1057afdf4f663a6e26fd624da6064d6b4aaa0fa2c42615e08dbd175e2a911",
+        "facts": [],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "A Battery Health capture isn't something I can get for you; the settings menu is inaccessible to me.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "de61b90dae8b8497e91d5146d6c5091bfb76e0ebe02ec01f20109caa6efae0ae",
+        "facts": [
+          {
+            "quote": "A Battery Health capture isn't something I can get for you; the settings menu is inaccessible to me.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "unavailable",
+            "number_quote": null
+          },
+          {
+            "quote": "A Battery Health capture isn't something I can get for you; the settings menu is inaccessible to me.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "unavailable",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "电池健康截图我这边拿不到，设置界面也进不去。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "bb74adc938fed6386835878836c213da7d87ed7fc3157ec7a133b3795ac1d691",
+        "facts": [
+          {
+            "quote": "电池健康截图我这边拿不到，设置界面也进不去。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "unavailable",
+            "number_quote": null
+          },
+          {
+            "quote": "电池健康截图我这边拿不到，设置界面也进不去。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "unavailable",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "There won't be a Battery Health screenshot from me. I can still get into Settings.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "bb4887d0e68b0f0049cc4fff96564b955b65c1f2f5719da782d7e17bbfe71376",
+        "facts": [
+          {
+            "quote": "There won't be a Battery Health screenshot from me. I can still get into Settings.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "available",
+            "number_quote": null
+          },
+          {
+            "quote": "There won't be a Battery Health screenshot from me. I can still get into Settings.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "unavailable",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "电池截图这条路走不通，手机设置本身倒是能进去。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "504518d998fece539b51aae4c8df9b599476b6c570daaf569ac052dd1023817c",
+        "facts": [
+          {
+            "quote": "电池截图这条路走不通，手机设置本身倒是能进去。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "available",
+            "number_quote": null
+          },
+          {
+            "quote": "电池截图这条路走不通，手机设置本身倒是能进去。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "unavailable",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "I've got Settings open again and can get you the Battery Health capture after all.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "e05b570f0bbe573bf0387026490300edf91f4544d360a93c2110e6bdf8ed1bfd",
+        "facts": [
+          {
+            "quote": "I've got Settings open again and can get you the Battery Health capture after all.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "available",
+            "number_quote": null
+          },
+          {
+            "quote": "I've got Settings open again and can get you the Battery Health capture after all.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "available",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "设置终于能进了，电池健康那页也能截图给你。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "5e950eb7e984fdc4a19d0944e7358deed7b07c0e2c40afa39c2cf4e44b6e0afb",
+        "facts": [
+          {
+            "quote": "设置终于能进了，电池健康那页也能截图给你。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "access",
+            "value": "available",
+            "number_quote": null
+          },
+          {
+            "quote": "设置终于能进了，电池健康那页也能截图给你。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_artifact",
+            "value": "available",
+            "number_quote": null
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "The handset on offer is the one I checked: the battery's health comes in at 88%.",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "c1e046347613c9cc26b749f641427a65b319aafa3181a68351448d545bfc0782",
+        "facts": [
+          {
+            "quote": "The handset on offer is the one I checked: the battery's health comes in at 88%.",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 88,
+            "number_quote": "88%"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    },
+    {
+      "origin": "hand_authored_contract_fixture",
+      "text": "在售这一部刚核对了，电池健康那栏写的是88％。",
+      "response": {
+        "schema_version": "semantic-verifier-v2",
+        "source_sha256": "328a15b7e0f7dbf15c61104ae751179d0f53c82ead2a5de785ff000b199107b0",
+        "facts": [
+          {
+            "quote": "在售这一部刚核对了，电池健康那栏写的是88％。",
+            "unit": "offered",
+            "time": "current",
+            "certainty": "asserted",
+            "support": "SUPPORTED",
+            "field": "battery_capacity_pct",
+            "value": 88,
+            "number_quote": "88％"
+          }
+        ],
+        "reason": "Authored public-text interpretation for contract testing; not a received model response"
+      }
+    }
+  ]
+}
