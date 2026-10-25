@@ -62,7 +62,7 @@ def main():
             '-v', str(folder) + ':/backup', '-e', 'PYTHONPATH=/workspace', '--entrypoint', 'python', image, '-c', code], stdout=subprocess.DEVNULL)
         print('Private pre-start backup:', folder.relative_to(ROOT), flush=True)
     if args.command == 'backup':
-        run(compose + ['up', '-d', '--no-build', 'api', 'agent-worker'])
+        run(compose + ['start', 'api', 'agent-worker'])
         return
     run(['docker', 'volume', 'create', volume], stdout=subprocess.DEVNULL)
     code = ('import os; from pathlib import Path; root=Path("/runtime"); '

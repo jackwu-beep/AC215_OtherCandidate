@@ -47,11 +47,14 @@ def page():
     summary.subheader(item['title'])
     st.write('Seller:',item['seller'],' · Condition:',item['condition'])
     st.write('Advertised price:',item['price_display'])
-    st.write('Shipping options:',item['shipping_options'])
+    from inspectbeforebuy_app.purchase_view import money
+    shipping=item.get('listing_facts',{}).get('shipping_price')
+    st.write('Shipping:',money(shipping) if shipping is not None else 'Depends on destination / service')
     with st.expander('Original listing details'):
         st.link_button('View on eBay',preview['canonical_url'])
         st.text(item['description'])
         st.write('Advertised attributes',item['listing_facts'])
+        st.write('Shipping options',item['shipping_options'])
     for warning in item['warnings']: st.warning(warning)
     rid=st.query_params.get('run_id')
     run=call('GET','/inspections/'+rid) if rid else None

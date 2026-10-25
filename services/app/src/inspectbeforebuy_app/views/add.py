@@ -10,14 +10,20 @@ def page():
         caps=call('GET','/capabilities')
         ready=caps.get('ebay_configured')
         if not ready: st.info('Configure eBay credentials in the API environment to enable import. Manual entry and demos remain available.')
-        url=text('eBay listing URL','ebay_url')
+        with st.form('ebay_listing_link'):
+            url=st.text_input('eBay listing URL',value=st.session_state.get('drafts',{}).get('ebay_url',''),key='ebay_link_input')
+            fetch=st.form_submit_button('Fetch listing preview',disabled=not ready,type='primary')
         with st.expander('Your purchase requirements'):
             req=requirements('ebay_')
         goals=req.get('goals',{})
         st.caption('Battery minimum: '+str(goals.get('minimum_battery') if goals.get('minimum_battery') is not None else 'Not required')+
             ' · Evidence: '+('Photo support' if goals.get('evidence')=='observable_artifact' else 'Seller statement'))
-        if st.button('Fetch listing preview',disabled=not ready or not url.strip(),type='primary'):
-            start_preview(call('POST','/ebay/previews',{'url':url.strip(),**req}))
+        if fetch:
+            if not url.strip():
+                st.warning('Paste a full eBay listing link first.')
+            else:
+                st.session_state.setdefault('drafts',{})['ebay_url']=url.strip()
+                start_preview(call('POST','/ebay/previews',{'url':url.strip(),**req}))
     elif source=='Automatic demo':
         scenario=st.selectbox('Try a complete purchase path',['purchase','decline','conflict'],
             format_func=lambda s:{'purchase':'Qualified evidence → purchase','decline':'Battery below minimum → do not buy',

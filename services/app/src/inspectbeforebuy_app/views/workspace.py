@@ -121,7 +121,10 @@ def page():
     product.header(record['title'])
     product.caption(record['seller']+' · '+str(facts.get('model') or 'Model not provided')+' · '+
         (str(facts['storage_gb'])+' GB' if facts.get('storage_gb') is not None else 'Storage not provided'))
-    product.caption('Selected option: '+(record['variant'] or 'Not provided'))
+    variant=record['variant'] or 'Not provided'
+    if variant.startswith('v1|'):
+        variant=(str(facts['storage_gb'])+' GB · ' if facts.get('storage_gb') is not None else '')+'Exact eBay option selected'
+    product.caption('Selected option: '+variant)
     price.metric('Advertised price',money(facts.get('item_price')))
     price.caption('Shipping: '+money(facts.get('shipping_price')))
     source_url=record.get('ebay_source',{}).get('canonical_url') or record.get('snapshot',{}).get('url')

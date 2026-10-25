@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 
 const base = process.env.IBB_TRIAL_APP_URL || 'http://127.0.0.1:8501';
 const api = process.env.IBB_TRIAL_API_URL || 'http://127.0.0.1:8000';
-const output = path.resolve('test/output/trial-v1');
+const output = path.resolve(process.env.IBB_TRIAL_EVIDENCE_ROOT || 'test/output/trial-v1');
 
 (async () => {
   fs.mkdirSync(output, { recursive: true });
