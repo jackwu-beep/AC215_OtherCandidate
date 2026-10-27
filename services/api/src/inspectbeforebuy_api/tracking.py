@@ -7,10 +7,14 @@ from uuid import uuid4
 import httpx
 
 from .planner import FIELDS, analyze, extract
+from .seller_message import MESSAGE_STYLE_VERSION, polish_seller_message
 from .tracking_store import now
 
 
 def set_current_draft(record, text, gap_ids, fields):
+    question_text = next((r.get('question_text', text) for r in reversed(record['requests']) if r['text'] == text), text)
+    text = polish_seller_message(question_text, item_name=(record.get('listing_facts') or {}).get('model'),
+        sent_before=any(r['sent_at'] for r in record['requests']), replied_before=bool(record['replies']))
     signature = hashlib.sha256(json.dumps({'text': text, 'gaps': sorted(gap_ids), 'fields': sorted(fields),
         'listing': record['listing_id'], 'seller': record['seller'], 'variant': record['variant'],
         'goals': record['goals'], 'context': record['context'], 'profile': record.get('buyer_profile'),
@@ -22,7 +26,8 @@ def set_current_draft(record, text, gap_ids, fields):
         if old['status'] == 'DRAFT' and old is not request:
             old.update(status='STALE', stale_reason='draft_replaced_or_invalidated')
     if request is None:
-        request = {'request_id': 'req_' + uuid4().hex, 'text': text, 'gap_ids': gap_ids, 'fields': fields,
+        request = {'request_id': 'req_' + uuid4().hex, 'text': text, 'question_text': question_text,
+                   'message_style_version': MESSAGE_STYLE_VERSION, 'gap_ids': gap_ids, 'fields': fields,
                    'status': 'DRAFT', 'sent_at': None, 'mode': None, 'deadline': None}
         record['requests'].append(request)
     request['draft_signature'] = signature
@@ -124,7 +129,8 @@ def mark_sent(record, payload):
     if request is None or request['status'] != 'DRAFT' or record['status'] != 'DRAFT_READY':
         raise ValueError('request is absent, already sent or stale')
     current = record.get('current_request_id') if 'current_request_id' in record else next((r['request_id']
-        for r in reversed(record['requests']) if r['status'] == 'DRAFT' and r['text'] == record['analysis']['draft']), None)
+        for r in reversed(record['requests']) if r['status'] == 'DRAFT'
+        and record['analysis']['draft'] in (r['text'], r.get('question_text'))), None)
     if current != payload['request_id']:
         raise ValueError('request is not the current executable draft')
     if not payload['confirmation'] or payload['mode'] == 'simulation' and not record['is_simulated']:

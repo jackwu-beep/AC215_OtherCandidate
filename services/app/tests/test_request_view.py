@@ -28,5 +28,7 @@ class CurrentRequestTests(unittest.TestCase):
         record = self.record();record.pop('current_request_id')
         record['requests'][1]['text'] = 'full draft'
         self.assertEqual(current_request(record)['request_id'], 'current')
+        record['requests'][1].update(text='Hi! Friendly final message. Thank you!', question_text='full draft')
+        self.assertEqual(current_request(record)['text'], 'Hi! Friendly final message. Thank you!')
         record['status'] = 'AWAITING_REPLY';record['requests'][1]['status'] = 'AWAITING_REPLY'
         self.assertEqual(current_request(record)['request_id'], 'current')

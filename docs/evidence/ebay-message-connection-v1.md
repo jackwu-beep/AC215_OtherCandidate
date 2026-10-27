@@ -1,5 +1,13 @@
 # eBay message connection: first real send passed, waiting for seller
 
+## Seller-message wording correction
+
+The account holder identified that the first real message was an internal numbered checklist without a greeting or thanks. New drafts now pass through the separate deterministic `seller_message.polish_seller_message` step before approval. It produces a friendly, concise buyer message, uses the advertised model when provided, keeps conditional evidence requests and exact conflict readings, and adds no purchase promise. Follow-ups only thank the seller for a reply when a reply was actually received after earlier outreach.
+
+Internal `question_text` is retained alongside final `text` and `message_style_version`. Approval, preview and the eBay transport use that same final body; there is no post-approval rewrite. Draft reuse and invalidation remain in the existing lifecycle. The sent historical question, its receipt and its one-message authorization remain unchanged; no correction or apology was sent to the seller. The wording preview in `test/output/friendly-messages-2026-10-27/wording-preview.json` is **unsent**, not a new platform receipt.
+
+Focused wording, draft-lifecycle and messaging checks passed **29/29**. The production-adapter HTTP fixture verifies that its outgoing body equals the final approved draft and differs from the internal numbered questions. API checks passed **6/6** and App checks **17/17**. These are offline/fixture checks, not a second real send. The pre-deployment native audit confirms one historical send, no new send, no new model request and four reserved model requests.
+
 ## Current result: one authorized Production message sent
 
 On 2026-10-27 the account holder explicitly approved the exact existing battery-health question to `gadget-solutions`, for listing `226523060489`, selected option `v1|226523060489|525707284134`. The deployed API enabled only **one** message after rechecking revision 2, the current draft, seller and immutable listing binding. eBay returned message ID **6536400428019**, created **2026-10-27T19:21:41.000Z**, with the exact approved text. The native outbox is **APPLIED**, the tracker advanced to revision **3**, and the request is **AWAITING_REPLY**. Conversation **129764073410** is bound to the sent message and selected listing. Only this listing/seller and this bound conversation were read.

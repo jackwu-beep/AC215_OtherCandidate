@@ -22,6 +22,10 @@ Tokens live in `.ebay-buyer-oauth.json` in the persistent runtime volume with mo
 
 ## Per-listing operation
 
+Seller questions pass through the separate `seller_message.polish_seller_message` step when a draft is created. It adds a friendly opening, natural wording for common evidence requests and thanks, while preserving conditional access, exact conflict readings and safety limits. One question is a short paragraph; multiple questions use bullets. Follow-ups acknowledge a reply only when one was received after earlier outreach. This deterministic wording step makes no model calls and adds no purchase promise.
+
+Each new request stores both internal `question_text` and the final seller-facing `text`, with `message_style_version`. The UI, approval and transport use the same final text; the transport does not rewrite an approved message. Regeneration reuses an equivalent draft or invalidates a changed draft. Already-sent messages and provider receipts are never retroactively rewritten. Existing unsent legacy drafts receive the new style when regenerated through assessment.
+
 After connection, the current listing offers **Enable automatic seller messages**. This approves up to three questions and reply collection for that listing, seller and selected variant. `POST /messaging/trackers/{tracker_id}/enable` requires the current revision and confirmation; `additional_messages` can restrict the approval to one, two or three messages. A one-message approval is bound to the reviewed draft ID, so changed questions require fresh approval. Simulated/manual listings cannot enter the real channel. A changed listing binding stops dispatch.
 
 When the send allowance is used, the worker keeps polling only the approved conversation but does not post the next draft. The UI displays **Approve another seller question**. Duplicate approvals cannot expand the allowance twice, and an older worker cannot overwrite a new approval checkpoint. Existing known receipts can finish their local commit without a new send even when the allowance is used. Unknown dispatches remain blocked.

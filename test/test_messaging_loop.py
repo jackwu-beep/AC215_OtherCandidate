@@ -255,7 +255,12 @@ class MessagingLoopTests(unittest.TestCase):
                     'recipientUsername': 'wire-buyer', 'createdDate': reply_at, 'messageMedia': [
                         {'mediaType': 'IMAGE', 'mediaUrl': 'https://i.ebayimg.com/battery.png'}]}]})
         loop.client_factory = lambda *_: EbayMessageClient(lambda: 'fixture-user-token', transport=httpx.MockTransport(handle))
+        draft = next(r for r in self.record()['requests'] if r['request_id'] == self.record()['current_request_id'])
+        self.assertEqual(draft['message_style_version'], 'friendly-v1')
+        self.assertIn("Hi! I'm interested", draft['text'])
         self.drain()
+        self.assertEqual(outgoing['messageText'], draft['text'])
+        self.assertNotEqual(outgoing['messageText'], draft['question_text'])
         self.assertEqual(sum(r.method == 'POST' for r in calls), 1)
         self.assertEqual(len(self.record()['replies']), 1)
         self.assertEqual(self.record()['replies'][0]['transport'], 'ebay_message_api')
