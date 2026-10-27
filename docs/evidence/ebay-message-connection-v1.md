@@ -1,4 +1,30 @@
-# eBay message connection: awaiting buyer authorization
+# eBay message connection: first real send passed, waiting for seller
+
+## Current result: one authorized Production message sent
+
+On 2026-10-27 the account holder explicitly approved the exact existing battery-health question to `gadget-solutions`, for listing `226523060489`, selected option `v1|226523060489|525707284134`. The deployed API enabled only **one** message after rechecking revision 2, the current draft, seller and immutable listing binding. eBay returned message ID **6536400428019**, created **2026-10-27T19:21:41.000Z**, with the exact approved text. The native outbox is **APPLIED**, the tracker advanced to revision **3**, and the request is **AWAITING_REPLY**. Conversation **129764073410** is bound to the sent message and selected listing. Only this listing/seller and this bound conversation were read.
+
+The first immediate conversation lookup did not yet expose the new message. The existing worker recovered on its next poll using the saved send receipt, without another POST or manual database repair. There is exactly **one** native real-send event. Independent real GETs for the filtered conversation list and the bound conversation returned **200**, with request IDs `c2ec6fca5c4465f1f14ad17d1c1f33219` and `c37eac80c7560c866855210fce01ca3de`. The saved response contains the outgoing message, not a seller reply. The temporary lookup delay is consistent with delayed provider visibility; its internal cause is not independently established.
+
+No seller reply has been received at this checkpoint. Real seller-reply ingestion, OCR and reassessment remain **waiting / unpassed**. The persistent worker continues reading only this approved conversation; further outgoing questions require new approval. API and worker remain in offline model mode: **0 new model requests**, allowance used **2**, remaining **4**. The application does not place an order or payment.
+
+Evidence: `test/output/ebay-oauth-2026-10-27/real-first-send.json` contains the explicit approval, pre-send binding, real receipt, native outbox, tracker changes, agent trace and model budget. `selected-conversation-read.json` contains the real read responses and request IDs. Both are private mode-0600, ignored local evidence. A read-only pre-retry audit proved zero sessions/outbox/events before the enable request; the first two operator-script failures occurred before enabling, and an automatic-review rejection prevented a potentially duplicate retry until that check. No duplicate send occurred.
+
+The browser check found that the evidence UI treated an agent execution ID (`exe_…`) as an inspection-run ID (`ins_…`), producing an unrelated 404 at the bottom of the page. The UI now preserves the agent provenance without requesting the wrong endpoint. The waiting copy also states that replies are collected automatically and that a single-message approval does not authorize further questions.
+
+The rebuilt API/worker/app sources match the checkout. The original volume retained the private tokens, single-send allowance, message receipt and bound conversation across the rebuild/restart; the post-restart audit still reports one send, zero replies and four reserved model requests. Browser verification shows the current waiting state, the one-question approval limit and no inspection 404. Evidence: `deployed-after-real-send.json`, `real-send-waiting-ui.png`, `logs/deploy-after-real-send.txt`; the App suite passed **17/17** again in `logs/app-after-real-send.txt`.
+
+## Earlier checkpoint: real buyer authorization passed
+
+On 2026-10-27 the account holder completed the buyer consent flow. Real Production calls returned HTTP **200** for authorization-code exchange, conversation permission verification filtered to listing `226523060489`, and basic Identity API verification. Access/refresh tokens remain only in the original local runtime volume, in the private mode-0600 token file. No private contact scopes were requested and no unrelated inbox query was made.
+
+The account holder specified that this is a private account and requested cautious use. Production verification now requires an imported listing reference; the API also binds the seller. A verification request without a tracker is rejected before any eBay call. The deployed listing-scoped verification endpoint returned HTTP **200**. The sender is not enabled automatically by OAuth: native audit counts remain **0 real sends and 0 real replies**, pending explicit review of the first recipient and message.
+
+Send approvals are bounded to one through three messages. The pending first test uses **one** message, bound to the reviewed draft ID; a changed draft or a further question requires fresh approval. Replies in an approved conversation can still be polled after the send allowance is exhausted. Duplicate approval, stale worker checkpoint, known-receipt recovery and unknown-dispatch protection have focused coverage. The latest suites passed: shared **525 run, 518 passed, 7 skipped**; API **6/6**; App **17/17**. The 27 focused OAuth/messaging tests passed. The seven skips remain PostgreSQL 6 and deferred photo4 1.
+
+Evidence under `test/output/ebay-oauth-2026-10-27/`: `real-buyer-authorization.json` contains the real provider request IDs and statuses; `deployed-private-verification.json` records scoped verification, source/image consistency, private token permissions, native zero-send counters and the unchanged model allowance; `pending-send-approval.json` contains the current seller, item, exact draft, revision and one-message allowance. Account-linked reports are mode 0600 and ignored by Git. No token is present in these reports. All work in this authorization phase used **0 model requests**; the existing allowance remains used **2**, remaining **4**.
+
+The next unpassed step is a user-approved real send to the selected seller, followed by a real seller reply and automatic local reassessment. Real token expiry/revocation, platform throttling and send/restart failure behavior have not yet been exercised against the private Production account. The earlier entries below preserve the setup and failure history.
 
 ## 2026-10-27 Production authorization setup
 
@@ -17,6 +43,12 @@ After the account holder reported completing the address step, the portal showed
 The independent **Primary Contact** edit form was opened so the account holder can save the address separately from redirect creation. No address was guessed, changed or recorded by the agent. Browser console diagnostics contained no error entries and the page provided no WebMCP configuration tools. The underlying HTTP error and root cause are not exposed by these supported diagnostics; a general eBay outage has not been established. The official legacy `GetRuName`/`SetReturnURL` alternatives are deprecated and nonfunctional, so they were not attempted.
 
 The current gate is successful independent profile saving, then redirect creation and buyer consent. Current evidence: `test/output/ebay-runame-create-failed-2026-10-27.png`, `test/output/ebay-profile-address-save-2026-10-27.png`, and the updated `test/output/ebay-oauth-2026-10-27/status.json`. No user token, real send, real reply or model request has been produced; four model requests remain reserved.
+
+### Independent profile save and RuName setup completed
+
+The account holder saved Primary Contact independently. A fresh reload confirmed all mandatory address fields were populated; personal values were not recorded. Production RuName creation then succeeded. OAuth is enabled, the consent display title is **InspectBeforeBuy (IBB)**, and the request is restricted to public data, basic identity read and messages. The registered RuName is configured in the ignored private `.env` and deployed to API/worker. Return pages use eBay's defaults; no public localhost ingress was added.
+
+The first buyer-consent handoff did not actually enter the buyer flow: the previously used Profile & Contacts tab was still selected, while the buyer sign-in tab was in the background. The agent acknowledged this error, closed the saved profile tab, explicitly verified that the buyer tab was selected, and renewed the OAuth state. The current visible page is `signin.ebay.com`, awaiting buyer login/consent. No authorization code or buyer token has yet been received. Evidence: `test/output/ebay-buyer-login-ready-2026-10-27.png` and the updated OAuth status JSON. Four model requests remain reserved.
 
 ## 2026-10-25 acceptance record
 

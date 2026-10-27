@@ -37,6 +37,8 @@ class BuyerOAuthTests(unittest.TestCase):
                 'refresh_token': 'fixture-refresh'})
         if request.url.host == 'apiz.ebay.com':
             return httpx.Response(200, json={} if self.identity_missing else {'username': 'fixture-buyer', 'userId': 'uid'})
+        self.assertEqual(request.url.params['reference_id'], '123456789012')
+        self.assertEqual(request.url.params['reference_type'], 'LISTING')
         return httpx.Response(403 if self.denied else 200, json={'conversations': []})
 
     def test_refresh_is_private_serialized_and_survives_restart(self):
@@ -55,14 +57,14 @@ class BuyerOAuthTests(unittest.TestCase):
         self.auth.import_tokens({'refresh_token': 'fixture-refresh'})
         self.denied = True
         with self.assertRaisesRegex(MessageError, 'scope_denied'):
-            self.auth.verify()
+            self.auth.verify(reference_id='123456789012')
         self.assertFalse(self.auth.status()['message_scope_verified'])
         self.denied, self.identity_missing = False, True
         with self.assertRaisesRegex(BuyerAuthError, 'identity_not_verified'):
-            self.auth.verify()
+            self.auth.verify(reference_id='123456789012')
         self.assertFalse(self.auth.status()['message_scope_verified'])
         self.identity_missing = False
-        result = self.auth.verify()
+        result = self.auth.verify(reference_id='123456789012')
         self.assertTrue(result['message_scope_verified'])
         self.assertEqual(result['buyer'], 'fixture-buyer')
 
@@ -100,7 +102,15 @@ class BuyerOAuthTests(unittest.TestCase):
 
     def test_missing_login_does_not_contact_ebay(self):
         with self.assertRaisesRegex(BuyerAuthError, 'login_required'):
-            self.auth.verify()
+            self.auth.verify(reference_id='123456789012')
+        self.assertFalse(self.calls)
+
+    def test_private_inbox_is_never_probed_without_a_specific_listing(self):
+        self.auth.import_tokens({'refresh_token': 'fixture-refresh'})
+        for reference in (None, '', 'all', 'v1|123456789012|0'):
+            with self.subTest(reference=reference):
+                with self.assertRaisesRegex(BuyerAuthError, 'listing_reference_required'):
+                    self.auth.verify(reference_id=reference)
         self.assertFalse(self.calls)
 
     def test_grant_rejection_preserves_safe_error_code_without_provider_details(self):

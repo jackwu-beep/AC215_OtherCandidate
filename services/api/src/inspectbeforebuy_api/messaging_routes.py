@@ -17,6 +17,11 @@ class DemoInput(Input):
 class LiveInput(Input):
     expected_revision: int = Field(ge=1)
     confirmation: bool
+    additional_messages: int = Field(default=3, ge=1, le=3)
+
+
+class BuyerVerifyInput(Input):
+    tracker_id: str = Field(min_length=1, max_length=160)
 
 
 def register_messaging_routes(app, store, process_images):
@@ -34,12 +39,15 @@ def register_messaging_routes(app, store, process_images):
             'real_platform_send': False}
 
     @app.post('/messaging/buyer/verify')
-    def verify_buyer():
-        return loop.auth.verify()
+    def verify_buyer(payload: BuyerVerifyInput):
+        record = store.get(payload.tracker_id)
+        if record['is_simulated'] or not record.get('ebay_source'):
+            raise ValueError('buyer verification requires an imported eBay listing')
+        return loop.auth.verify(reference_id=record['ebay_source'].get('legacy_item_id'), other_party_username=record['seller'])
 
     @app.post('/messaging/trackers/{tracker_id}/enable')
     def enable_live(tracker_id: str, payload: LiveInput):
-        return loop.enable_live(tracker_id, payload.expected_revision, payload.confirmation)
+        return loop.enable_live(tracker_id, payload.expected_revision, payload.confirmation, payload.additional_messages)
 
     @app.get('/messaging/trackers/{tracker_id}')
     def status(tracker_id: str):

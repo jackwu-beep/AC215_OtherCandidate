@@ -73,11 +73,12 @@ def task_action(run, current, view, messaging):
         active = current_request(current, result_fresh=view['fresh'])
         if active and active['request_id'] == task['request_id']:
             st.code(task['text'], language=None)
-            if connected and messaging['status'] == 'NOT_CONNECTED':
-                st.caption('Questions will be sent from your connected eBay account to ' + current['seller'] + '.')
-                if st.button('Enable automatic seller messages', type='primary', key='enable_' + task['task_id']):
+            if connected and (messaging['status'] == 'NOT_CONNECTED' or messaging.get('send_approval_required')):
+                more = bool(messaging.get('send_approval_required'))
+                st.caption(('Approve this one additional question to ' if more else 'Allow up to three questions for this listing to ') + current['seller'] + '. Replies are collected automatically.')
+                if st.button('Approve this question' if more else 'Enable automatic seller messages', type='primary', key='enable_' + task['task_id']):
                     call('POST', '/messaging/trackers/' + tracker_id + '/enable',
-                        {'expected_revision': current['revision'], 'confirmation': True})
+                        {'expected_revision': current['revision'], 'confirmation': True, 'additional_messages': 1 if more else 3})
                     st.rerun()
             if messaging.get('last_error') == 'message_outcome_unknown':
                 st.warning('eBay may have received this question. Check the eBay conversation before sending again.')
@@ -101,8 +102,10 @@ def task_action(run, current, view, messaging):
         else:
             st.write('Required evidence is still missing. Add evidence or stop considering this listing.')
     else:
-        st.write('The agent sends questions and checks for the seller’s reply automatically.' if view.get('automatic')
+        st.write('The agent checks for the seller’s reply automatically.' if view.get('automatic')
             else 'No action is needed while you wait for the seller.')
+        if messaging.get('mode') == 'live' and messaging.get('approval_batch_size') == 1:
+            st.caption('Only the approved question may be sent. Further questions need your approval.')
     if view.get('additional_tasks'):
         st.caption(str(view['additional_tasks']) + ' more required step will follow.')
     if not (task and task['kind'] == 'purchase_decision' and run['current_result']['suitability'] == 'UNSUITABLE'):
@@ -122,7 +125,7 @@ def _task(run_id, tracker_id, shown_revision):
     if messaging['mode'] == 'mock':
         st.caption('Automatic message loop · Simulated seller and API responses · No real seller contact')
     elif messaging['mode'] == 'live':
-        st.caption('Connected to eBay · Questions and seller replies are collected automatically')
+        st.caption('Connected to eBay · Seller replies are collected automatically')
     left, right = st.columns([1.6, 1], gap='large')
     with left, st.container(border=True, key='purchase_recommendation'):
         st.caption('PURCHASE RECOMMENDATION')

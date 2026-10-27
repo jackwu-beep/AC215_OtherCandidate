@@ -15,7 +15,7 @@ def presentation(record, run, messaging=None):
             'next_step': 'Retry checks' if run['phase'] == 'NEEDS_RETRY' else 'Automatic assessment in progress',
             'task': None, 'fresh': False, 'reasons': []}
     result = run['current_result']
-    automatic = messaging.get('mode') in ('mock', 'live') and messaging.get('status') == 'ACTIVE'
+    automatic = messaging.get('mode') in ('mock', 'live') and messaging.get('status') == 'ACTIVE' and not messaging.get('send_approval_required')
     tasks = [t for t in run['pending_tasks'] if t['owner'] == 'buyer' and not (automatic and t['kind'] == 'manual_send')]
     priority = {'manual_send': 0, 'screen_review': 1, 'purchase_decision': 2}
     task = min(tasks, key=lambda t: priority.get(t['kind'], 9)) if tasks else None
@@ -24,6 +24,10 @@ def presentation(record, run, messaging=None):
             'purchase_decision': 'Record your decision'}.get(task['kind'], task['title'])
         if task['kind'] == 'manual_send' and messaging.get('last_error') == 'message_outcome_unknown':
             next_step = 'Check whether eBay received the question'
+        elif task['kind'] == 'manual_send' and messaging.get('send_approval_required'):
+            next_step = 'Approve another seller question'
+        elif task['kind'] == 'manual_send' and messaging.get('buyer_connected'):
+            next_step = 'Review and enable seller messages'
     elif any(t['kind'] == 'manual_send' for t in run['pending_tasks']) and automatic:
         next_step = 'Agent is contacting the seller' if messaging.get('mode') == 'live' else 'Agent is contacting the simulated seller'
     else:

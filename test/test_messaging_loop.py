@@ -95,6 +95,20 @@ class MessagingLoopTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT COUNT(*) FROM messaging_mock_provider').fetchone()[0], 1)
             self.assertEqual(db.execute('SELECT COUNT(*) FROM messaging_inbox').fetchone()[0], 1)
 
+    def test_buyer_scope_check_requires_and_uses_one_imported_listing(self):
+        self.create('decline')
+        auth = self.app.state.messaging.auth
+        with patch.object(auth, 'verify', return_value={'buyer': 'fixture-buyer'}) as verify:
+            self.assertEqual(self.api.post('/messaging/buyer/verify').status_code, 422)
+            self.assertEqual(self.api.post('/messaging/buyer/verify', json={'tracker_id': self.tracker_id}).status_code, 422)
+            verify.assert_not_called()
+            record = self.record()
+            self.app.state.store.update(self.tracker_id, 'verification-real-source', record['revision'], {'action': 'fixture'},
+                lambda r: {**r, 'is_simulated': False, 'ebay_source': {'legacy_item_id': '123456789012', 'environment': 'production'}})
+            response = self.api.post('/messaging/buyer/verify', json={'tracker_id': self.tracker_id})
+            self.assertEqual(response.status_code, 200)
+            verify.assert_called_once_with(reference_id='123456789012', other_party_username=record['seller'])
+
     def test_restart_after_provider_receipt_before_local_commit_does_not_resend(self):
         self.create('purchase')
         self.worker.run_once()
@@ -142,6 +156,67 @@ class MessagingLoopTests(unittest.TestCase):
         message['readStatus'] = 'READ'
         self.worker.messaging._receive(before, session, client, message)
         self.assertEqual(self.record(), before)
+
+    def test_live_send_allowance_keeps_polling_but_requires_fresh_approval_for_another_question(self):
+        self.create('conflict')
+        store = self.app.state.store
+        record = self.record()
+        store.update(self.tracker_id, 'bounded-real-source', record['revision'], {'action': 'fixture'},
+            lambda r: {**r, 'is_simulated': False, 'ebay_source': {'legacy_item_id': '123456789012', 'environment': 'production'}})
+        with store.connect() as db:
+            db.execute('DELETE FROM messaging_sessions WHERE id=?', (self.tracker_id,))
+        self.worker.run_once()
+        loop = self.worker.messaging
+        loop.client_factory = lambda *_: MockMessageClient(store, self.tracker_id, 'conflict')
+        with patch.object(loop.auth, 'verify', return_value={'buyer': 'mock-buyer'}):
+            loop.enable_live(self.tracker_id, self.record()['revision'], True, 1)
+            with patch.object(MockMessageClient, 'conversations', side_effect=MessageError('conversation_binding_unresolved')):
+                loop.run_once()
+            with store.connect() as db:
+                self.assertEqual(db.execute('SELECT status FROM messaging_outbox').fetchone()[0], 'SENT')
+            self.drain()
+            state = loop.status(self.tracker_id)
+            self.assertEqual(state['status'], 'ACTIVE')
+            self.assertTrue(state['send_approval_required'])
+            self.assertEqual(len(self.record()['replies']), 1)
+            with store.connect() as db:
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM messaging_mock_provider').fetchone()[0], 1)
+                old_payload = db.execute('SELECT payload FROM messaging_sessions WHERE id=?', (self.tracker_id,)).fetchone()[0]
+                db.execute('UPDATE messaging_sessions SET owner=?,lease_until=? WHERE id=?', ('older-worker', 9999999999, self.tracker_id))
+            first = loop.enable_live(self.tracker_id, self.record()['revision'], True, 1)
+            duplicate = loop.enable_live(self.tracker_id, self.record()['revision'], True, 1)
+            self.assertEqual(first['send_limit'], 2)
+            self.assertEqual(duplicate['send_limit'], 2)
+            with store.connect() as db:
+                self.assertEqual(db.execute('UPDATE messaging_sessions SET payload=? WHERE id=? AND owner=?',
+                    (old_payload, self.tracker_id, 'older-worker')).rowcount, 0)
+            self.drain()
+        self.assertEqual(len(self.record()['replies']), 2)
+        with store.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM messaging_mock_provider').fetchone()[0], 2)
+        self.assertEqual(self.run_state()['model_calls'], 0)
+
+    def test_single_message_approval_cannot_send_a_different_draft_after_new_requirements(self):
+        self.create('conflict')
+        store = self.app.state.store
+        record = self.record()
+        store.update(self.tracker_id, 'draft-bound-source', record['revision'], {'action': 'fixture'},
+            lambda r: {**r, 'is_simulated': False, 'ebay_source': {'legacy_item_id': '123456789012', 'environment': 'production'}})
+        with store.connect() as db:
+            db.execute('DELETE FROM messaging_sessions WHERE id=?', (self.tracker_id,))
+        self.worker.run_once()
+        loop = self.worker.messaging
+        loop.client_factory = lambda *_: MockMessageClient(store, self.tracker_id, 'conflict')
+        with patch.object(loop.auth, 'verify', return_value={'buyer': 'mock-buyer'}):
+            approved = loop.enable_live(self.tracker_id, self.record()['revision'], True, 1)
+        row = self.record()
+        store.update(self.tracker_id, 'new-carrier-requirement', row['revision'], {'action': 'fixture'},
+            lambda r: {**r, 'goals': {**r['goals'], 'carrier_unlocked': True}})
+        self.drain()
+        self.assertNotEqual(self.record()['current_request_id'], approved['approved_request_id'])
+        self.assertTrue(loop.status(self.tracker_id)['send_approval_required'])
+        with store.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM messaging_mock_provider').fetchone()[0], 0)
 
     def test_live_wire_loop_writes_real_transport_provenance_with_zero_model_calls(self):
         import base64

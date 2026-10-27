@@ -58,10 +58,12 @@ def evidence(record):
             r=httpx.get(API+f'/trackers/{tid}/images/{iid}',timeout=10,trust_env=False)
             if r.status_code==200: st.image(r.content,width=360,caption=image['view'].replace('_',' ')+' · '+image['association'].replace('_',' '))
             photo_readings(image)
-            if image.get('inspection_id'):
+            if (image.get('inspection_id') or '').startswith('ins_'):
                 with st.expander('Profile used for this photo inspection'):
                     run=call('GET','/inspections/'+image['inspection_id'])
                     show_requirement_reference(run.get('buyer_requirements'))
+            elif image.get('inspection_id'):
+                st.caption('Inspected by the agent · See Activity & technical details for the saved execution trace')
             with st.expander('Correct photo details and rerun inspection'):
                 view=choice('Photo type',['other','battery_settings','device_info','account_settings','parts_settings','exterior','front_screen','back'],prefix+'view',image['view'])
                 association=choice('Photo relation',['unknown','seller_asserted_unit','sample'],prefix+'association',image['association'],format_func=lambda v:{'unknown':'Not established','seller_asserted_unit':'Seller presents this as the offered unit','sample':'Sample / inventory image'}[v])

@@ -2,6 +2,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import tempfile
@@ -156,12 +157,18 @@ class BuyerOAuth:
             self.save({'refresh_token': grant['refresh_token'], 'access_token': grant['access_token'],
                 'expires_at': self.clock() + grant['expires_in']})
 
-    def verify(self):
+    def verify(self, *, reference_id=None, other_party_username=None):
+        if not isinstance(reference_id, str) or not re.fullmatch(r'\d{9,15}', reference_id):
+            raise BuyerAuthError('buyer_message_listing_reference_required')
         token = self.token()
         from .messaging import EbayMessageClient, MessageError
         client = EbayMessageClient(self.token, transport=self.transport, origin=self.settings.origin + '/commerce/message/v1')
         try:
-            client.request('GET', '/conversation', params={'conversation_type': 'FROM_MEMBERS', 'limit': 1, 'offset': 0})
+            params = {'conversation_type': 'FROM_MEMBERS', 'limit': 1, 'offset': 0,
+                'reference_id': reference_id, 'reference_type': 'LISTING'}
+            if other_party_username:
+                params['other_party_username'] = other_party_username
+            client.request('GET', '/conversation', params=params)
         except MessageError:
             self.invalidate()
             raise

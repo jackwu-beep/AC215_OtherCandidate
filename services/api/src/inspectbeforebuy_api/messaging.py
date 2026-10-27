@@ -215,7 +215,8 @@ class MockMessageClient(EbayMessageClient):
         rows = self.rows()
         if request.url.path.endswith('/conversation'):
             return httpx.Response(200, json={'total': 1 if rows else 0, 'conversations': [{
-                'conversationId': self.conversation_id, 'referenceType': 'LISTING', 'referenceId': record['listing_id'],
+                'conversationId': self.conversation_id, 'referenceType': 'LISTING',
+                'referenceId': record.get('ebay_source', {}).get('legacy_item_id') or record['listing_id'],
                 'conversationType': 'FROM_MEMBERS', 'latestMessage': rows[-1]['reply']}] if rows else []})
         if request.url.path.endswith('/' + self.conversation_id):
             return httpx.Response(200, json={'conversationType': 'FROM_MEMBERS',
@@ -253,7 +254,10 @@ class MessagingLoop:
             raise MessageError('buyer_authorization_changed')
         return EbayMessageClient(self.auth.token, origin=self.auth.settings.origin + '/commerce/message/v1')
 
-    def enable_live(self, tracker_id, expected_revision, confirmation):
+    def _sent_count(self, db, tracker_id):
+        return db.execute("SELECT COUNT(*) FROM messaging_outbox WHERE tracker_id=? AND status IN ('SENT','APPLIED','UNKNOWN','DISPATCHING')", (tracker_id,)).fetchone()[0]
+
+    def enable_live(self, tracker_id, expected_revision, confirmation, additional_messages=3):
         record = self.store.get(tracker_id)
         if not confirmation or record['revision'] != expected_revision:
             raise Conflict('confirm the current listing before enabling real messages')
@@ -261,7 +265,12 @@ class MessagingLoop:
             raise ValueError('real messaging requires an imported eBay listing')
         if record['ebay_source'].get('environment') != self.auth.settings.environment:
             raise ValueError('buyer OAuth and listing environments must match')
-        auth = self.auth.verify()
+        if type(additional_messages) is not int or not 1 <= additional_messages <= 3:
+            raise ValueError('approve between one and three seller messages')
+        request_id = record.get('current_request_id')
+        if not any(r['request_id'] == request_id and r['status'] == 'DRAFT' for r in record['requests']):
+            raise ValueError('review a current seller question before enabling sends')
+        auth = self.auth.verify(reference_id=record['ebay_source'].get('legacy_item_id'), other_party_username=record['seller'])
         if record['seller'].casefold() == auth['buyer'].casefold():
             raise ValueError('buyer and seller must be different accounts')
         with self.store.connect() as db:
@@ -270,16 +279,27 @@ class MessagingLoop:
             if self.store.get(tracker_id)['revision'] != expected_revision:
                 raise Conflict('listing changed during authorization')
             previous = db.execute('SELECT payload FROM messaging_sessions WHERE id=?', (tracker_id,)).fetchone()
+            sent = self._sent_count(db, tracker_id)
             payload = {'mode': 'live', 'binding': binding(record), 'buyer': auth['buyer'],
-                'conversation_id': None, 'created_at': now(), 'last_error': None}
+                'conversation_id': None, 'created_at': now(), 'last_error': None,
+                'send_limit': sent + additional_messages, 'approved_request_id': request_id,
+                'approval_batch_size': additional_messages, 'send_approval_required': False}
             if previous:
                 previous = json.loads(previous[0])
                 if any(previous.get(k) != payload[k] for k in ('mode', 'binding', 'buyer')):
                     raise Conflict('messaging session is already bound')
-                return self.status(tracker_id)
-            db.execute('INSERT INTO messaging_sessions VALUES(?,?,?,?,?,?)',
-                (tracker_id, 'ACTIVE', 0, 0, None, json.dumps(payload)))
-            stamp(db, tracker_id, 'live_automation_enabled', buyer=auth['buyer'], binding=payload['binding'])
+                if previous.get('last_error'):
+                    raise Conflict('resolve the existing messaging error before approving more sends')
+                if previous.get('approved_request_id') != request_id and previous.get('send_approval_required'):
+                    previous.update(send_limit=sent + additional_messages, approved_request_id=request_id,
+                        approval_batch_size=additional_messages, send_approval_required=False)
+                    db.execute('UPDATE messaging_sessions SET payload=?,next_poll=0,owner=NULL,lease_until=0 WHERE id=?', (json.dumps(previous), tracker_id))
+                    stamp(db, tracker_id, 'live_send_allowance_approved', request_id=request_id, additional_messages=additional_messages)
+            else:
+                db.execute('INSERT INTO messaging_sessions VALUES(?,?,?,?,?,?)',
+                    (tracker_id, 'ACTIVE', 0, 0, None, json.dumps(payload)))
+                stamp(db, tracker_id, 'live_automation_enabled', buyer=auth['buyer'], binding=payload['binding'],
+                    additional_messages=additional_messages, request_id=request_id)
         return self.status(tracker_id)
 
     def enable_mock(self, tracker_id, scenario):
@@ -307,8 +327,11 @@ class MessagingLoop:
         with self.store.connect() as db:
             row = db.execute('SELECT status,payload FROM messaging_sessions WHERE id=?', (tracker_id,)).fetchone()
             if not row:
+                connected = self.auth.status()['message_scope_verified']
                 return {'mode': 'not_connected', 'status': 'NOT_CONNECTED', 'real_platform_send': False,
-                    'reason': 'buyer OAuth and commerce.message scope are not connected', 'events': []}
+                    'buyer_connected': connected,
+                    'reason': 'seller messages are not enabled for this listing' if connected else
+                        'buyer OAuth and commerce.message scope are not connected', 'events': []}
             events = [{'kind': r[0], **json.loads(r[1])} for r in db.execute(
                 'SELECT kind,payload FROM messaging_events WHERE tracker_id=? ORDER BY rowid', (tracker_id,))]
             return {**json.loads(row[1]), 'status': row[0], 'events': events,
@@ -353,7 +376,13 @@ class MessagingLoop:
                         if (p := json.loads(raw)).get('binding') == binding(record) and p.get('conversation_id')), None)
                 request = next((r for r in record['requests'] if r['request_id'] == record.get('current_request_id') and r['status'] == 'DRAFT'), None)
                 task = next((t for t in run['pending_tasks'] if t['kind'] == 'manual_send' and request and t['request_id'] == request['request_id']), None)
-                if task and run['result_fresh']:
+                with self.store.connect() as db:
+                    sent = self._sent_count(db, tracker_id)
+                    existing_intent = request and db.execute("SELECT status FROM messaging_outbox WHERE id=? AND tracker_id=? AND status IN ('SENT','APPLIED','UNKNOWN','DISPATCHING')",
+                        (request['request_id'], tracker_id)).fetchone()
+                changed_single = request and session.get('approval_batch_size', 1) == 1 and request['request_id'] != session.get('approved_request_id')
+                session['send_approval_required'] = bool(session['mode'] == 'live' and task and not existing_intent and (sent >= session.get('send_limit', 1) or changed_single))
+                if task and run['result_fresh'] and not session['send_approval_required']:
                     self._send(record, session, client, request)
                     session['idle_polls'] = 0
                 elif session.get('conversation_id') and run['result_fresh']:
@@ -363,7 +392,7 @@ class MessagingLoop:
                     session['idle_polls'] = min(4, session.get('idle_polls', 0) + 1) if self.store.get(tracker_id)['revision'] == before else 0
                 session['last_error'] = None
         except MessageError as error:
-            session['last_error'] = str(error)
+            session['last_error'] = None if str(error) == 'seller_send_approval_required' else str(error)
             if session['mode'] == 'live' and str(error) == 'buyer_oauth_or_message_scope_denied':
                 self.auth.invalidate()
             status = 'BLOCKED' if str(error) in ('message_outcome_unknown', 'buyer_oauth_or_message_scope_denied',
@@ -400,6 +429,10 @@ class MessagingLoop:
             if prior and prior[0] in ('UNKNOWN', 'DISPATCHING'):
                 raise MessageError('message_outcome_unknown')
             payload = json.loads(prior[1]) if prior else {'request': request, 'binding': binding(record), 'origin': origin}
+            changed_single = session.get('approval_batch_size', 1) == 1 and key != session.get('approved_request_id')
+            if live and not payload.get('receipt') and (self._sent_count(db, tracker_id) >= session.get('send_limit', 1) or changed_single):
+                session['send_approval_required'] = True
+                raise MessageError('seller_send_approval_required')
             if not prior:
                 db.execute('INSERT INTO messaging_outbox VALUES(?,?,?,?)', (key, tracker_id, 'PREPARED', json.dumps(payload)))
         if not payload.get('receipt'):
