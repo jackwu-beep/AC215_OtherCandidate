@@ -10,6 +10,14 @@ The connector now requests only public data, basic identity read and messages. B
 
 Evidence: `test/output/ebay-production-granted-scopes-2026-10-27.json`, `test/output/ebay-message-probe-2026-10-27.json`, and `test/output/ebay-oauth-2026-10-27/status.json`. The earlier HTTP 403 was an application-token probe, not a user-token acceptance result. Current next step: account-holder address confirmation, then RuName configuration and buyer consent.
 
+### Address submission and redirect-registration failure
+
+After the account holder reported completing the address step, the portal showed **Failed to add a redirect URL**, no redirect URLs, and a disabled OAuth sign-in button. One retry returned the same generic error. After a fresh reload, Add eBay Redirect URL reopened the legal-address form with empty address fields. The independent Profile & Contacts page also showed the address as missing. The earlier inference that profile data had been saved was therefore incorrect; the address is not yet persisted.
+
+The independent **Primary Contact** edit form was opened so the account holder can save the address separately from redirect creation. No address was guessed, changed or recorded by the agent. Browser console diagnostics contained no error entries and the page provided no WebMCP configuration tools. The underlying HTTP error and root cause are not exposed by these supported diagnostics; a general eBay outage has not been established. The official legacy `GetRuName`/`SetReturnURL` alternatives are deprecated and nonfunctional, so they were not attempted.
+
+The current gate is successful independent profile saving, then redirect creation and buyer consent. Current evidence: `test/output/ebay-runame-create-failed-2026-10-27.png`, `test/output/ebay-profile-address-save-2026-10-27.png`, and the updated `test/output/ebay-oauth-2026-10-27/status.json`. No user token, real send, real reply or model request has been produced; four model requests remain reserved.
+
 ## 2026-10-25 acceptance record
 
 Date: 2026-10-25 UTC. Agent source: `9585428`. The following packaging change adds the private operator CLI to the API image and grants read/traverse permission to its code directory. Existing credentials and runtime data were retained.
