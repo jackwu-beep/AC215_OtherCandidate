@@ -15,8 +15,9 @@ from .config_env import runtime_env
 from .ebay import EbaySettings
 
 BASE_SCOPE = 'https://api.ebay.com/oauth/api_scope'
+IDENTITY_SCOPE = BASE_SCOPE + '/commerce.identity.readonly'
 MESSAGE_SCOPE = BASE_SCOPE + '/commerce.message'
-SCOPES = [BASE_SCOPE, MESSAGE_SCOPE]
+SCOPES = [BASE_SCOPE, IDENTITY_SCOPE, MESSAGE_SCOPE]
 
 
 class BuyerAuthError(ValueError):
@@ -87,7 +88,14 @@ class BuyerOAuth:
                 response = client.post(self.settings.origin + '/identity/v1/oauth2/token', data=payload,
                     auth=(self.settings.client_id, self.settings.client_secret))
             if response.status_code >= 300:
-                raise BuyerAuthError('buyer_oauth_grant_rejected_' + str(response.status_code))
+                try:
+                    code = response.json().get('error', '')
+                except ValueError:
+                    code = ''
+                allowed = {'invalid_client', 'invalid_grant', 'invalid_scope', 'unauthorized_client',
+                    'unsupported_grant_type', 'server_error', 'temporarily_unavailable'}
+                reason = ':' + code if code in allowed else ''
+                raise BuyerAuthError('buyer_oauth_grant_rejected_' + str(response.status_code) + reason)
             data = response.json()
             if not isinstance(data.get('access_token'), str) or not isinstance(data.get('expires_in'), (int, float)):
                 raise BuyerAuthError('buyer_oauth_response_invalid')

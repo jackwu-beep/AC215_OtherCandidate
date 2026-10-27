@@ -1,5 +1,17 @@
 # eBay message connection: awaiting buyer authorization
 
+## 2026-10-27 Production authorization setup
+
+Developer sign-in completed. The Production IBB keyset's actual **OAuth Scopes for your app** dialog lists `commerce.message` under Authorization Code Grant Type. The same dialog lists `commerce.identity.readonly`; application-token scopes do not include messaging. This confirms the application's displayed grant, while successful user-token Message API calls remain untested.
+
+The Production User Tokens page has no redirect URLs. Selecting OAuth disables sign-in until a redirect is enabled. Starting first RuName creation opened eBay's **Confirm your Legal Address** form, requiring the account holder's verified contact and legal-address details. The account holder has been asked to complete this directly on eBay. No personal profile values are recorded here, and no buyer authorization or real seller send has occurred.
+
+The connector now requests only public data, basic identity read and messages. Basic identity read is needed to obtain the username used to bind replies. Name, email, address and phone scopes are not requested. Grant errors retain allowlisted OAuth error codes without copying provider descriptions. All **23** related offline OAuth/messaging tests passed, and the update was deployed. The shared model allowance remains used **2**, remaining **4**; this setup used **0** model requests.
+
+Evidence: `test/output/ebay-production-granted-scopes-2026-10-27.json`, `test/output/ebay-message-probe-2026-10-27.json`, and `test/output/ebay-oauth-2026-10-27/status.json`. The earlier HTTP 403 was an application-token probe, not a user-token acceptance result. Current next step: account-holder address confirmation, then RuName configuration and buyer consent.
+
+## 2026-10-25 acceptance record
+
 Date: 2026-10-25 UTC. Agent source: `9585428`. The following packaging change adds the private operator CLI to the API image and grants read/traverse permission to its code directory. Existing credentials and runtime data were retained.
 
 ## Actual connection status

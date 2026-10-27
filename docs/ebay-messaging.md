@@ -3,7 +3,10 @@
 The Production connector uses eBay Commerce Message v1: `sendMessage`, `getConversations`, and `getConversation`. Browse application credentials do not authorize buyer messages. A buyer must consent to these user-token scopes:
 
 - `https://api.ebay.com/oauth/api_scope`
+- `https://api.ebay.com/oauth/api_scope/commerce.identity.readonly`
 - `https://api.ebay.com/oauth/api_scope/commerce.message`
+
+The identity scope is used to bind the connection to the buyer's username. Name, email, address and phone scopes are not requested.
 
 The application keyset must also permit the requested scopes. Until an authorized buyer token successfully reads conversations and returns its Identity API username, connection status stays unverified. An app key or successful product search is not evidence of message permission.
 

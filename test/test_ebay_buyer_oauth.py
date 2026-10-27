@@ -71,7 +71,10 @@ class BuyerOAuthTests(unittest.TestCase):
             url = self.auth.begin()
         query = parse_qs(urlsplit(url).query)
         self.assertEqual(query['redirect_uri'], ['fixture-runame'])
-        self.assertEqual(query['scope'], [' '.join(SCOPES)])
+        self.assertEqual(set(query['scope'][0].split()), {
+            'https://api.ebay.com/oauth/api_scope',
+            'https://api.ebay.com/oauth/api_scope/commerce.identity.readonly',
+            'https://api.ebay.com/oauth/api_scope/commerce.message'})
         state = query['state'][0]
         with self.assertRaisesRegex(BuyerAuthError, 'state_invalid'):
             self.auth.complete('fixture-code', 'bad-state')
@@ -99,3 +102,14 @@ class BuyerOAuthTests(unittest.TestCase):
         with self.assertRaisesRegex(BuyerAuthError, 'login_required'):
             self.auth.verify()
         self.assertFalse(self.calls)
+
+    def test_grant_rejection_preserves_safe_error_code_without_provider_details(self):
+        for code in ('invalid_scope', 'fixture-secret'):
+            with self.subTest(code=code):
+                self.auth.transport = httpx.MockTransport(lambda _: httpx.Response(400,
+                    json={'error': code, 'error_description': 'fixture-secret'}))
+                with self.assertRaises(BuyerAuthError) as caught:
+                    self.auth.token_request({'grant_type': 'refresh_token', 'refresh_token': 'private-refresh'})
+                message = str(caught.exception)
+                self.assertNotIn('fixture-secret', message)
+                self.assertEqual(message, 'buyer_oauth_grant_rejected_400' + (':invalid_scope' if code == 'invalid_scope' else ''))
