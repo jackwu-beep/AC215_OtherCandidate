@@ -99,7 +99,7 @@ class BudgetedModel:
         return self.budget.complete(request, messages, self.round_id, 'autonomy-v1-live')
 
 
-def run(folder, round_id, prepare_only=False, replay_first=False):
+def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
     settings = ModelSettings.from_env()
     if (settings.provider != 'vertex' or settings.google_project != 'ac215-508614'
             or settings.google_region != 'global' or settings.model != 'deepseek-ai/deepseek-v4.1-flash-maas'):
@@ -107,7 +107,7 @@ def run(folder, round_id, prepare_only=False, replay_first=False):
     folder.mkdir(parents=True, exist_ok=True)
     os.chmod(folder, 0o700)
     model = BudgetedModel(settings, folder, round_id)
-    target = folder / ('round-' + str(round_id) + '.json')
+    target = folder / ('round-' + str(round_id) + (('-attempt-' + str(attempt)) if attempt > 1 else '') + '.json')
     if not prepare_only and target.exists():
         raise ValueError('prior_live_round_report_preserved')
     token = model.native.token_provider()
@@ -159,7 +159,7 @@ def run(folder, round_id, prepare_only=False, replay_first=False):
     passed = (current['status'] == 'COMPLETE' and result.get('suitability') == 'UNSUITABLE'
         and result.get('coverage_reviewed') and not result.get('independent_device_verification')
         and any(c['tool'] == 'read_source' and c['status'] == 'SUCCEEDED' for c in trace['calls']))
-    report = {'at': stamp(), 'round': round_id, 'passed': bool(passed), 'scope': 'one_representative_real_model_and_real_source_path_simulated_product_no_platform_sends',
+    report = {'at': stamp(), 'round': round_id, 'attempt': attempt, 'passed': bool(passed), 'scope': 'one_representative_real_model_and_real_source_path_simulated_product_no_platform_sends',
         'state': current, 'trace': trace, 'seconds': time.monotonic() - started, 'remaining_phase_requests': model.budget.remaining,
         'replayed_first_response': replay_first, 'prompt_version': PROMPT_VERSION,
         'implementation_commit': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()}
@@ -176,5 +176,6 @@ if __name__ == '__main__':
     parser.add_argument('--round', type=int, choices=(1, 2), default=1)
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--replay-first', action='store_true')
+    parser.add_argument('--attempt', type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
-    raise SystemExit(run(args.root, args.round, args.prepare_only, args.replay_first))
+    raise SystemExit(run(args.root, args.round, args.prepare_only, args.replay_first, args.attempt))

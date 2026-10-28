@@ -102,9 +102,10 @@ class Check(Contract):
     origin: Literal['buyer', 'model_prior', 'source'] = 'model_prior'
     source_ids: list[str] = Field(default_factory=list, max_length=12)
     evidence_kind: Literal['observation', 'seller_statement', 'manufacturer_spec', 'platform_policy', 'buyer_confirmation'] = 'observation'
-    expected_boolean: bool | None = None
+    expected_boolean: bool | None = Field(default=None,
+        description='Immutable desired buyer condition, never the observed answer. If buyer needs compatibility, this stays true even when actual compatibility is false; put the observed false in assertions.value.')
     operator: Literal['known', 'eq', 'gte', 'lte'] = 'known'
-    target: Value = None
+    target: Value = Field(default=None, description='Desired buyer comparison target for eq/gte/lte, never an observed result; known checks use null.')
     buyer_quote: str | None = Field(default=None, max_length=1500)
 
     @model_validator(mode='after')
