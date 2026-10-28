@@ -30,7 +30,7 @@ For the shortest walkthrough, choose **Add listing → Demo → Battery conversa
 ## Submission Checklist
 
 Start with the [MS2 report](docs/InspectBeforeBuy_MS2.md). The checked items below
-have implementation and saved evidence; 
+have implementation and saved evidence; each row links to where it can be inspected.
 
 | Status | Deliverable criterion | Where to inspect |
 |---|---|---|

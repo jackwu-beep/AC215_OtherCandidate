@@ -3,7 +3,7 @@
 Harvard AC215 · updated October 20, 2026
 
 **Team:** Zhuolun Wu, Yifan Xu, Yanle Lyu, Yuan Zhang, Zheng Ma
-**Repository:** [jackwu-beep/InspectBeforeBuy](https://github.com/jackwu-beep/InspectBeforeBuy)
+**Repository:** [jackwu-beep/AC215_OtherCandidate](https://github.com/jackwu-beep/AC215_OtherCandidate)
 **Demo:** [App walkthrough](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)
 
 InspectBeforeBuy checks used-phone listings against buyer requirements, identifies
@@ -28,9 +28,9 @@ in [architecture/API](architecture.md) and [app workflow](app_workflow.md).
 
 The runtime implementation, moved service tests and DVC pointer were committed
 and pushed to `milestone2` as
-[`7fab16b`](https://github.com/jackwu-beep/InspectBeforeBuy/commit/7fab16be23aff33cedbdd25fd1d1812ec57b2ae0).
+[`7fab16b`](https://github.com/jackwu-beep/AC215_OtherCandidate/commit/7fab16be23aff33cedbdd25fd1d1812ec57b2ae0).
 The October 20 pipeline and isolated cold-start logs below both end in `PASS`.
-The [README checklist](../README.md#ta-submission-checklist) links each rubric
+The [README checklist](../README.md#submission-checklist) links each rubric
 criterion to its implementation and evidence, including an implementation-aligned
 wireframe. Arrange read-only release access or an alternative private artifact
 download for TAs. **Qdrant's native snapshot is the documented Chroma equivalent; instructor

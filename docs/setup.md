@@ -22,8 +22,8 @@ regardless of the host uv version.
 ## Start from a clone
 
 ```bash
-git clone --branch milestone2 https://github.com/jackwu-beep/InspectBeforeBuy.git
-cd InspectBeforeBuy
+git clone --branch milestone2 https://github.com/jackwu-beep/AC215_OtherCandidate.git
+cd AC215_OtherCandidate
 make run
 ```
 
