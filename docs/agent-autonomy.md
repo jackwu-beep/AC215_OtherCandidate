@@ -11,7 +11,7 @@ not silently upgrade a tracker or inherit permission to contact its seller.
 2. Investigator sends the full current state and strict action contracts to the
    configured JSON model. It can propose arbitrary check attributes, material
    functional predicates, anchored buyer constraints and unresolved assumptions.
-3. Code preserves explicit requirements, validates references and quotes, and
+3. Code preserves explicit requirements and exact-quoted constraints extracted from buyer use, validates read-only check IDs, references and quotes, and
    executes bounded actions through the existing ToolRuntime. It can search the
    local knowledge service, search Brave, read public HTTPS sources, inspect
    supplied evidence, prepare a seller question or request a human observation.
@@ -46,7 +46,8 @@ observation. OCR transcription cannot establish a boolean visual/function check.
 - The new controller directly uses ToolRuntime; the old Skill/DAG execution path
   is preserved. A generic research DAG/Skill representation is not implemented.
 - The final review is a separate request to the same configured model. It is not
-  an independent human audit, and its real quality is still unmeasured here.
+  an independent human audit. One real representative path passed after repairs
+  and unchanged-response replays; broad quality remains unmeasured.
 
 ## Sources and deployment
 

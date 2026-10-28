@@ -1,0 +1,185 @@
+{
+  "version": "autonomy-v1-limited-acceptance",
+  "date": "2026-10-28",
+  "implementation_commit": "fdb4981",
+  "overall_blind_quality_gate": "not_passed",
+  "representative_live_path": "passed_after_repairs_and_unchanged_response_replay",
+  "shared": {
+    "run": 572,
+    "passed": 571,
+    "skipped": 1,
+    "skip_reason": "photo4_explicitly_deferred",
+    "seconds": 67.91
+  },
+  "api_passed": 6,
+  "app_passed": 20,
+  "focused_passed": 41,
+  "real_postgres_passed": 8,
+  "legacy_offline_passed": 24,
+  "legacy_semantic_passed": 24,
+  "legacy_received_response_replays": 22,
+  "new_engine_fact_ingestion_before": 20,
+  "new_engine_fact_ingestion_after": 22,
+  "new_contract_fixtures": {
+    "prior_only": {
+      "passed": 21,
+      "cases": 24,
+      "false_recommendations": 0
+    },
+    "grounded": {
+      "passed": 24,
+      "cases": 24,
+      "false_recommendations": 0
+    }
+  },
+  "live": {
+    "passed_after_repairs_and_replay": true,
+    "final_fresh_pipeline_from_scratch": false,
+    "real_provider_requests": 4,
+    "remaining": 0,
+    "usage": {
+      "prompt_tokens": 36899,
+      "completion_tokens": 2782,
+      "total_tokens": 39681
+    },
+    "receipts": [
+      {
+        "global_budget_id": 3,
+        "request_id": "08d7f882-7051-41e3-b534-bd9f766f7d43",
+        "usage": {
+          "completion_tokens": 582,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3293,
+          "prompt_tokens_details": null,
+          "total_tokens": 3875
+        },
+        "project": "ac215-508614",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "http_status": 200
+      },
+      {
+        "global_budget_id": 4,
+        "request_id": "550ed451-9914-4962-b1d2-32e1ca8099d4",
+        "usage": {
+          "completion_tokens": 843,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 10876,
+          "prompt_tokens_details": null,
+          "total_tokens": 11719
+        },
+        "project": "ac215-508614",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "http_status": 200
+      },
+      {
+        "global_budget_id": 5,
+        "request_id": "b62f914a-8812-40fb-a6ed-36ef7ee97372",
+        "usage": {
+          "completion_tokens": 858,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 11155,
+          "prompt_tokens_details": null,
+          "total_tokens": 12013
+        },
+        "project": "ac215-508614",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "http_status": 200
+      },
+      {
+        "global_budget_id": 6,
+        "request_id": "795a7f5c-d23f-43cc-ac74-e83c04dd972f",
+        "usage": {
+          "completion_tokens": 499,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 11575,
+          "prompt_tokens_details": null,
+          "total_tokens": 12074
+        },
+        "project": "ac215-508614",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "http_status": 200
+      }
+    ],
+    "offline_model_response_replays": 2,
+    "simulated_product_and_buyer": true,
+    "real_source_and_knowledge_reads": true,
+    "real_platform_sends": 0,
+    "final_suitability": "UNSUITABLE",
+    "final_lifecycle": "DECLINED",
+    "source": "https://support.apple.com/en-us/111872",
+    "failures": [
+      "freeform_buyer_requirement_gate",
+      "model_confused_desired_with_observed_boolean",
+      "readonly_check_id_output_contract"
+    ],
+    "raw_model_responses_unchanged": true,
+    "global_budget_request_ids": [
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "global_budget": {
+    "used": 6,
+    "remaining": 0,
+    "prior_to_this_phase": 2
+  },
+  "real_sources": {
+    "native": "passed",
+    "worker": "passed",
+    "live_case_artifacts_verified": 5,
+    "web_search": "blocked_missing_BRAVE_SEARCH_API_KEY"
+  },
+  "raw_evidence_directory": "test/output/agent-autonomy-v1",
+  "manifest_sha256": "277f0adcb0582aa03f47a997bf43a74f39268f89d80b072f5cbba5d282d7834a",
+  "deployed_sources": {
+    "inspectbeforebuy-api-1": {
+      "matches": true,
+      "files": 50
+    },
+    "inspectbeforebuy-agent-worker-1": {
+      "matches": true,
+      "files": 50
+    },
+    "inspectbeforebuy-app-1": {
+      "matches": true,
+      "files": 17
+    }
+  },
+  "limits": [
+    "final_prompt_not_rerun_fresh_from_scratch",
+    "not_blind_generalization_benchmark",
+    "no_real_model_ABC",
+    "generic_units_and_applicability_incomplete",
+    "generic_research_skill_dag_not_implemented",
+    "new_engine_original_full_action_suite_not_replayed",
+    "new_real_platform_messages_and_GCS_not_executed"
+  ],
+  "live_metrics": {
+    "model_request_intents": 4,
+    "actual_provider_responses": 4,
+    "response_replays_in_execution": 2,
+    "knowledge_requests": 1,
+    "source_read_requests": 1,
+    "tool_cache_hits": 0,
+    "provider_envelope_seconds": 41.20692195929587,
+    "remaining": 0
+  }
+}
