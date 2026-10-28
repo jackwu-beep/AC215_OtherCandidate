@@ -139,7 +139,7 @@ def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
     if record['status'] != 'QUEUED':
         if round_id != 2 or record['status'] == 'COMPLETE':
             raise ValueError('inspect_existing_live_result_before_resuming')
-        engine.repo.resume(record['case_id'], record['revision'], 'round-2-after-diagnosis')
+    engine.repo.resume(record['case_id'], record['revision'], 'live-round-' + str(round_id) + '-attempt-' + str(attempt))
     if replay_first:
         from contracts.investigation import InvestigationDecision
         original = engine.repo.trace(record['case_id'])['model_requests'][0]['output']
@@ -153,7 +153,8 @@ def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
             return native_decide(job, current, review)
         engine.decide = decide
     started = time.monotonic()
-    engine.run_once()
+    if not engine.run_once():
+        raise ValueError('live_job_not_queued')
     current, trace = engine.repo.get(record['case_id']), engine.repo.trace(record['case_id'])
     result = current.get('result') or {}
     passed = (current['status'] == 'COMPLETE' and result.get('suitability') == 'UNSUITABLE'
@@ -176,6 +177,6 @@ if __name__ == '__main__':
     parser.add_argument('--round', type=int, choices=(1, 2), default=1)
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--replay-first', action='store_true')
-    parser.add_argument('--attempt', type=int, choices=(1, 2), default=1)
+    parser.add_argument('--attempt', type=int, choices=(1, 2, 3, 4), default=1)
     args = parser.parse_args()
     raise SystemExit(run(args.root, args.round, args.prepare_only, args.replay_first, args.attempt))
