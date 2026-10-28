@@ -12,7 +12,7 @@
     "seconds": 67.91
   },
   "api_passed": 6,
-  "app_passed": 20,
+  "app_passed": 22,
   "focused_passed": 41,
   "real_postgres_passed": 8,
   "legacy_offline_passed": 24,
@@ -148,7 +148,7 @@
     "web_search": "blocked_missing_BRAVE_SEARCH_API_KEY"
   },
   "raw_evidence_directory": "test/output/agent-autonomy-v1",
-  "manifest_sha256": "277f0adcb0582aa03f47a997bf43a74f39268f89d80b072f5cbba5d282d7834a",
+  "manifest_sha256": "09c912fc6a585dc7d44ba0ea15215dba45a7f1881b2f2b3fde1458b6adc57b77",
   "deployed_sources": {
     "inspectbeforebuy-api-1": {
       "matches": true,
@@ -181,5 +181,7 @@
     "tool_cache_hits": 0,
     "provider_envelope_seconds": 41.20692195929587,
     "remaining": 0
-  }
+  },
+  "final_ui_commit": "62b32dd3d2fa3a1f89525eaa652d7dcc8bba87f0",
+  "real_result_browser_verified": true
 }

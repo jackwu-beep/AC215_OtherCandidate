@@ -1,6 +1,6 @@
 # Autonomous investigation v1 — limited acceptance
 
-Date: 2026-10-28. Baseline: `c55ef43`. Final implementation: `fdb4981`.
+Date: 2026-10-28. Baseline: `c55ef43`. Final model core: `fdb4981`; final UI: `62b32dd`.
 Branch: `agent-scratch`. Raw evidence: `test/output/agent-autonomy-v1/` (local,
 ignored by Git; credentials and private runtime data are not committed).
 
@@ -36,14 +36,14 @@ with simulated eBay HTTP. New real investigation messaging remains disabled.
 | Test | Result | Evidence and limits |
 | --- | --- | --- |
 | Shared suite, including real PostgreSQL | 572 run; 571 passed; one skipped | `logs/shared-delivery.txt`; only photo4, explicitly deferred by the user |
-| API / App | 6/6 and 20/20 | `logs/api-delivery.txt`, `logs/app-delivery.txt` |
+| API / App | 6/6 and 22/22 | `logs/api-delivery.txt`, `logs/app-verified-ui.txt` |
 | Focused new engine/messaging | 41/41 | `logs/research-live-id-contract.txt`; included in shared suite |
 | Original purchase suite | 24/24, zero false recommendations | `legacy24-delivery/benchmark.sqlite3`; offline legacy rule/DAG path |
 | Original semantic suite | 24/24, zero false recommendations | `semantic24-delivery/benchmark.sqlite3`; 22 received-response replays plus rule handling; no new calls |
 | New 24-case grounded contract suite | 24/24, zero false recommendations | `contract-delivery/`; hand-authored deterministic model, not real LLM quality |
 | Same contract suite, retrieval disabled | 21/24, zero false recommendations | Three source-dependent cases remain incomplete; not a measured real-model RAG accuracy gain |
 | New-engine historical fact ingestion | 20/22 before → 22/22 after | `new-engine-semantic-replay-before-strict/`, `new-engine-semantic-delivery/`; adapted historical responses, fixture reviews |
-| Streamlit interaction | Five checks pass | `ui-delivery.json`: simulated purchase, decline, conflict clarification/continue, refresh without calls, honest offline display |
+| Streamlit interaction | Five checks pass | `ui-verified.json`: simulated purchase, decline, conflict clarification/continue, refresh without calls, honest offline display |
 | PostgreSQL 15.15 | 8/8 | Real disposable local server; concurrency, leases, SQLite→PostgreSQL migration and research receipts/history; included in shared suite |
 | Knowledge / public source HTTP | Passed on host and worker | `live-sources-native.json`, `live-sources-container.json`; actual service/text/HTTP receipts |
 | New real DeepSeek representative | Passed after repairs + replay | `live/acceptance.json`; one English, narrowly scoped simulated-product case |
@@ -157,3 +157,16 @@ validated. These items remain open in `docs/agent-autonomy-todo.md`.
 Broader real-model validation needs a new explicit budget. Real search additionally
 needs its backend key. Neither step authorizes another seller send. No further
 model request is scheduled by this acceptance run.
+
+
+## Final browser result verification
+
+A temporary loopback-only API/App viewer loaded the accepted isolated database,
+with its model and background worker disabled. The real-result page showed
+`Does not meet your requirements`, `Manufacturer specification: No`, and
+`Your decision is saved`, while labeling the product scenario as simulated.
+Screenshot/text: `live/result-ui-verified.png` and `live/result-ui-verified.txt`.
+The temporary viewer was stopped after capture. No additional provider request
+was made. A development hot-refresh mismatch was caught in the temporary viewer;
+optional answer rendering and a clean restart resolved it. The final App suite
+passed 22/22 and the three interaction paths remained green.
