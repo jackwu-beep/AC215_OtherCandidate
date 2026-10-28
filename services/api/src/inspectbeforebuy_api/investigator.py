@@ -17,7 +17,7 @@ from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
-PROMPT_VERSION = 'research-prompt-v4'
+PROMPT_VERSION = 'research-prompt-v5'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check')
 
 
@@ -246,6 +246,8 @@ class Investigator:
             if row['applicability'] == 'NOT_APPLICABLE' and not row['source_ids']:
                 raise ValueError('research_nonapplicability_without_basis')
             identity = 'check_' + digest([record['product']['subject'], row['attribute'], row['requirement_id'], row['evidence_kind']])[:24]
+            if row['check_id'] and row['check_id'] != identity:
+                raise ValueError('research_check_identity_mismatch')
             previous = record['checks'].get(identity)
             if previous and (previous['importance'] != 'preferred' and row['importance'] == 'preferred'
                     or previous.get('expected_boolean') is not None and row['expected_boolean'] != previous['expected_boolean']

@@ -93,6 +93,8 @@ def validate_corrections(entries):
 
 
 class Check(Contract):
+    check_id: str | None = Field(default=None, pattern=r'^check_[0-9a-f]{24}$',
+        description='Optional read-only existing check identity; omit for a new check. When present it must match the server-derived identity.')
     attribute: str = Field(min_length=1, max_length=100, pattern=r'^[a-z][a-z0-9_]*$')
     question: str = Field(min_length=1, max_length=1200)
     why_material: str = Field(min_length=1, max_length=1200)

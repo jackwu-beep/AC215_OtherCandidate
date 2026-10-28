@@ -99,7 +99,7 @@ class BudgetedModel:
         return self.budget.complete(request, messages, self.round_id, 'autonomy-v1-live')
 
 
-def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
+def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1, replay_request=None):
     settings = ModelSettings.from_env()
     if (settings.provider != 'vertex' or settings.google_project != 'ac215-508614'
             or settings.google_region != 'global' or settings.model != 'deepseek-ai/deepseek-v4.1-flash-maas'):
@@ -140,12 +140,16 @@ def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
         if round_id != 2 or record['status'] == 'COMPLETE':
             raise ValueError('inspect_existing_live_result_before_resuming')
     engine.repo.resume(record['case_id'], record['revision'], 'live-round-' + str(round_id) + '-attempt-' + str(attempt))
-    if replay_first:
+    if replay_first or replay_request:
         from contracts.investigation import InvestigationDecision
-        original = engine.repo.trace(record['case_id'])['model_requests'][0]['output']
+        prior = engine.repo.trace(record['case_id'])['model_requests']
+        original = next((r['output'] for r in prior if r.get('output', {}).get('provider_request_id') == replay_request), None) if replay_request else prior[0]['output']
+        if not original:
+            raise ValueError('received_response_not_found')
+        replay_turn = record['turn']
         native_decide = engine.decide
         def decide(job, current, review=False):
-            if current['turn'] == 0 and not review:
+            if current['turn'] == replay_turn and not review:
                 decision = InvestigationDecision.model_validate(original['data'])
                 engine.repo.audit(job, 'model_response_replay', {'original_request_id': original['provider_request_id']},
                     {'data': original['data'], 'new_provider_requests': 0}, 'REPLAYED')
@@ -163,6 +167,7 @@ def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1):
     report = {'at': stamp(), 'round': round_id, 'attempt': attempt, 'passed': bool(passed), 'scope': 'one_representative_real_model_and_real_source_path_simulated_product_no_platform_sends',
         'state': current, 'trace': trace, 'seconds': time.monotonic() - started, 'remaining_phase_requests': model.budget.remaining,
         'replayed_first_response': replay_first, 'prompt_version': PROMPT_VERSION,
+        'replayed_request_id': replay_request,
         'implementation_commit': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()}
     write(target, report)
     print(json.dumps({'passed': bool(passed), 'status': current['status'], 'result': result.get('suitability'),
@@ -177,6 +182,7 @@ if __name__ == '__main__':
     parser.add_argument('--round', type=int, choices=(1, 2), default=1)
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--replay-first', action='store_true')
+    parser.add_argument('--replay-request')
     parser.add_argument('--attempt', type=int, choices=(1, 2, 3, 4), default=1)
     args = parser.parse_args()
-    raise SystemExit(run(args.root, args.round, args.prepare_only, args.replay_first, args.attempt))
+    raise SystemExit(run(args.root, args.round, args.prepare_only, args.replay_first, args.attempt, args.replay_request))

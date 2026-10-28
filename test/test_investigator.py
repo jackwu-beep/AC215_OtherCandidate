@@ -235,6 +235,17 @@ class InvestigatorTests(unittest.TestCase):
         with self.assertRaises(Conflict):
             self.engine.repo.create({**payload(), 'intent': {'use': 'A different goal'}}, 'case')
 
+    def test_existing_check_id_is_readonly_and_foreign_identity_is_rejected(self):
+        from contracts.investigation import InvestigationDecision
+        self.create()
+        record = self.current()
+        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[check()])))
+        identity = next(iter(record['checks']))
+        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[{**check(), 'check_id': identity}])))
+        self.assertEqual(list(record['checks']), [identity])
+        with self.assertRaises(ValueError):
+            self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[{**check(), 'check_id': 'check_' + '0' * 24}])))
+
     def test_new_evidence_invalidates_result_and_reassesses_without_resetting_budget(self):
         self.create()
         self.engine.run_once()
