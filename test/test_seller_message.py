@@ -40,6 +40,15 @@ class SellerMessageTests(unittest.TestCase):
         self.assertIn(raw, reminder)
         self.assertIn(raw, reply)
         self.assertNotIn("I'll buy", reply)
+        self.assertEqual(polish_seller_message(raw, replied_before=True), polish_seller_message(raw))
+
+    def test_chinese_questions_do_not_gain_an_english_greeting(self):
+        raw = '能否挑选电池健康度至少90%的手机，并提供实际发货手机的截图？'
+        message = polish_seller_message(raw)
+        self.assertTrue(message.startswith('你好，'))
+        self.assertNotIn('Hi', message)
+        self.assertNotIn('Thanks', message)
+        self.assertIn(raw, message)
 
     def test_empty_outreach_stays_empty_and_long_messages_are_not_silently_truncated(self):
         self.assertEqual(polish_seller_message(''), '')

@@ -29,16 +29,20 @@ def polish_seller_message(text, *, item_name=None, sent_before=False, replied_be
         questions = [question.replace(source, friendly) for question in questions]
     item = re.sub(r'\s+', ' ', item_name).strip() if isinstance(item_name, str) else ''
     subject = 'your ' + item if item and len(item) <= 80 else 'this listing'
-    if sent_before and replied_before:
+    followup = sent_before and replied_before
+    chinese = len(re.findall(r'[\u4e00-\u9fff]', ' '.join(questions))) >= 8
+    if chinese:
+        opening = '谢谢。' if followup else '你好，'
+    elif followup:
         opening = 'Thanks.'
     elif sent_before or not item:
         opening = 'Hi,'
     else:
         opening = "Hi, I'm interested in " + subject + '.'
     body = questions[0] if len(questions) == 1 else '\n'.join('- ' + question for question in questions)
-    message = opening + ' ' + body
-    if not replied_before:
-        message += ' Thanks.'
+    message = opening + ('' if chinese else ' ') + body
+    if not followup:
+        message += ' 谢谢。' if chinese else ' Thanks.'
     if len(message) > 2000:
         raise ValueError('seller_message_text_limit')
     return message

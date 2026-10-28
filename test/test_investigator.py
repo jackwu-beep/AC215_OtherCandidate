@@ -171,7 +171,7 @@ class InvestigatorTests(unittest.TestCase):
         current = self.current()
         self.assertEqual(next(iter(current['checks'].values()))['evidence_status'], 'CONFLICTING')
         self.assertEqual(len(current['pending_tasks']), 1)
-        self.assertIn('Hi!', current['pending_tasks'][0]['text'])
+        self.assertIn('Hi,', current['pending_tasks'][0]['text'])
         self.assertEqual(current['result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
 
     def test_refusal_prevents_repeated_seller_questions(self):
