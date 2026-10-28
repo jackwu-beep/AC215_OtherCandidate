@@ -1,5 +1,6 @@
 import argparse
 import copy
+from dataclasses import replace
 import hashlib
 import json
 import os
@@ -95,6 +96,14 @@ class PhaseModel:
             details['reason'] = str(error) if type(error).__name__ == 'ModelError' else type(error).__name__
             raise
         finally:
+            raw_path = OUTPUT / 'raw' / (str(identity) + '-response.json')
+            if result is None and raw_path.exists():
+                try:
+                    raw = json.loads(raw_path.read_text())
+                    details.update(provider_request_id=raw.get('id'), usage=raw.get('usage', {}),
+                        finish_reasons=[c.get('finish_reason') for c in raw.get('choices', [])])
+                except (ValueError, OSError):
+                    pass
             details.update(status=status, seconds=time.monotonic() - started)
             with self.budget.connect() as db:
                 db.execute('UPDATE provider_requests SET status=?,payload=? WHERE id=?', (status, json.dumps(details), identity))
@@ -141,7 +150,14 @@ def prepare(settings):
     if path.exists():
         old = json.loads(path.read_text())
         if old['source_hashes'] != frozen['source_hashes'] or old['manifest'] != manifest or old['model'] != frozen['model']:
-            raise ValueError('frozen_runtime_changed')
+            amendment_path = OUTPUT / 'output-limit-amendment.json'
+            if not amendment_path.exists():
+                raise ValueError('frozen_runtime_changed')
+            amendment = json.loads(amendment_path.read_text())
+            if (old['manifest'] != manifest or amendment['source_hashes'] != frozen['source_hashes']
+                    or amendment['model'] != frozen['model'] or amendment['original_freeze_sha256'] != sha(path)):
+                raise ValueError('unrecorded_runtime_change')
+            write(OUTPUT / 'freeze-current.json', frozen)
     else:
         write(path, frozen)
     ProviderBudget(OUTPUT / 'provider-budget.sqlite3', limit=6)
@@ -154,6 +170,9 @@ def prepare(settings):
 
 def run(case_id, replay=False):
     settings = ModelSettings.from_env()
+    amendment_path = OUTPUT / 'output-limit-amendment.json'
+    if amendment_path.exists():
+        settings = replace(settings, max_output_tokens=json.loads(amendment_path.read_text())['model']['max_output_tokens'])
     if (settings.provider != 'vertex' or settings.google_project != 'ac215-508614' or settings.google_region != 'global'
             or settings.model != 'deepseek-ai/deepseek-v4.1-flash-maas'):
         raise ValueError('unexpected_model_configuration')
