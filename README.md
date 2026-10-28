@@ -65,6 +65,12 @@ and is not a screenshot or a historical pre-implementation design.
 | [Vision baseline](docs/vision_baseline.md) | Dataset review/splits, training, metrics and MobileNet comparison |
 | [MS2 report](docs/InspectBeforeBuy_MS2.md) | Deliverable mapping, measured results, evidence links and remaining work |
 
+## Contributions
+
+| Member | Area | Contributions |
+|---|---|---|
+| Zheng Ma | Workflow, RAG and Vision | Co-implemented listing review and evidence display ([workspace view](services/app/src/inspectbeforebuy_app/views/workspace.py)), RAG document [chunking](services/rag/src/inspectbeforebuy_rag/chunking.py) and reference [retrieval](services/rag/src/inspectbeforebuy_rag/retrieval.py), shared image [preprocessing](services/vision/src/inspectbeforebuy_vision/preprocessing.py) for training and inference, and the frozen-backbone classifier and classification head ([model](services/vision/src/inspectbeforebuy_vision/model.py)). Tested battery conversation scenarios and checked assessment updates after seller replies. Tested the Vision model with personally captured photos and identified sensitivity to cropping and shadows. Verified local startup and container configuration. |
+
 ## Services
 
 | Service | Responsibility | Container port |
