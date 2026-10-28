@@ -8,8 +8,9 @@ from inspectbeforebuy_app.purchase_view import money
 def overview(record):
     purchase_panel(record)
     with st.expander('Information gaps and why we ask / stop'):
-        st.dataframe([{'Field':g['field'],'Missing information':g['gap_type'],'Why it matters':g['decision_impact'],
-            'Deferred / stopped':g['suppression_reason']} for g in record['analysis']['gaps']],hide_index=True,width='stretch')
+        st.dataframe([{'Field':g['field'],'Missing information':g['gap_type'],
+            'Why it matters':g.get('decision_impact') or g.get('reason') or 'Required evidence is not yet verified.',
+            'Deferred / stopped':g.get('suppression_reason')} for g in record['analysis']['gaps']],hide_index=True,width='stretch')
     with st.expander('Applicable reference material'):
         for group in record['guidelines']:
             for p in group['passages']:
