@@ -236,6 +236,11 @@ class Investigator:
             if row['applicability'] == 'NOT_APPLICABLE' and not row['source_ids']:
                 raise ValueError('research_nonapplicability_without_basis')
             identity = 'check_' + digest([record['product']['subject'], row['attribute'], row['requirement_id'], row['evidence_kind']])[:24]
+            previous = record['checks'].get(identity)
+            if previous and (previous['importance'] != 'preferred' and row['importance'] == 'preferred'
+                    or previous.get('expected_boolean') is not None and row['expected_boolean'] != previous['expected_boolean']
+                    or previous.get('operator', 'known') != 'known' and any(row[k] != previous[k] for k in ('operator', 'target'))):
+                raise ValueError('research_check_relaxation_requires_new_buyer_intent')
             record['checks'][identity] = {**row, 'check_id': identity}
         for assumption in decision.assumptions:
             previous = record['assumptions'].get(assumption.assumption_id)

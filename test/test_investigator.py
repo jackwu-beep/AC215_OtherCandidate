@@ -340,6 +340,20 @@ class InvestigatorTests(unittest.TestCase):
         self.assertIn('buyer_constraint_anchor', self.current()['last_error'])
         self.assertEqual(self.current()['checks'], {})
 
+    def test_replanning_cannot_hide_a_known_material_failure_by_relaxing_a_check(self):
+        for changes in ({'importance': 'preferred'}, {'expected_boolean': None}):
+            data = payload()
+            data['intent']['requirements'] = []
+            data['evidence'][0].update(attribute='autofocus_works', value=False)
+            original = {**check('autofocus_works', None), 'expected_boolean': True}
+            self.engine.model = ScriptModel([proposal(checks=[original], disposition='CONTINUE'),
+                proposal(checks=[{**original, **changes}])])
+            self.create(data, str(changes))
+            self.engine.run_once()
+            self.assertFalse(self.current()['result_fresh'])
+            self.assertEqual(next(iter(self.current()['checks'].values()))['expected_boolean'], True)
+            self.assertEqual(next(iter(self.current()['checks'].values()))['importance'], 'material')
+
     def test_ocr_text_does_not_prove_visual_function(self):
         data = payload()
         data['evidence'][0].update(attribute='image_ocr', value=None, text='No cracks and autofocus works.')
