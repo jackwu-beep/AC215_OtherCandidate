@@ -175,6 +175,19 @@ class InvestigatorTests(unittest.TestCase):
         self.assertEqual(len(self.engine.model.calls), 3)
         self.assertTrue(self.engine.repo.trace(self.record['case_id'])['calls'])
 
+    def test_model_sees_unavailable_search_and_persisted_remaining_request_budget(self):
+        self.create()
+        self.engine.sources = SourceBackend()
+        self.engine.sources.env['BRAVE_SEARCH_API_KEY'] = ''
+        state = json.loads(self.engine.messages(self.current())[-1]['content'])
+        self.assertFalse(state['capabilities']['sources']['search_web'])
+        self.assertFalse(state['capabilities']['direct_seller_send'])
+        self.assertEqual(state['model_requests_remaining'], 6)
+        job = self.engine.repo.claim('budget-view')
+        self.engine.repo.reserve(job, 'one-reservation', [], {})
+        state = json.loads(self.engine.messages(self.current())[-1]['content'])
+        self.assertEqual(state['model_requests_remaining'], 5)
+
     def test_old_or_wrong_model_sources_do_not_support_a_passing_result(self):
         for change in ({'fresh': False}, {'model': 'other-model'}, {'category': 'different-category'}):
             data = payload()
