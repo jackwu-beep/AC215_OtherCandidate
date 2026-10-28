@@ -338,6 +338,22 @@ class InvestigatorTests(unittest.TestCase):
         self.assertEqual(self.current()['assertions'], [])
         self.assertIn('ocr_not_visual', self.current()['last_error'])
 
+    def test_negated_or_unknown_unrelated_fact_does_not_reject_supported_fact(self):
+        for certainty, support in [('negated', 'SUPPORTED'), ('unknown', 'UNKNOWN')]:
+            data = payload()
+            text = 'The battery is not 92%. The offered unit records for 45 minutes.'
+            data['evidence'] = [{'evidence_id': 'reply', 'attribute': 'seller_reply', 'kind': 'seller_statement',
+                'text': text, 'subject': 'unit-a'}]
+            negative = {'attribute': 'battery_capacity_pct', 'source_id': 'reply', 'quote': text,
+                'number_quote': '92%', 'value': 92, 'support': support, 'unit': 'offered', 'time': 'current', 'certainty': certainty}
+            valid = {'attribute': 'recording_minutes', 'source_id': 'reply', 'quote': text, 'value': 45,
+                'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}
+            self.engine.model = ScriptModel([proposal(checks=[check()], assertions=[negative, valid]), reviewed()])
+            self.create(data, certainty)
+            self.engine.run_once()
+            self.assertIsNone(self.current()['last_error'])
+            self.assertEqual([(a['attribute'], a['value']) for a in self.current()['assertions']], [('recording_minutes', 45)])
+
     def test_pause_and_resume_preserve_risks_and_budget(self):
         self.create()
         self.engine.run_once()

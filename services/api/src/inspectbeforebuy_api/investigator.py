@@ -247,12 +247,12 @@ class Investigator:
             source = index.get(row['source_id'])
             if not source or source['text'].count(row['quote']) != 1:
                 raise ValueError('research_quote_anchor')
-            numeric_anchor(row['value'], row['quote'], row['number_quote'])
-            if source.get('attribute') == 'image_ocr' and type(row['value']) is bool:
-                raise ValueError('research_ocr_not_visual_verification')
             if (row['support'] != 'SUPPORTED' or row['unit'] != 'offered' or row['time'] != 'current'
                     or row['certainty'] != 'asserted'):
                 continue
+            numeric_anchor(row['value'], row['quote'], row['number_quote'])
+            if source.get('attribute') == 'image_ocr' and type(row['value']) is bool:
+                raise ValueError('research_ocr_not_visual_verification')
             if source.get('subject', record['product']['subject']) != record['product']['subject']:
                 continue
             if source.get('time') in ('past', 'conditional') or source.get('certainty') in ('negated', 'uncertain'):
