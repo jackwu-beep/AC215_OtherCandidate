@@ -334,7 +334,16 @@ class MessagingLoop:
                         'buyer OAuth and commerce.message scope are not connected', 'events': []}
             events = [{'kind': r[0], **json.loads(r[1])} for r in db.execute(
                 'SELECT kind,payload FROM messaging_events WHERE tracker_id=? ORDER BY rowid', (tracker_id,))]
-            return {**json.loads(row[1]), 'status': row[0], 'events': events,
+            session = json.loads(row[1])
+            if session['mode'] == 'live':
+                saved = db.execute('SELECT payload FROM trackers WHERE id=?', (tracker_id,)).fetchone()
+                record = json.loads(saved[0]) if saved else {}
+                request = next((r for r in record.get('requests', []) if r['request_id'] == record.get('current_request_id') and r['status'] == 'DRAFT'), None)
+                existing = request and db.execute("SELECT 1 FROM messaging_outbox WHERE id=? AND tracker_id=? AND status IN ('SENT','APPLIED','UNKNOWN','DISPATCHING')",
+                    (request['request_id'], tracker_id)).fetchone()
+                session['send_approval_required'] = bool(request and not existing and (self._sent_count(db, tracker_id) >= session.get('send_limit', 1)
+                    or session.get('approval_batch_size', 1) == 1 and request['request_id'] != session.get('approved_request_id')))
+            return {**session, 'status': row[0], 'events': events,
                 'real_platform_send': any(e['kind'] == 'ebay_api_send' for e in events)}
 
     def _claim(self):

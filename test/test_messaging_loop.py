@@ -212,6 +212,10 @@ class MessagingLoopTests(unittest.TestCase):
         row = self.record()
         store.update(self.tracker_id, 'new-carrier-requirement', row['revision'], {'action': 'fixture'},
             lambda r: {**r, 'goals': {**r['goals'], 'carrier_unlocked': True}})
+        with patch.object(MockMessageClient, 'send') as send:
+            self.assertTrue(self.worker.run_once())
+            self.assertTrue(loop.status(self.tracker_id)['send_approval_required'])
+            send.assert_not_called()
         self.drain()
         self.assertNotEqual(self.record()['current_request_id'], approved['approved_request_id'])
         self.assertTrue(loop.status(self.tracker_id)['send_approval_required'])
