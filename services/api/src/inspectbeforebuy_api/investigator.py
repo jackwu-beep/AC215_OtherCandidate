@@ -17,7 +17,7 @@ from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
-PROMPT_VERSION = 'research-prompt-v2'
+PROMPT_VERSION = 'research-prompt-v3'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check')
 
 
@@ -55,6 +55,7 @@ for name, model in TOOL_INPUTS.items():
 
 def source_index(record):
     index = dict(record['sources'])
+    index['intent'] = {'source_id': 'intent', 'kind': 'buyer_intent', 'text': record['intent']['use']}
     superseded = {identity for e in record['evidence'] for identity in e.get('supersedes', [])}
     index.update({e['evidence_id']: {**e, 'source_id': e['evidence_id'], 'model': record['product']['model'], 'fresh': True}
         for e in record['evidence'] if e['evidence_id'] not in superseded})
@@ -153,6 +154,7 @@ class Investigator:
             'Discover important questions from the buyer use and product context, including issues outside supplied requirements. '
             'Every check needs an attribute, question and concrete why_material. Do not invent buyer thresholds or preferences. '
             'Link explicit requirements by requirement_id, preserving attribute/evidence_kind and required importance. '
+            'A constraint explicitly stated in intent.use may also be required with requirement_id=null, origin=buyer and an exact buyer_quote. '
             'For other risks use material/preferred importance and no numeric threshold. Do not add irrelevant accessory checks for body-only sales. '
             'A numeric constraint explicitly written in intent.use may use operator/target plus buyer_quote copied exactly from intent.use, '
             'including the comparison wording. gte requires at least/minimum/不少于/至少; lte requires at most/maximum/最多/不超过. '
@@ -162,6 +164,7 @@ class Investigator:
             'Model prior knowledge proposes checks; it never proves a product fact. Policies and model specifications need actual applicable sources. '
             'Search results without source text are not evidence. search_knowledge returns read excerpts; read_source obtains web text. '
             'Assumptions can be resolved only with an existing source_id and exact quote; never downgrade an important assumption to hide it. '
+            'source_id=intent is the buyer use text: it can resolve buyer-stated premises but never prove a device fact. '
             'Assertions require a source_id from provided sources/evidence, an exact unique quote, full supported value, '
             'unit=offered, time=current, certainty=asserted to write back. Other, past, negated and unknown claims remain excluded. '
             'For written percentages such as eighty-six percent or 百分之八十六, supply number_quote copied exactly from the full quote. '
@@ -221,7 +224,8 @@ class Investigator:
                     or row['evidence_kind'] != req['evidence_kind'] or row['applicability'] != 'APPLICABLE'):
                 raise ValueError('research_requirement_changed')
             if not req and row['importance'] == 'required':
-                raise ValueError('research_invented_requirement')
+                if row['origin'] != 'buyer' or not row['buyer_quote'] or len(row['buyer_quote']) < 6 or record['intent']['use'].count(row['buyer_quote']) != 1:
+                    raise ValueError('research_invented_requirement')
             if row['operator'] != 'known':
                 quote = row['buyer_quote']
                 if not quote or record['intent']['use'].count(quote) != 1:
@@ -256,6 +260,8 @@ class Investigator:
             source = index.get(row['source_id'])
             if not source or source['text'].count(row['quote']) != 1:
                 raise ValueError('research_quote_anchor')
+            if source['kind'] == 'buyer_intent':
+                raise ValueError('research_intent_not_product_evidence')
             if (row['support'] != 'SUPPORTED' or row['unit'] != 'offered' or row['time'] != 'current'
                     or row['certainty'] != 'asserted'):
                 continue

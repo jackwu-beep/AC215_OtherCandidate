@@ -96,6 +96,32 @@ class InvestigatorTests(unittest.TestCase):
         self.assertEqual(next(iter(self.current()['checks'].values()))['attribute'], 'weather_sealing')
         self.assertEqual(self.current()['result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
 
+    def test_freeform_buyer_constraint_can_be_required_only_with_exact_intent_quote(self):
+        for anchored in (False, True):
+            data = payload()
+            data['intent'] = {'use': 'I need continuous recording for this purchase.', 'requirements': []}
+            row = {**check('recording_minutes', None), 'importance': 'required', 'origin': 'buyer',
+                'buyer_quote': data['intent']['use'] if anchored else 'I require a different feature.'}
+            self.engine.model = ScriptModel([proposal(checks=[row]), reviewed()])
+            self.create(data, str(anchored))
+            self.engine.run_once()
+            self.assertEqual(bool(self.current()['result_fresh']), anchored)
+            if anchored:
+                self.assertEqual(self.current()['result']['suitability'], 'SUITABLE')
+
+    def test_buyer_intent_resolves_premise_but_never_proves_device_fact(self):
+        from contracts.investigation import InvestigationDecision
+        self.create()
+        record = self.current()
+        premise = {'assumption_id': 'buyer-use', 'text': 'The buyer wants indoor recording.',
+            'material': True, 'resolved': True, 'source_id': 'intent', 'quote': record['intent']['use']}
+        self.engine.apply(record, InvestigationDecision.model_validate(proposal(assumptions=[premise])))
+        self.assertTrue(record['assumptions']['buyer-use']['resolved'])
+        with self.assertRaises(ValueError):
+            self.engine.apply(record, InvestigationDecision.model_validate(proposal(assertions=[{
+                'attribute': 'recording_minutes', 'source_id': 'intent', 'quote': record['intent']['use'],
+                'value': 45, 'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}])))
+
     def test_empty_checklist_cannot_become_a_suitable_result(self):
         self.engine.model = ScriptModel([proposal(), reviewed()])
         self.create()

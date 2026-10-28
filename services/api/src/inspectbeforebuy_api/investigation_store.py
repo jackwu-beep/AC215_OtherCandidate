@@ -119,7 +119,7 @@ class InvestigationRepository:
             record = self.get(identity)
             if record['revision'] != revision or record['lifecycle'] != 'OPEN' or record.get('paused'):
                 raise Conflict('investigation_changed_or_closed')
-            record.update(status='QUEUED', result_fresh=False)
+            record.update(status='QUEUED', result_fresh=False, last_error=None)
             self._write(db, record)
             self._queue(db, record, 'resume:' + event_id)
         return record
