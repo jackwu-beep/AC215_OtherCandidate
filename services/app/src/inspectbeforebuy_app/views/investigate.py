@@ -28,6 +28,11 @@ def detail(identity):
     with right, st.container(border=True):
         st.caption('YOUR NEXT STEP')
         st.subheader(view['next_step'])
+        if record['lifecycle'] == 'OPEN' and record['status'] == 'NEEDS_CONTINUATION' and not record.get('paused'):
+            st.caption('The next round keeps the same saved investigation and remaining request budget.')
+            if st.button('Continue investigation', key='research_continue_' + identity):
+                call('POST', '/investigations/' + identity + '/resume', {'expected_revision': record['revision'], 'event_id': uuid4().hex})
+                st.rerun()
         task = view['task']
         if task:
             st.text(task['text'])
@@ -99,6 +104,8 @@ def page():
     capability = call('GET', '/investigations/capabilities')
     if not capability['model']['configured']:
         st.info('The investigation model is not enabled. You can save a task; intelligent research will remain incomplete.')
+    if not capability['sources']['search_web']:
+        st.caption('Web search is not connected. Available knowledge and supplied sources can still be investigated.')
     with st.form('new_investigation'):
         url = st.text_input('eBay listing URL (optional)')
         title = st.text_input('Product name (for a manual example)')

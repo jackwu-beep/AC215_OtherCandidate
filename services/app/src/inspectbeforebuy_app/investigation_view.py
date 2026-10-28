@@ -3,7 +3,9 @@ def presentation(record):
     fresh = record.get('result_fresh', False)
     label = {'SUITABLE': 'Meets the reviewed requirements', 'UNSUITABLE': 'Does not meet your requirements',
         'INSUFFICIENTLY_VERIFIED': 'Need more evidence'}
-    if record['status'] == 'MODEL_UNAVAILABLE':
+    if record.get('paused'):
+        recommendation = 'Investigation paused'
+    elif record['status'] == 'MODEL_UNAVAILABLE':
         recommendation = 'Intelligent investigation is not completed'
     elif not fresh:
         recommendation = 'Investigation needs attention' if record['status'] in ('NEEDS_REVIEW', 'BUDGET_EXHAUSTED', 'NEEDS_CONTINUATION') else 'Checking the available information'
@@ -12,6 +14,8 @@ def presentation(record):
     tasks = record.get('pending_tasks', [])
     first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh else None
     next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
+        'Resume when ready' if record.get('paused') else
+        'Continue the investigation' if record['status'] == 'NEEDS_CONTINUATION' else
         'Review the seller question' if first and first['kind'] == 'seller_contact' else
         'Complete one required check' if first else
         'Waiting for the seller' if any(t['status'] == 'AWAITING_REPLY' for t in tasks) else
