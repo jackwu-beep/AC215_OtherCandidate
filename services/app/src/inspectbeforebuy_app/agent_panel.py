@@ -72,7 +72,7 @@ def task_action(run, current, view, messaging):
             'Automatic eBay messaging is not connected. Buyer OAuth and Message API permission are still required.')
         active = current_request(current, result_fresh=view['fresh'])
         if active and active['request_id'] == task['request_id']:
-            st.code(task['text'], language=None)
+            st.code(task['text'], language=None, wrap_lines=True)
             if connected and (messaging['status'] == 'NOT_CONNECTED' or messaging.get('send_approval_required')):
                 more = bool(messaging.get('send_approval_required'))
                 st.caption(('Approve this one additional question to ' if more else 'Allow up to three questions for this listing to ') + current['seller'] + '. Replies are collected automatically.')
