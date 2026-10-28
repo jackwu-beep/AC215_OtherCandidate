@@ -40,6 +40,8 @@ services:
       IBB_GCS_PREFIX: ${IBB_GCS_PREFIX:-inspectbeforebuy/runtime}
       GCS_AUTH_MODE: ${GCS_AUTH_MODE:-metadata}
       RAG_URL: http://rag:8001
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      IBB_INVESTIGATOR_LIVE_MESSAGES: ${IBB_INVESTIGATOR_LIVE_MESSAGES:-0}
       VISION_URL: http://vision:8002
       LLM_PROVIDER: ${LLM_PROVIDER:-offline}
       LLM_AUTH_MODE: ${LLM_AUTH_MODE:-api_key}
@@ -99,6 +101,8 @@ services:
       GCS_AUTH_MODE: ${GCS_AUTH_MODE:-metadata}
       OCR_LANG: ${OCR_LANG:-eng}
       RAG_URL: http://rag:8001
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      IBB_INVESTIGATOR_LIVE_MESSAGES: ${IBB_INVESTIGATOR_LIVE_MESSAGES:-0}
       VISION_URL: http://vision:8002
       LLM_PROVIDER: ${LLM_PROVIDER:-offline}
       LLM_AUTH_MODE: ${LLM_AUTH_MODE:-api_key}

@@ -58,6 +58,8 @@ class Store:
             initialize_artifacts(db)
         from .artifacts import ArtifactRepository, configured_object_store
         self.artifacts = ArtifactRepository(self, object_store or configured_object_store(self.root))
+        from .investigation_store import InvestigationRepository
+        InvestigationRepository(self)
 
     @contextmanager
     def connect(self, *, initialize=False):

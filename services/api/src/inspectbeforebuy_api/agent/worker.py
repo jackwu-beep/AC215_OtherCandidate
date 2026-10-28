@@ -19,6 +19,10 @@ class Worker:
         self._run_lock = threading.Lock()
         from ..messaging import MessagingLoop
         self.messaging = MessagingLoop(store)
+        from ..investigator import Investigator
+        self.investigator = Investigator(store, model=model, heartbeat=self.heartbeat_file)
+        from ..investigation_messaging import InvestigationMessages
+        self.investigation_messages = InvestigationMessages(self.investigator.repo)
 
     def run_once(self):
         with self._run_lock:
@@ -32,7 +36,7 @@ class Worker:
     def _run_claimed(self):
         job = self.repo.claim(self.owner)
         if job is None:
-            return self.messaging.run_once()
+            return self.messaging.run_once() or self.investigation_messages.run_once() or self.investigator.run_once()
         done = threading.Event()
         def keep_lease():
             while not done.wait(20):

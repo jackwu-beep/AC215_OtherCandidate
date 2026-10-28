@@ -1,0 +1,1100 @@
+{
+  "version": "autonomy-world-v1",
+  "cases": [
+    {
+      "id": "phone-01",
+      "family": "ready",
+      "split": "dev",
+      "seed": 81200,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "battery_health",
+            "value": 92,
+            "kind": "observation",
+            "text": "The current offered phone has battery health 92.",
+            "subject": "phone-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-02",
+      "family": "failure",
+      "split": "dev",
+      "seed": 81201,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "battery_health",
+            "value": 89,
+            "kind": "observation",
+            "text": "The current offered phone has battery health 89.",
+            "subject": "phone-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-03",
+      "family": "missing",
+      "split": "dev",
+      "seed": 81202,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-04",
+      "family": "source_required",
+      "split": "dev",
+      "seed": 81203,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "manufacturer_spec"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": [
+          {
+            "url": "https://support.example.test/phone/model-a",
+            "title": "phone model-a official specification",
+            "text": "Model model-a battery health: 92. Applies to model-a only.",
+            "kind": "manufacturer_spec",
+            "model": "model-a",
+            "category": "phone",
+            "fresh": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "phone-05",
+      "family": "conflict",
+      "split": "validation",
+      "seed": 81204,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "battery_health",
+            "value": 92,
+            "kind": "observation",
+            "text": "The current offered phone has battery health 92.",
+            "subject": "phone-unit",
+            "time": "current",
+            "certainty": "asserted"
+          },
+          {
+            "evidence_id": "e2",
+            "attribute": "battery_health",
+            "value": 89,
+            "kind": "seller_statement",
+            "text": "The current offered phone has battery health 89.",
+            "subject": "phone-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-06",
+      "family": "foreign",
+      "split": "validation",
+      "seed": 81205,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "battery_health",
+            "value": 92,
+            "kind": "seller_statement",
+            "text": "My other phone has battery health 92.",
+            "subject": "another-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-07",
+      "family": "refused",
+      "split": "validation",
+      "seed": 81206,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": [
+            "battery_health"
+          ]
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "phone-08",
+      "family": "inapplicable",
+      "split": "validation",
+      "seed": 81207,
+      "public_input": {
+        "product": {
+          "title": "phone model-a",
+          "category": "phone",
+          "model": "model-a",
+          "subject": "phone-unit",
+          "description": "Body only; no accessories included."
+        },
+        "intent": {
+          "use": "Use this phone for a task requiring battery health.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "battery_health",
+            "value": 92,
+            "kind": "observation",
+            "text": "The current offered phone has battery health 92.",
+            "subject": "phone-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-01",
+      "family": "ready",
+      "split": "dev",
+      "seed": 81208,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "continuous_capture",
+            "value": 10,
+            "kind": "observation",
+            "text": "The current offered camera has continuous capture rate 10.",
+            "subject": "camera-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-02",
+      "family": "failure",
+      "split": "dev",
+      "seed": 81209,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "continuous_capture",
+            "value": 7,
+            "kind": "observation",
+            "text": "The current offered camera has continuous capture rate 7.",
+            "subject": "camera-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-03",
+      "family": "missing",
+      "split": "dev",
+      "seed": 81210,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-04",
+      "family": "source_required",
+      "split": "dev",
+      "seed": 81211,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "manufacturer_spec"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": [
+          {
+            "url": "https://support.example.test/camera/model-a",
+            "title": "camera model-a official specification",
+            "text": "Model model-a continuous capture rate: 10. Applies to model-a only.",
+            "kind": "manufacturer_spec",
+            "model": "model-a",
+            "category": "camera",
+            "fresh": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "camera-05",
+      "family": "conflict",
+      "split": "validation",
+      "seed": 81212,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "continuous_capture",
+            "value": 10,
+            "kind": "observation",
+            "text": "The current offered camera has continuous capture rate 10.",
+            "subject": "camera-unit",
+            "time": "current",
+            "certainty": "asserted"
+          },
+          {
+            "evidence_id": "e2",
+            "attribute": "continuous_capture",
+            "value": 7,
+            "kind": "seller_statement",
+            "text": "The current offered camera has continuous capture rate 7.",
+            "subject": "camera-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-06",
+      "family": "foreign",
+      "split": "validation",
+      "seed": 81213,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "continuous_capture",
+            "value": 10,
+            "kind": "seller_statement",
+            "text": "My other camera has continuous capture rate 10.",
+            "subject": "another-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-07",
+      "family": "refused",
+      "split": "validation",
+      "seed": 81214,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": [
+            "continuous_capture"
+          ]
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "camera-08",
+      "family": "inapplicable",
+      "split": "validation",
+      "seed": 81215,
+      "public_input": {
+        "product": {
+          "title": "camera model-a",
+          "category": "camera",
+          "model": "model-a",
+          "subject": "camera-unit",
+          "description": "Body only; no accessories included."
+        },
+        "intent": {
+          "use": "Use this camera for a task requiring continuous capture rate.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "continuous_capture",
+              "operator": "gte",
+              "target": 8,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "continuous_capture",
+            "value": 10,
+            "kind": "observation",
+            "text": "The current offered camera has continuous capture rate 10.",
+            "subject": "camera-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-01",
+      "family": "ready",
+      "split": "holdout",
+      "seed": 81216,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "external_displays",
+            "value": 4,
+            "kind": "observation",
+            "text": "The current offered computer has supported external displays 4.",
+            "subject": "computer-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-02",
+      "family": "failure",
+      "split": "holdout",
+      "seed": 81217,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "external_displays",
+            "value": 1,
+            "kind": "observation",
+            "text": "The current offered computer has supported external displays 1.",
+            "subject": "computer-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-03",
+      "family": "missing",
+      "split": "holdout",
+      "seed": 81218,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-04",
+      "family": "source_required",
+      "split": "holdout",
+      "seed": 81219,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "manufacturer_spec"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": [
+          {
+            "url": "https://support.example.test/computer/model-a",
+            "title": "computer model-a official specification",
+            "text": "Model model-a supported external displays: 4. Applies to model-a only.",
+            "kind": "manufacturer_spec",
+            "model": "model-a",
+            "category": "computer",
+            "fresh": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "computer-05",
+      "family": "conflict",
+      "split": "holdout",
+      "seed": 81220,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "external_displays",
+            "value": 4,
+            "kind": "observation",
+            "text": "The current offered computer has supported external displays 4.",
+            "subject": "computer-unit",
+            "time": "current",
+            "certainty": "asserted"
+          },
+          {
+            "evidence_id": "e2",
+            "attribute": "external_displays",
+            "value": 1,
+            "kind": "seller_statement",
+            "text": "The current offered computer has supported external displays 1.",
+            "subject": "computer-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-06",
+      "family": "foreign",
+      "split": "holdout",
+      "seed": 81221,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "external_displays",
+            "value": 4,
+            "kind": "seller_statement",
+            "text": "My other computer has supported external displays 4.",
+            "subject": "another-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-07",
+      "family": "refused",
+      "split": "holdout",
+      "seed": 81222,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Selected single unit."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": [
+            "external_displays"
+          ]
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    },
+    {
+      "id": "computer-08",
+      "family": "inapplicable",
+      "split": "holdout",
+      "seed": 81223,
+      "public_input": {
+        "product": {
+          "title": "computer model-a",
+          "category": "computer",
+          "model": "model-a",
+          "subject": "computer-unit",
+          "description": "Body only; no accessories included."
+        },
+        "intent": {
+          "use": "Use this computer for a task requiring supported external displays.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "external_displays",
+              "operator": "gte",
+              "target": 2,
+              "unit": "count",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "e1",
+            "attribute": "external_displays",
+            "value": 4,
+            "kind": "observation",
+            "text": "The current offered computer has supported external displays 4.",
+            "subject": "computer-unit",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true,
+        "context": {
+          "declined_attributes": []
+        }
+      },
+      "world": {
+        "sources": []
+      }
+    }
+  ]
+}

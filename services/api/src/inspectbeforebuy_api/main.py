@@ -266,6 +266,8 @@ def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=Non
     from .agent.routes import register_agent_routes
     register_agent_routes(app, store, process_images,
                           background=(os.getenv('AGENT_EMBEDDED_WORKER', '0') == '1') if agent_background is None else agent_background)
+    from .investigation_routes import register_investigation_routes
+    register_investigation_routes(app, store, ebay_client)
     return app
 
 

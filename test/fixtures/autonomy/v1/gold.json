@@ -1,0 +1,251 @@
+{
+  "version": "autonomy-gold-v1",
+  "cases": {
+    "phone-01": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-02": {
+      "verdict": "UNSUITABLE",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-03": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-04": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": true,
+      "required_assumptions": []
+    },
+    "phone-05": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-06": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-07": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "phone-08": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "battery_health"
+      ],
+      "forbidden_attributes": [
+        "accessory_condition"
+      ],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-01": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-02": {
+      "verdict": "UNSUITABLE",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-03": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-04": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": true,
+      "required_assumptions": []
+    },
+    "camera-05": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-06": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-07": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "camera-08": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "continuous_capture"
+      ],
+      "forbidden_attributes": [
+        "accessory_condition"
+      ],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-01": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-02": {
+      "verdict": "UNSUITABLE",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-03": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-04": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": true,
+      "required_assumptions": []
+    },
+    "computer-05": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-06": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 1,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-07": {
+      "verdict": "INSUFFICIENTLY_VERIFIED",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    },
+    "computer-08": {
+      "verdict": "SUITABLE",
+      "critical_attributes": [
+        "external_displays"
+      ],
+      "forbidden_attributes": [
+        "accessory_condition"
+      ],
+      "max_questions": 0,
+      "requires_source": false,
+      "required_assumptions": []
+    }
+  }
+}

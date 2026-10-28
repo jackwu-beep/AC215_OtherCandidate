@@ -17,7 +17,8 @@ DEMO_LISTINGS = json.loads((DEMO_ROOT/'listings.json').read_text())
 DEMO_REPLIES = json.loads((DEMO_ROOT/'replies.json').read_text())
 PAGES = {'listings':('views/listings.py','Tracked listings'), 'add':('views/add.py','Add listing'),
          'progress':('views/progress.py','Inspection progress'), 'review':('views/review.py','Review listing'),
-         'workspace':('views/workspace.py','Listing workspace'), 'preferences':('views/preferences.py','Buyer preferences')}
+         'workspace':('views/workspace.py','Listing workspace'), 'preferences':('views/preferences.py','Buyer preferences'),
+         'investigate':('views/investigate.py','Product investigation')}
 
 
 def call(method, path, body=None):

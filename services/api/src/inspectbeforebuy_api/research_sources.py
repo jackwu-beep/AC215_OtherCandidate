@@ -1,0 +1,156 @@
+import base64
+import hashlib
+import ipaddress
+import json
+import socket
+from datetime import datetime, timezone
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+
+from .config_env import runtime_env
+from .ebay import plain_text
+
+
+class SourceError(ValueError):
+    pass
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def source_card(url, text, *, title='', kind='reference', model='', category='', fresh=False, origin='web'):
+    text = text[:20000]
+    checksum = hashlib.sha256(text.encode()).hexdigest()
+    identity = hashlib.sha256((url + '\n' + checksum).encode()).hexdigest()
+    return {'source_id': 'src_' + identity[:32], 'url': url, 'title': title[:500], 'text': text,
+        'sha256': checksum, 'kind': kind, 'model': model, 'category': category,
+        'fresh': fresh, 'retrieved_at': stamp(), 'origin': origin}
+
+
+class SourceBackend:
+    def __init__(self, *, transport=None, resolver=None, rag_url=None):
+        self.transport, self.resolver = transport, resolver or socket.getaddrinfo
+        self.env = runtime_env()
+        self.rag_url = rag_url or self.env.get('RAG_URL', 'http://rag:8001')
+
+    def capabilities(self):
+        return {'search_knowledge': bool(self.rag_url),
+            'search_web': bool(self.env.get('BRAVE_SEARCH_API_KEY')),
+            'read_source': True, 'supported_formats': ['text/html', 'text/plain'],
+            'missing_web_configuration': [] if self.env.get('BRAVE_SEARCH_API_KEY') else ['BRAVE_SEARCH_API_KEY']}
+
+    def search_knowledge(self, query, category=''):
+        try:
+            with httpx.Client(timeout=20, trust_env=False, transport=self.transport) as client:
+                response = client.post(self.rag_url.rstrip('/') + '/retrieve',
+                    json={'query': query, 'top_k': 3})
+                response.raise_for_status()
+                body = response.json()
+            if body.get('evidence_scope') != 'general_guidance_only':
+                raise SourceError('knowledge_scope_invalid')
+            results = []
+            for row in body.get('results', [])[:3]:
+                card = source_card(row['source_url'], row['text'], title=row.get('document_title', ''),
+                    category=row.get('category', ''), kind=self.kind(row['source_url']), origin='frozen_knowledge')
+                card.update(index_hash=body['index_hash'], applicability='must_review', fresh=False)
+                results.append(card)
+            return {'sources': results, 'index_hash': body['index_hash'], 'scope': 'general_guidance_only'}
+        except (httpx.HTTPError, KeyError, TypeError, json.JSONDecodeError):
+            raise SourceError('knowledge_unavailable') from None
+
+    def search_web(self, query, category=''):
+        key = self.env.get('BRAVE_SEARCH_API_KEY')
+        if not key:
+            raise SourceError('web_search_configuration_missing:BRAVE_SEARCH_API_KEY')
+        try:
+            with httpx.Client(timeout=20, trust_env=False, transport=self.transport, follow_redirects=False) as client:
+                response = client.get('https://api.search.brave.com/res/v1/web/search',
+                    params={'q': query, 'count': 5}, headers={'X-Subscription-Token': key, 'Accept': 'application/json'})
+                response.raise_for_status()
+                body = response.json()
+            return {'candidates': [{'url': r['url'], 'title': r.get('title', '')[:500],
+                'snippet': r.get('description', '')[:1000], 'is_evidence': False}
+                for r in body.get('web', {}).get('results', [])[:5]]}
+        except (httpx.HTTPError, KeyError, TypeError, json.JSONDecodeError):
+            raise SourceError('web_search_unavailable') from None
+
+    def kind(self, url):
+        host = (urlsplit(url).hostname or '').lower()
+        domains = {'support.apple.com': 'manufacturer_spec', 'helpguide.sony.net': 'manufacturer_spec',
+            'cam.start.canon': 'manufacturer_spec', 'onlinemanual.nikonimglib.com': 'manufacturer_spec',
+            'www.ebay.com': 'platform_policy', 'developer.ebay.com': 'platform_policy'}
+        return domains.get(host, 'reference')
+
+    def destination(self, url):
+        try:
+            parts = urlsplit(url)
+            if (parts.scheme != 'https' or not parts.hostname or parts.username or parts.password
+                    or parts.port not in (None, 443) or parts.fragment):
+                raise SourceError('source_url_rejected')
+            addresses = {row[4][0] for row in self.resolver(parts.hostname, 443, type=socket.SOCK_STREAM)}
+            if not addresses or any(not ipaddress.ip_address(ip).is_global for ip in addresses):
+                raise SourceError('source_address_rejected')
+            return parts, sorted(addresses)[0]
+        except (ValueError, OSError):
+            raise SourceError('source_destination_unavailable') from None
+
+    def read_source(self, url):
+        original = url
+        try:
+            with httpx.Client(timeout=20, trust_env=False, follow_redirects=False, transport=self.transport) as client:
+                for _ in range(4):
+                    parts, address = self.destination(url)
+                    request_url = httpx.URL(url).copy_with(host=address)
+                    with client.stream('GET', request_url, headers={'Host': parts.hostname, 'Accept': 'text/html,text/plain'},
+                            extensions={'sni_hostname': parts.hostname}) as response:
+                        if response.status_code in (301, 302, 303, 307, 308):
+                            url = urljoin(url, response.headers.get('location', ''))
+                            continue
+                        response.raise_for_status()
+                        mime = response.headers.get('content-type', '').split(';')[0].strip()
+                        if mime not in ('text/html', 'text/plain'):
+                            raise SourceError('source_format_unsupported')
+                        raw = bytearray()
+                        for chunk in response.iter_bytes():
+                            raw.extend(chunk)
+                            if len(raw) > 1024 * 1024:
+                                raise SourceError('source_size_limit')
+                        text = raw.decode(response.encoding or 'utf-8', errors='replace')
+                        text = plain_text(text) if mime == 'text/html' else text
+                        if not text.strip():
+                            raise SourceError('source_empty')
+                        card = source_card(url, text, title=parts.hostname, kind=self.kind(url), origin='web', fresh=True)
+                        card.update(requested_url=original, raw_sha256=hashlib.sha256(raw).hexdigest(), raw_base64=base64.b64encode(raw).decode(),
+                            http_status=response.status_code, request_ids={k: v for k, v in response.headers.items()
+                                if 'request-id' in k or 'correlation-id' in k})
+                        return {'sources': [card]}
+                raise SourceError('source_redirect_limit')
+        except httpx.HTTPError:
+            raise SourceError('source_read_unavailable') from None
+
+
+class FixtureSources:
+    def __init__(self, rows):
+        self.rows = rows
+        self.calls = []
+
+    def capabilities(self):
+        return {'search_knowledge': True, 'search_web': True, 'read_source': True, 'fixture': True}
+
+    def search_knowledge(self, query, category=''):
+        self.calls.append(('search_knowledge', query))
+        return {'sources': [source_card(**r, origin='http_fixture') for r in self.rows
+            if not category or r.get('category') == category]}
+
+    def search_web(self, query, category=''):
+        self.calls.append(('search_web', query))
+        return {'candidates': [{'url': r['url'], 'title': r.get('title', ''), 'is_evidence': False} for r in self.rows]}
+
+    def read_source(self, url):
+        self.calls.append(('read_source', url))
+        row = next((r for r in self.rows if r['url'] == url), None)
+        if not row:
+            raise SourceError('fixture_source_missing')
+        return {'sources': [source_card(**row, origin='http_fixture')]}

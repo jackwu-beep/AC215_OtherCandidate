@@ -103,6 +103,8 @@ def restore_local(folder, dest, expected_revision):
     shutil.copytree(folder/'attachments',dest/'attachments')
     with closing(sqlite3.connect(dest/'tracking.sqlite3')) as db, db:
         names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'research_jobs' in names:
+            db.execute("UPDATE research_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0 WHERE status='RUNNING'")
         if 'inspections' in names:
             for run_id,payload in db.execute("SELECT id,payload FROM inspections WHERE status IN ('queued','running')").fetchall():
                 run=json.loads(payload)

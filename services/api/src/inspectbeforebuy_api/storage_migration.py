@@ -19,8 +19,10 @@ TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'ebay_previews', 'trackers', 'revisions', 'events', 'ebay_imports', 'tracker_submissions',
     'inspections', 'inspection_cache', 'agent_runs', 'agent_events', 'agent_jobs',
     'agent_results', 'agent_audit', 'agent_attempts', 'agent_checkpoints',
-    'messaging_sessions', 'messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider')
-CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions'))
+    'messaging_sessions', 'messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider',
+    'research_cases', 'research_events', 'research_jobs', 'research_audit', 'research_checkpoints', 'research_requests',
+    'research_message_sessions', 'research_outbox', 'research_inbox')
+CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions', 'research_jobs', 'research_message_sessions'))
 
 
 def canonical(rows, columns):
@@ -186,6 +188,8 @@ def migrate(source_root, target):
                     target.artifacts.bind(db, 'inspection_cache', key, sha)
 
             db.execute('UPDATE messaging_sessions SET lease_until=0,owner=NULL,next_poll=0')
+            db.execute('UPDATE research_message_sessions SET lease_until=0,owner=NULL,next_poll=0')
+            db.execute("UPDATE research_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0 WHERE status='RUNNING'")
             for job_id, run_id, generation in db.execute("SELECT id,run_id,generation FROM agent_jobs WHERE status='RUNNING'").fetchall():
                 db.execute("UPDATE agent_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0,available_at=0 WHERE id=?", (job_id,))
                 db.execute("UPDATE agent_audit SET status='INTERRUPTED' WHERE execution_id=? AND status='STARTED'", (job_id,))

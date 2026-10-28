@@ -103,6 +103,42 @@ class PostgreSQLRuntimeTests(unittest.TestCase):
         self.assertTrue(compare(source.root, self.store)['matches'])
         self.assertFalse(self.repo.heartbeat(job))
 
+    def test_research_concurrent_creation_claim_and_stale_input_fencing(self):
+        from inspectbeforebuy_api.investigation_store import InvestigationRepository
+        from test.test_investigator import payload
+        research = InvestigationRepository(self.store)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            records = list(pool.map(lambda _: research.create(payload(), 'same-research'), range(16)))
+        self.assertEqual(len({r['case_id'] for r in records}), 1)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            jobs = list(pool.map(lambda n: research.claim('research-' + str(n)), range(16)))
+        claimed = [j for j in jobs if j]
+        self.assertEqual(len(claimed), 1)
+        research.evidence(records[0]['case_id'], 1, 'new-evidence', [])
+        self.assertFalse(research.save(claimed[0], records[0], done=True))
+        research.abandon(claimed[0])
+        self.assertEqual(research.claim('new-worker')['revision'], 2)
+
+    def test_research_sqlite_to_postgres_preserves_model_receipts_and_sources(self):
+        from inspectbeforebuy_api.investigator import Investigator
+        from inspectbeforebuy_api.investigation_store import InvestigationRepository
+        from inspectbeforebuy_api.research_sources import FixtureSources
+        from scripts.benchmark_autonomy import ContractFixtureModel
+        from test.test_investigator import payload
+        source = Store(Path(self.temp.name) / 'research-source', database_url='')
+        engine = Investigator(source, model=ContractFixtureModel(), sources=FixtureSources([]))
+        record = engine.repo.create(payload(), 'research-migrate')
+        engine.run_once()
+        engine.repo.resume(record['case_id'], 1, 'migration-window')
+        old = engine.repo.claim('old')
+        migrate(source.root, self.store)
+        target = InvestigationRepository(self.store)
+        self.assertTrue(compare(source.root, self.store)['matches'])
+        self.assertEqual(target.get(record['case_id']), engine.repo.get(record['case_id']))
+        self.assertEqual(target.trace(record['case_id']), engine.repo.trace(record['case_id']))
+        self.assertFalse(target.workflow_live(old, 1))
+        self.assertTrue(target.claim('post-migration'))
+
 
 if __name__ == '__main__':
     unittest.main()

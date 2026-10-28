@@ -6,6 +6,8 @@ st.session_state["current_page"] = "listings"
 def page():
     st.header('My listings')
     st.caption('Your purchase decisions, in one place.')
+    if st.button('Investigate another type of product'):
+        go('investigate')
     records=call('GET','/trackers')
     if st.button('Refresh tracking list'): st.rerun()
     if not records:

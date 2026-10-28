@@ -1,0 +1,15 @@
+{
+  "version": "autonomy-freeze-v1",
+  "baseline_commit": "c55ef43703e5dbdb2ff18dc13d469b1564d5b305",
+  "files": {
+    "gold.json": "4584dbe3618e84df5ecb4af89286a65659bc358e875084f4bdb38ea82e0e40c3",
+    "policy.json": "c3a6133fd1aced0e988d0bb639c2a01f82c6e42de51c78988fa48f4b4e1a74e7",
+    "scenarios.json": "fde642114a72999c7a90e8daa24a18f24a7405c3cd2a82114c1043e61cf1c6f2"
+  },
+  "legacy_suites_unchanged": [
+    "purchase_benchmark/v1",
+    "semantic_challenge/v1"
+  ],
+  "provider_requests": 0,
+  "live_allowance_reserved": 4
+}

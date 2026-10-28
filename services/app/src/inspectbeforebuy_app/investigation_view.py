@@ -1,0 +1,23 @@
+def presentation(record):
+    result = record.get('result') or {}
+    fresh = record.get('result_fresh', False)
+    label = {'SUITABLE': 'Meets the reviewed requirements', 'UNSUITABLE': 'Does not meet your requirements',
+        'INSUFFICIENTLY_VERIFIED': 'Need more evidence'}
+    if record['status'] == 'MODEL_UNAVAILABLE':
+        recommendation = 'Intelligent investigation is not completed'
+    elif not fresh:
+        recommendation = 'Investigation needs attention' if record['status'] in ('NEEDS_REVIEW', 'BUDGET_EXHAUSTED', 'NEEDS_CONTINUATION') else 'Checking the available information'
+    else:
+        recommendation = label.get(result.get('suitability'), 'Need more evidence')
+    tasks = record.get('pending_tasks', [])
+    first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh else None
+    next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
+        'Review the seller question' if first and first['kind'] == 'seller_contact' else
+        'Complete one required check' if first else
+        'Waiting for the seller' if any(t['status'] == 'AWAITING_REPLY' for t in tasks) else
+        'Review the remaining unknowns' if fresh else 'Waiting for investigation to complete')
+    return {'recommendation': recommendation, 'next_step': next_step, 'task': first,
+        'purchase_allowed': fresh and result.get('suitability') == 'SUITABLE' and result.get('coverage_reviewed') is True
+            and record['lifecycle'] == 'OPEN',
+        'reasons': [c for c in record['checks'].values() if c.get('importance') != 'preferred'
+            and c.get('requirement_status') != 'MET'][:3]}
