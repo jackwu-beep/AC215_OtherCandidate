@@ -15,6 +15,8 @@ def presentation(record):
     first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh else None
     next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
         'Resume when ready' if record.get('paused') else
+        'Investigation service is not enabled' if record['status'] == 'MODEL_UNAVAILABLE' else
+        'Review why the investigation stopped' if record['status'] in ('NEEDS_REVIEW', 'BUDGET_EXHAUSTED') else
         'Continue the investigation' if record['status'] == 'NEEDS_CONTINUATION' else
         'Review the seller question' if first and first['kind'] == 'seller_contact' else
         'Complete one required check' if first else

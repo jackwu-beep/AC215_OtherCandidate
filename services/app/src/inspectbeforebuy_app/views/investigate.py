@@ -24,7 +24,8 @@ def detail(identity):
             if check.get('evidence_status') == 'CONFLICTING':
                 st.warning('The available evidence conflicts.')
         if not record.get('result_fresh'):
-            st.caption('Previous results remain saved and are not current while this investigation is incomplete.')
+            st.caption('Previous results remain saved and are not current while this investigation is incomplete.'
+                if record.get('result') else 'No purchase recommendation has been produced for this investigation.')
     with right, st.container(border=True):
         st.caption('YOUR NEXT STEP')
         st.subheader(view['next_step'])

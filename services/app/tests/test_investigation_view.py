@@ -18,6 +18,7 @@ class InvestigationViewTests(unittest.TestCase):
         record = {**self.record(), 'status': 'MODEL_UNAVAILABLE', 'result_fresh': False}
         self.assertIn('not completed', presentation(record)['recommendation'])
         self.assertFalse(presentation(record)['purchase_allowed'])
+        self.assertIn('not enabled', presentation(record)['next_step'])
 
     def test_single_pending_task_and_waiting_reply_have_different_actions(self):
         record = self.record()
