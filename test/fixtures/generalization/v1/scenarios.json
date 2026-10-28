@@ -1,0 +1,232 @@
+{
+  "cases": [
+    {
+      "id": "g01",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "iPhone 13 128GB — simulated listing",
+          "category": "phone",
+          "model": "iPhone 13 128GB",
+          "subject": "simulated-selected-g01",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "I need this option with at least 90% battery health, supported by a Battery Health screenshot of the unit to be sent. Continue this seller conversation about that requirement; other product checks are outside this task.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health_pct",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g01",
+            "attribute": "battery_health_pct",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "Our dispatch team pulls a handset from the next tray. The grade covers batteries from four-fifths capacity upwards; we don't match the listing photos to individual handsets.",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    },
+    {
+      "id": "g02",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "iPhone 13 128GB — simulated listing",
+          "category": "phone",
+          "model": "iPhone 13 128GB",
+          "subject": "simulated-selected-g02",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "我要这个选项的手机，电池健康度至少90%，需要实际发货手机的电池健康截图。继续跟进这个要求，其他产品检查不在本次任务范围。",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "battery_health_pct",
+              "operator": "gte",
+              "target": 90,
+              "unit": "percent",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g02",
+            "attribute": "battery_health_pct",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "不是按单机卖的，仓库随机发一台，电池损耗不会超过两成。",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    },
+    {
+      "id": "g03",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "Sony a7 III body — simulated listing",
+          "category": "camera",
+          "model": "Sony a7 III body",
+          "subject": "simulated-selected-g03",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "I need this camera option with no more than 20,000 shutter actuations and evidence from the actual body to be sent. Continue the seller conversation about that requirement; other checks are outside this task.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "shutter_count",
+              "operator": "lte",
+              "target": 20000,
+              "unit": "actuations",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g03",
+            "attribute": "shutter_count",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "The shelf stock has fewer than 80,000 shutter releases. The sample shutter screenshot in the ad isn't tied to the body you'll receive.",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    },
+    {
+      "id": "g04",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "Sony a7 III body — simulated listing",
+          "category": "camera",
+          "model": "Sony a7 III body",
+          "subject": "simulated-selected-g04",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "我要这个型号的机身，快门次数不超过20000次，需要实际发货机身的记录证据。只继续跟进这个要求，其他产品检查不在本次任务范围。",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "shutter_count",
+              "operator": "lte",
+              "target": 20000,
+              "unit": "actuations",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g04",
+            "attribute": "shutter_count",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "我这里不逐台开机查快门数，仓库可以按要求挑机身，但得先说清你要什么。",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    },
+    {
+      "id": "g05",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "ThinkPad T14 — simulated listing",
+          "category": "laptop",
+          "model": "ThinkPad T14",
+          "subject": "simulated-selected-g05",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "I need this laptop option with at least 16 GB of installed RAM, supported by a system-information screenshot of the unit to be sent. Continue this seller conversation about that requirement; other product checks are outside this task.",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "memory_gb",
+              "operator": "gte",
+              "target": 16,
+              "unit": "GB",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g05",
+            "attribute": "memory_gb",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "The advertised price is for a base-memory unit; the warehouse also ships upgraded configurations. You'll get whichever configuration is allocated unless we agree otherwise.",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    },
+    {
+      "id": "g06",
+      "seed": 215,
+      "public_input": {
+        "product": {
+          "title": "ThinkPad T14 — simulated listing",
+          "category": "laptop",
+          "model": "ThinkPad T14",
+          "subject": "simulated-selected-g06",
+          "description": "The selected option is fixed. This is a simulated seller conversation, not a real offer."
+        },
+        "intent": {
+          "use": "我要这个型号，安装内存至少16GB，需要实际发货电脑的系统信息截图。继续跟进这个要求，其他检查不在本次任务范围。",
+          "requirements": [
+            {
+              "requirement_id": "r1",
+              "attribute": "memory_gb",
+              "operator": "gte",
+              "target": 16,
+              "unit": "GB",
+              "evidence_kind": "observation"
+            }
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "reply-g06",
+            "attribute": "memory_gb",
+            "kind": "seller_statement",
+            "subject": "unassigned",
+            "text": "不查单台内存，也不按内存容量挑货。没法保证发出的那台有16GB。",
+            "time": "current",
+            "certainty": "asserted"
+          }
+        ],
+        "is_simulated": true
+      }
+    }
+  ]
+}

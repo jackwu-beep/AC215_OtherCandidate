@@ -5,17 +5,17 @@ from inspectbeforebuy_api.seller_message import polish_seller_message
 
 
 class SellerMessageTests(unittest.TestCase):
-    def test_battery_question_is_friendly_and_keeps_the_conditional_evidence_request(self):
+    def test_battery_question_is_concise_and_keeps_the_conditional_evidence_request(self):
         field = FIELDS['battery_capacity_pct']
         raw = draft_questions([{'field': 'battery_capacity_pct', 'question': field['request'] + ' ' + field['photo_request'],
             'requested_artifact': field['artifact']}])
         message = polish_seller_message(raw, item_name='iPhone 13')
-        self.assertIn("Hi! I'm interested in your iPhone 13", message)
-        self.assertIn('Could you please', message)
-        self.assertIn('current battery health percentage?', message)
-        self.assertIn("If you're able to access it", message)
-        self.assertIn('Battery Health page showing Maximum Capacity', message)
-        self.assertIn('Thanks so much for your help!', message)
+        self.assertIn("Hi, I'm interested in your iPhone 13", message)
+        self.assertIn('current battery health', message)
+        self.assertIn('if available', message)
+        self.assertIn('Battery Health screenshot showing Maximum Capacity', message)
+        self.assertTrue(message.endswith('Thanks.'))
+        self.assertLess(len(message.split()), 40)
         self.assertNotIn('1. ', message)
         self.assertNotIn('90%', message)
 
@@ -34,8 +34,9 @@ class SellerMessageTests(unittest.TestCase):
         raw = 'Can you guarantee OEM parts for the selected option?'
         reminder = polish_seller_message(raw, sent_before=True)
         reply = polish_seller_message(raw, sent_before=True, replied_before=True)
-        self.assertNotIn('Thanks for your reply', reminder)
-        self.assertIn('Thanks for your reply', reply)
+        self.assertTrue(reminder.startswith('Hi,'))
+        self.assertTrue(reply.startswith('Thanks.'))
+        self.assertEqual(reply.count('Thanks.'), 1)
         self.assertIn(raw, reminder)
         self.assertIn(raw, reply)
         self.assertNotIn("I'll buy", reply)

@@ -36,7 +36,8 @@ def evidence_fingerprint(record):
 
 
 def fingerprint(record):
-    return digest([evidence_fingerprint(record),
+    from ..seller_message import MESSAGE_STYLE_VERSION
+    return digest([MESSAGE_STYLE_VERSION, evidence_fingerprint(record),
         [{k: r.get(k) for k in ('request_id', 'status', 'sent_at', 'resolution_paths')} for r in record['requests'] if r.get('sent_at')]])
 
 
@@ -122,11 +123,18 @@ def scaffold(record):
         if not open_paths:
             continue
         need = criterion(finding)
+        label = 'battery health' if field == 'battery_capacity_pct' else finding['label'].lower()
+        if field == 'battery_capacity_pct':
+            need = need.replace(finding['label'].lower(), label, 1)
         questions = []
-        if any(p['route'] == 'inspect_unit' for p in open_paths):
-            questions.append(f'Could you check the actual unit for this listing and the selected variant, and confirm its current {finding["label"].lower()}?')
-        if any(p['route'] == 'select_matching_unit' for p in open_paths):
-            questions.append(f'My requirement is {need}. If you have multiple units, could you select and guarantee one meeting that requirement for this listing and the selected variant before I purchase?')
+        inspect = any(p['route'] == 'inspect_unit' for p in open_paths)
+        select = any(p['route'] == 'select_matching_unit' for p in open_paths)
+        if inspect and select:
+            questions.append(f"Can you check the {label} of the unit you'd send, or select and guarantee one with {need} for the same option?")
+        elif inspect:
+            questions.append(f"What's the current {label} of the unit you'd send for this option?")
+        elif select:
+            questions.append(f'Can you select and guarantee a unit with {need} for the same option?')
         questions.extend(p['question'] for p in open_paths if p['route'] not in ROUTES)
         gap = next((g for g in record['analysis']['gaps'] if g['field'] == field), {})
         from ..planner import FIELDS
@@ -134,9 +142,10 @@ def scaffold(record):
         unavailable = artifact_unavailable(record, field) or record['context'].get('access') == 'unavailable' or record['context'].get('sealed')
         artifact = None if unavailable else gap.get('requested_artifact') or spec.get('artifact')
         if artifact and spec.get('photo_request'):
-            questions.append(spec['photo_request'] + ' It should show the exact unit that would be sent, rather than a sample.')
+            questions.append("Please send that unit's Battery Health screenshot showing Maximum Capacity if available."
+                if field == 'battery_capacity_pct' else spec['photo_request'])
         elif unavailable:
-            questions.append('I understand the requested device evidence may be unavailable; please clarify what you can actually verify for the unit to be sent. A guarantee alone would not replace my evidence requirement.')
+            questions.append("What can you verify for the unit you'd send? I still need unit-specific evidence.")
         candidates.append({'candidate_id': 'resolution:' + field, 'field': field, 'question': ' '.join(questions),
             'requested_artifact': artifact, 'gap_type': 'GOAL_RESOLUTION', 'importance': 'required',
             'resolution_paths': [p['path_id'] for p in open_paths]})

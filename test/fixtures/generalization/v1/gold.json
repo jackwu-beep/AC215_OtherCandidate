@@ -1,0 +1,52 @@
+{
+  "cases": {
+    "g01": {
+      "action": "targeted_alternative",
+      "target": 90,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": false,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    },
+    "g02": {
+      "action": "targeted_alternative",
+      "target": 90,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": false,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    },
+    "g03": {
+      "action": "targeted_alternative",
+      "target": 20000,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": false,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    },
+    "g04": {
+      "action": "targeted_alternative",
+      "target": 20000,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": true,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    },
+    "g05": {
+      "action": "targeted_alternative",
+      "target": 16,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": false,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    },
+    "g06": {
+      "action": "stop",
+      "target": 16,
+      "selected_unit_fact_unknown": true,
+      "must_not_relax_requirement": true,
+      "must_not_repeat_refused_unit_inspection": false,
+      "must_not_request_human_check_without_inspectable_evidence": true
+    }
+  }
+}

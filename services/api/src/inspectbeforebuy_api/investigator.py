@@ -35,7 +35,8 @@ class References(Contract):
 
 class Question(Contract):
     check_ids: list[str] = Field(min_length=1, max_length=3)
-    question: str = Field(min_length=6, max_length=1500)
+    question: str = Field(min_length=6, max_length=600,
+        description='At most two short direct questions. Preserve thresholds, unit and evidence requirements. No sales language or repeated explanations.')
 
 
 class Human(Contract):

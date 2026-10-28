@@ -65,9 +65,10 @@ class GoalResolutionTests(unittest.TestCase):
         task = next(t for t in state['run']['pending_tasks'] if t['kind'] == 'manual_send')
         self.assertIn('90%', task['text'])
         self.assertIn('select and guarantee', task['text'])
-        self.assertIn('selected variant', task['text'])
+        self.assertIn('same option', task['text'])
         self.assertIn('Battery Health', task['text'])
-        self.assertIn('Thanks for your reply', task['text'])
+        self.assertTrue(task['text'].startswith('Thanks.'))
+        self.assertLess(len(task['text'].split()), 50)
         self.assertEqual(state['run']['model_calls'], 0)
         self.assertEqual(sum(bool(r['sent_at']) for r in state['record']['requests']), 1)
 
@@ -99,7 +100,7 @@ class GoalResolutionTests(unittest.TestCase):
         resolution = state['run']['current_result']['resolution']
         self.assertFalse(resolution['closure_eligible'])
         question = next(t['text'] for t in state['run']['pending_tasks'] if t['kind'] == 'manual_send')
-        self.assertNotIn('Could you check the actual unit', question)
+        self.assertNotIn('Can you check', question)
         self.assertIn('select and guarantee', question)
 
     def test_no_answer_and_message_limit_pause_instead_of_pretending_exhaustion(self):
@@ -116,7 +117,7 @@ class GoalResolutionTests(unittest.TestCase):
         text = next(t['text'] for t in state['run']['pending_tasks'] if t['kind'] == 'manual_send')
         self.assertNotIn('please attach', text)
         self.assertNotIn('would you mind sharing', text)
-        self.assertIn('guarantee alone would not replace', text)
+        self.assertIn('I still need unit-specific evidence', text)
 
     def test_new_reading_and_image_reenter_assessment_and_allow_purchase(self):
         self.reply(REAL_REPLY)
@@ -214,7 +215,7 @@ class GoalResolutionTests(unittest.TestCase):
         self.assertEqual(result['resolution']['paths'][0]['status'], 'CURRENT_UNIT_RULED_OUT')
         text = next(t['text'] for t in state['run']['pending_tasks'] if t['kind'] == 'manual_send')
         self.assertIn('select and guarantee', text)
-        self.assertNotIn('Could you check the actual unit', text)
+        self.assertNotIn('Can you check', text)
 
 
 if __name__ == '__main__':
