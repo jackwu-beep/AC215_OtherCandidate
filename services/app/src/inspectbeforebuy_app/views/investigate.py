@@ -20,7 +20,7 @@ def detail(identity):
         st.subheader(view['recommendation'])
         for check in view['reasons']:
             st.write(check['question'])
-            for answer in check['answers']:
+            for answer in check.get('answers', []):
                 st.text(answer)
             st.caption(check['why_material'])
             if check.get('evidence_status') == 'CONFLICTING':
