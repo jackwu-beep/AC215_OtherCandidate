@@ -1,0 +1,137 @@
+{
+  "schema_version": "goal-resolution-acceptance-v1",
+  "at": "2026-10-28T22:56:10.750147+00:00",
+  "branch": "agent-scratch",
+  "comparison_ref": "ef077f5",
+  "code_ref": "f0e12ed813fa49fd5dbc7cff002fa4dfa52a7f69",
+  "change": "Persistent inventory goal-resolution review after seller evidence; target-preserving action paths and independently gated closure, sends and model budget.",
+  "tests": {
+    "shared": {
+      "run": 587,
+      "passed": 578,
+      "failed": 0,
+      "skipped": 9,
+      "skip_reasons": {
+        "PostgreSQL not configured for this run": 8,
+        "photo4 explicitly deferred": 1
+      }
+    },
+    "focused_resolution": {
+      "run": 15,
+      "passed": 15,
+      "origin": "offline and mock transport, no fresh provider requests"
+    },
+    "app_unit": {
+      "run": 23,
+      "passed": 23
+    },
+    "messaging_unit": {
+      "run": 20,
+      "passed": 20
+    },
+    "legacy24": {
+      "cases": 24,
+      "passed": 24,
+      "false_recommendations": 0,
+      "tested_ref": "d66ccba1a4be8e93e62c4d58a7f559e224e9969d",
+      "suite_sha256": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+      "gold_sha256": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+      "scorer_sha256": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd"
+    },
+    "semantic24": {
+      "cases": 24,
+      "passed": 24,
+      "false_recommendations": 0,
+      "tested_ref": "d66ccba1a4be8e93e62c4d58a7f559e224e9969d",
+      "suite_sha256": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+      "gold_sha256": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+      "scorer_sha256": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+      "origin": "22 historical received-response replays plus rule handling",
+      "fresh_provider_requests": 0
+    },
+    "workspace_ui": {
+      "origin": "Streamlit AppTest reading actual local tracker; no button clicks",
+      "passed": true,
+      "no_exceptions": true,
+      "only_get_requests": true,
+      "get_count": 7,
+      "approval_button_present": true
+    },
+    "native_browser": {
+      "page_verified": true,
+      "errors": false,
+      "approval_control_present": true,
+      "approval_clicked": false
+    },
+    "episodes": {
+      "purchase": "simulated PURCHASED",
+      "decline": "simulated DECLINED after explicit path exclusion and buyer decision",
+      "nonanswer": "OPEN, investigation review, not closure",
+      "restart_state_and_trace_unchanged": true,
+      "fresh_provider_requests": 0,
+      "real_platform_sends": 0,
+      "images": "synthetic battery screenshot with explicit simulated unit association; real local OCR"
+    }
+  },
+  "actual_case": {
+    "tracker_id": "trk_630553bdfd4f465f9db083973570e99c",
+    "source_reply_sha256": "5d2fc5759902364be36762220ed99923d7c04770fefe6790a499b1dfa036147b",
+    "before_phase": "AWAITING_BUYER_DECISION",
+    "before_actions": [
+      "purchase_decision"
+    ],
+    "after_phase": "WAITING",
+    "after_actions": [
+      "manual_send"
+    ],
+    "lifecycle": "OPEN",
+    "suitability": "INSUFFICIENTLY_VERIFIED",
+    "resolution_mode": "local_scaffold",
+    "closure_eligible": false,
+    "inventory_is_hypothesis": true,
+    "unit_battery_measurement_established": false,
+    "result_id": "result_c1921b89b74846daaa476a01d45c4b7f",
+    "draft_id": "req_99b709097cb4458da64509900df24636",
+    "active_drafts": 1,
+    "followup_actually_sent": false,
+    "send_approval_required": true,
+    "real_send_count_before": 1,
+    "real_send_count_after": 1,
+    "fresh_provider_requests": 0,
+    "shared_provider_budget": {
+      "enabled": true,
+      "limit": 6,
+      "used": 6,
+      "remaining": 0,
+      "exhausted": true
+    },
+    "ui_gets_changed_agent_trace": false
+  },
+  "limitations": [
+    "Inventory entry detection and explicit-refusal scaffold cover known English and Chinese forms; cross-category or unseen-language generalization has not been established.",
+    "Dynamic model-proposed novel paths were tested through mocked transport only. No fresh DeepSeek strategy or semantic response was obtained in this phase.",
+    "New seller follow-up is an unsent draft because the private-account one-message authorization was already consumed.",
+    "No real seller commitment to a >=90% unit or real qualifying-unit screenshot has been received.",
+    "Unanswered, novel or budget-blocked paths pause for review; they are not treated as proven unavailable. Buyer purchase/decline remains an explicit recorded action."
+  ],
+  "preservation": {
+    "rag_index_dirty_bytes_unchanged": true,
+    "milestone2_contributions_commit_untouched": "d19e8a4"
+  },
+  "evidence": {
+    "test/output/goal-resolution-20261028/actual-before.json": "78f70e64cdfc3ebdb3664ef126c10288ef2035195e8bc76556f340db67f139cc",
+    "test/output/goal-resolution-20261028/actual-after.json": "cc307191c2140f4c25bc80f4cdf07d186609195798e5aaed7f9f4b70483cda7b",
+    "test/output/goal-resolution-20261028/actual-final.json": "cc307191c2140f4c25bc80f4cdf07d186609195798e5aaed7f9f4b70483cda7b",
+    "test/output/goal-resolution-20261028/shared-release.log": "0e01f1c98e1b63e682f672d51ec105e2adb8fd552a9ac1ddb83256a7a4382990",
+    "test/output/goal-resolution-20261028/resolution-scope-final.log": "838cc147f12c819e5f06d9eccc6c73223e50bd02cd885f8903fa78b4b10b736c",
+    "test/output/goal-resolution-20261028/app-final.log": "5783753afc376a556b391588c036a3fed1a14233c5910300a0b286bc9f062ecf",
+    "test/output/goal-resolution-20261028/messaging-final.log": "e56dbb3be4d37c71ed30072c881cb5f65344325a41c9fe3ca0f5a782c733a595",
+    "test/output/goal-resolution-20261028/workspace-apptest.json": "7f2ffbd2aba9713fbe4707ed74e20dbd0aadbef70aa758d05752c3e8e6dd0c85",
+    "test/output/goal-resolution-20261028/actual-ui.txt": "d37c64d771f9b549c20fc0e225f6a2b6bfa517019c5a89464aab22ef547ae237",
+    "test/output/goal-resolution-20261028/actual-ui-wrapped.png": "effd8d9e1f8a4db35e018b80f5d52eb3729733fec82a365e45a2e6afd84934ea",
+    "test/output/goal-resolution-20261028/approval-ui-final.png": "cdf371a1dd52765c722b205c43142b2de210534dd9fb93ff944406cd0c50c34b",
+    "test/output/goal-resolution-20261028/legacy24/benchmark.sqlite3": "8f487e0ff11ed3f5cb6883c62cf7df97b3b42f1568addee851c7eb739e3b9fea",
+    "test/output/goal-resolution-20261028/semantic24/benchmark.sqlite3": "af827c6cd56fa4cc849a0900f3da73709dbbc441a0b24d7d572ecb1df39bca10",
+    "test/output/goal-resolution-20261028/episodes-final/episodes.json": "c2a34400a89d67ee4d10e97051f174d97639b84d2c76b1c7fba0188c440b49eb"
+  }
+}
