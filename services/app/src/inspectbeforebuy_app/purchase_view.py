@@ -30,12 +30,18 @@ def presentation(record, run, messaging=None):
             next_step = 'Review and enable seller messages'
     elif any(t['kind'] == 'manual_send' for t in run['pending_tasks']) and automatic:
         next_step = 'Agent is contacting the seller' if messaging.get('mode') == 'live' else 'Agent is contacting the simulated seller'
+    elif any(t['kind'] == 'investigation_review' for t in run['pending_tasks']):
+        next_step = 'Investigation paused; remaining options need review'
     else:
         next_step = 'Waiting for seller' if 'seller' in run.get('waiting_parties', []) else 'Automatic checks in progress'
     reasons = sorted(result.get('findings', []), key=lambda f: (not f.get('material_conflict'),
         f['requirement_status'] != 'UNMET', f['requirement_status'] != 'UNKNOWN', f.get('importance') == 'optional'))[:2]
-    return {'recommendation': VERDICTS[result['suitability']], 'next_step': next_step, 'task': task, 'fresh': True,
-        'reasons': reasons, 'automatic': automatic, 'additional_tasks': max(0, len(tasks) - 1)}
+    recommendation = VERDICTS[result['suitability']]
+    if result['suitability'] == 'UNSUITABLE' and result.get('resolution', {}).get('state') == 'CONTINUE':
+        recommendation = 'Selected unit falls short; checking alternatives'
+    return {'recommendation': recommendation, 'next_step': next_step, 'task': task, 'fresh': True,
+        'reasons': reasons, 'automatic': automatic, 'additional_tasks': max(0, len(tasks) - 1),
+        'investigation_paused': any(t['kind'] == 'investigation_review' for t in run['pending_tasks'])}
 
 
 def money(value):

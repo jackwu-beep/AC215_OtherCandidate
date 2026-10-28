@@ -28,6 +28,8 @@ def rule_selection(options):
         artifact = option['requested_artifact']
         if len(selected) == 3 or artifact and artifact not in artifacts and len(artifacts) == 2:
             continue
+        if sum(len(o['question']) for o in selected) + len(option['question']) > 1600:
+            continue
         selected.append(option)
         if artifact:
             artifacts.add(artifact)
@@ -44,6 +46,8 @@ def verify_selection(data, options):
     if len(set(ids)) != len(ids) or any(i not in available for i in ids):
         raise ModelError('plan_unknown_or_duplicate_candidate')
     chosen = [available[i] for i in ids]
+    if sum(len(o['question']) for o in chosen) > 1600:
+        raise ModelError('plan_message_text_budget_exceeded')
     if len({o['requested_artifact'] for o in chosen if o['requested_artifact']}) > 2:
         raise ModelError('plan_photo_budget_exceeded')
     return chosen
@@ -146,7 +150,7 @@ class PurchaseExecutor:
         if any(i not in available for i in ids):
             raise ModelError('plan_unknown_candidate')
         seller = ids or any(r['status'] in ('AWAITING_REPLY', 'NO_REPLY') for r in record['requests'])
-        state = ('STOPPED' if suitability(record) == 'UNSUITABLE' else
+        state = ('STOPPED' if suitability(record) == 'UNSUITABLE' and not ids else
                  'WAITING_SELLER_AND_HUMAN' if seller and buyer else 'WAITING_SELLER' if seller else
                  'WAITING_HUMAN' if buyer else 'STOPPED_UNKNOWN' if suitability(record) != 'SUITABLE' else 'COMPLETE')
         return {'candidate_ids': ids, 'buyer_tasks': buyer, 'state': state}
@@ -167,8 +171,10 @@ class PurchaseExecutor:
                     or reply.get('variant', record['variant']) != record['variant']):
                 continue
             for call in reversed(self.repo.trace(job['run_id'])['calls']):
-                raw = (call.get('output') or {}).get('raw_review')
-                if (call['tool'] != 'model.semantic_verifier' or call['status'] not in ('SUCCEEDED', 'LATE_RESULT', 'REJECTED')
+                if call['tool'] != 'model.semantic_verifier' or not isinstance(call.get('output'), dict):
+                    continue
+                raw = call['output'].get('raw_review')
+                if (call['status'] not in ('SUCCEEDED', 'LATE_RESULT', 'REJECTED')
                         or not isinstance(raw, dict) or raw.get('source_sha256') != sha(reply['message'])
                         or call.get('model_config', {}).get('source_id', reply['reply_id']) != reply['reply_id']
                         or call.get('at', '') < reply.get('received_at', '')):
@@ -237,6 +243,51 @@ class PurchaseExecutor:
         from ..provider_budget import ProviderBudget
         return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).remaining > 0
 
+    def review_resolution(self, job, record):
+        from .resolution import VERSION, applicable, apply_proposal, fingerprint, messages, scaffold
+        if not applicable(record):
+            return {'active': False}
+        previous = record.get('agent_resolution') or {}
+        if previous.get('version') == VERSION and previous.get('input_fingerprint') == fingerprint(record):
+            return previous
+        state = scaffold(record)
+        if (state['paths'] and not state['closure_eligible'] and previous.get('evidence_fingerprint') != state['evidence_fingerprint']
+                and not any(r['status'] == 'AWAITING_REPLY' for r in record['requests'])
+                and self.model.settings.provider != 'offline' and self.model.settings.configured and self.provider_budget_available()):
+            prompt = messages(record, state)
+            reservation = self.repo.reserve_model(job, self.model.settings.call_cost_ceiling_usd, prompt,
+                {**self.model.settings.public(), 'resolution_version': VERSION}, tool='model.goal_resolution',
+                request_key='resolution-request:' + state['evidence_fingerprint'])
+            if reservation:
+                call, created = reservation
+                completion = None
+                try:
+                    if created:
+                        completion = self.model.complete(prompt)
+                        data = completion.data
+                    else:
+                        receipt = self.repo.model_receipt(call)
+                        if not receipt or receipt['status'] != 'SUCCEEDED':
+                            raise ModelError('resolution_prior_outcome_unknown')
+                        data = receipt['output']['raw_review']
+                    state = apply_proposal(record, state, data)
+                    if created:
+                        self.repo.finish_model(call, {'raw_review': data, 'usage': completion.usage,
+                            'provider_request_id': completion.request_id}, 'SUCCEEDED')
+                    state['model_call_id'] = call
+                except (ModelError, ValueError, TypeError, KeyError) as error:
+                    if created:
+                        self.repo.finish_model(call, {'reason_code': str(error), 'raw_review': completion.data if completion else None,
+                            'usage': completion.usage if completion else {}, 'provider_request_id': completion.request_id if completion else None},
+                            'UNKNOWN' if str(error) in ('model_timeout', 'model_connection_failed') else 'REJECTED')
+                    state['model_unavailable_reason'] = str(error)
+            else:
+                state['model_unavailable_reason'] = 'model_budget_or_stale_worker'
+        else:
+            state['model_unavailable_reason'] = 'model_offline_or_provider_budget_exhausted'
+        record['agent_resolution'] = state
+        return state
+
     def execute(self, job):
         run = self.repo.get(job['run_id'])
         original = self.store.get(run['tracker_id'])
@@ -262,6 +313,8 @@ class PurchaseExecutor:
             gallery = self.inspect_gallery(record, job)
             existing = inspect_existing(record, self.store.root, image_reader=self.store.image_bytes)
             return {'gallery': gallery, 'existing': existing, 'raw_image_results': copy.deepcopy(record['images'])}
+        self.runtime.handlers['inspect_existing_evidence'] = lambda record, params: inspect(record)
+        self.runtime.handlers['qualify_seller_supplied_images'] = lambda record, params: associate_reply_images(record)
         # An already decisive failure does not trigger additional paid/image work.
         if suitability(record) != 'UNSUITABLE':
             self.tool(job, 'inspect_existing_evidence', {'image_ids': [i['image_id'] for i in record['images']]}, inspect)
@@ -271,6 +324,8 @@ class PurchaseExecutor:
         verdict = self.tool(job, 'assess_requirements', {'policy_version': POLICY_VERSION}, lambda record: {
             'suitability': suitability(record), 'findings': copy.deepcopy(record['analysis']['findings'])})
 
+        resolution = self.tool(job, 'review_resolution_paths', {}, lambda record: self.review_resolution(job, record))
+
         self.runtime.handlers['evidence_actions'] = lambda record, params: self.evidence_actions(record, params['candidate_ids'])
         self.runtime.handlers['collect_evidence_actions'] = lambda record, params: self.collect_actions(record, params['groups'])
 
@@ -278,10 +333,12 @@ class PurchaseExecutor:
         waiting = [r for r in record['requests'] if r['status'] in ('AWAITING_REPLY', 'NO_REPLY')]
         tasks = []
         planner = {'mode': 'not_needed', 'candidate_ids': [], 'reason': 'No unresolved actionable seller gap.'}
-        if verdict['suitability'] != 'UNSUITABLE':
+        if verdict['suitability'] != 'UNSUITABLE' or options:
             tasks.extend(buyer_tasks)
             if waiting:
                 unresolved = {f['field'] for f in record['analysis']['findings'] if f['requirement_status'] == 'UNKNOWN'}
+                if not resolution.get('closure_eligible'):
+                    unresolved.update(p['field'] for p in resolution.get('paths', []))
                 for request in waiting:
                     fields = sorted(unresolved.intersection(request['fields']))
                     if fields:
@@ -298,23 +355,31 @@ class PurchaseExecutor:
                 ids = DagExecutor(self.runtime).execute(plan, options)
                 planner.update(candidate_ids=ids, plan_id=plan['plan_id'], plan_schema=PLAN_VERSION)
                 selected = [next(o for o in options if o['candidate_id'] == identity) for identity in ids]
-                if len([r for r in record['requests'] if r['sent_at']]) < 2:
+                if selected and len([r for r in record['requests'] if r['sent_at']]) < 2:
                     text = draft_questions([{'field': o['field'], 'question': o['question'],
                                              'requested_artifact': o['requested_artifact']} for o in selected])
                     fields = [o['field'] for o in selected]
                     request = set_current_draft(record, text, [o['candidate_id'] for o in selected], fields)
+                    request['resolution_paths'] = [p for o in selected for p in o.get('resolution_paths', [])]
+                    request['resolution_scope'] = resolution.get('scope')
                     record['status'] = 'DRAFT_READY'
                     tasks.append(pending_task('manual_send', 'buyer', fields, 'Send the prepared seller request',
                                               scope=request['request_id'], request_id=request['request_id'], text=request['text'],
-                                              reason='The first release has no seller-message sending connector.'))
+                                              reason='Sending requires the configured connector and a valid per-message authorization; otherwise forward this draft manually.'))
         if planner['mode'] == 'not_needed':
             plan = rule_plan(record, options, outreach=False)
             DagExecutor(self.runtime).execute(plan, options, outreach=False)
             planner.update(plan_id=plan['plan_id'], plan_schema=PLAN_VERSION)
         if not tasks:
-            tasks = [pending_task('purchase_decision', 'buyer', [],
+            if resolution.get('paths') and not resolution.get('closure_eligible') and resolution['state'] != 'ASSESSED':
+                tasks = [pending_task('investigation_review', 'agent', [p['field'] for p in resolution['paths']],
+                    'Investigation paused; unresolved paths need review before another seller request',
+                    scope=resolution['input_fingerprint'], reason='Message budget reached or no new non-repeating action; this is not evidence that no qualifying unit exists.')]
+            else:
+                tasks = [pending_task('purchase_decision', 'buyer', [],
                 'Ready for your purchase decision' if verdict['suitability'] == 'SUITABLE' else
                 'This listing falls short of your requirements' if verdict['suitability'] == 'UNSUITABLE' else
+                'The seller cannot inspect the individual unit or guarantee a qualifying unit; stop considering this listing' if resolution.get('closure_eligible') else
                 'Evidence remains incomplete; add evidence, change requirements, or stop considering this listing',
                 scope=[record['listing_id'], verdict['suitability']],
                 options=['purchased', 'declined', 'cancelled'])]
@@ -324,6 +389,8 @@ class PurchaseExecutor:
                   'independent_device_verification': False,
                   'unresolved': [f['field'] for f in verdict['findings'] if f['requirement_status'] == 'UNKNOWN'],
                   'next_actions': copy.deepcopy(tasks)}
+        if resolution.get('version'):
+            result['resolution'] = resolution
         self.tool(job, 'verify_final_result', {'suitability': verdict['suitability']}, lambda record: self.verify(record, result))
         self.tool(job, 'publish_result', {'tracker_revision': original['revision']},
                   lambda record: {'applied': self.repo.publish(job, original, record, result, tasks)})
@@ -332,6 +399,11 @@ class PurchaseExecutor:
     def verify(record, result):
         if result['suitability'] != suitability(record):
             raise ValueError('verdict_must_come_from_assessment')
+        resolution = result.get('resolution')
+        if resolution and resolution.get('closure_eligible'):
+            from .resolution import scaffold
+            if not scaffold(record)['closure_eligible']:
+                raise ValueError('resolution_closure_requires_explicit_path_exclusions')
         known = {ref for r in record['claims'] + record['observations']
                  for ref in (r.get('claim_id'), r.get('evidence_id')) if ref}
         for finding in result['findings']:
@@ -339,5 +411,5 @@ class PurchaseExecutor:
                 raise ValueError('unresolvable_evidence_reference')
             if result['suitability'] == 'SUITABLE' and finding.get('importance', 'required') == 'required' and finding['requirement_status'] != 'MET':
                 raise ValueError('unresolved_required_criterion')
-        return {'passed': True, 'checks': ['assessment_owned_verdict', 'required_coverage', 'resolvable_references'],
+        return {'passed': True, 'checks': ['assessment_owned_verdict', 'required_coverage', 'resolvable_references', 'resolution_closure_gate'],
                 'policy_version': POLICY_VERSION}

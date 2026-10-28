@@ -105,6 +105,8 @@ CATALOG = {spec.name: spec for spec in (
         'Apply the existing deterministic assessment'),
     ToolSpec('plan_next_actions', obj({'candidate_ids': STRINGS}), {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': OBJECT}, 'Constrained model or rule planning',
         version='2', effect='provider_request', timeout=100, cache='input_context', cost='llm', idempotent=False, configuration=('LLM_PROVIDER',)),
+    ToolSpec('review_resolution_paths', obj(), OBJECT, 'Revisit remaining goal fulfillment paths after seller evidence; never authorizes closure or sending',
+        permission='controller', timeout=100, cost='llm'),
     ToolSpec('verify_final_result', obj({'suitability': STRING}), obj({'passed': {'type': 'boolean'},
         'checks': STRINGS, 'policy_version': STRING}), 'Verify the code-owned final decision', permission='controller'),
     ToolSpec('publish_result', obj({'tracker_revision': {'type': 'integer'}}), obj({'applied': {'type': 'boolean'}}),

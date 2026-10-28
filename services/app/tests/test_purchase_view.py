@@ -63,3 +63,11 @@ class PurchaseViewTests(unittest.TestCase):
         self.assertEqual(money(None), 'Not provided')
         self.assertEqual(money({'amount_minor': 0, 'currency': 'USD'}), '$0.00')
         self.assertEqual(money({'amount_minor': 25999, 'currency': 'USD'}), '$259.99')
+
+    def test_paused_investigation_does_not_claim_checks_are_running(self):
+        run = self.run_state()
+        run['pending_tasks'] = [{'kind': 'investigation_review', 'owner': 'agent', 'title': 'Review remaining paths'}]
+        view = presentation({}, run, {'mode': 'live', 'status': 'ACTIVE'})
+        self.assertEqual(view['next_step'], 'Investigation paused; remaining options need review')
+        self.assertTrue(view['investigation_paused'])
+        self.assertIsNone(view['task'])

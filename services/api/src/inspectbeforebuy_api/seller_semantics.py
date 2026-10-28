@@ -20,6 +20,13 @@ CAPABILITIES = (
 )
 
 
+def non_exact_battery(text, start, end):
+    before = list(BOUNDARY.finditer(text[:start]))
+    after = BOUNDARY.search(text, end)
+    clause = text[before[-1].end() if before else 0:after.start() if after else len(text)]
+    return bool(re.search(r'\b(?:all|our|these)\s+(?:devices|phones|units)\b|所有(?:的)?(?:设备|手机)|多台|\b(?:at least|at most|minimum|maximum of|above|below|between)\b|至少|不低于|以上|以下|介于', clause, re.I))
+
+
 def last_match(pattern, text):
     return max((match.start() for match in pattern.finditer(text)), default=-1)
 
@@ -68,6 +75,8 @@ def current_declaration(row, record):
         return False
     from .semantic_verifier import receipt, supported, VERSIONS
     if row.get('field') == 'battery_capacity_pct':
+        if non_exact_battery(text, start, end):
+            return False
         source = next((i for i, r in enumerate(record.get('replies', [])) if r['reply_id'] == row.get('source_id')), -1)
         if any(supported(receipt(r)) and any(n['value'] == row['value'] for n in receipt(r).get('negations', []))
                for r in record.get('replies', [])[source + 1:]
@@ -125,7 +134,7 @@ def normalize_reply(record, reply):
         return []
     request = next((r for r in record.get('requests', []) if r['request_id'] == reply['request_id']), {})
     for match in re.finditer(BATTERY_PATTERN, reply['message'], re.I):
-        if not 0 <= float(match[1]) <= 100:
+        if not 0 <= float(match[1]) <= 100 or non_exact_battery(reply['message'], match.start(), match.end()):
             continue
         if not any(c.get('source_id') == reply['reply_id'] and c.get('field') == 'battery_capacity_pct'
                    and c.get('start') == match.start() and c.get('end') == match.end() for c in record['claims']):

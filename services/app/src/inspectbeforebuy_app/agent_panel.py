@@ -101,6 +101,8 @@ def task_action(run, current, view, messaging):
                 decision(run, 'declined')
         else:
             st.write('Required evidence is still missing. Add evidence or stop considering this listing.')
+    elif view.get('investigation_paused'):
+        st.info('The investigation is paused for review. Unanswered options remain; this does not mean the seller has no suitable unit. No further question will be sent without the required authorization.')
     else:
         st.write('The agent checks for the seller’s reply automatically.' if view.get('automatic')
             else 'No action is needed while you wait for the seller.')

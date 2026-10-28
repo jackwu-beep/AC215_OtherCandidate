@@ -1,7 +1,7 @@
 import json
 import os
 import re
-from .seller_semantics import BATTERY_PATTERN, evidence_path_unavailable
+from .seller_semantics import BATTERY_PATTERN, evidence_path_unavailable, non_exact_battery
 
 from pathlib import Path
 
@@ -32,6 +32,8 @@ def validate_claim(row, text):
         raise ValueError('invalid claim field or span')
     if not 0 <= row['start'] < row['end'] <= len(text) or text[row['start']:row['end']] != row['quote']:
         raise ValueError('claim does not match its original source')
+    if field == 'battery_capacity_pct' and non_exact_battery(text, row['start'], row['end']):
+        raise ValueError('inventory or bounded percentage is not an exact unit measurement')
     spec = FIELDS[field]
     if spec['kind'] == 'number' and (type(value) not in (int, float) or not 0 <= value <= 100):
         raise ValueError('invalid battery percentage')
@@ -59,6 +61,8 @@ def extract(text, source_id, use_llm=False):
     for field, patterns in PATTERNS.items():
         for pattern, convert in patterns:
             for match in re.finditer(pattern, text, flags=re.I):
+                if field == 'battery_capacity_pct' and non_exact_battery(text, match.start(), match.end()):
+                    continue
                 prefix = text[max(0, match.start() - 24):match.start()].lower()
                 if re.search(r'\b(?:not|no|unknown|cannot verify)\s*$', prefix):
                     continue

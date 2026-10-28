@@ -220,6 +220,11 @@ def interpret_response(data, reply):
             raise ValueError('semantic_assertion_polarity')
         if (row['support'] == 'SUPPORTED' and row['unit'] == 'offered'
                 and row['time'] == 'current' and row['certainty'] == 'asserted'):
+            if row['field'] == 'battery_capacity_pct':
+                from .seller_semantics import non_exact_battery
+                start = text.index(quote) + quote.index(row['number_quote'])
+                if non_exact_battery(text, start, start + len(row['number_quote'])):
+                    raise ValueError('semantic_non_exact_measurement')
             accepted.append(copy.deepcopy(row))
     if (re.search(r'%|％|percent|百分之', text, re.I) and re.search(r'battery|health|capacity|电池|健康|容量', text, re.I)
             and not battery_interpreted and not accepted):

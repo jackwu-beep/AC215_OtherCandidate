@@ -141,13 +141,20 @@ def pending_task(kind, owner, fields, title, *, scope=None, **extra):
 def candidates(record):
     """Only indispensable factual review reaches the buyer; metadata goes to seller."""
     analysis = record['analysis']
-    if analysis.get('suitability') == 'UNSUITABLE' or analysis['decision'] == 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION':
+    from .resolution import active_candidates
+    continuations = active_candidates(record)
+    if record['listing_status'] != 'active':
         return [], []
+    if analysis.get('suitability') == 'UNSUITABLE' or analysis['decision'] == 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION':
+        return continuations, []
     seller, buyer = [], []
+    continuation_fields = {c['field'] for c in continuations}
     for gap in analysis['gaps']:
         if gap.get('importance', 'required') == 'preferred':
             continue  # preferences do not hold up a purchase decision
         field = gap['field']
+        if field in continuation_fields:
+            continue
         if field == 'visible_crack' and gap.get('gap_type') != 'CONFLICT':
             usable = [i for i in record['images'] if i['view'] == 'front_screen'
                       and i['association'] == 'seller_asserted_unit'
@@ -170,4 +177,4 @@ def candidates(record):
         seller.append({'candidate_id': gap['gap_id'], 'field': field, 'question': gap['question'],
                        'requested_artifact': gap.get('requested_artifact'),
                        'gap_type': gap['gap_type'], 'importance': gap.get('importance', 'required')})
-    return seller, buyer
+    return seller + continuations, buyer
