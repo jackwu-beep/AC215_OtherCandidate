@@ -1,3 +1,18 @@
+def answers(record, check):
+    identities = set(check.get('evidence_ids', []))
+    labels = {'manufacturer_spec': 'Manufacturer specification', 'seller_statement': 'Seller statement',
+        'observation': 'Observation', 'buyer_confirmation': 'Your observation', 'platform_policy': 'Platform policy'}
+    result = []
+    for row in [*record.get('evidence', []), *record.get('assertions', [])]:
+        if row.get('attribute') != check.get('attribute') or (row.get('evidence_id') or row.get('source_id')) not in identities or row.get('value') is None:
+            continue
+        value = ('Yes' if row['value'] else 'No') if type(row['value']) is bool else str(row['value'])
+        text = labels.get(row['kind'], 'Source') + ': ' + value
+        if text not in result:
+            result.append(text)
+    return result
+
+
 def presentation(record):
     result = record.get('result') or {}
     fresh = record.get('result_fresh', False)
@@ -12,7 +27,7 @@ def presentation(record):
     else:
         recommendation = label.get(result.get('suitability'), 'Need more evidence')
     tasks = record.get('pending_tasks', [])
-    first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh else None
+    first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh and record['lifecycle'] == 'OPEN' else None
     next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
         'Resume when ready' if record.get('paused') else
         'Investigation service is not enabled' if record['status'] == 'MODEL_UNAVAILABLE' else
@@ -25,5 +40,5 @@ def presentation(record):
     return {'recommendation': recommendation, 'next_step': next_step, 'task': first,
         'purchase_allowed': fresh and result.get('suitability') == 'SUITABLE' and result.get('coverage_reviewed') is True
             and record['lifecycle'] == 'OPEN',
-        'reasons': [c for c in record['checks'].values() if c.get('importance') != 'preferred'
+        'reasons': [{**c, 'answers': answers(record, c)} for c in record['checks'].values() if c.get('importance') != 'preferred'
             and c.get('requirement_status') != 'MET'][:3]}

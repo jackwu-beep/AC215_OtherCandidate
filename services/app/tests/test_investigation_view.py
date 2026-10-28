@@ -27,3 +27,19 @@ class InvestigationViewTests(unittest.TestCase):
         self.assertEqual(presentation(record)['next_step'], 'Review the seller question')
         record['pending_tasks'][0]['status'] = 'AWAITING_REPLY'
         self.assertEqual(presentation(record)['next_step'], 'Waiting for the seller')
+
+    def test_false_answer_is_visible_and_seller_claim_remains_distinct(self):
+        record = self.record()
+        record['checks'] = {'c': {'attribute': 'compatible', 'importance': 'required',
+            'requirement_status': 'UNKNOWN', 'evidence_status': 'CONFLICTING', 'evidence_ids': ['official', 'seller']}}
+        record['assertions'] = [{'attribute': 'compatible', 'source_id': 'official', 'kind': 'manufacturer_spec', 'value': False}]
+        record['evidence'] = [{'attribute': 'compatible', 'evidence_id': 'seller', 'kind': 'seller_statement', 'value': True}]
+        answer = presentation(record)['reasons'][0]['answers']
+        self.assertIn('Manufacturer specification: No', answer)
+        self.assertIn('Seller statement: Yes', answer)
+
+    def test_closed_case_has_no_executable_pending_action(self):
+        record = self.record()
+        record.update(lifecycle='DECLINED', pending_tasks=[{'kind': 'seller_contact', 'status': 'PENDING'}])
+        self.assertIsNone(presentation(record)['task'])
+        self.assertEqual(presentation(record)['next_step'], 'Your decision is saved')

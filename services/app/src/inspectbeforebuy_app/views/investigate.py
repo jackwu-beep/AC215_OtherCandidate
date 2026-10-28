@@ -13,13 +13,15 @@ def detail(identity):
     st.header(record['product']['title'])
     st.caption(record['intent']['use'])
     if record['is_simulated']:
-        st.caption('Simulated product and evidence · No real seller contact or payment')
+        st.caption('Simulated product scenario · No real seller contact or payment')
     left, right = st.columns([1.6, 1])
     with left, st.container(border=True):
         st.caption('PURCHASE RECOMMENDATION')
         st.subheader(view['recommendation'])
         for check in view['reasons']:
             st.write(check['question'])
+            for answer in check['answers']:
+                st.text(answer)
             st.caption(check['why_material'])
             if check.get('evidence_status') == 'CONFLICTING':
                 st.warning('The available evidence conflicts.')
