@@ -118,6 +118,7 @@ class Assertion(Contract):
     attribute: str
     source_id: str
     quote: str = Field(min_length=6, max_length=20000)
+    number_quote: str | None = Field(default=None, max_length=160)
     value: Value = None
     support: Literal['SUPPORTED', 'UNSUPPORTED', 'UNKNOWN'] = 'UNKNOWN'
     unit: Literal['offered', 'other', 'example', 'unknown'] = 'unknown'

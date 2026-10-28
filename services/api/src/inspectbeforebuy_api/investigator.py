@@ -64,8 +64,15 @@ def source_index(record):
     return index
 
 
-def numeric_anchor(value, quote):
+def numeric_anchor(value, quote, number_quote=None):
     if type(value) in (int, float):
+        if number_quote:
+            from .semantic_verifier import percentage, negation_anchored
+            if quote.count(number_quote) != 1 or percentage(number_quote) != value:
+                raise ValueError('research_number_quote')
+            if negation_anchored({'quote': quote, 'number_quote': number_quote}):
+                raise ValueError('research_negated_number')
+            return
         token = str(value).removesuffix('.0')
         if not re.search(r'(?<![A-Za-z0-9_.])' + re.escape(token) + r'(?![A-Za-z0-9_]|\.\d)', quote):
             raise ValueError('research_numeric_anchor')
@@ -154,6 +161,7 @@ class Investigator:
             'Assumptions can be resolved only with an existing source_id and exact quote; never downgrade an important assumption to hide it. '
             'Assertions require a source_id from provided sources/evidence, an exact unique quote, full supported value, '
             'unit=offered, time=current, certainty=asserted to write back. Other, past, negated and unknown claims remain excluded. '
+            'For written percentages such as eighty-six percent or 百分之八十六, supply number_quote copied exactly from the full quote. '
             'A seller statement cannot become an image observation. A source specification cannot establish physical condition. '
             'image_ocr contains text transcription only, never proof of visual condition or functionality. '
             'Evidence with supersedes explicitly corrects older evidence of the same attribute and kind; the older evidence remains history only. '
@@ -239,7 +247,7 @@ class Investigator:
             source = index.get(row['source_id'])
             if not source or source['text'].count(row['quote']) != 1:
                 raise ValueError('research_quote_anchor')
-            numeric_anchor(row['value'], row['quote'])
+            numeric_anchor(row['value'], row['quote'], row['number_quote'])
             if source.get('attribute') == 'image_ocr' and type(row['value']) is bool:
                 raise ValueError('research_ocr_not_visual_verification')
             if (row['support'] != 'SUPPORTED' or row['unit'] != 'offered' or row['time'] != 'current'

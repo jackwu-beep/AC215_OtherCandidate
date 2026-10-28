@@ -269,6 +269,10 @@ class InvestigatorTests(unittest.TestCase):
 
     def test_numeric_anchors_reject_negation_substrings_and_accept_sentence_punctuation(self):
         numeric_anchor(45, 'The unit records for 45.')
+        numeric_anchor(86, 'The battery reads eighty-six percent.', 'eighty-six percent')
+        numeric_anchor(86, '电池健康只剩百分之八十六。', '百分之八十六')
+        with self.assertRaises(ValueError):
+            numeric_anchor(92, 'The battery is not ninety-two percent.', 'ninety-two percent')
         for value, quote in ((45, 'The unit records for 145 minutes.'), (45, 'It is not 45 minutes.')):
             with self.assertRaises(ValueError):
                 numeric_anchor(value, quote)
