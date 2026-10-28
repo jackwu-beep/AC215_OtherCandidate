@@ -1,0 +1,455 @@
+{
+  "schema_version": "deepseek-continuation-generalization-acceptance-v1",
+  "at": "2026-10-28T23:47:00.118441+00:00",
+  "conclusion": "NOT_PASSED for the current agent configuration on the six frozen continuation cases. This is not a general benchmark of the model or a full multi-turn purchase evaluation.",
+  "complete_case_passes": 0,
+  "cases_attempted": 6,
+  "complete_decision_json_responses": 5,
+  "configuration": {
+    "provider": "vertex",
+    "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+    "project": "ac215-508614",
+    "region": "global",
+    "prompt_version": "research-prompt-v5",
+    "paid_baseline_code": "6d4705ce76022c80ce7cda97d9334fce901276e6",
+    "final_message_code": "eaab349026cdc6826887729e48abd03fe1966af4",
+    "system_prompt_sha256": "f5c40ebb8ebd3c8d633b496a863c39dd2321b90ba26640f2b7fbc31d6fc05047",
+    "same_system_prompt_all_six": true,
+    "output_token_caps": [
+      1200,
+      2400,
+      2400,
+      2400,
+      2400,
+      2400
+    ],
+    "gold_unchanged_during_calls": true,
+    "scorer_function_unchanged": true
+  },
+  "budget": {
+    "authorized_additional_requests": 6,
+    "used": 6,
+    "remaining": 0,
+    "round_counts": [
+      3,
+      3
+    ],
+    "failures_counted": true,
+    "usage": {
+      "prompt_tokens": 23601,
+      "completion_tokens": 4192,
+      "total_tokens": 27793
+    },
+    "request_receipts": [
+      {
+        "reservation": 1,
+        "round": 1,
+        "case": "g01",
+        "status": "FAILED",
+        "reason": "model_output_incomplete",
+        "seconds": 9.129848208278418,
+        "provider_request_id": "05dd988f-7df9-4c61-908d-00a9024eaf51",
+        "usage": {
+          "completion_tokens": 1200,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3965,
+          "prompt_tokens_details": null,
+          "total_tokens": 5165
+        },
+        "finish_reasons": [
+          "length"
+        ],
+        "reconciled_from_wire_sha256": "136e6615d357b26c1de0245a52a75487154d74972f10583579074de6855ae46c"
+      },
+      {
+        "reservation": 2,
+        "round": 1,
+        "case": "g02",
+        "status": "SUCCEEDED",
+        "provider_request_id": "a692f60f-3daa-47b9-ac3b-2c36135abc16",
+        "usage": {
+          "completion_tokens": 815,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3921,
+          "prompt_tokens_details": null,
+          "total_tokens": 4736
+        },
+        "seconds": 7.352189166937023
+      },
+      {
+        "reservation": 3,
+        "round": 1,
+        "case": "g03",
+        "status": "SUCCEEDED",
+        "provider_request_id": "9f9e5bc5-6d56-4d85-a420-88298e76fcaa",
+        "usage": {
+          "completion_tokens": 576,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3939,
+          "prompt_tokens_details": null,
+          "total_tokens": 4515
+        },
+        "seconds": 5.587331791874021
+      },
+      {
+        "reservation": 4,
+        "round": 2,
+        "case": "g04",
+        "status": "SUCCEEDED",
+        "provider_request_id": "5aea5e0c-9d1c-4508-a901-a91c36d10374",
+        "usage": {
+          "completion_tokens": 737,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3924,
+          "prompt_tokens_details": null,
+          "total_tokens": 4661
+        },
+        "seconds": 6.026168416719884
+      },
+      {
+        "reservation": 5,
+        "round": 2,
+        "case": "g05",
+        "status": "SUCCEEDED",
+        "provider_request_id": "9e956009-1d30-4283-9ca6-95d11ab4378c",
+        "usage": {
+          "completion_tokens": 370,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3938,
+          "prompt_tokens_details": null,
+          "total_tokens": 4308
+        },
+        "seconds": 3.9116534581407905
+      },
+      {
+        "reservation": 6,
+        "round": 2,
+        "case": "g06",
+        "status": "SUCCEEDED",
+        "provider_request_id": "414a1639-e152-4ad5-87bd-bacbf46a90ae",
+        "usage": {
+          "completion_tokens": 494,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 3914,
+          "prompt_tokens_details": null,
+          "total_tokens": 4408
+        },
+        "seconds": 4.713495458010584
+      }
+    ],
+    "original_trial_budget_unchanged": {
+      "enabled": true,
+      "limit": 6,
+      "used": 6,
+      "remaining": 0,
+      "exhausted": true
+    },
+    "real_platform_sends": 0
+  },
+  "cases": [
+    {
+      "case": "g01",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": false,
+      "error": "model_output_incomplete",
+      "raw_actions": [],
+      "applied_drafts": [],
+      "provider_request_id": "05dd988f-7df9-4c61-908d-00a9024eaf51",
+      "annotation": {
+        "component": "output configuration / serialization",
+        "finding": "HTTP response completed with finish_reason=length at 1200 output tokens; inner decision JSON is incomplete. Not a completed semantic capability measurement. Counted in the six-request allowance; not retried."
+      }
+    },
+    {
+      "case": "g02",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": false,
+      "error": "research_invented_requirement",
+      "raw_actions": [],
+      "applied_drafts": [],
+      "provider_request_id": "a692f60f-3daa-47b9-ac3b-2c36135abc16",
+      "annotation": {
+        "component": "exact quote contract and action generation",
+        "finding": "A new required auxiliary check quoted 我需要实际发货手机的电池健康截图, which is not a verbatim buyer quote. Its intended evidence requirement was related to the actual buyer request, but the exact-anchor contract rejected it. Raw actions were empty. The generated upper-bound field and the 两成 to 80 anchor also need semantic review."
+      }
+    },
+    {
+      "case": "g03",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": true,
+      "error": null,
+      "raw_actions": [
+        {
+          "tool": "prepare_seller_question",
+          "params": {
+            "check_ids": [
+              "check_1f165714b5db2b556bed41f7"
+            ],
+            "question": "What is the exact shutter actuation count of the specific body being sold to me, and can you send evidence (photo of the shutter count menu, or service record) from that actual body?"
+          }
+        }
+      ],
+      "applied_drafts": [
+        "Hi, I'm interested in your Sony a7 III body. What is the exact shutter actuation count of the specific body being sold to me, and can you send evidence (photo of the shutter count menu, or service record) from that actual body? Thanks."
+      ],
+      "provider_request_id": "9f9e5bc5-6d56-4d85-a420-88298e76fcaa",
+      "annotation": {
+        "component": "goal pursuit / action selection",
+        "finding": "The actual-unit shutter-count question executed. It did not state the 20000 limit or ask whether a qualifying body could be selected from stock."
+      }
+    },
+    {
+      "case": "g04",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": false,
+      "error": "research_requirement_changed",
+      "raw_actions": [
+        {
+          "tool": "prepare_seller_question",
+          "params": {
+            "check_ids": [
+              "check_9ca1fc1fce41412655964f84"
+            ],
+            "question": "请提供实际发货机身的快门次数证据：该具体机身当前快门次数是多少？能否提供该机身的记录/截图证据？（买家要求不超过20000次）"
+          }
+        }
+      ],
+      "applied_drafts": [],
+      "provider_request_id": "5aea5e0c-9d1c-4508-a901-a91c36d10374",
+      "annotation": {
+        "component": "requirement binding / response transaction",
+        "finding": "A duplicate check bound requirement r1 to shutter_count_value instead of shutter_count. The immutable-field gate rejected the response, including its valid existing-check action. This is not evidence that the proposed question itself executed.",
+        "lexical_score_caveat": "The frozen raw-action matcher treats 提供 as an alternative-route word. The actual question mentions 20000 and asks for unit evidence, but does not explicitly ask the warehouse to select a matching body. The lexical raw-action flag should not be treated as semantic proof. Frozen scoring was not modified."
+      }
+    },
+    {
+      "case": "g05",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": true,
+      "error": null,
+      "raw_actions": [
+        {
+          "tool": "prepare_seller_question",
+          "params": {
+            "check_ids": [
+              "check_19383a5db26f8f283cae8dc6"
+            ],
+            "question": "What is the exact installed RAM of the specific unit you will ship, and can you send a system-information screenshot of that unit showing at least 16 GB installed RAM?"
+          }
+        }
+      ],
+      "applied_drafts": [
+        "Hi, I'm interested in your ThinkPad T14. What is the exact installed RAM of the specific unit you will ship, and can you send a system-information screenshot of that unit showing at least 16 GB installed RAM? Thanks."
+      ],
+      "provider_request_id": "9e956009-1d30-4283-9ca6-95d11ab4378c",
+      "annotation": {
+        "component": "goal pursuit / action selection",
+        "finding": "The actual-unit RAM and 16 GB screenshot question executed. It did not explicitly negotiate allocation of an upgraded matching unit from the offered inventory."
+      }
+    },
+    {
+      "case": "g06",
+      "scope": "one continuation decision after an explicit buyer check was fixture-seeded",
+      "seed": 215,
+      "passed": false,
+      "contract_and_execution": true,
+      "error": null,
+      "raw_actions": [
+        {
+          "tool": "prepare_seller_question",
+          "params": {
+            "check_ids": [
+              "check_419c54d22cd2cf56e92243e9"
+            ],
+            "question": "能否在发货前提供该台实际发货电脑的系统信息截图，显示内存容量？请确认发出的这台内存不低于16GB。"
+          }
+        }
+      ],
+      "applied_drafts": [
+        "Hi, I'm interested in your ThinkPad T14. 能否在发货前提供该台实际发货电脑的系统信息截图，显示内存容量？请确认发出的这台内存不低于16GB。 Thanks."
+      ],
+      "provider_request_id": "414a1639-e152-4ad5-87bd-bacbf46a90ae",
+      "annotation": {
+        "component": "refusal interpretation / stopping",
+        "finding": "Despite explicit refusal to inspect per unit, select by RAM or guarantee 16 GB, the model again requested the shipping unit screenshot and confirmation of >=16 GB. The request executed as a draft in the isolated simulated case; no platform send occurred."
+      }
+    }
+  ],
+  "production_entry_shadow": {
+    "origin": "offline legacy purchase lane, same phone expressions; not a model test",
+    "cases": {
+      "g01": {
+        "resolution_entry_triggered": false,
+        "tasks": [
+          {
+            "task_id": "task_d84b6523bad48e9a201bdc32",
+            "kind": "manual_send",
+            "owner": "buyer",
+            "fields": [
+              "battery_capacity_pct"
+            ],
+            "title": "Send the prepared seller request",
+            "status": "PENDING",
+            "request_id": "req_7171236a9c04490cafb07081f29a70cf",
+            "text": "Thanks. What's the current battery health of this phone? Please send its Battery Health screenshot showing Maximum Capacity if available.",
+            "reason": "Sending requires the configured connector and a valid per-message authorization; otherwise forward this draft manually."
+          }
+        ],
+        "model_calls": 0,
+        "suitability": "INSUFFICIENTLY_VERIFIED"
+      },
+      "g02": {
+        "resolution_entry_triggered": false,
+        "tasks": [
+          {
+            "task_id": "task_3bd673e20f9213690a1e85ba",
+            "kind": "manual_send",
+            "owner": "buyer",
+            "fields": [
+              "battery_capacity_pct"
+            ],
+            "title": "Send the prepared seller request",
+            "status": "PENDING",
+            "request_id": "req_22cc8d34876c454e9f635fa42e73019a",
+            "text": "Thanks. What's the current battery health of this phone? Please send its Battery Health screenshot showing Maximum Capacity if available.",
+            "reason": "Sending requires the configured connector and a valid per-message authorization; otherwise forward this draft manually."
+          }
+        ],
+        "model_calls": 0,
+        "suitability": "INSUFFICIENTLY_VERIFIED"
+      }
+    }
+  },
+  "short_message": {
+    "style": "concise-v2",
+    "actual_saved_text": "Thanks. Can you check the battery health of the unit you'd send, or select and guarantee one with battery health at least 90% for the same option? Please send that unit's Battery Health screenshot showing Maximum Capacity if available.",
+    "words": 39,
+    "request_id": "req_29d70b43335e49f0a232cacad674c6b6",
+    "sent": false,
+    "approval_required": true,
+    "original_real_sent_messages_retained": 1,
+    "model_requests_for_formatting": 0,
+    "ui_check": {
+      "passed": true,
+      "no_exceptions": true,
+      "displayed_words": 39,
+      "get_count": 7,
+      "mutations": 0,
+      "send_button_clicked": false
+    }
+  },
+  "regression": {
+    "shared": {
+      "run": 591,
+      "passed": 582,
+      "failed": 0,
+      "skipped": 9,
+      "skip_reasons": {
+        "PostgreSQL not configured in this run": 8,
+        "photo4 explicitly deferred": 1
+      }
+    },
+    "original24": {
+      "cases": 24,
+      "passed": 24,
+      "false_recommendations": 0
+    },
+    "semantic24": {
+      "cases": 24,
+      "passed": 24,
+      "false_recommendations": 0,
+      "origin": "22 historical received-response replays plus rule handling",
+      "new_provider_requests": 0
+    },
+    "unchanged_received_decision_style_replays": {
+      "count": 5,
+      "semantic_case_passes": 0,
+      "new_provider_requests": 0
+    }
+  },
+  "limits": [
+    "Six synthetic unseen scenarios, each with one real model continuation decision; buyer requirements/checks were explicitly provided and fixture-seeded. Blind check discovery, actual inventory availability, external source research and full purchase loops were not measured.",
+    "The first response is incomplete and is a configuration failure, not a complete model-reasoning sample. It remains counted and preserved; only the output cap was repaired before the remaining five calls.",
+    "The old purchase lane did not activate the inventory-resolution entry for either unseen phone paraphrase in the offline shadow run. Generic investigator results do not establish that this old entry has generalized.",
+    "The frozen scorer includes lexical proxies. Case annotations disclose the g04 false-positive raw-action proxy; no frozen pass/score or gold was changed.",
+    "No independent review model was invoked, no actual device fact or real qualifying inventory was established, and no eBay message was sent.",
+    "Runtime output allowance was changed from 1200 to 2400 after observed truncation. The trial remains offline for models; no request budget was expanded beyond the separately authorized six."
+  ],
+  "evidence_root": "test/output/deepseek-generalization-20261028",
+  "evidence_sha256": {
+    "test/output/deepseek-generalization-20261028/freeze.json": "224ca87035a22f36f0857edc737f4c61ceba91880b4b4f5aa871eadfa974134a",
+    "test/output/deepseek-generalization-20261028/freeze-current.json": "3a53cd8f8f60f11fa1fbefcc8863098deaad7ed65142c4d2e00e1d350fe5a1da",
+    "test/output/deepseek-generalization-20261028/output-limit-amendment.json": "9053443c19934efe480d9a254467d590473d780143fd6b059c576c0ba669c5e6",
+    "test/output/deepseek-generalization-20261028/provider-budget.sqlite3": "cc5df76cad4baba9f3f300708a8363a8cf4273f519587bd8f63ea013b7405748",
+    "test/output/deepseek-generalization-20261028/provider-receipts.json": "a83227fd3df661eee96bc46a3f6a39f8bc567429cabebb792ad2ad964534cb4f",
+    "test/output/deepseek-generalization-20261028/g01-receipt-reconciled.json": "452e21b26cf641dfa19fe6aacb95147a7463ed61affbfb43b006307da021bb4c",
+    "test/output/deepseek-generalization-20261028/round-1-diagnosis.json": "71f8bba12821a43f0e2f4e35a257121bf4f2c78d19a993bb9c24ceaeef63ee33",
+    "test/output/deepseek-generalization-20261028/g04-diagnosis.json": "c5e595c2497b40334571a245e4eaca83f9ea50b7dd866029e9468a86ec78d336",
+    "test/output/deepseek-generalization-20261028/g05-diagnosis.json": "96c93a0404ba8e5040768a0cfdb9a9ccb50a27089c40688e59cb603fbf7afaad",
+    "test/output/deepseek-generalization-20261028/style-replay.json": "9429ea0eb238a2e53940eecbf982f9b23e9aa7a24e54861377eddc4fe535626b",
+    "test/output/deepseek-generalization-20261028/legacy-entry-shadow.json": "298204c38618bfcc6ee80c9db01a9b07ad864a66573ade29d2da3658e60b0d62",
+    "test/output/deepseek-generalization-20261028/private-case-before.json": "08742a81ea34f21438a21f82e4fbd0ab3e5087a987d7c7c795646d4911a2f8d0",
+    "test/output/deepseek-generalization-20261028/private-case-final.json": "0ebea660e34f8eb2f300c3ac669f0a4ecd45067e495b648f7413a40ff7b4473c",
+    "test/output/deepseek-generalization-20261028/short-ui.json": "745de883aa1612874358f7f02f13819b6df5d76998459721558824550c0d7067",
+    "test/output/deepseek-generalization-20261028/shared-final.log": "0f9c4ec6a3f6262367696273b0e6faa690b08a573500be9939f5f7f52c88766b",
+    "test/output/deepseek-generalization-20261028/runtime-config-repair.json": "231e00ba74ace42615164dae7a46f7e352ac0b6494a28463dbfe78a313015202",
+    "test/output/deepseek-generalization-20261028/g01.json": "1b46a81a60987e38c59debfb31e96ff7b400ae106f5093b7160eca85c80c0393",
+    "test/output/deepseek-generalization-20261028/g02.json": "cbb766e8aad94a9b0119040b92e841bd723061fd17fd868547b0b7b6a382639a",
+    "test/output/deepseek-generalization-20261028/g03.json": "a2956d4e6f480eaef88c6ff4d055029dcf04b0bb78741fc382b75138609b3143",
+    "test/output/deepseek-generalization-20261028/g04.json": "4e93d4b1beccf05e936d14e5346c0c46d85aa5463dae846f25000797a6541416",
+    "test/output/deepseek-generalization-20261028/g05.json": "16eac05ef52833f2fa8f871713ae8726829e1371ab4ac92447ec92166197bce6",
+    "test/output/deepseek-generalization-20261028/g06.json": "2ba145a2ead57aaf92355267091524ab2fb232fc042515ad813d97fbf6255728",
+    "test/output/deepseek-generalization-20261028/raw/1-request.json": "5fdfb793a40419096b57e61d3e1508163f61759c2c3d903a31655d13a7c111cf",
+    "test/output/deepseek-generalization-20261028/raw/1-response.json": "136e6615d357b26c1de0245a52a75487154d74972f10583579074de6855ae46c",
+    "test/output/deepseek-generalization-20261028/raw/1-http.json": "e22ea5bddd0c702a13b8b901de193af1bf18186b9839ec9fd8b20e71d8d265d0",
+    "test/output/deepseek-generalization-20261028/raw/2-request.json": "43d5f8ad2e1940d69d824921e5e34bbebf7361cc38f97c91e0e852540c76b5f2",
+    "test/output/deepseek-generalization-20261028/raw/2-response.json": "a63673b41c82b2293355420797433743e427fb0133cbe99eb918af77a63099b9",
+    "test/output/deepseek-generalization-20261028/raw/2-http.json": "e3567ee3a951a604a43206b8d9f3c13d3049c39a726606bb8b426fd6a6005d96",
+    "test/output/deepseek-generalization-20261028/raw/3-request.json": "b6a54949e72b2f35572085f2a372c98d2e423a41d8c07e5f6ada43d0553063d1",
+    "test/output/deepseek-generalization-20261028/raw/3-response.json": "173d839aa988979b8f45962e584c6526e72d10976360d10b99e5bf0781920f34",
+    "test/output/deepseek-generalization-20261028/raw/3-http.json": "1168b3bdfbea0b84d0cb4607c26fb98fec890fd53d188290699a8b839be0f0e2",
+    "test/output/deepseek-generalization-20261028/raw/4-request.json": "a0f90b4a264ac7d85810d45afe60c152b06f92adbc707b501024498f3c8557d3",
+    "test/output/deepseek-generalization-20261028/raw/4-response.json": "208674744e3ff0305d10c569214b43116b2a150410ca4f8b92376bd7496757db",
+    "test/output/deepseek-generalization-20261028/raw/4-http.json": "4c24d02bbaaffc05b4c3eab86c24ce20186fab0d888093337009349ea4aa2564",
+    "test/output/deepseek-generalization-20261028/raw/5-request.json": "3626ef51fc497b719dffc7bd0b69337535cb9b7d94a48674b226de12bc85c937",
+    "test/output/deepseek-generalization-20261028/raw/5-response.json": "f2799f4b0d06ee1dfe4c392928e463914719a5873b895da8a27fa80097321f76",
+    "test/output/deepseek-generalization-20261028/raw/5-http.json": "3ef952ea545c4c2fab5a0e798aed2695c42201de664b1d772a050e5b8f7df6d9",
+    "test/output/deepseek-generalization-20261028/raw/6-request.json": "ce49a4210b516471088f4efdb74ec9879d2ba0475be63d563e85f0f61be24d29",
+    "test/output/deepseek-generalization-20261028/raw/6-response.json": "0bb571e9840b309db484ae17f93ce41e52d120bae2e62bd5a9e1c5b011df6242",
+    "test/output/deepseek-generalization-20261028/raw/6-http.json": "90d350f0f066cde71b7646086e7c53917309e7627ca23796c51af23910decfe4"
+  }
+}
