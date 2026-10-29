@@ -1,0 +1,540 @@
+{
+  "schema_version": "web-retrieval-acceptance-v1",
+  "recorded_at": "2026-10-29T22:30:04.792857+00:00",
+  "code_ref": "1fb2c33ff60f56f962180c5e9c9757e57594420b",
+  "branch": "agent-scratch",
+  "verdict": "PASS for bounded live source transport, source persistence, read-only tool-loop integration and regressions; real-model use of the new tools was not evaluated",
+  "scope": {
+    "new_deepseek_requests": 0,
+    "real_seller_sends": 0,
+    "social_write_actions": 0,
+    "planner": "Explicit scripted test decisions for live transport; no claim of model generalization",
+    "gold_scenarios_scorer_modified": false
+  },
+  "executor": {
+    "network_observed": true,
+    "network_evidence": [
+      "HTTPS to mcp.exa.ai from this agent and deployed worker",
+      "HTTPS read of Apple publisher content",
+      "Authenticated Agent-Reach XHS reads from dedicated browser, including worker-to-host bridge"
+    ],
+    "access_mode": "Supported per-command elevated execution for network, Docker and owned private tool installation",
+    "ordinary_restricted_shell_globally_changed": false
+  },
+  "implementation": {
+    "default_web_provider": "exa",
+    "free_initial_route": "https://mcp.exa.ai/mcp",
+    "mcp_tool": "web_search_exa",
+    "exa_api_key_required": false,
+    "paid_agent_run_used": false,
+    "auto_paid_fallback": false,
+    "exa_limits": {
+      "max_candidates": 5,
+      "max_response_bytes": 2097152,
+      "deadline_seconds": 20,
+      "automatic_retries": 0,
+      "429": "Explicit unavailable observation with retry_after, no blind repeat"
+    },
+    "fixed_existing_gap": "Search candidates and raw receipt now persist and enter the next Investigator context; search-only progress no longer prematurely stops the loop",
+    "source_boundary": "Search snippets are candidates. Read general sources and community notes cannot establish an actual-unit measurement. Community anecdotes cannot overwrite observed unit facts or the buyer threshold.",
+    "persistence": "Native research records, content-addressed raw response/text snapshots, SHA256 bindings, tool/audit trace and cache configuration fingerprint",
+    "community_tools": [
+      "search_community",
+      "read_source",
+      "read_comments"
+    ],
+    "prompt_version": "research-prompt-v7",
+    "community_gate": "Disabled by default; current local configuration enabled only after independent experiment gate passed",
+    "community_bridge": {
+      "bind": "127.0.0.1:18861",
+      "container_route": "host.docker.internal:18861",
+      "authenticated": true,
+      "allowed_actions": [
+        "search",
+        "read",
+        "comments"
+      ],
+      "browser_serialized": true,
+      "browser_cookies_shared_with_container": false,
+      "write_actions_supported": false,
+      "trial_start_autostarts_host_bridge": true
+    },
+    "credential_storage": "Existing .env and local private runtime/profile only, not committed; no passwords or Cookie values printed"
+  },
+  "exa_live": {
+    "native": {
+      "passed": true,
+      "origin": "real_keyless_Exa_and_real_publisher_HTTP_with_scripted_planner",
+      "llm_provider_requests": 0,
+      "scripted_decisions": 3,
+      "real_seller_sends": 0,
+      "checks": {
+        "english_search": true,
+        "chinese_camera_search": true,
+        "search_visible_in_next_turn": true,
+        "real_source_body_read": true,
+        "raw_and_text_hashes_valid": true,
+        "public_guidance_not_unit_fact": true,
+        "unsent_question_created": true,
+        "idle_and_restart_make_no_calls": true
+      },
+      "source_urls": [
+        "https://support.apple.com/en-us/106348"
+      ],
+      "capabilities": {
+        "search_knowledge": true,
+        "search_web": true,
+        "web_search_provider": "exa",
+        "read_source": true,
+        "supported_formats": [
+          "text/html",
+          "text/plain"
+        ],
+        "missing_web_configuration": []
+      },
+      "scope": "Transport, persistence and tool-loop integration; not a real-model planning evaluation."
+    },
+    "deployed_worker": {
+      "passed": true,
+      "origin": "real_keyless_Exa_and_real_publisher_HTTP_with_scripted_planner",
+      "llm_provider_requests": 0,
+      "scripted_decisions": 3,
+      "real_seller_sends": 0,
+      "checks": {
+        "english_search": true,
+        "chinese_camera_search": true,
+        "search_visible_in_next_turn": true,
+        "real_source_body_read": true,
+        "raw_and_text_hashes_valid": true,
+        "public_guidance_not_unit_fact": true,
+        "unsent_question_created": true,
+        "idle_and_restart_make_no_calls": true
+      },
+      "source_urls": [
+        "https://support.apple.com/en-us/106348"
+      ],
+      "capabilities": {
+        "search_community": true,
+        "read_comments": true,
+        "community_scope": "anecdotal_reference_only",
+        "search_knowledge": true,
+        "search_web": true,
+        "web_search_provider": "exa",
+        "read_source": true,
+        "supported_formats": [
+          "text/html",
+          "text/plain"
+        ],
+        "missing_web_configuration": []
+      },
+      "scope": "Transport, persistence and tool-loop integration; not a real-model planning evaluation."
+    },
+    "checks": "Real English iPhone query, Chinese camera query and publisher body; candidates visible next turn, raw/text hashes verified, unsent question, no idle/restart calls",
+    "official_docs": "https://exa.ai/docs/get-started/exa-mcp",
+    "free_service_scope": "Keyless rate-limited MCP search, not unlimited capacity"
+  },
+  "xiaohongshu_independent": {
+    "upstream": {
+      "repository": "https://github.com/Panniantong/Agent-Reach",
+      "commit": "14c213405669414492bda0f8d52cc6531d062c45",
+      "archive_sha256": "1b6d725a0dfc18be10483abd018427c327c537478c51d0fd0ac531e3fe6c433b",
+      "agent_reach_version": "1.6.0",
+      "opencli_version": "1.8.7"
+    },
+    "initial_outcome": "NEED_LOGIN, actual login wall verified; user completed official login without sharing password or cookies",
+    "queries": [
+      "二手相机 快门",
+      "二手笔记本 内存"
+    ],
+    "notes": [
+      {
+        "url": "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+        "body_characters": 458,
+        "loaded_comments_including_replies": 2
+      },
+      {
+        "url": "https://www.xiaohongshu.com/explore/6a6c035900000000050289e6",
+        "body_characters": 113,
+        "loaded_comments_including_replies": 19
+      }
+    ],
+    "search_body_comments_binding_checked": true,
+    "dedicated_browser_stop_restart_recovered": true,
+    "body_and_comments_repeat_match": true,
+    "comments_scope": "Loaded comments and replies only, not complete export, not all historical comments",
+    "gate": {
+      "passed": true,
+      "scope": "search_note_loaded_comments",
+      "agent_reach_version": "1.6.0",
+      "opencli_version": "1.8.7",
+      "upstream_commit": "14c213405669414492bda0f8d52cc6531d062c45",
+      "notes_tested": 2,
+      "search_queries": 2,
+      "note_ids": [
+        "6a702eb30000000029031e0d",
+        "6a6c035900000000050289e6"
+      ],
+      "body_characters": [
+        458,
+        113
+      ],
+      "loaded_comments": [
+        2,
+        19
+      ],
+      "browser_restart_recovery": true,
+      "repeat_body_and_comments_match": true,
+      "comments_exhaustive": false,
+      "write_actions": 0,
+      "evidence_hashes": {
+        "xhs-browser-stop.json": "1ddffbc7468a8ed6c700d177792a9aec3d11c6e8fbdeef20c305a23d5a78e5cf",
+        "xhs-read-first.json": "c92431f2287d0e12f42813f6861df9035df803f04af1650b94e7d3a498ac8e8d",
+        "xhs-read-second.json": "3d3e755a14ae95895b66125abc8869bd2ff3d505bbd626b31918045cb5356dff",
+        "xhs-comments-first.json": "f2914b46dee662ba7c3ca9abe5bf3fd1922ef327afc0a4e577c5d4934bdcc70a",
+        "xhs-search-second.json": "111f6eceaa68eb9a053a64c7f9da42512f72b9fc82e738983ee60dadc1ea5844",
+        "xhs-read-restart.json": "0b37821fc70c108025846d187088663b1b6ec14276e5751886441aa3cc712b13",
+        "xhs-search-attempt.json": "95357291f96845d9821e6b9e98e8820c03726a100b240cdd634e08d43e1ed777",
+        "xhs-login.json": "6ecb22a22b34c125b2549b4e6b704b2502fd916c66bac9dc428cfe795b5038e1",
+        "xhs-comments-restart.json": "1c246dc6a15b04a1e8f8e0e3c16b0475e0f25fceecfa352a4d838a3eb35b7cee",
+        "xhs-comments-second.json": "93a3fb313b3c7ef3fead6141afb17cef7ec2707af58c11504def4d3645ad850f",
+        "xhs-browser-restart.json": "9f256ed3b1071e8f781bd2711365ddaa6a8d49a6c232141984dd8ffa0ea8964d",
+        "xhs-search-auth.json": "5d5f976d048acf718379544d66d37160abfcb5cde36d1827aab49a99b1c57b84"
+      }
+    }
+  },
+  "xiaohongshu_main_workflow": {
+    "native": {
+      "passed": true,
+      "origin": "real_Agent_Reach_bridge_with_scripted_planner",
+      "llm_provider_calls": 0,
+      "scripted_decisions": 3,
+      "real_seller_sends": 0,
+      "checks": {
+        "search_to_body_to_comments": true,
+        "source_hashes": true,
+        "community_is_not_unit_evidence": true,
+        "buyer_cap_unchanged": true,
+        "question_is_unsent": true,
+        "idle_and_restart_no_calls": true
+      },
+      "sources": [
+        {
+          "url": "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+          "scope": "note_body",
+          "characters": 458,
+          "exhaustive": null
+        },
+        {
+          "url": "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+          "scope": "loaded_comments",
+          "characters": 68,
+          "exhaustive": false
+        }
+      ]
+    },
+    "deployed_worker": {
+      "passed": true,
+      "origin": "real_Agent_Reach_bridge_with_scripted_planner",
+      "llm_provider_calls": 0,
+      "scripted_decisions": 3,
+      "real_seller_sends": 0,
+      "checks": {
+        "search_to_body_to_comments": true,
+        "source_hashes": true,
+        "community_is_not_unit_evidence": true,
+        "buyer_cap_unchanged": true,
+        "question_is_unsent": true,
+        "idle_and_restart_no_calls": true
+      },
+      "sources": [
+        {
+          "url": "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+          "scope": "note_body",
+          "characters": 458,
+          "exhaustive": null
+        },
+        {
+          "url": "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+          "scope": "loaded_comments",
+          "characters": 68,
+          "exhaustive": false
+        }
+      ]
+    },
+    "transport": "Real bridge and logged-in Agent-Reach; simulated camera/buyer and scripted planner decisions",
+    "guards": {
+      "passed": true,
+      "bridge_health": {
+        "service": "inspectbeforebuy-xhs-read-bridge",
+        "ready": true,
+        "scope": "search_note_loaded_comments",
+        "actions": [
+          "search",
+          "read",
+          "comments"
+        ]
+      },
+      "unauthenticated_http": 401,
+      "write_action_rejected_http": 503,
+      "capabilities": {
+        "engine_version": "investigator-v1",
+        "model": {
+          "provider": "offline",
+          "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+          "configured": false,
+          "mode": "offline",
+          "json_mode": true,
+          "auth_mode": "api_key"
+        },
+        "sources": {
+          "search_community": true,
+          "read_comments": true,
+          "community_scope": "anecdotal_reference_only",
+          "search_knowledge": true,
+          "search_web": true,
+          "web_search_provider": "exa",
+          "read_source": true,
+          "supported_formats": [
+            "text/html",
+            "text/plain"
+          ],
+          "missing_web_configuration": []
+        },
+        "platform_send": false,
+        "purchase": "buyer_records_outcome",
+        "legacy_tasks_unchanged": true
+      }
+    }
+  },
+  "regressions": {
+    "retrieval_focused": {
+      "run": 54,
+      "passed": 54,
+      "new_exa": 10,
+      "new_community": 8,
+      "existing_investigator": 36,
+      "overlap_with_shared_suite": true
+    },
+    "shared": {
+      "run": 633,
+      "passed": 624,
+      "failed": 0,
+      "skipped": 9,
+      "skips": [
+        {
+          "count": 8,
+          "reason": "IBB_TEST_POSTGRES_URL not configured for this run; no new real PostgreSQL claim"
+        },
+        {
+          "count": 1,
+          "reason": "Historical photo4 original image explicitly deferred by user"
+        }
+      ]
+    },
+    "app_unit": {
+      "run": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "original24": {
+      "mode": "offline rules and fixture execution",
+      "overall": {
+        "cases": 24,
+        "passed": 24,
+        "false_recommendation_cases": 0,
+        "judgment_accuracy": 1.0,
+        "checkpoint_accuracy": 1.0,
+        "checkpoint_correct": 73,
+        "checkpoint_total": 73,
+        "decision_coverage": 0.5416666666666666,
+        "decisive_accuracy": 1.0,
+        "expected_decisive_cases": 13,
+        "unnecessary_human_operations": 0,
+        "excess_seller_sends": 0,
+        "repeated_questions": 0,
+        "actual_model_requests": 0,
+        "model_attempts": 0,
+        "real_model_cases": 0,
+        "failure_components": {},
+        "mean_active_seconds": 0.816834248136729,
+        "max_active_seconds": 1.52632537484169
+      },
+      "provider_responses": 0
+    },
+    "semantic24": {
+      "mode": "received-repaired historical semantic response replay, not new live requests",
+      "passed": 24,
+      "facts_and_context": 24,
+      "reasonable_actions": 24,
+      "false_recommendations": 0,
+      "provider_requests": 0,
+      "completion_replays": 22,
+      "remaining_cases": "2 deterministic cases"
+    },
+    "ui_paths": {
+      "origin": "Streamlit_AppTest_with_isolated_API_and_scripted_model",
+      "provider_requests": 0,
+      "real_platform_sends": 0,
+      "checks": {
+        "purchase_record_only": true,
+        "decline": true,
+        "conflict_clarification_and_continue": true,
+        "refresh_makes_no_model_requests": true,
+        "offline_not_presented_as_success": true
+      },
+      "passed": true
+    },
+    "ui_real_source_display": {
+      "passed": true,
+      "origin": "Streamlit_AppTest_rendering_saved_real_sources_no_live_API_or_LLM",
+      "checks": {
+        "community_scope_visible": true,
+        "loaded_comment_scope_visible": true,
+        "one_next_step": true,
+        "draft_unsent": true,
+        "purchase_not_enabled_for_unverified_unit": true,
+        "GET_only": true
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/investigations/inv_2eab13a7042d72e6cf23e4ed9fccfb14"
+        },
+        {
+          "method": "GET",
+          "path": "/investigations/inv_2eab13a7042d72e6cf23e4ed9fccfb14/messages"
+        }
+      ],
+      "captions": [
+        "Shutter count at most 20000 with actual-body evidence",
+        "Simulated product scenario · No real seller contact or payment",
+        "PURCHASE RECOMMENDATION",
+        "Buyer requirement",
+        "YOUR NEXT STEP",
+        "This is an unsent draft. Automatic seller contact is not enabled for this investigation.",
+        "Buyer requirement · UNKNOWN",
+        "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+        "Community experience. Verify the actual item separately. Comments cover the loaded subset.",
+        "https://www.xiaohongshu.com/explore/6a702eb30000000029031e0d",
+        "Community experience. Verify the actual item separately. Comments cover the loaded subset."
+      ]
+    },
+    "frozen_assets": {
+      "passed": true,
+      "assets_sha256": {
+        "test/fixtures/generalization/v1/scenarios.json": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+        "test/fixtures/generalization/v1/gold.json": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+        "test/fixtures/generalization/v1/manifest.json": "a240dc100db4e8c4809dd9f2e55b405ee6b1a6ddd99d2bedff2bad9b0bf5e042",
+        "test/fixtures/purchase_benchmark/v1/scenarios.json": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+        "test/fixtures/purchase_benchmark/v1/gold.json": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+        "test/fixtures/semantic_challenge/v1/scenarios.json": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+        "test/fixtures/semantic_challenge/v1/gold.json": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+        "services/api/src/inspectbeforebuy_api/simulation/scoring.py": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+        "scripts/check_generalization_live.py": "ea7d943c794d10118da9c588cb0819e3e23937384c82637df2c10974af18a0d6"
+      },
+      "changed": []
+    }
+  },
+  "deployment": {
+    "trial_started_without_live_flag": true,
+    "model_provider": "offline",
+    "source_hashes_match_running_worker_and_app": true,
+    "worker": {
+      "files": {
+        "src/inspectbeforebuy_api/exa_search.py": "eebc6b636b12180766d5b8e093a38dcd4dd28ab22bbc6e51625f42ad5c02e895",
+        "src/inspectbeforebuy_api/community_sources.py": "1d9f861aa005e6ccb215ebdcdf5c464e22f0372be7c98dd5dabdbf365083e70c",
+        "src/inspectbeforebuy_api/research_sources.py": "e7d7cba89c528f8d3ceda42bee904c453d0375208659bb1037fe58bae531eeda",
+        "src/inspectbeforebuy_api/investigator.py": "e6300a4122426224906521b72ec82122e96adb219521cecdc1228b81ad3a24e7",
+        "src/inspectbeforebuy_api/investigation_store.py": "3a87f71c80c2c3295cf6780b5954d0bc7ad6c88d7f6d9e440fd484b0e4453d70",
+        "contracts/investigation.py": "42a9880c510051c51a769a15b8f99507c0d02c9f502fdf260596266a30c861aa"
+      },
+      "model_provider": "offline",
+      "max_output_tokens": "4096",
+      "bridge_host": "host.docker.internal"
+    },
+    "app": {
+      "path": "/app/src/inspectbeforebuy_app/views/investigate.py",
+      "sha256": "5ea081d0494983829cfa23fc3ff2d8e3dcd2a6519a953fc266bff0bcf398c375"
+    },
+    "prestart_data_backup": true,
+    "private_task_preservation": {
+      "passed": true,
+      "checks": {
+        "tracker": true,
+        "agent": true,
+        "trace": true,
+        "budget": true,
+        "message_events_unchanged": true,
+        "send_limit_unchanged": true,
+        "send_approval_required": true,
+        "model_calls_zero": true,
+        "provider_offline": true,
+        "rag_manifest_unchanged": true,
+        "previous_real_phase_still_6": true
+      },
+      "trial_budget": {
+        "enabled": true,
+        "limit": 6,
+        "used": 6,
+        "remaining": 0,
+        "exhausted": true
+      },
+      "historical_sent": 1,
+      "current_drafts": 1,
+      "new_model_calls": 0,
+      "new_seller_sends": 0,
+      "historical_sent_total": 1,
+      "previous_real_phase_requests": 6
+    }
+  },
+  "diagnostics_and_corrections": [
+    "Actual Exa tool schema required objective; native adapter and protocol tests use the live advertised schema",
+    "Search candidates were missing from the next decision context; repaired and tested with live source URLs",
+    "XHS initially required login; resumed only after human login and independently verified reads",
+    "API runtime image intentionally omits acceptance scripts; first container launch made no external calls and failed on missing script, then identical scripts ran via standard input",
+    "First local status probe lacked PYTHONPATH; corrected environment before any status request",
+    "A stale initial bridge process was replaced by stable private runtime/startup configuration; no unrelated process was killed"
+  ],
+  "limits_and_unexecuted": [
+    "No new DeepSeek requests were authorized or made in this task; autonomous selection and reasoning with the new Exa/community tools still require separately budgeted model evaluation",
+    "XHS pass is scoped to two topics, two note bodies, loaded comments/replies and browser restart; login expiry, platform changes or rate limits become unavailable observations",
+    "Bridge requires this Mac, its dedicated logged-in browser and trial startup; this is local single-workspace integration, not a hosted multi-user community service",
+    "Only public HTML/text publisher reading and XHS structured note/comments are supported here; no claim of full PDF parsing or exhaustive comment crawling",
+    "New real PostgreSQL and GCS validation are outside this retrieval run; PostgreSQL DSN tests were skipped, GCS was not executed"
+  ],
+  "private_evidence_root": "test/output/web-retrieval-20261029",
+  "artifact_sha256": {
+    "upstream.json": "823b305e063f101ae13aab950b54fa16de2c6515f8b68a062f0a73d1ee19c76e",
+    "xhs-gate.json": "e57840d5a3e29cacba3533f41dc191eb3a2024cb6c356fb3a6e55e995787abb1",
+    "exa-tools.json": "8c0b54f24dba2f144a846677f35d52dfec2a8d7518feed6c3ac35cddfac812a2",
+    "exa-search-probe.json": "4680e91ca0f9088078585d7f723dc9f0c05ba346c5816716384cbf407cd11272",
+    "live-exa/summary.json": "ea95be6ce4712e1b95806b695f6df19835f221d07b6be13afe7b97f87f3083df",
+    "live-exa/workflow.json": "04a4e505904b7a2242526e07c4b50b6f7e57dd202c73deb94bb28c9cfbfbaa77",
+    "native-community-workflow/summary.json": "f4112b207d7e9d2c13fd58b1842e458f4022a85ad52d82dfb8f0bf2eac972592",
+    "native-community-workflow/trace.json": "74a46629708a267af371f2e6c920bc71ad49c5d05fd35214c11957168544020e",
+    "docker-exa/summary.json": "95cbd7df2767c9a27f0b6da4f92cdc7f7c29223ac7183385998baa4ed2dd6e13",
+    "docker-exa/workflow.json": "d91f7c95d11e2838fe65e1629ad62fe58c4e90d235ecb9263664b0d9688947a6",
+    "docker-community/summary.json": "f4112b207d7e9d2c13fd58b1842e458f4022a85ad52d82dfb8f0bf2eac972592",
+    "docker-community/trace.json": "7a04c6690baa83c057993ee8de40ead2bd60b672682ff57047ae8bf95a6dafd5",
+    "bridge-and-api-check.json": "c214ef379107e0147c47054bb9566decae4ae1518e19761f6e4c9c79d1dfe584",
+    "ui-paths.json": "1013e35b33fd002b4d03253ca927e3561ba5bb66073703f694cdef1ef12ac693",
+    "ui-paths.log": "45be6e4a6cf82c307cde2b500625c371b5113f4dbb8d253f2fcc3bcb54138acf",
+    "ui-community.json": "fc93f74d1594b87a0261fbf4fc0fac8200ddaa8de0e757ceb8dbe97356f54bf2",
+    "ui-community.log": "f2d79862bf189e5ef553113baa227543432fc73c20d758ce085c9ae764d273bc",
+    "retrieval-unit-final.log": "b433d5743bf7927f5c7e95960b8e35aedf1344c18fb278b8a25dc79ae50d5dad",
+    "shared-final.log": "edc7d511cf4b6d5142bf17c08fb98fe5ebbfeaf75f1778acd62f9104f436b245",
+    "app-final.log": "b83727e4d931e3c56dcc5227e11bdffb9126d443423a6099353a7b5662ca78e1",
+    "original24.log": "ce30eaed95325701b48f27c111b4c4bf680983c71a2a8cd33d9c2e1d6d8dcc31",
+    "semantic24.log": "b02eb6d1096bb85375b58ac1947f5521dfcffe198d4bc867f53ff32b28daccbf",
+    "docker-exa-run.log": "374aa2b922295e7f87c4b220ff9506cfa34eee2257c77dfe0e9ea48ed356f9d7",
+    "docker-community-run.log": "0fb758c767c712198d0186dcde9e0d14dfffde34ecf1b7f910467f024deeaeaa",
+    "trial-deploy.log": "340b5a64aa9240dd2c3500765cf0bb2c557458c2e23985d02b08f3d2f741c707",
+    "private-before.json": "1abfa3edef766267bcd844069e5d318282457ff27b9f2bebd19cf95a8ec73cf2",
+    "private-after.json": "fbd95d18489c2770fb5e319343b43421fa6fb90d9554ecbc82cec467610bd18c",
+    "private-preservation.json": "c3234d4cf665e2cff34c2af7a55b70291ea8afeb5ce04be1b8e4cba03d9cdd19",
+    "docker-worker-source.json": "6f25947fc3f1f1676d95d38440c229b61e9b955339444bfe02dac61283a74baf",
+    "docker-app-source.json": "7687dfa1f4b5d69290154d18b5a0d2ee3a0ef530a64457148bc185a9c8a8b9f2",
+    "frozen-assets-check.json": "b04e0b619bd9a4bc5c9e3af4c5997f6291e33ad9e8f29901dcdafa48730b1e5d"
+  },
+  "raw_evidence_privacy": "Full returned content, signed note URLs, SQLite and private account snapshots remain ignored local evidence; this tracked summary contains no tokens/cookies"
+}
