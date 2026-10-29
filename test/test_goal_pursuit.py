@@ -261,3 +261,22 @@ class GoalPursuitExecutionTests(unittest.TestCase):
             json={'expected_revision': final['revision'], 'decision': 'purchased'})
         self.assertEqual(response.status_code, 200, response.text)
         self.assertNotEqual(self.current()['lifecycle'], 'OPEN')
+
+    def test_valid_human_evidence_strategy_is_not_replaced_by_seller_contact(self):
+        def response(messages):
+            state = json.loads(messages[-1]['content'])
+            return proposal(actions=[{'tool': 'request_human_check', 'params': {
+                'check_ids': list(state['checks']), 'question': 'Is the actual-unit test record legible?',
+                'choices': ['legible', 'cannot_judge']}}], disposition='WAIT')
+        self.engine.model = ScriptModel([response])
+        data = self.data()
+        data['evidence'].append({**data['evidence'][0], 'evidence_id': 'actual-test-record',
+            'kind': 'observation', 'subject': 'actual-unit', 'value': None,
+            'text': 'Actual-unit test record supplied; duration could not be read automatically.'})
+        self.create(data)
+        self.engine.run_once()
+        current = self.current()
+        self.assertEqual([t['kind'] for t in current['pending_tasks']], ['human_check'])
+        self.assertEqual(current['result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
+        self.assertEqual(current['assertions'], [])
+        self.assertTrue(any(n['kind'] == 'model_goal_action_accepted' for n in current['decision_reconciliation']))

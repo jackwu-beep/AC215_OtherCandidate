@@ -15,7 +15,7 @@ from inspectbeforebuy_api.llm import Completion, ModelError, ModelSettings
 from inspectbeforebuy_api.object_storage import LocalObjects
 from inspectbeforebuy_api.research_sources import FixtureSources
 from inspectbeforebuy_api.tracking_store import Store
-from scripts.check_generalization_live import load, score
+from scripts.check_generalization_live import load, score, seed
 
 HISTORY = Path(__file__).resolve().parents[1] / 'test/output/deepseek-generalization-20261028'
 
@@ -49,8 +49,8 @@ def run(destination, phase):
         model = ReplayModel(original)
         engine = Investigator(Store(root, database_url='', object_store=LocalObjects(root / 'attachments')),
             model=model, sources=FixtureSources([]))
-        record = engine.repo.create(case['public_input'], 'frozen-' + case['id'],
-            limits={'model_requests': 1, 'search_requests': 2, 'read_requests': 2, 'turns': 2})
+        record = seed(engine, case)
+        engine.repo.resume(record['case_id'], record['revision'], 'unchanged-response-replay')
         assert engine.run_once()
         current = engine.repo.get(record['case_id'])
         raw = current.get('last_effective_decision') if phase == 'after' else original['raw_decision']
@@ -76,7 +76,8 @@ def run(destination, phase):
         'original_raw_model_passes': 0, 'complete_received_responses_replayed': 5,
         'truncated_response_not_reconstructed': True, 'offline_controller_fallback_cases': int(phase == 'after'),
         'gold_sha256': manifest['gold.json_sha256'], 'scenarios_sha256': manifest['scenarios.json_sha256'],
-        'frozen_scorer_unchanged': True, 'fresh_provider_requests': 0, 'real_platform_sends': 0}
+        'frozen_scorer_unchanged': True, 'same_fixture_seed_and_request_budget': True,
+        'model_requests_per_case': 1, 'max_turns': 2, 'fresh_provider_requests': 0, 'real_platform_sends': 0}
     (destination / 'summary.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps({'agent_behavior_passes': report['agent_behavior_passes'], 'new_model_calls': 0}))
     return int(phase == 'after' and report['agent_behavior_passes'] != 6)

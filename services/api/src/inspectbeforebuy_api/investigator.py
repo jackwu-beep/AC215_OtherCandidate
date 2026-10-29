@@ -352,6 +352,14 @@ class Investigator:
                 from .goal_pursuit import model_question_covers
                 goal_state = next((g for g in progress['goals'] if set(action.params['check_ids']) == set(g['check_ids'])), None)
                 requirement = next((r for r in record['intent']['requirements'] if goal_state and r['requirement_id'] == goal_state['requirement_id']), None)
+                if (action.tool == 'request_human_check' and goal_state and goal_state['phase'] not in ('EXHAUSTED', 'SATISFIED', 'WAITING_SELLER')
+                        and requirement['attribute'] not in record['context']['declined_human_attributes']
+                        and any(e['kind'] == 'observation' and e['attribute'] == requirement['attribute']
+                            and e['subject'] == record['product']['subject'] and e['time'] == 'current' for e in record['evidence'])):
+                    model_goals.add(goal_state['requirement_id'])
+                    actions.append(action.model_dump())
+                    notes.append({'kind': 'model_goal_action_accepted', 'action': action.model_dump()})
+                    continue
                 if action.tool == 'prepare_seller_question' and requirement and model_question_covers(requirement, goal_state, action.params['question']):
                     model_goals.add(goal_state['requirement_id'])
                     actions.append(action.model_dump())
