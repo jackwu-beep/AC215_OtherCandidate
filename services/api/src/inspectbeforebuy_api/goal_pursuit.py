@@ -165,6 +165,9 @@ def review(goals, sources, *, previous=None, single=False, declined=(), asked=()
                 proofs[route] = {'origin': 'explicit_context', 'attribute': goal['attribute']}
         if goal.get('proof_unavailable'):
             statuses['provide_evidence'] = 'UNAVAILABLE'
+        if goal.get('proof_available'):
+            statuses['provide_evidence'] = 'OPEN'
+            proofs['provide_evidence'] = goal.get('proof_capability')
         if goal.get('current_failed'):
             statuses['inspect_unit'] = 'CURRENT_UNIT_RULED_OUT'
         stopped = statuses['inspect_unit'] in ('UNAVAILABLE', 'CURRENT_UNIT_RULED_OUT') and statuses['select_matching_unit'] in ('UNAVAILABLE', 'NOT_APPLICABLE')

@@ -2,7 +2,7 @@ import copy
 import json
 import re
 
-from ..seller_semantics import CAPABILITIES, asserted_current, evidence_path_unavailable
+from ..seller_semantics import capability_facts, evidence_path_unavailable
 from ..goal_pursuit import INVENTORY
 from .tools import digest
 
@@ -50,15 +50,7 @@ def criterion(finding):
 
 
 def artifact_unavailable(record, field):
-    unavailable = evidence_path_unavailable(record, field)
-    for reply in record['replies']:
-        if reply.get('variant', record.get('variant')) != record.get('variant'):
-            continue
-        matches = sorted((match.start(), value) for attribute, value, pattern in CAPABILITIES if attribute == field
-            for match in re.finditer(pattern, reply['message'], re.I) if asserted_current(reply['message'], match.start(), match.end()))
-        for _, value in matches:
-            unavailable = value == 'unavailable'
-    return unavailable
+    return evidence_path_unavailable(record, field)
 
 
 def scaffold(record):
@@ -69,6 +61,10 @@ def scaffold(record):
         field = finding['field']
         from ..planner import FIELDS
         spec = FIELDS.get(field, {})
+        capabilities = [fact for reply in record['replies']
+            if reply.get('variant', record.get('variant')) == record.get('variant')
+            for fact in capability_facts(reply) if fact['field'] == field]
+        latest_proof = capabilities[-1] if capabilities else None
         value, target, operator = finding.get('declared_value'), finding.get('target'), finding['operator']
         meets = value == target if operator == 'eq' else value is not None if operator == 'known' else (
             type(value) in (int, float) and type(target) in (int, float) and (value >= target if operator == 'gte' else value <= target))
@@ -81,7 +77,9 @@ def scaffold(record):
             'conflicting': bool(finding.get('material_conflict')),
             'claimed_meets': value is not None and meets,
             'current_failed': finding['requirement_status'] == 'UNMET' or finding.get('declared_failure') or finding.get('decision') == 'DECLINE_ON_DISCLOSURE',
-            'proof_unavailable': artifact_unavailable(record, field), 'check_ids': []})
+            'proof_unavailable': artifact_unavailable(record, field),
+            'proof_available': latest_proof is not None and latest_proof['value'] == 'available',
+            'proof_capability': latest_proof, 'check_ids': []})
     sources = []
     for reply in record['replies']:
         if reply.get('variant', record.get('variant')) != record.get('variant'):
@@ -107,7 +105,8 @@ def scaffold(record):
             spec = FIELDS.get(field, {})
             evidence = next(p for p in goal['paths'] if p['route'] == 'provide_evidence')
             artifact = spec.get('artifact') if evidence['status'] != 'UNAVAILABLE' and not record['context'].get('sealed') else None
-            candidates.append({'candidate_id': 'resolution:' + field, 'field': field, 'question': goal['question'],
+            identity = next((gap['gap_id'] for gap in record['analysis']['gaps'] if gap['field'] == field), 'resolution:' + field)
+            candidates.append({'candidate_id': identity, 'field': field, 'question': goal['question'],
                 'requested_artifact': artifact, 'gap_type': 'GOAL_RESOLUTION', 'importance': 'required',
                 'resolution_paths': [field + ':' + path['route'] for path in goal['paths'] if path['route'] in ROUTES and path['status'] == 'OPEN']})
     if previous.get('scope') == scope(record):
