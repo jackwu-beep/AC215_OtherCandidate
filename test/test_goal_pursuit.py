@@ -5,7 +5,7 @@ import unittest
 import httpx
 
 from inspectbeforebuy_api.goal_pursuit import model_question_covers, review
-from inspectbeforebuy_api.investigation_reconciliation import anchored_quote
+from inspectbeforebuy_api.investigation_reconciliation import anchored_quote, parse_received
 from inspectbeforebuy_api.investigator import Investigator
 from inspectbeforebuy_api.llm import JsonModel, ModelSettings
 from test import test_investigator as fixtures
@@ -129,6 +129,36 @@ class GoalPursuitTests(unittest.TestCase):
         self.assertEqual(anchored_quote('我' + original, original), original)
         for invalid in ('不' + original, '需要别的手机的电池健康截图', '我' + original + '和保修'):
             self.assertIsNone(anchored_quote(invalid, original))
+
+    def test_protocol_repair_only_supplies_missing_envelope_metadata(self):
+        raw = proposal(disposition='WAIT')
+        del raw['schema_version']
+        decision, repairs = parse_received(raw)
+        self.assertEqual(decision.schema_version, 'investigation-decision-v1')
+        self.assertNotIn('schema_version', raw)
+        self.assertEqual(repairs[0]['origin'], 'requested_protocol_metadata')
+        for invalid in ({**raw, 'schema_version': 'unknown'}, {**raw, 'extra': True},
+                {k: v for k, v in raw.items() if k != 'actions'}, {**raw, 'actions': 'invalid'}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_received(invalid)
+
+    def test_evidence_path_requires_a_viable_actual_unit_path(self):
+        for field in ('memory_gb', 'recording_minutes', 'cycle_count'):
+            with self.subTest(field=field):
+                sources = [source('We cannot check individual units. We cannot select or guarantee a unit.', field)]
+                stopped = review([goal(field)], sources)
+                row = stopped['goals'][0]
+                evidence = next(p for p in row['paths'] if p['route'] == 'provide_evidence')
+                self.assertEqual(row['phase'], 'EXHAUSTED')
+                self.assertEqual(evidence['status'], 'BLOCKED')
+                self.assertEqual(evidence['capability_status'], 'OPEN')
+                self.assertFalse(any(p['actionable'] for p in row['paths']))
+                self.assertIsNone(evidence['proof'])
+                sources.append(source('We can now check individual units.', field, 'reply-2'))
+                opened = review([goal(field)], sources)
+                evidence = next(p for p in opened['goals'][0]['paths'] if p['route'] == 'provide_evidence')
+                self.assertEqual(evidence['status'], 'OPEN')
+                self.assertTrue(evidence['actionable'])
 
 
 class GoalPursuitExecutionTests(unittest.TestCase):
@@ -274,6 +304,22 @@ class GoalPursuitExecutionTests(unittest.TestCase):
         state = self.evidence('We cannot check individual units. We cannot guarantee a unit.', 'unrelated', subject='other-unit')
         self.assertNotEqual(state['status'], 'EXHAUSTED')
         self.assertEqual(state['assertions'], [])
+
+    def test_protocol_repair_is_audited_without_rewriting_raw_received_data(self):
+        raw = proposal(disposition='WAIT')
+        del raw['schema_version']
+        self.engine.model = ScriptModel([raw])
+        self.create(self.data())
+        self.engine.run_once()
+        state = self.current()
+        self.assertEqual(state['decision_origin'], 'protocol_repaired_model_response')
+        self.assertTrue(state['response_protocol_repairs'])
+        receipt = self.engine.repo.trace(state['case_id'])['model_requests'][0]
+        self.assertNotIn('schema_version', receipt['output']['data'])
+        self.assertEqual(receipt['output']['protocol_repairs'], state['response_protocol_repairs'])
+        self.assertEqual(state['intent']['requirements'][0]['target'], 75)
+        self.assertEqual(state['assertions'], [])
+        self.assertEqual(len(self.engine.model.calls), 1)
 
     def test_good_model_action_is_retained_and_bad_auxiliary_row_is_quarantined(self):
         def response(messages):

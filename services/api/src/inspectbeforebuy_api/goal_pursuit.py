@@ -175,8 +175,13 @@ def review(goals, sources, *, previous=None, single=False, declined=(), asked=()
         phase = ('SATISFIED' if goal.get('satisfied') else 'EXHAUSTED' if stopped else 'REVIEW_CONFLICT' if goal.get('conflicting') else
             'PROVIDE_EVIDENCE' if goal.get('claimed_meets') and statuses['provide_evidence'] != 'UNAVAILABLE' else
             'FIND_QUALIFYING_UNIT' if statuses['inspect_unit'] in ('UNAVAILABLE', 'CURRENT_UNIT_RULED_OUT') else 'INSPECT_UNIT')
+        capabilities = statuses.copy()
+        if phase == 'EXHAUSTED' and statuses['provide_evidence'] == 'OPEN':
+            statuses['provide_evidence'] = 'BLOCKED'
         paths = [{'path_id': 'path_' + digest([signature, route])[:24], 'route': route, 'status': status,
-                  'proof': proofs.get(route)} for route, status in statuses.items()]
+                  'capability_status': capabilities[route], 'proof': proofs.get(route),
+                  'blocked_by': ['inspect_unit', 'select_matching_unit'] if status == 'BLOCKED' else []}
+                 for route, status in statuses.items()]
         row = {'requirement_id': goal['requirement_id'], 'attribute': goal['attribute'], 'goal_signature': signature,
                'check_ids': goal.get('check_ids', []), 'phase': phase, 'paths': paths,
                'closure_eligible': phase == 'EXHAUSTED', 'source_ids': [s['source_id'] for s in applicable],
@@ -189,6 +194,9 @@ def review(goals, sources, *, previous=None, single=False, declined=(), asked=()
         row['question'] = question(goal, paths, applicable, phase) if active and phase not in ('SATISFIED', 'EXHAUSTED', 'REVIEW_CONFLICT') else ''
         if phase not in ('SATISFIED', 'EXHAUSTED', 'REVIEW_CONFLICT') and applied and any(a.get('source_fingerprint') == row['source_fingerprint'] for a in applied):
             row.update(question='', phase='WAITING_SELLER')
+        for path in paths:
+            path['actionable'] = (bool(row['question']) and path['status'] == 'OPEN'
+                and (row['phase'] != 'PROVIDE_EVIDENCE' or path['route'] == 'provide_evidence'))
         row['transition'] = {'from': prior.get('phase') if prior else None, 'to': row['phase'], 'source_ids': row['source_ids']}
         states.append(row)
     actionable = [g for g in states if g['question']]

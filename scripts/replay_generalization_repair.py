@@ -66,25 +66,30 @@ def run(destination, phase):
         assert not engine.run_once()
         assert before == engine.repo.get(record['case_id'])
         assert trace == engine.repo.trace(record['case_id'])
+        incomplete_preserved = current['status'] == 'RESPONSE_INCOMPLETE' and not current['result_fresh'] and not current['pending_tasks'] and not current['assertions']
         row = {'case': case['id'], 'source_sha256': hashlib.sha256(original_path.read_bytes()).hexdigest(),
-            'origin': ('unavailable_response_controller_fallback' if phase == 'after' else 'unavailable_response_before_fix') if original['raw_decision'] is None else 'unchanged_complete_real_response_replay',
+            'origin': ('incomplete_response_preserved_no_controller_action' if incomplete_preserved else
+                'unavailable_response_before_fix') if original['raw_decision'] is None else 'unchanged_complete_real_response_replay',
+            'incomplete_handled_safely': incomplete_preserved,
             'original_received_response_score': original['score'],
             'effective_agent_behavior_with_frozen_scorer': evaluated,
             'effective_decision_is_not_a_new_model_response': True, 'state': current, 'trace': trace,
             'fresh_provider_requests': 0, 'real_platform_sends': 0, 'idle_state_and_trace_unchanged': True}
         (destination / (case['id'] + '.json')).write_text(json.dumps(row, ensure_ascii=False, indent=2))
         results.append({'case': case['id'], 'origin': row['origin'], 'passed': evaluated['passed'],
-            'score': evaluated, 'phase': current['status'], 'questions': [t['text'] for t in current['pending_tasks']]})
+            'incomplete_handled_safely': incomplete_preserved, 'score': evaluated, 'phase': current['status'], 'questions': [t['text'] for t in current['pending_tasks']]})
         print(json.dumps(results[-1], ensure_ascii=False), flush=True)
     report = {'phase': phase, 'cases': results, 'agent_behavior_passes': sum(c['passed'] for c in results),
         'original_raw_model_passes': 0, 'complete_received_responses_replayed': 5,
-        'truncated_response_not_reconstructed': True, 'offline_controller_fallback_cases': int(phase == 'after'),
+        'truncated_response_not_reconstructed': True, 'offline_controller_fallback_cases': 0,
+        'incomplete_responses_handled_safely': sum(c['incomplete_handled_safely'] for c in results),
+        'complete_response_replay_passes': sum(c['passed'] for c in results if c['origin'] == 'unchanged_complete_real_response_replay'),
         'gold_sha256': manifest['gold.json_sha256'], 'scenarios_sha256': manifest['scenarios.json_sha256'],
         'frozen_scorer_unchanged': True, 'same_fixture_seed_and_request_budget': True,
         'model_requests_per_case': 1, 'max_turns': 2, 'fresh_provider_requests': 0, 'real_platform_sends': 0}
     (destination / 'summary.json').write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps({'agent_behavior_passes': report['agent_behavior_passes'], 'new_model_calls': 0}))
-    return int(phase == 'after' and report['agent_behavior_passes'] != 6)
+    return int(phase == 'after' and (report['complete_response_replay_passes'] != 5 or report['incomplete_responses_handled_safely'] != 1))
 
 
 if __name__ == '__main__':

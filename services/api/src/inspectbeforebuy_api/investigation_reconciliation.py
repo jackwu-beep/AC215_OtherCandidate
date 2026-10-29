@@ -5,6 +5,16 @@ from contracts.investigation import InvestigationDecision
 from .agent.tools import digest
 
 
+def parse_received(data):
+    repairs = []
+    body = data
+    if isinstance(data, dict) and set(data) == set(InvestigationDecision.model_fields) - {'schema_version'}:
+        version = InvestigationDecision.model_json_schema()['properties']['schema_version']['const']
+        body = {'schema_version': version, **data}
+        repairs = [{'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'}]
+    return InvestigationDecision.model_validate(body), repairs
+
+
 def empty_decision(reason='Controller review of existing buyer requirements'):
     return InvestigationDecision.model_validate({'schema_version': 'investigation-decision-v1', 'checks': [],
         'assertions': [], 'assumptions': [], 'actions': [], 'disposition': 'WAIT', 'reason': reason, 'review': None})

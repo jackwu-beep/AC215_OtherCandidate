@@ -207,22 +207,31 @@ class Investigator:
         return [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps(state, ensure_ascii=False)}]
 
     def decide(self, job, record, review=False):
+        from .investigation_reconciliation import parse_received
         identity = [PROMPT_VERSION, record['input_fingerprint'], record['turn'], review]
         if record.get('response_attempt'):
             identity.append(record['response_attempt'])
         key = digest(identity)
         messages = self.messages(record, review)
         created, old = self.repo.reserve(job, key, messages, self.model.settings.public())
+        record['model_receipt_reused'] = not created
         if not created:
             if old['status'] not in ('SUCCEEDED', 'REJECTED') or not old.get('output', {}).get('data'):
                 raise UnknownOutcome('research_prior_model_outcome_unknown')
-            return InvestigationDecision.model_validate(old['output']['data'])
+            decision, repairs = parse_received(old['output']['data'])
+            record['response_protocol_repairs'] = repairs
+            self.repo.audit(job, 'received_response_revalidated', {'request_key': key},
+                {'original_status': old['status'], 'raw_data_sha256': digest(old['output']['data']),
+                 'protocol_repairs': repairs, 'new_provider_requests': 0}, 'SUCCEEDED')
+            return decision
         completion = None
         try:
             completion = self.model.complete(messages)
-            decision = InvestigationDecision.model_validate(completion.data)
+            decision, repairs = parse_received(completion.data)
+            record['response_protocol_repairs'] = repairs
             self.repo.receipt(job, key, 'SUCCEEDED', {'data': completion.data, 'usage': completion.usage,
-                'provider_request_id': completion.request_id, 'provider': completion.provider, 'model': completion.model})
+                'provider_request_id': completion.request_id, 'provider': completion.provider, 'model': completion.model,
+                'protocol_repairs': repairs})
             return decision
         except Exception as error:
             self.repo.receipt(job, key, 'UNKNOWN' if isinstance(error, ModelError) and str(error) in ('model_timeout', 'model_connection_failed') else 'REJECTED',
@@ -498,7 +507,8 @@ class Investigator:
                 self.review_goals(record)
                 try:
                     decision = self.decide(job, record, review)
-                    record['decision_origin'] = 'model'
+                    record['decision_origin'] = ('known_response_revalidation' if record.get('model_receipt_reused') else
+                        'protocol_repaired_model_response' if record.get('response_protocol_repairs') else 'model')
                 except ModelError as error:
                     if str(error) in ('model_output_incomplete', 'model_output_invalid', 'model_output_not_object'):
                         record.update(status='RESPONSE_INCOMPLETE', result_fresh=False, last_error=str(error),
