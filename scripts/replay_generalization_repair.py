@@ -6,12 +6,14 @@ import os
 from pathlib import Path
 import sys
 
+import httpx
+
 ROOT = Path(os.getenv('IBB_ACCEPTANCE_PROJECT') or Path(__file__).resolve().parents[1]).resolve()
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
 from contracts.investigation import InvestigationDecision
 from inspectbeforebuy_api.investigator import Investigator
-from inspectbeforebuy_api.llm import Completion, ModelError, ModelSettings
+from inspectbeforebuy_api.llm import Completion, JsonModel, ModelSettings
 from inspectbeforebuy_api.object_storage import LocalObjects
 from inspectbeforebuy_api.research_sources import FixtureSources
 from inspectbeforebuy_api.tracking_store import Store
@@ -30,7 +32,9 @@ class ReplayModel:
         if self.calls > 1:
             raise AssertionError('replay attempted another completion while waiting')
         if self.report['raw_decision'] is None:
-            raise ModelError('model_output_incomplete')
+            wire = json.loads((HISTORY / 'raw/1-response.json').read_text())
+            transport = httpx.MockTransport(lambda request: httpx.Response(200, json=wire))
+            return JsonModel(self.settings, transport=transport)._complete(messages)
         receipt = self.report['trace']['model_requests'][0]['output']
         return Completion(copy.deepcopy(receipt['data']), 'replay', 'unchanged-received-response', {},
             'replay:' + receipt['provider_request_id'])
