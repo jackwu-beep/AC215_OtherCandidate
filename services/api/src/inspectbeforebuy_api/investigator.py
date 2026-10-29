@@ -100,9 +100,9 @@ def assess(record):
         statements = [e for e in active if e['kind'] == 'seller_statement' and e['subject'] in (record['product']['subject'], 'unassigned')]
         statements.sort(key=lambda e: sequence.get(e.get('evidence_id') or e.get('source_id'), -1))
         active = observations + statements[-1:]
-        values = {json.dumps(float(e['value']) if type(e['value']) in (int, float) else e['value'], sort_keys=True) for e in active}
+        values = {json.dumps(float(e['value']) if type(e['value']) in (int, float) else e['value'], sort_keys=True) for e in active if e['value'] is not None}
         conflict = len(values) > 1
-        eligible = [e for e in active if e['kind'] == (requirement or check)['evidence_kind']]
+        eligible = [e for e in active if e['kind'] == (requirement or check)['evidence_kind'] and e['value'] is not None]
         status = 'UNKNOWN'
         if eligible and not conflict:
             value = eligible[-1]['value']
