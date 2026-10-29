@@ -1,13 +1,15 @@
 import re
 
 
-MESSAGE_STYLE_VERSION = 'concise-v2'
+MESSAGE_STYLE_VERSION = 'concise-v3'
 
 PHRASING = {
     'What maximum battery capacity does the offered phone currently show?':
         "What's the current battery health of this phone?",
     'If you can access it, please attach the Battery Health page showing Maximum Capacity.':
-        'Please send its Battery Health screenshot showing Maximum Capacity if available.',
+        'Could you send its Battery Health screenshot showing Maximum Capacity, if available?',
+    "Please send that unit's Battery Health screenshot showing Maximum Capacity if available.":
+        'Could you send that unit’s Battery Health screenshot showing Maximum Capacity, if available?',
     'Please confirm the exact iPhone model and variant for the offered unit.':
         'What exact iPhone model and variant is this?',
     'Please confirm total storage capacity in GB or TB for the offered unit, not available free space.':

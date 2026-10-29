@@ -3,11 +3,10 @@ import json
 import re
 
 from ..seller_semantics import CAPABILITIES, asserted_current, evidence_path_unavailable
+from ..goal_pursuit import INVENTORY
 from .tools import digest
 
-VERSION = 'goal-resolution-v1'
-INVENTORY = re.compile(r'\b(?:all|our|these)\s+(?:of\s+our\s+)?(?:devices|phones|units|items)\b|\b(?:multiple units|batch inventory)\b|所有(?:的)?(?:设备|手机)|多台(?:库存|手机|设备)', re.I)
-NEGATIVE = r"(?:cannot|can't|unable to|do not|don't)"
+VERSION = 'goal-resolution-v2'
 ROUTES = ('inspect_unit', 'select_matching_unit')
 
 
@@ -26,7 +25,8 @@ def inventory_hint(record):
 
 
 def applicable(record):
-    return bool(record.get('replies') and (inventory_hint(record) or (record.get('agent_resolution') or {}).get('scope') == scope(record)))
+    return bool(record.get('replies') and any(f.get('importance', 'required') == 'required'
+        and f['requirement_status'] != 'MET' for f in record['analysis']['findings']))
 
 
 def evidence_fingerprint(record):
@@ -49,40 +49,6 @@ def criterion(finding):
     return f"{finding['label'].lower()} {comparison} {target}"
 
 
-def exclusions(record, finding):
-    blocked = {}
-    for reply in record['replies']:
-        if reply.get('variant', record.get('variant')) != record.get('variant'):
-            continue
-        for segment in re.finditer(r'[^.!?。！？\n]+(?:[.!?。！？\n]|$)', reply['message']):
-            clause = segment[0]
-            if not clause.strip():
-                continue
-            if clause.rstrip().endswith(('?', '？')):
-                continue
-            target = finding.get('target')
-            suffix = r'\s*(?:%|percent|％)' if finding['field'] == 'battery_capacity_pct' else r'(?!\d)'
-            anchor = (r'(?<!\d)' + re.escape(f'{target:g}') + suffix if type(target) in (int, float)
-                      else re.escape(str(target)))
-            patterns = [
-                ('inspect_unit', False, r'\b(?:we|I)\s+' + NEGATIVE + r'\s+(?:individually\s+)?(?:check|inspect|identify|measure|confirm)\b.{0,90}\b(?:individual|specific|exact|single|each)\b|(?:无法|不能|没法)(?:逐台|单独|分别)?(?:检查|确认|查看|检测).{0,25}(?:单台|每台|具体|这台)'),
-                ('inspect_unit', True, r'\bcan\s+(?:now\s+)?(?:check|inspect|identify|measure|confirm)\b.{0,90}\b(?:individual|specific|exact|single|each)\b|(?:现在)?(?:可以|能够)(?:逐台|单独|分别)?(?:检查|确认|查看|检测).{0,25}(?:单台|每台|具体|这台)'),
-            ]
-            if re.search(anchor, clause, re.I):
-                patterns.extend([
-                    ('select_matching_unit', False, r'\b(?:we|I)\s+' + NEGATIVE + r'\s+(?:select|choose|pick|guarantee)\b|(?:无法|不能|没法)(?:挑选|选择|保证)'),
-                    ('select_matching_unit', True, r'\bcan\s+(?:now\s+)?(?:select|choose|pick|guarantee)\b|(?:现在)?(?:可以|能够)(?:挑选|选择|保证)'),
-                ])
-            matches = sorted((match.start(), route, available) for route, available, pattern in patterns
-                for match in re.finditer(pattern, clause, re.I) if asserted_current(clause, match.start(), match.end()))
-            for _, route, available in matches:
-                if available:
-                    blocked.pop(route, None)
-                else:
-                    blocked[route] = {'source_id': reply['reply_id'], 'quote': clause.strip()}
-    return blocked
-
-
 def artifact_unavailable(record, field):
     unavailable = evidence_path_unavailable(record, field)
     for reply in record['replies']:
@@ -96,64 +62,72 @@ def artifact_unavailable(record, field):
 
 
 def scaffold(record):
-    previous = record.get('agent_resolution') or {}
-    hint = inventory_hint(record) or previous.get('inventory_hypothesis')
-    paths, candidates = [], []
-    for finding in record['analysis']['findings'] if record['listing_status'] == 'active' else []:
-        if finding.get('importance', 'required') != 'required' or finding['requirement_status'] == 'MET':
-            continue
-        if finding.get('material_conflict'):
-            continue
-        current_failed = finding['requirement_status'] == 'UNMET' or finding.get('declared_failure') or finding.get('decision') == 'DECLINE_ON_DISCLOSURE'
-        blocked = exclusions(record, finding)
+    from ..goal_pursuit import LABELS, review
+    findings = [f for f in record['analysis']['findings'] if f.get('importance', 'required') == 'required']
+    goals = []
+    for finding in findings:
         field = finding['field']
-        asked = {p for request in record['requests'] if request.get('sent_at') and request.get('resolution_scope') == scope(record)
-                 for p in request.get('resolution_paths', [])}
-        for route in ROUTES:
-            identity = field + ':' + route
-            paths.append({'path_id': identity, 'field': field, 'route': route,
-                'status': 'CURRENT_UNIT_RULED_OUT' if current_failed and route == 'inspect_unit' else
-                    'UNAVAILABLE' if route in blocked else 'ASKED' if identity in asked else 'OPEN',
-                'exclusion': blocked.get(route)})
-        for old in previous.get('paths', []):
-            if (previous.get('scope') == scope(record) and old['field'] == field
-                    and old['route'] not in ROUTES and old.get('criterion') == criterion(finding)):
-                paths.append({**old, 'status': 'ASKED' if old['path_id'] in asked else 'OPEN'})
-        open_paths = [p for p in paths if p['field'] == field and p['status'] == 'OPEN']
-        if not open_paths:
-            continue
-        need = criterion(finding)
-        label = 'battery health' if field == 'battery_capacity_pct' else finding['label'].lower()
-        if field == 'battery_capacity_pct':
-            need = need.replace(finding['label'].lower(), label, 1)
-        questions = []
-        inspect = any(p['route'] == 'inspect_unit' for p in open_paths)
-        select = any(p['route'] == 'select_matching_unit' for p in open_paths)
-        if inspect and select:
-            questions.append(f"Can you check the {label} of the unit you'd send, or select and guarantee one with {need} for the same option?")
-        elif inspect:
-            questions.append(f"What's the current {label} of the unit you'd send for this option?")
-        elif select:
-            questions.append(f'Can you select and guarantee a unit with {need} for the same option?')
-        questions.extend(p['question'] for p in open_paths if p['route'] not in ROUTES)
-        gap = next((g for g in record['analysis']['gaps'] if g['field'] == field), {})
         from ..planner import FIELDS
         spec = FIELDS.get(field, {})
-        unavailable = artifact_unavailable(record, field) or record['context'].get('access') == 'unavailable' or record['context'].get('sealed')
-        artifact = None if unavailable else gap.get('requested_artifact') or spec.get('artifact')
-        if artifact and spec.get('photo_request'):
-            questions.append("Please send that unit's Battery Health screenshot showing Maximum Capacity if available."
-                if field == 'battery_capacity_pct' else spec['photo_request'])
-        elif unavailable:
-            questions.append("What can you verify for the unit you'd send? I still need unit-specific evidence.")
-        candidates.append({'candidate_id': 'resolution:' + field, 'field': field, 'question': ' '.join(questions),
-            'requested_artifact': artifact, 'gap_type': 'GOAL_RESOLUTION', 'importance': 'required',
-            'resolution_paths': [p['path_id'] for p in open_paths]})
-    unavailable = bool(paths) and all(p['status'] in ('UNAVAILABLE', 'CURRENT_UNIT_RULED_OUT') for p in paths)
-    return {'version': VERSION, 'scope': scope(record), 'input_fingerprint': fingerprint(record), 'evidence_fingerprint': evidence_fingerprint(record), 'inventory_hypothesis': hint,
-        'paths': paths, 'candidates': candidates, 'closure_eligible': unavailable,
-        'state': 'EXHAUSTED' if unavailable else 'CONTINUE' if candidates else 'NEEDS_REVIEW' if paths else 'ASSESSED',
-        'mode': 'local_scaffold', 'reason': 'Review each unresolved requirement and remaining fulfillment paths after new information; unknown is not a refusal.'}
+        value, target, operator = finding.get('declared_value'), finding.get('target'), finding['operator']
+        meets = value == target if operator == 'eq' else value is not None if operator == 'known' else (
+            type(value) in (int, float) and type(target) in (int, float) and (value >= target if operator == 'gte' else value <= target))
+        goals.append({'requirement_id': 'legacy:' + field, 'attribute': field,
+            'label': None if field in LABELS else finding['label'].lower(),
+            'operator': finding['operator'], 'target': finding.get('target'),
+            'unit': 'percent' if field == 'battery_capacity_pct' else '',
+            'evidence_kind': 'seller_statement' if record['goals'].get('evidence') == 'seller_statement' else 'observation',
+            'artifact': spec.get('artifact'), 'satisfied': finding['requirement_status'] == 'MET',
+            'conflicting': bool(finding.get('material_conflict')),
+            'claimed_meets': value is not None and meets,
+            'current_failed': finding['requirement_status'] == 'UNMET' or finding.get('declared_failure') or finding.get('decision') == 'DECLINE_ON_DISCLOSURE',
+            'proof_unavailable': artifact_unavailable(record, field), 'check_ids': []})
+    sources = []
+    for reply in record['replies']:
+        if reply.get('variant', record.get('variant')) != record.get('variant'):
+            continue
+        request = next((r for r in record['requests'] if r['request_id'] == reply.get('request_id')), {})
+        fields = request.get('fields') or [g['attribute'] for g in goals]
+        for field in fields:
+            sources.append({'source_id': reply['reply_id'], 'attribute': field, 'kind': 'seller_statement',
+                'text': reply['message'], 'time': 'current', 'certainty': 'asserted'})
+    previous = record.get('agent_resolution') or {}
+    asked = [contact for request in record['requests'] if request.get('sent_at') and request.get('resolution_scope') == scope(record)
+             for contact in request.get('goal_contacts', [])]
+    progress = review(goals, sources, previous=previous.get('goal_progress'),
+        single=record['context']['inventory'] == 'single', asked=asked, active=record['listing_status'] == 'active')
+    paths, candidates = [], []
+    for goal in progress['goals']:
+        if goal['phase'] == 'SATISFIED':
+            continue
+        field = goal['attribute']
+        paths.extend({'path_id': field + ':' + path['route'], 'field': field, 'route': path['route'],
+            'status': path['status'], 'exclusion': path['proof']} for path in goal['paths'] if path['route'] in ROUTES)
+        if goal['question']:
+            spec = FIELDS.get(field, {})
+            evidence = next(p for p in goal['paths'] if p['route'] == 'provide_evidence')
+            artifact = spec.get('artifact') if evidence['status'] != 'UNAVAILABLE' and not record['context'].get('sealed') else None
+            candidates.append({'candidate_id': 'resolution:' + field, 'field': field, 'question': goal['question'],
+                'requested_artifact': artifact, 'gap_type': 'GOAL_RESOLUTION', 'importance': 'required',
+                'resolution_paths': [field + ':' + path['route'] for path in goal['paths'] if path['route'] in ROUTES and path['status'] == 'OPEN']})
+    if previous.get('scope') == scope(record):
+        satisfied = {g['attribute'] for g in progress['goals'] if g['phase'] == 'SATISFIED'}
+        for path in previous.get('paths', []):
+            if path['route'] in ROUTES or path['field'] in satisfied:
+                continue
+            carried = copy.deepcopy(path)
+            sent = any(path['path_id'] in r.get('resolution_paths', []) and r.get('sent_at') and r.get('resolution_scope') == scope(record) for r in record['requests'])
+            if sent:
+                carried['status'] = 'ASKED'
+            paths.append(carried)
+            progress['closure_eligible'] = False
+    return {'version': VERSION, 'scope': scope(record), 'input_fingerprint': fingerprint(record),
+        'evidence_fingerprint': evidence_fingerprint(record), 'inventory_hypothesis': inventory_hint(record),
+        'paths': paths, 'candidates': candidates, 'closure_eligible': progress['closure_eligible'],
+        'state': 'EXHAUSTED' if progress['closure_eligible'] else 'CONTINUE' if candidates else 'NEEDS_REVIEW' if paths else 'ASSESSED',
+        'mode': 'controller_goal_paths', 'goal_progress': progress,
+        'closed_fields': [g['attribute'] for g in progress['goals'] if g['closure_eligible']],
+        'reason': 'Revisit every unresolved buyer goal after each seller event; preserve remaining feasible paths and explicit refusals.'}
 
 
 def messages(record, state):
@@ -163,7 +137,7 @@ def messages(record, state):
         'Look for ways to satisfy the buyer, not merely missing evidence. Propose targeted follow-up questions or new investigation paths, '
         'preserving variant, thresholds and evidence requirements. Do not repeat refused artifact requests. '
         'You cannot write facts, exclude paths, lower requirements, send messages or close a case. '
-        'Return {"schema_version":"goal-resolution-v1","questions":[{"field":existing unresolved field,"question":string,'
+        'Return {"schema_version":"goal-resolution-v2","questions":[{"field":existing unresolved field,"question":string,'
         '"source_id":existing reply ID,"quote":exact source substring,"route":short unique path name}],"reason":string}. '
         'At most 3 questions, 1200 characters total. New routes are allowed; existing route names are inspect_unit and select_matching_unit. '
         'Every question needs a relevant source anchor. An empty list means no additional suggestion, never closure.'},

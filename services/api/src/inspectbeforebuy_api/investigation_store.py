@@ -103,7 +103,12 @@ class InvestigationRepository:
             validate_corrections(record['evidence'])
             if context is not None:
                 record['context'] = Context.model_validate(context).model_dump()
-            record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None)
+            contacts = {c['task_id']: c for c in record.get('goal_contacts', [])}
+            for task in record['pending_tasks']:
+                if task['status'] == 'AWAITING_REPLY' and task.get('goal_signature'):
+                    contacts[task['task_id']] = {k: task[k] for k in ('task_id', 'goal_signature', 'source_fingerprint')}
+            record['goal_contacts'] = list(contacts.values())
+            record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None, review_pending=False)
             record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
             record['pending_tasks'] = []
             record['assertions'] = []

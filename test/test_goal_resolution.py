@@ -146,7 +146,7 @@ class GoalResolutionTests(unittest.TestCase):
     def test_model_can_add_grounded_novel_route_but_cannot_close_or_change_target(self):
         state, _ = self.reply(REAL_REPLY)
         record = copy.deepcopy(state['record'])
-        proposal = {'schema_version': 'goal-resolution-v1', 'questions': [{'field': 'battery_capacity_pct',
+        proposal = {'schema_version': 'goal-resolution-v2', 'questions': [{'field': 'battery_capacity_pct',
             'question': 'Could you reserve a matching unit until its evidence is available?',
             'source_id': record['replies'][-1]['reply_id'], 'quote': 'All devices', 'route': 'reserve_pending_evidence'}], 'reason': 'Alternative progress path'}
         reviewed = apply_proposal(record, scaffold(record), proposal)
@@ -163,10 +163,10 @@ class GoalResolutionTests(unittest.TestCase):
             messages = json.loads(request.content)['messages']
             system = messages[0]['content']
             calls.append(system)
-            if 'goal-resolution-v1' in system:
+            if 'goal-resolution-v2' in system:
                 body = json.loads(messages[1]['content'])
                 reply = body['replies'][-1]
-                data = {'schema_version': 'goal-resolution-v1', 'questions': [{'field': 'battery_capacity_pct',
+                data = {'schema_version': 'goal-resolution-v2', 'questions': [{'field': 'battery_capacity_pct',
                     'question': 'Could you reserve a matching unit until its evidence is available?',
                     'source_id': reply['reply_id'], 'quote': 'All devices', 'route': 'reserve_pending_evidence'}], 'reason': 'Alternative progress path'}
             elif system.startswith('Produce an executable'):

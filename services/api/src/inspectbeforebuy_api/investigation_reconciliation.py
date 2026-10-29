@@ -1,0 +1,102 @@
+import copy
+import re
+
+from contracts.investigation import InvestigationDecision
+from .agent.tools import digest
+
+
+def empty_decision(reason='Controller review of existing buyer requirements'):
+    return InvestigationDecision.model_validate({'schema_version': 'investigation-decision-v1', 'checks': [],
+        'assertions': [], 'assumptions': [], 'actions': [], 'disposition': 'WAIT', 'reason': reason, 'review': None})
+
+
+def anchored_quote(quote, source):
+    if not isinstance(quote, str):
+        return None
+    if len(quote) >= 6 and source.count(quote) == 1:
+        return quote
+    for prefix in ('我', '本人', '买家', 'I ', 'The buyer ', 'the buyer '):
+        if quote.startswith(prefix):
+            candidate = quote[len(prefix):].strip()
+            if len(candidate) >= 6 and source.count(candidate) == 1:
+                return candidate
+    return None
+
+
+def ensure_requirements(record):
+    for requirement in record['intent']['requirements']:
+        identity = 'check_' + digest([record['product']['subject'], requirement['attribute'],
+            requirement['requirement_id'], requirement['evidence_kind']])[:24]
+        existing = record['checks'].get(identity) or {}
+        record['checks'][identity] = {**existing, 'check_id': identity, 'attribute': requirement['attribute'],
+            'requirement_id': requirement['requirement_id'], 'question': existing.get('question') or 'Does the actual unit meet this buyer requirement?',
+            'why_material': existing.get('why_material') or 'Explicit buyer requirement', 'importance': 'required',
+            'applicability': 'APPLICABLE', 'origin': 'buyer', 'source_ids': existing.get('source_ids', []),
+            'evidence_kind': requirement['evidence_kind'], 'operator': requirement['operator'], 'target': requirement['target'],
+            'expected_boolean': existing.get('expected_boolean'), 'buyer_quote': existing.get('buyer_quote')}
+
+
+def reconcile(engine, record, decision):
+    from .investigator import TOOL_INPUTS
+    working = copy.deepcopy(record)
+    accepted = empty_decision(decision.reason).model_dump()
+    accepted.update(disposition=decision.disposition, review=decision.review.model_dump() if decision.review else None)
+    notes = []
+    requirements = {r['requirement_id']: r for r in working['intent']['requirements']}
+    for group in ('checks', 'assertions', 'assumptions'):
+        for item in getattr(decision, group):
+            row = item.model_dump()
+            original = copy.deepcopy(row)
+            try:
+                if group == 'checks':
+                    requirement = requirements.get(row['requirement_id'])
+                    if requirement:
+                        if row['importance'] != 'required' or row['applicability'] != 'APPLICABLE':
+                            raise ValueError('research_requirement_strength_changed')
+                        attribute = row['attribute']
+                        alias = re.sub(r'_(?:value|reading|measurement)$', '', attribute)
+                        if attribute != requirement['attribute'] and alias != requirement['attribute']:
+                            raise ValueError('research_requirement_attribute_mismatch')
+                        if row['evidence_kind'] != requirement['evidence_kind']:
+                            raise ValueError('research_requirement_evidence_policy_changed')
+                        if row['operator'] != 'known' and (row['operator'] != requirement['operator'] or row['target'] != requirement['target']):
+                            raise ValueError('research_requirement_target_changed')
+                        row.update(attribute=requirement['attribute'], importance='required', applicability='APPLICABLE',
+                            operator=requirement['operator'], target=requirement['target'])
+                        if row != original:
+                            notes.append({'kind': 'canonical_requirement_binding', 'original': original, 'accepted': copy.deepcopy(row)})
+                    elif row['importance'] == 'required':
+                        quote = anchored_quote(row['buyer_quote'], working['intent']['use'])
+                        if quote and quote != row['buyer_quote']:
+                            notes.append({'kind': 'verbatim_anchor_normalized', 'original_quote': row['buyer_quote'], 'quote': quote})
+                            row['buyer_quote'] = quote
+                        observational = [r for r in requirements.values() if r['evidence_kind'] == 'observation']
+                        if quote and len(observational) == 1 and re.search(r'screenshot|photo|evidence|record|截图|照片|证据|记录', quote, re.I):
+                            notes.append({'kind': 'evidence_subcheck_already_required', 'proposal': original,
+                                'requirement_id': observational[0]['requirement_id'], 'quote': quote})
+                            continue
+                if group == 'assumptions' and row['resolved'] and row['source_id'] == 'intent':
+                    quote = anchored_quote(row['quote'], working['intent']['use'])
+                    if quote:
+                        row['quote'] = quote
+                one = empty_decision().model_dump()
+                one[group] = [row]
+                probe = copy.deepcopy(working)
+                engine.apply(probe, InvestigationDecision.model_validate(one))
+                if group == 'assertions' and probe['assertions'] == working['assertions']:
+                    notes.append({'kind': 'assertion_not_applicable', 'proposal': original,
+                                  'reason': 'Source scope, time or certainty does not establish a current offered-unit fact'})
+                    continue
+                working = probe
+                accepted[group].append(row)
+            except (ValueError, TypeError, KeyError) as error:
+                notes.append({'kind': 'proposal_quarantined', 'group': group, 'proposal': original, 'reason': str(error)})
+    for item in decision.actions:
+        try:
+            params = TOOL_INPUTS[item.tool].model_validate(item.params).model_dump()
+            if item.tool in ('prepare_seller_question', 'request_human_check') and any(i not in working['checks'] for i in params['check_ids']):
+                raise ValueError('research_unknown_check')
+            accepted['actions'].append({'tool': item.tool, 'params': params})
+        except (ValueError, TypeError, KeyError) as error:
+            notes.append({'kind': 'action_quarantined', 'proposal': item.model_dump(), 'reason': str(error)})
+    return working, InvestigationDecision.model_validate(accepted), notes

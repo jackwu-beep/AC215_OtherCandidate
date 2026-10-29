@@ -95,6 +95,11 @@ class PurchaseExecutor:
         info = {'mode': 'offline_rules', 'candidate_ids': [], 'reason': fallback['reason'], 'plan_schema': PLAN_VERSION}
         if not options or self.model.settings.provider == 'offline':
             return fallback, info
+        pending_semantics = any((r.get('semantic_review') or {}).get('status') == 'PENDING' for r in record['replies'][-1:])
+        controller_only = all(o.get('gap_type') == 'GOAL_RESOLUTION' for o in options) and any(
+            (r.get('semantic_review') or {}).get('reused_receipt') for r in record['replies'][-1:])
+        if pending_semantics or controller_only:
+            return fallback, {**info, 'mode': 'rules_fallback', 'reason_code': 'pending_semantics' if pending_semantics else 'bounded_goal_continuation'}
         if not self.model.settings.configured:
             return fallback, {**info, 'mode': 'rules_fallback', 'reason_code': 'model_configuration_incomplete'}
         if not self.provider_budget_available():
@@ -182,6 +187,7 @@ class PurchaseExecutor:
                 try:
                     accepted = apply_review(record, reply, raw, call['call_id'])
                     accepted.update(reused_receipt=True, original_status=call['status'])
+                    reply['semantic_review'].update(reused_receipt=True, original_status=call['status'])
                     output['verified'].append(accepted)
                 except (ValueError, TypeError, KeyError):
                     pass
@@ -251,7 +257,10 @@ class PurchaseExecutor:
         if previous.get('version') == VERSION and previous.get('input_fingerprint') == fingerprint(record):
             return previous
         state = scaffold(record)
-        if (state['paths'] and not state['closure_eligible'] and previous.get('evidence_fingerprint') != state['evidence_fingerprint']
+        strategy_needed = bool(state['inventory_hypothesis']) and not any(
+            f.get('material_conflict') for f in record['analysis']['findings'])
+        semantic_pending = any((r.get('semantic_review') or {}).get('status') == 'PENDING' for r in record['replies'][-1:])
+        if (strategy_needed and not semantic_pending and state['paths'] and not state['closure_eligible'] and previous.get('evidence_fingerprint') != state['evidence_fingerprint']
                 and not any(r['status'] == 'AWAITING_REPLY' for r in record['requests'])
                 and self.model.settings.provider != 'offline' and self.model.settings.configured and self.provider_budget_available()):
             prompt = messages(record, state)
@@ -362,6 +371,8 @@ class PurchaseExecutor:
                     request = set_current_draft(record, text, [o['candidate_id'] for o in selected], fields)
                     request['resolution_paths'] = [p for o in selected for p in o.get('resolution_paths', [])]
                     request['resolution_scope'] = resolution.get('scope')
+                    request['goal_contacts'] = [{k: g[k] for k in ('goal_signature', 'source_fingerprint')}
+                        for g in resolution.get('goal_progress', {}).get('goals', []) if g['attribute'] in fields]
                     record['status'] = 'DRAFT_READY'
                     tasks.append(pending_task('manual_send', 'buyer', fields, 'Send the prepared seller request',
                                               scope=request['request_id'], request_id=request['request_id'], text=request['text'],

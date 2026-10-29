@@ -153,8 +153,6 @@ def candidates(record):
         if gap.get('importance', 'required') == 'preferred':
             continue  # preferences do not hold up a purchase decision
         field = gap['field']
-        if field in continuation_fields:
-            continue
         if field == 'visible_crack' and gap.get('gap_type') != 'CONFLICT':
             usable = [i for i in record['images'] if i['view'] == 'front_screen'
                       and i['association'] == 'seller_asserted_unit'
@@ -172,9 +170,12 @@ def candidates(record):
                         buyer.append(task)
                         break
                 continue
+        if field in continuation_fields or field in (record.get('agent_resolution') or {}).get('closed_fields', []):
+            continue
         if gap.get('suppression_reason') and gap['suppression_reason'] not in ('message budget; unresolved backlog',):
             continue
         seller.append({'candidate_id': gap['gap_id'], 'field': field, 'question': gap['question'],
                        'requested_artifact': gap.get('requested_artifact'),
                        'gap_type': gap['gap_type'], 'importance': gap.get('importance', 'required')})
-    return seller + continuations, buyer
+    buyer_fields = {field for task in buyer for field in task['fields']}
+    return seller + [c for c in continuations if c['field'] not in buyer_fields], buyer

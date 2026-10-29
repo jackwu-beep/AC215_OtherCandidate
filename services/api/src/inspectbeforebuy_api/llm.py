@@ -18,6 +18,10 @@ from .config_env import runtime_env
 class ModelError(ValueError):
     """Safe diagnostic without provider response bodies or credentials."""
 
+    def __init__(self, code, *, receipt=None):
+        super().__init__(code)
+        self.receipt = receipt or {}
+
 
 @dataclass(frozen=True)
 class ModelSettings:
@@ -160,7 +164,10 @@ class JsonModel:
             result = response.json()
             choice = result['choices'][0]
             if choice.get('finish_reason') not in (None, 'stop'):
-                raise ModelError('model_output_incomplete')
+                raise ModelError('model_output_incomplete', receipt={
+                    'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
+                    'usage': result.get('usage') or {}, 'finish_reason': choice.get('finish_reason'),
+                    'provider': cfg.provider, 'model': cfg.model})
             content = choice['message'].get('content')
             if not isinstance(content, str) or len(content) > 100000:
                 raise ModelError('model_output_invalid')
