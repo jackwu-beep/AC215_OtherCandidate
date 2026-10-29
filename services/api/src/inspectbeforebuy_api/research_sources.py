@@ -36,10 +36,14 @@ class SourceBackend:
         self.rag_url = rag_url or self.env.get('RAG_URL', 'http://rag:8001')
 
     def capabilities(self):
-        return {'search_knowledge': bool(self.rag_url),
-            'search_web': bool(self.env.get('BRAVE_SEARCH_API_KEY')),
+        provider = self.env.get('WEB_SEARCH_PROVIDER', 'exa')
+        available = provider == 'exa' or provider == 'brave' and bool(self.env.get('BRAVE_SEARCH_API_KEY'))
+        community = self.env.get('XHS_RETRIEVAL_ENABLED') == '1' and bool(self.env.get('XHS_BRIDGE_URL') and self.env.get('XHS_BRIDGE_TOKEN'))
+        return {'search_community': community, 'read_comments': community, 'community_scope': 'anecdotal_reference_only',
+            'search_knowledge': bool(self.rag_url),
+            'search_web': available, 'web_search_provider': provider,
             'read_source': True, 'supported_formats': ['text/html', 'text/plain'],
-            'missing_web_configuration': [] if self.env.get('BRAVE_SEARCH_API_KEY') else ['BRAVE_SEARCH_API_KEY']}
+            'missing_web_configuration': ['BRAVE_SEARCH_API_KEY'] if provider == 'brave' and not available else []}
 
     def search_knowledge(self, query, category=''):
         try:
@@ -61,6 +65,21 @@ class SourceBackend:
             raise SourceError('knowledge_unavailable') from None
 
     def search_web(self, query, category=''):
+        provider = self.env.get('WEB_SEARCH_PROVIDER', 'exa')
+        if provider == 'exa':
+            from .exa_search import ExaError, ExaSearch
+            try:
+                try:
+                    timeout = float(self.env.get('WEB_SEARCH_TIMEOUT_SECONDS', '20'))
+                except (ValueError, TypeError):
+                    raise SourceError('web_search_timeout_invalid') from None
+                return ExaSearch(transport=self.transport, timeout=timeout).search(query, category)
+            except ExaError as error:
+                failure = SourceError(str(error))
+                failure.retry_after = error.retry_after
+                raise failure from None
+        if provider != 'brave':
+            raise SourceError('web_search_disabled' if provider == 'disabled' else 'web_search_provider_invalid')
         key = self.env.get('BRAVE_SEARCH_API_KEY')
         if not key:
             raise SourceError('web_search_configuration_missing:BRAVE_SEARCH_API_KEY')
@@ -75,6 +94,14 @@ class SourceBackend:
                 for r in body.get('web', {}).get('results', [])[:5]]}
         except (httpx.HTTPError, KeyError, TypeError, json.JSONDecodeError):
             raise SourceError('web_search_unavailable') from None
+
+    def search_community(self, query, category=''):
+        from .community_sources import CommunitySources
+        return CommunitySources(self.env, self.transport).call('search', query)
+
+    def read_comments(self, url):
+        from .community_sources import CommunitySources
+        return CommunitySources(self.env, self.transport).call('comments', url)
 
     def kind(self, url):
         host = (urlsplit(url).hostname or '').lower()
@@ -97,6 +124,9 @@ class SourceBackend:
             raise SourceError('source_destination_unavailable') from None
 
     def read_source(self, url):
+        if (urlsplit(url).hostname or '').lower() in ('www.xiaohongshu.com', 'xiaohongshu.com'):
+            from .community_sources import CommunitySources
+            return CommunitySources(self.env, self.transport).call('read', url)
         original = url
         try:
             with httpx.Client(timeout=20, trust_env=False, follow_redirects=False, transport=self.transport) as client:

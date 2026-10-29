@@ -51,9 +51,14 @@ observation. OCR transcription cannot establish a boolean visual/function check.
 
 ## Sources and deployment
 
-`BRAVE_SEARCH_API_KEY` enables the project-owned Brave Search adapter. Without it,
-web search returns an explicit unavailable observation. The assistant's own web
-tools are not used as an application search backend.
+`WEB_SEARCH_PROVIDER=exa` selects the initial keyless Exa MCP search backend. It uses
+the shared free rate limits and never invokes Exa Agent or supplies an API key.
+Set `WEB_SEARCH_PROVIDER=disabled` to disable public search, or explicitly choose
+`brave` with `BRAVE_SEARCH_API_KEY` for the legacy adapter. There is no paid fallback.
+Search highlights remain candidates until `read_source` reads the selected page.
+The assistant's own web tools are not used as an application backend. Search
+results, provider receipts and source availability enter the next investigation
+turn, while raw search responses are stored as hashed artifacts.
 
 Source reads support HTML and plain text, up to 1 MiB per HTTP response and 20k
 characters in the model snapshot. HTTPS destinations and every redirect are
@@ -66,6 +71,25 @@ Raw response bytes and extracted text use the existing content-addressed artifac
 store, with hashes and case bindings. New reads do not modify the global RAG
 corpus. The configured official-domain classification is deliberately limited;
 an arbitrary new brand is not automatically an authoritative manufacturer source.
+
+Community retrieval is opt-in and initially disabled. Agent-Reach 1.6.0 at
+`14c213405669414492bda0f8d52cc6531d062c45`, with OpenCLI 1.8.7, was tested separately
+for search, note body, loaded comments/replies and dedicated-browser restart.
+The acceptance gate must pass before the local bridge is enabled.
+`search_community` discovers notes, `read_source` routes direct Xiaohongshu links
+to the bridge, and `read_comments` reads the loaded subset. Only these three
+read-only operations are accepted; publication, likes and messaging are absent.
+Community content has `evidence_scope=community_anecdote` and cannot write an
+offered-unit fact. Raw bytes, text hashes and note identity remain auditable.
+
+The bridge binds to loopback and requires a private random token. The stable
+Agent-Reach environment and acceptance gate live under `data/runtime/xhs-retrieval`;
+site login lives in Reach's private dedicated browser. `scripts/trial.py start`
+starts the bridge when enabled. Native access uses `XHS_BRIDGE_URL`; Docker uses
+`XHS_BRIDGE_DOCKER_URL`. No account cookies are passed to Exa or containers.
+Loss of login, missing local runtime or an unavailable browser returns an
+unavailable source observation. It never becomes a seller refusal or device fact.
+This local single-workspace bridge is not a hosted multi-user integration.
 
 Compose passes search configuration to API and worker. The trial remains local
 and single workspace. The standard trial command starts models offline. This

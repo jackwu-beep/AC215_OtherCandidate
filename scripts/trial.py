@@ -37,6 +37,8 @@ def main():
         return subprocess.run(parts, cwd=ROOT, env=env, check=True, **kwargs)
 
     run(compose + ['config', '--quiet'])
+    if args.command == 'start' and env.get('XHS_RETRIEVAL_ENABLED') == '1':
+        run([sys.executable, str(ROOT / 'scripts/start_xhs_bridge.py')])
     if args.command == 'status':
         run(compose + ['ps'])
         return

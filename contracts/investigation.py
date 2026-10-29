@@ -139,7 +139,7 @@ class Assumption(Contract):
 
 
 class ResearchAction(Contract):
-    tool: Literal['search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check']
+    tool: Literal['search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check', 'search_community', 'read_comments']
     params: dict = Field(default_factory=dict)
 
 

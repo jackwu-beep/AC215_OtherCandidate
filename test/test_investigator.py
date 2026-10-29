@@ -204,6 +204,7 @@ class InvestigatorTests(unittest.TestCase):
     def test_model_sees_unavailable_search_and_persisted_remaining_request_budget(self):
         self.create()
         self.engine.sources = SourceBackend()
+        self.engine.sources.env['WEB_SEARCH_PROVIDER'] = 'disabled'
         self.engine.sources.env['BRAVE_SEARCH_API_KEY'] = ''
         state = json.loads(self.engine.messages(self.current())[-1]['content'])
         self.assertFalse(state['capabilities']['sources']['search_web'])
@@ -500,6 +501,7 @@ class SourceBackendTests(unittest.TestCase):
             self.assertEqual(request.headers['X-Subscription-Token'], 'fixture-key')
             return httpx.Response(200, json={'web': {'results': [{'url': 'https://official.test/', 'title': 'Manual', 'description': 'A snippet'}]}})
         backend = SourceBackend(transport=httpx.MockTransport(handle))
+        backend.env['WEB_SEARCH_PROVIDER'] = 'brave'
         backend.env['BRAVE_SEARCH_API_KEY'] = 'fixture-key'
         result = backend.search_web('camera manual')
         self.assertFalse(result['candidates'][0]['is_evidence'])

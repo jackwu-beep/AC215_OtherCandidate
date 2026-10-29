@@ -62,6 +62,10 @@ class InvestigationRepository:
             for field in ('artifact_sha256', 'raw_artifact_sha256'):
                 if source.get(field):
                     self.store.artifacts.bind(db, 'research_source', record['case_id'] + ':' + source['source_id'] + ':' + field, source[field])
+        for search in record.get('web_retrieval', []):
+            sha = search.get('receipt', {}).get('raw_artifact_sha256')
+            if sha:
+                self.store.artifacts.bind(db, 'research_search', record['case_id'] + ':' + sha, sha)
 
     def _queue(self, db, record, event_id):
         key = 'research_' + digest([record['case_id'], event_id])[:32]

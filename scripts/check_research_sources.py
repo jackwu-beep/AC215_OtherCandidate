@@ -21,7 +21,7 @@ def run(output, rag_url, url):
             report['checks'][name] = {'status': 'passed' if result.get('sources') else 'empty', 'receipt': result}
         except SourceError as error:
             report['checks'][name] = {'status': 'failed', 'reason': str(error)}
-    report['checks']['web_search'] = {'status': 'blocked', 'reason': 'BRAVE_SEARCH_API_KEY_missing'}
+    report['checks']['web_search'] = {'status': 'blocked', 'reason': 'web_search_disabled_or_unconfigured'}
     if backend.capabilities()['search_web']:
         try:
             report['checks']['web_search'] = {'status': 'passed', 'receipt': backend.search_web('site:support.apple.com iPhone 13 specifications')}

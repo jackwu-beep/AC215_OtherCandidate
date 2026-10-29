@@ -78,6 +78,8 @@ def detail(identity):
         for source in record['sources'].values():
             st.write(source.get('title') or 'Read source')
             st.caption(source['url'])
+            if source.get('evidence_scope') == 'community_anecdote':
+                st.caption('Community experience. Verify the actual item separately. Comments cover the loaded subset.')
             st.text(source['text'][:1500])
         for assumption in record['assumptions'].values():
             st.write('Assumption: ' + assumption['text'])
