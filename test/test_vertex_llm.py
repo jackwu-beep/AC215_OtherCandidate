@@ -154,9 +154,6 @@ class VertexProviderTests(unittest.TestCase):
         self.assertEqual(len(requests), 3)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
     def test_output_default_fits_structured_investigation_and_explicit_caps_still_win(self):
         self.assertEqual(ModelSettings().max_output_tokens, 4096)
         with patch('inspectbeforebuy_api.llm.runtime_env', return_value={'LLM_PROVIDER': 'offline'}):
@@ -164,3 +161,7 @@ if __name__ == '__main__':
         with patch('inspectbeforebuy_api.llm.runtime_env', return_value={
                 'LLM_PROVIDER': 'offline', 'LLM_MAX_OUTPUT_TOKENS': '512'}):
             self.assertEqual(ModelSettings.from_env().max_output_tokens, 512)
+
+
+if __name__ == '__main__':
+    unittest.main()
