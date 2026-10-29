@@ -30,7 +30,7 @@ class ModelSettings:
     model: str = ''
     api_key: str = field(default='', repr=False)
     timeout: float = 30
-    max_output_tokens: int = 1200
+    max_output_tokens: int = 4096
     json_mode: bool = True
     call_cost_ceiling_usd: float = .05
     auth_mode: str = 'api_key'
@@ -62,7 +62,7 @@ class ModelSettings:
         settings = cls(provider, base.rstrip('/'), env.get('LLM_MODEL', ''),
                        env.get('LLM_API_KEY') or env.get(key_name, ''),
                        float(env.get('LLM_TIMEOUT_SECONDS', '30')),
-                       int(env.get('LLM_MAX_OUTPUT_TOKENS', '1200')),
+                       int(env.get('LLM_MAX_OUTPUT_TOKENS', '4096')),
                        env.get('LLM_JSON_MODE', '1') == '1',
                        float(env.get('LLM_CALL_COST_CEILING_USD', '.05')),
                        ('api_key' if provider == 'offline' else
