@@ -31,6 +31,13 @@ def detail(identity):
     with right, st.container(border=True):
         st.caption('YOUR NEXT STEP')
         st.subheader(view['next_step'])
+        if record['status'] == 'RESPONSE_INCOMPLETE':
+            st.caption('The analysis response was incomplete. No partial facts were used and no seller question was sent. Saved drafts remain unsent.')
+            if record['lifecycle'] == 'OPEN' and record.get('response_retry_remaining', 0) and not record.get('paused'):
+                st.caption('Retrying uses one request from the remaining allowance.')
+                if st.button('Retry analysis', key='research_retry_' + identity):
+                    call('POST', '/investigations/' + identity + '/resume', {'expected_revision': record['revision'], 'event_id': uuid4().hex})
+                    st.rerun()
         if record['lifecycle'] == 'OPEN' and record['status'] == 'NEEDS_CONTINUATION' and not record.get('paused'):
             st.caption('The next round keeps the same saved investigation and remaining request budget.')
             if st.button('Continue investigation', key='research_continue_' + identity):

@@ -43,3 +43,14 @@ class InvestigationViewTests(unittest.TestCase):
         record.update(lifecycle='DECLINED', pending_tasks=[{'kind': 'seller_contact', 'status': 'PENDING'}])
         self.assertIsNone(presentation(record)['task'])
         self.assertEqual(presentation(record)['next_step'], 'Your decision is saved')
+
+    def test_incomplete_analysis_does_not_relabel_product_or_offer_sending(self):
+        record = {**self.record(), 'status': 'RESPONSE_INCOMPLETE', 'result_fresh': False,
+            'response_retry_remaining': 1, 'pending_tasks': [{'kind': 'seller_contact', 'status': 'PENDING'}]}
+        shown = presentation(record)
+        self.assertIn('did not finish', shown['recommendation'])
+        self.assertIn('Retry', shown['next_step'])
+        self.assertIsNone(shown['task'])
+        self.assertFalse(shown['purchase_allowed'])
+        record['response_retry_remaining'] = 0
+        self.assertIn('allowance reached', presentation(record)['next_step'])

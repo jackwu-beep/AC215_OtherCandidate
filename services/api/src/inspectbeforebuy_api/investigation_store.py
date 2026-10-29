@@ -124,6 +124,14 @@ class InvestigationRepository:
             record = self.get(identity)
             if record['revision'] != revision or record['lifecycle'] != 'OPEN' or record.get('paused'):
                 raise Conflict('investigation_changed_or_closed')
+            key = 'research_' + digest([record['case_id'], 'resume:' + event_id])[:32]
+            if db.execute('SELECT 1 FROM research_jobs WHERE id=?', (key,)).fetchone():
+                return record
+            if record['status'] == 'RESPONSE_INCOMPLETE':
+                count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
+                if count >= record['limits']['model_requests']:
+                    raise ValueError('investigation_model_budget_exhausted')
+                record['response_attempt'] = record.get('response_attempt', 0) + 1
             record.update(status='QUEUED', result_fresh=False, last_error=None)
             self._write(db, record)
             self._queue(db, record, 'resume:' + event_id)

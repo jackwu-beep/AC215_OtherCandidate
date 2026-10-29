@@ -22,6 +22,8 @@ def presentation(record):
         recommendation = 'Investigation paused'
     elif record['status'] == 'MODEL_UNAVAILABLE':
         recommendation = 'Intelligent investigation is not completed'
+    elif record['status'] == 'RESPONSE_INCOMPLETE':
+        recommendation = 'Analysis did not finish; your evidence is saved'
     elif record['status'] == 'EXHAUSTED':
         recommendation = 'No verified qualifying unit; seller paths exhausted'
     elif not fresh:
@@ -33,6 +35,8 @@ def presentation(record):
     next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
         'Resume when ready' if record.get('paused') else
         'Investigation service is not enabled' if record['status'] == 'MODEL_UNAVAILABLE' else
+        ('Retry analysis within the remaining allowance' if record.get('response_retry_remaining', 0) else
+         'Analysis allowance reached; your task remains saved') if record['status'] == 'RESPONSE_INCOMPLETE' else
         'Consider another listing or revise your requirements' if record['status'] == 'EXHAUSTED' else
         'Review why the investigation stopped' if record['status'] in ('NEEDS_REVIEW', 'BUDGET_EXHAUSTED') else
         'Continue the investigation' if record['status'] == 'NEEDS_CONTINUATION' else

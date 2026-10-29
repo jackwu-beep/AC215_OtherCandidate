@@ -204,13 +204,68 @@ class GoalPursuitExecutionTests(unittest.TestCase):
         self.engine.run_once()
         state = self.current()
         self.assertEqual(state['assertions'], [])
-        self.assertNotEqual(state['result']['suitability'], 'SUITABLE')
+        self.assertIsNone(state['result'])
+        self.assertFalse(state['result_fresh'])
+        self.assertEqual(state['status'], 'RESPONSE_INCOMPLETE')
+        self.assertEqual(state['pending_tasks'], [])
         receipt = self.engine.repo.trace(state['case_id'])['model_requests'][0]
         self.assertEqual(receipt['status'], 'REJECTED')
         self.assertEqual(receipt['output']['provider_request_id'], 'known-truncated-receipt')
         self.assertEqual(receipt['output']['usage'], {'prompt_tokens': 120, 'completion_tokens': 80})
         self.assertEqual(receipt['output']['finish_reason'], 'length')
+        self.assertEqual(receipt['output']['raw_content'], '{"assertions":[')
         self.assertEqual(len(self.engine.repo.trace(state['case_id'])['model_requests']), 1)
+
+    def test_incomplete_analysis_preserves_draft_and_result_and_only_retries_explicitly(self):
+        self.engine.model = JsonModel(ModelSettings('offline', '', '', ''))
+        self.create(self.data())
+        self.engine.run_once()
+        before = self.current()
+        calls = []
+        def truncated(request):
+            calls.append(request)
+            return httpx.Response(200, json={'id': 'partial-known', 'choices': [
+                {'finish_reason': 'length', 'message': {'content': '{"actions":['}}],
+                'usage': {'completion_tokens': 100}})
+        self.engine.model = JsonModel(ModelSettings('deepseek', 'https://fixture.invalid', 'fixture', 'fixture'),
+            transport=httpx.MockTransport(truncated))
+        self.engine.repo.resume(before['case_id'], before['revision'], 'start-review')
+        self.engine.run_once()
+        interrupted = self.current()
+        self.assertEqual(interrupted['pending_tasks'], before['pending_tasks'])
+        self.assertEqual(interrupted['result'], before['result'])
+        self.assertFalse(interrupted['result_fresh'])
+        self.assertFalse(self.engine.run_once())
+        self.assertEqual(len(calls), 1)
+        self.engine.repo.resume(interrupted['case_id'], interrupted['revision'], 'explicit-retry')
+        self.engine.model = ScriptModel([proposal(disposition='WAIT')])
+        self.engine.run_once()
+        after = self.current()
+        self.assertTrue(after['result_fresh'])
+        self.assertEqual(after['decision_origin'], 'model')
+        self.assertEqual(after['pending_tasks'], before['pending_tasks'])
+        trace = self.engine.repo.trace(after['case_id'])['model_requests']
+        self.assertEqual(len(trace), 2)
+        self.assertNotEqual(trace[0]['request_key'], trace[1]['request_key'])
+        self.engine.repo.resume(after['case_id'], after['revision'], 'explicit-retry')
+        self.assertFalse(self.engine.run_once())
+        self.assertEqual(len(self.engine.model.calls), 1)
+
+    def test_incomplete_response_cannot_reset_or_exceed_request_budget(self):
+        def truncated(request):
+            return httpx.Response(200, json={'choices': [{'finish_reason': 'length',
+                'message': {'content': '{'}}]})
+        self.engine.model = JsonModel(ModelSettings('deepseek', 'https://fixture.invalid', 'fixture', 'fixture'),
+            transport=httpx.MockTransport(truncated))
+        self.record = self.engine.repo.create(self.data(), 'one-call', limits={
+            'model_requests': 1, 'search_requests': 1, 'read_requests': 1, 'turns': 2})
+        self.engine.run_once()
+        after = self.current()
+        self.assertEqual(after['response_retry_remaining'], 0)
+        with self.assertRaisesRegex(ValueError, 'budget_exhausted'):
+            self.engine.repo.resume(after['case_id'], after['revision'], 'explicit-retry')
+        self.assertFalse(self.engine.run_once())
+        self.assertEqual(len(self.engine.repo.trace(after['case_id'])['model_requests']), 1)
 
     def test_foreign_device_refusal_does_not_close_current_goal(self):
         self.engine.model = JsonModel(ModelSettings('offline', '', '', ''))

@@ -207,7 +207,10 @@ class Investigator:
         return [{'role': 'system', 'content': system}, {'role': 'user', 'content': json.dumps(state, ensure_ascii=False)}]
 
     def decide(self, job, record, review=False):
-        key = digest([PROMPT_VERSION, record['input_fingerprint'], record['turn'], review])
+        identity = [PROMPT_VERSION, record['input_fingerprint'], record['turn'], review]
+        if record.get('response_attempt'):
+            identity.append(record['response_attempt'])
+        key = digest(identity)
         messages = self.messages(record, review)
         created, old = self.repo.reserve(job, key, messages, self.model.settings.public())
         if not created:
@@ -495,7 +498,15 @@ class Investigator:
                 self.review_goals(record)
                 try:
                     decision = self.decide(job, record, review)
+                    record['decision_origin'] = 'model'
                 except ModelError as error:
+                    if str(error) in ('model_output_incomplete', 'model_output_invalid', 'model_output_not_object'):
+                        record.update(status='RESPONSE_INCOMPLETE', result_fresh=False, last_error=str(error),
+                            decision_origin='incomplete_model_response',
+                            response_retry_remaining=max(0, record['limits']['model_requests'] - len(self.repo.trace(job['run_id'])['model_requests'])))
+                        self.repo.audit(job, 'incomplete_model_response', {},
+                            {'reason': str(error), 'partial_facts_applied': False, 'automatic_retry': False}, 'REJECTED')
+                        break
                     if review or not record.get('goal_progress', {}).get('goals'):
                         raise
                     decision = empty_decision('Model response unavailable; bounded controller goal review')

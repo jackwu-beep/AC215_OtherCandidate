@@ -162,18 +162,23 @@ class JsonModel:
             if response.status_code >= 400:
                 raise ModelError('model_http_' + str(response.status_code))
             result = response.json()
+            receipt = {'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
+                'usage': result.get('usage') or {}, 'provider': cfg.provider, 'model': cfg.model}
             choice = result['choices'][0]
-            if choice.get('finish_reason') not in (None, 'stop'):
-                raise ModelError('model_output_incomplete', receipt={
-                    'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
-                    'usage': result.get('usage') or {}, 'finish_reason': choice.get('finish_reason'),
-                    'provider': cfg.provider, 'model': cfg.model})
             content = choice['message'].get('content')
+            receipt.update(finish_reason=choice.get('finish_reason'))
+            if isinstance(content, str):
+                receipt['raw_content'] = content[:100000]
+            if choice.get('finish_reason') not in (None, 'stop'):
+                raise ModelError('model_output_incomplete', receipt=receipt)
             if not isinstance(content, str) or len(content) > 100000:
-                raise ModelError('model_output_invalid')
-            data = json.loads(content)
+                raise ModelError('model_output_invalid', receipt=receipt)
+            try:
+                data = json.loads(content)
+            except json.JSONDecodeError as error:
+                raise ModelError('model_output_invalid', receipt=receipt) from error
             if not isinstance(data, dict):
-                raise ModelError('model_output_not_object')
+                raise ModelError('model_output_not_object', receipt=receipt)
             return Completion(data, cfg.provider, cfg.model, result.get('usage') or {},
                               response.headers.get('x-request-id') or result.get('id'))
         except httpx.TimeoutException as exc:
