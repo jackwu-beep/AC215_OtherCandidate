@@ -370,6 +370,13 @@ class Investigator:
             raise ValueError(blocked[0]['reason'])
         record.update(prepared)
         record['reconciliation_blockers'] = blocked
+        action_errors = [n for n in notes if n['kind'] == 'action_quarantined']
+        record['action_feedback'] = action_errors
+        if action_errors:
+            record['review_feedback'] = {'reasonable_actions': False, 'action_errors': action_errors,
+                'reason': 'Correct the rejected action parameters, or withdraw an unnecessary action. Valid checks and drafts remain saved.'}
+        elif (record.get('review_feedback') or {}).get('action_errors'):
+            record.pop('review_feedback', None)
         runtime = runtime or ToolRuntime(self.repo, job, record, self.handlers(job), permissions={'research'})
         runtime.handlers['review_goal_pursuit'] = lambda current, params: self.review_goals(current)
         progress = runtime.call('review_goal_pursuit', {}, permissions={'controller'})
@@ -567,7 +574,7 @@ class Investigator:
                         raise ValueError('research_review_contract')
                     result = assess(record)
                     audit = decision.review.model_dump()
-                    accepted = not record.get('reconciliation_blockers') and bool(result['findings']) and not result['uncovered_requirement_ids'] and not result['uncovered_intent_constraints'] and audit['coverage_complete'] and audit['reasonable_actions'] and not any(audit[k]
+                    accepted = not record.get('reconciliation_blockers') and not record.get('action_feedback') and bool(result['findings']) and not result['uncovered_requirement_ids'] and not result['uncovered_intent_constraints'] and audit['coverage_complete'] and audit['reasonable_actions'] and not any(audit[k]
                         for k in ('unsupported_claims', 'unresolved_conflicts', 'unverified_assumptions'))
                     result.update(coverage_reviewed=accepted, review=audit, as_of_input=record['input_fingerprint'])
                     if not accepted:
@@ -580,6 +587,7 @@ class Investigator:
                         break
                     record['review_feedback'] = {**audit, 'uncovered_requirement_ids': result['uncovered_requirement_ids'],
                         'uncovered_intent_constraints': result['uncovered_intent_constraints'],
+                        'action_errors': record.get('action_feedback', []),
                         'reconciliation_blockers': record.get('reconciliation_blockers', [])}
                     self.repo.audit(job, 'review_returned_to_planner', {}, record['review_feedback'], 'REJECTED')
                     self.repo.save(job, record)

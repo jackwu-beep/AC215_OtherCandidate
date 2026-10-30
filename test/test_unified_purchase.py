@@ -10,6 +10,25 @@ ScriptModel, check, payload, proposal, reviewed = fixtures.ScriptModel, fixtures
 
 
 class UnifiedPurchaseTests(unittest.TestCase):
+    def test_invalid_action_feedback_returns_to_next_planner_without_losing_valid_draft(self):
+        data = payload()
+        data['evidence'] = []
+        self.create(data)
+        def repair(messages):
+            state = json.loads(messages[-1]['content'])
+            self.assertTrue(state['review_feedback']['action_errors'])
+            self.assertEqual(len(state['pending_tasks']), 1)
+            return proposal(disposition='WAIT')
+        self.engine.model = ScriptModel([proposal(checks=[check()], actions=[
+            {'tool': 'prepare_seller_question', 'params': {'check_attributes': ['recording_minutes'],
+                'question': 'Could you confirm the recording time of this unit?'}},
+            {'tool': 'request_human_check', 'params': {'check_ids': [], 'question': 'Check everything',
+                'choices': ['Will check', 'Skip']}}], disposition='CONTINUE'), repair])
+        self.engine.run_once()
+        self.assertEqual(self.current()['status'], 'WAITING')
+        self.assertEqual(len(self.current()['pending_tasks']), 1)
+        self.assertFalse(self.current()['action_feedback'])
+
     setUp = fixtures.InvestigatorTests.setUp
     tearDown = fixtures.InvestigatorTests.tearDown
     create = fixtures.InvestigatorTests.create

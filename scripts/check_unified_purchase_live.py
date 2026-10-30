@@ -122,13 +122,13 @@ class PhaseModel:
         return self.budget.complete(request, messages, 1, self.case)
 
 
-def run(identity, replay=False):
+def run(identity, replay=False, evidence_suffix='repaired'):
     freeze = json.loads((OUTPUT / 'freeze.json').read_text())
     if source_hashes() != freeze['source_hashes']:
         amendment = json.loads((OUTPUT / 'freeze-amendment.json').read_text())
         if amendment['original_freeze_sha256'] != sha(OUTPUT / 'freeze.json') or amendment['source_hashes'] != source_hashes():
             raise ValueError('frozen_live_source_changed')
-    suffix = '-repaired' if replay else ''
+    suffix = '-' + evidence_suffix if replay else ''
     if (OUTPUT / (identity + suffix + '.json')).exists():
         raise ValueError('existing_result_preserved')
     model = PhaseModel(configured(), identity)
@@ -142,7 +142,7 @@ def run(identity, replay=False):
     engine.repo.resume(record['case_id'], record['revision'], 'authorized-one-call')
     started = time.monotonic()
     if replay:
-        engine.repo.resume(record['case_id'], record['revision'], 'known-response-binding-repair')
+        engine.repo.resume(record['case_id'], record['revision'], 'known-response-binding-repair' + suffix)
         job = engine.repo.claim('replay-original-real-response')
         original = json.loads((OUTPUT / (identity + '-sources.json')).read_text())['state']
         engine.repo.save(job, original)
@@ -155,7 +155,8 @@ def run(identity, replay=False):
     raw = received.get('data') or {}
     requirement = current['intent']['requirements'][0]
     checks = list(current['checks'].values())
-    sourced = [c for c in checks if c.get('origin') == 'source' and c.get('source_ids') and not c.get('requirement_id')]
+    sourced = [c for c in checks if c.get('source_ids') and not c.get('requirement_id')
+        and all(s in current['sources'] for s in c['source_ids'])]
     tasks = [t for t in current['pending_tasks'] if t['kind'] == 'seller_contact']
     actions = raw.get('actions', [])
     raw_questions = [a['params'].get('question') for a in actions if a.get('tool') == 'prepare_seller_question']
@@ -185,6 +186,7 @@ def run(identity, replay=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer', 'replay-phone', 'replay-camera'])
+    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer', 'replay-phone', 'replay-camera', 'replay-computer'])
+    parser.add_argument('--evidence-suffix', choices=['repaired', 'final-replay'], default='repaired')
     args = parser.parse_args()
-    prepare() if args.command == 'prepare' else run(args.command.removeprefix('replay-'), args.command.startswith('replay-'))
+    prepare() if args.command == 'prepare' else run(args.command.removeprefix('replay-'), args.command.startswith('replay-'), args.evidence_suffix)
