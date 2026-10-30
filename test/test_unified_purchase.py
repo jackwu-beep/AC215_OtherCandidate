@@ -10,6 +10,34 @@ ScriptModel, check, payload, proposal, reviewed = fixtures.ScriptModel, fixtures
 
 
 class UnifiedPurchaseTests(unittest.TestCase):
+    def test_readonly_echo_repair_is_lossless_and_rejects_forged_status(self):
+        from contracts.investigation import InvestigationDecision
+        from inspectbeforebuy_api.investigation_reconciliation import parse_received
+        from inspectbeforebuy_api.investigator import assess
+        self.create()
+        record = self.current()
+        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[check()])))
+        assess(record)
+        row = next(iter(record['checks'].values()))
+        received = proposal(checks=[copy.deepcopy(row)])
+        original = copy.deepcopy(received)
+        parsed, repairs = parse_received(received, record)
+        self.assertEqual(received, original)
+        self.assertEqual(len(repairs), 3)
+        self.assertEqual(parsed.checks[0].attribute, row['attribute'])
+        received['checks'][0]['requirement_status'] = 'UNKNOWN'
+        with self.assertRaises(ValueError):
+            parse_received(received, record)
+
+    def test_external_handoff_waits_without_an_empty_extra_model_turn(self):
+        self.create()
+        self.engine.model = ScriptModel([proposal(checks=[check()], actions=[{'tool': 'prepare_seller_question',
+            'params': {'check_attributes': ['recording_minutes'], 'question': 'Could you send the actual unit recording test?'}}], disposition='CONTINUE')])
+        self.engine.run_once()
+        self.assertEqual(self.current()['status'], 'WAITING')
+        self.assertEqual(len(self.engine.model.calls), 1)
+        self.assertFalse(self.engine.run_once())
+
     def test_media_boundary_distinguishes_requested_raw_from_negated_alternative(self):
         from inspectbeforebuy_api.investigator import unsupported_photo_request
         self.assertTrue(unsupported_photo_request('Could you send an original ARW file?'))
@@ -36,7 +64,8 @@ class UnifiedPurchaseTests(unittest.TestCase):
         self.create()
         self.engine.model = ScriptModel([
             proposal(checks=[check()], actions=[{'tool': 'prepare_seller_question', 'params': {
-                'check_attributes': ['recording_minutes'], 'question': 'Could you confirm recording time?'}}], disposition='CONTINUE'),
+                'check_attributes': ['recording_minutes'], 'question': 'Could you confirm recording time?'}},
+                {'tool': 'search_knowledge', 'params': {'query': 'camera sensor inspection'}}], disposition='CONTINUE'),
             proposal(checks=[check('sensor_condition', None)], actions=[{'tool': 'prepare_seller_question', 'params': {
                 'check_attributes': ['recording_minutes', 'sensor_condition'],
                 'question': 'Could you confirm recording time and send a sensor test image?'}}], disposition='WAIT')])
@@ -50,8 +79,10 @@ class UnifiedPurchaseTests(unittest.TestCase):
         data['evidence'] = []
         self.create(data)
         def question(text, disposition, initial=False):
-            return proposal(checks=[check()] if initial else [], actions=[{'tool': 'prepare_seller_question',
-                'params': {'check_attributes': ['recording_minutes'], 'question': text}}], disposition=disposition)
+            actions = [{'tool': 'prepare_seller_question', 'params': {'check_attributes': ['recording_minutes'], 'question': text}}]
+            if disposition == 'CONTINUE':
+                actions.append({'tool': 'search_knowledge', 'params': {'query': 'camera recording methods'}})
+            return proposal(checks=[check()] if initial else [], actions=actions, disposition=disposition)
         self.engine.model = ScriptModel([
             question('Could you send the recording screen?', 'CONTINUE', True),
             question('Could you send the actual unit recording test?', 'CONTINUE'),

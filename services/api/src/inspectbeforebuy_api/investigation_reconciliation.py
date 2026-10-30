@@ -5,13 +5,27 @@ from contracts.investigation import InvestigationDecision
 from .agent.tools import digest
 
 
-def parse_received(data):
+def parse_received(data, record=None):
     repairs = []
     body = data
     if isinstance(data, dict) and set(data) == set(InvestigationDecision.model_fields) - {'schema_version'}:
         version = InvestigationDecision.model_json_schema()['properties']['schema_version']['const']
         body = {'schema_version': version, **data}
         repairs = [{'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'}]
+    if record is not None and isinstance(body, dict) and isinstance(body.get('checks'), list):
+        body = copy.deepcopy(body)
+        for number, row in enumerate(body['checks']):
+            if not isinstance(row, dict):
+                continue
+            candidates = [c for c in record['checks'].values() if c['attribute'] == row.get('attribute')
+                and c.get('requirement_id') == row.get('requirement_id') and c['evidence_kind'] == row.get('evidence_kind', 'observation')]
+            previous = candidates[0] if len(candidates) == 1 else None
+            if row.get('check_id') and (not previous or row['check_id'] != previous['check_id']):
+                continue
+            for key in ('requirement_status', 'evidence_status', 'evidence_ids'):
+                if key in row and previous and key in previous and row[key] == previous[key]:
+                    repairs.append({'field': 'checks[' + str(number) + '].' + key,
+                        'value': row.pop(key), 'origin': 'matching_server_readonly_echo'})
     return InvestigationDecision.model_validate(body), repairs
 
 

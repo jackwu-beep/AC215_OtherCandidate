@@ -88,7 +88,7 @@ class ContinuationModel:
         return self.budget.complete(request, messages, 1, self.label)
 
 
-def run(category, attempt):
+def run(category, attempt, replay=False):
     frozen = json.loads((OUTPUT / 'freeze.json').read_text())
     if frozen['source_hashes'] != hashes():
         amendment = json.loads((OUTPUT / 'freeze-amendment.json').read_text())
@@ -96,10 +96,14 @@ def run(category, attempt):
             raise ValueError('continuation_source_changed')
     if frozen['previous_budget_db_sha256'] != sha(PRIOR / 'provider-budget.sqlite3'):
         raise ValueError('continuation_baseline_changed')
-    output = OUTPUT / (category + '-' + str(attempt) + '.json')
+    output = OUTPUT / (category + '-' + str(attempt) + ('-replay' if replay else '') + '.json')
     if output.exists():
         raise ValueError('continuation_result_preserved')
     model = ContinuationModel(category, attempt)
+    if replay:
+        def forbidden(messages):
+            raise AssertionError('provider_call_forbidden_during_revalidation')
+        model.complete = forbidden
     engine = engine_for(category, model)
     identity = 'inv_' + digest('unified-live-' + category)[:32]
     record = engine.repo.get(identity)
@@ -108,23 +112,28 @@ def run(category, attempt):
     revisable_wait = attempt == 2 and prior_failed.exists() and not json.loads(prior_failed.read_text())['passed']
     if record['status'] not in ('BUDGET_EXHAUSTED', 'NEEDS_REVIEW', 'NEEDS_CONTINUATION') and not (record['status'] == 'WAITING' and revisable_wait):
         raise ValueError('case_not_awaiting_continuation')
-    with engine.repo.store.connect() as db:
-        db.execute('BEGIN IMMEDIATE')
-        db.lock('research-case', identity)
-        record = engine.repo.get(identity)
-        record['limits']['model_requests'] = before_count + 1
-        record.setdefault('budget_grants', []).append({'phase': 'purchase-continuation-20261029',
-            'attempt': attempt, 'prior_requests': before_count, 'new_requests_allowed': 1, 'phase_ceiling': 3})
-        engine.repo._write(db, record)
-    engine.repo.resume(identity, record['revision'], 'authorized-continuation-' + str(attempt))
+    if not replay:
+        with engine.repo.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', identity)
+            record = engine.repo.get(identity)
+            record['limits']['model_requests'] = before_count + 1
+            record.setdefault('budget_grants', []).append({'phase': 'purchase-continuation-20261029',
+                'attempt': attempt, 'prior_requests': before_count, 'new_requests_allowed': 1, 'phase_ceiling': 3})
+            engine.repo._write(db, record)
+    engine.repo.resume(identity, record['revision'], ('revalidate-' if replay else 'authorized-continuation-') + str(attempt))
     engine.run_once()
     current = engine.repo.get(identity)
     trace = engine.repo.trace(identity)
     requests = trace['model_requests'][before_count:]
+    if replay:
+        original = json.loads((OUTPUT / (category + '-' + str(attempt) + '.json')).read_text())
+        assert len(trace['model_requests']) == before_count
+        requests = [r for r in trace['model_requests'] if (r.get('output') or {}).get('provider_request_id') == original['new_provider_request_id']]
     result = requests[0].get('output', {}) if requests else {}
     tasks = [t for t in current['pending_tasks'] if t['kind'] == 'seller_contact' and t['status'] == 'PENDING']
     previous = json.loads((OUTPUT / (category + '-before.json')).read_text())['state']
-    checks = {'one_new_request': len(requests) == 1 and bool(result.get('provider_request_id')),
+    checks = {'one_real_step_response': len(requests) == 1 and bool(result.get('provider_request_id')),
         'checkpoint_ready': current['status'] == 'WAITING' and current['result_fresh'],
         'current_draft': len(tasks) == 1 and tasks[0]['requires_explicit_send_approval'],
         'no_unresolved_action_errors': not current.get('action_feedback') and not current.get('reconciliation_blockers'),
@@ -139,7 +148,8 @@ def run(category, attempt):
         'new_provider_request_id': result.get('provider_request_id'), 'usage': result.get('usage'),
         'raw_model_decision': result.get('data'), 'effective_decision': current.get('last_effective_decision'),
         'messages': [t['text'] for t in tasks], 'remaining_phase_requests': model.budget.remaining,
-        'response_origin': 'new_real_response', 'seller_sends': 0, 'product_and_buyer_simulated': True}
+        'response_origin': 'stored_real_response_revalidated' if replay else 'new_real_response',
+        'new_provider_requests': 0 if replay else 1, 'seller_sends': 0, 'product_and_buyer_simulated': True}
     write(output, report)
     print(json.dumps({k: report[k] for k in ['category', 'passed', 'checks', 'status', 'last_error',
         'new_provider_request_id', 'usage', 'messages', 'remaining_phase_requests']}, ensure_ascii=False), flush=True)
@@ -149,5 +159,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=['prepare', 'camera', 'computer'])
     parser.add_argument('--attempt', type=int, choices=[1, 2], default=1)
+    parser.add_argument('--replay', action='store_true')
     args = parser.parse_args()
-    prepare() if args.command == 'prepare' else run(args.command, args.attempt)
+    prepare() if args.command == 'prepare' else run(args.command, args.attempt, args.replay)

@@ -248,7 +248,7 @@ class Investigator:
         if not created:
             if old['status'] not in ('SUCCEEDED', 'REJECTED') or not old.get('output', {}).get('data'):
                 raise UnknownOutcome('research_prior_model_outcome_unknown')
-            decision, repairs = parse_received(old['output']['data'])
+            decision, repairs = parse_received(old['output']['data'], record)
             record['response_protocol_repairs'] = repairs
             self.repo.audit(job, 'received_response_revalidated', {'request_key': key},
                 {'original_status': old['status'], 'raw_data_sha256': digest(old['output']['data']),
@@ -257,7 +257,7 @@ class Investigator:
         completion = None
         try:
             completion = self.model.complete(messages)
-            decision, repairs = parse_received(completion.data)
+            decision, repairs = parse_received(completion.data, record)
             record['response_protocol_repairs'] = repairs
             self.repo.receipt(job, key, 'SUCCEEDED', {'data': completion.data, 'usage': completion.usage,
                 'provider_request_id': completion.request_id, 'provider': completion.provider, 'model': completion.model,
@@ -628,9 +628,18 @@ class Investigator:
                 before = digest({k: record.get(k) for k in ('sources', 'checks', 'assertions', 'pending_tasks', 'assumptions', 'web_retrieval')})
                 decision = self.apply_received_decision(job, record, decision, runtime)
                 record['turn'] += 1
+                research_actions = any(a.tool in ('search_web', 'search_knowledge', 'search_community',
+                    'read_source', 'read_comments', 'inspect_evidence') for a in decision.actions)
+                external_handoff = (decision.disposition == 'CONTINUE' and not research_actions
+                    and not record.get('action_feedback') and not record.get('reconciliation_blockers')
+                    and any(t['status'] in ('PENDING', 'AWAITING_REPLY') for t in record['pending_tasks']))
+                if external_handoff:
+                    self.repo.audit(job, 'external_handoff_wait', {},
+                        {'reason': 'Await buyer review or external evidence; no internal research action remains',
+                         'model_disposition': decision.disposition, 'question_rewritten': False}, 'SUCCEEDED')
                 if decision.disposition == 'FINISH':
                     record['review_pending'] = True
-                elif decision.disposition == 'WAIT' or before == digest({k: record.get(k) for k in ('sources', 'checks', 'assertions', 'pending_tasks', 'assumptions', 'web_retrieval')}):
+                elif decision.disposition == 'WAIT' or external_handoff or before == digest({k: record.get(k) for k in ('sources', 'checks', 'assertions', 'pending_tasks', 'assumptions', 'web_retrieval')}):
                     result = assess(record)
                     if result['suitability'] == 'SUITABLE':
                         result['suitability'] = 'INSUFFICIENTLY_VERIFIED'
