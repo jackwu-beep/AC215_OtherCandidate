@@ -123,17 +123,21 @@ class InvestigatorTests(unittest.TestCase):
                 'value': 45, 'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}])))
 
     def test_empty_checklist_cannot_become_a_suitable_result(self):
-        self.engine.model = ScriptModel([proposal(), reviewed()])
+        self.engine.model = ScriptModel([proposal(), reviewed(), proposal(disposition='WAIT')])
         self.create()
         self.engine.run_once()
         self.assertNotEqual(self.current()['result']['suitability'], 'SUITABLE')
         self.assertEqual(self.current()['result']['uncovered_requirement_ids'], ['r1'])
 
     def test_incomplete_coverage_review_blocks_an_otherwise_passing_result(self):
-        self.engine.model = ScriptModel([proposal(checks=[check()]), reviewed(coverage_complete=False)])
+        def repair(messages):
+            state = json.loads(messages[-1]['content'])
+            self.assertFalse(state['review_feedback']['coverage_complete'])
+            return proposal(disposition='WAIT')
+        self.engine.model = ScriptModel([proposal(checks=[check()]), reviewed(coverage_complete=False), repair])
         self.create()
         self.engine.run_once()
-        self.assertEqual(self.current()['status'], 'NEEDS_REVIEW')
+        self.assertEqual(self.current()['status'], 'WAITING')
         self.assertEqual(self.current()['result']['suitability'], 'INSUFFICIENTLY_VERIFIED')
 
     def test_model_cannot_change_explicit_requirement_attribute_or_strength(self):
@@ -363,7 +367,7 @@ class InvestigatorTests(unittest.TestCase):
                 row = check('recording_minutes', None)
                 if constrained:
                     row.update(operator='gte', target=60, buyer_quote=quote)
-                self.engine.model = ScriptModel([proposal(checks=[row]), reviewed()])
+                self.engine.model = ScriptModel([proposal(checks=[row]), reviewed(), proposal(disposition='WAIT')])
                 self.create(data, use + str(constrained))
                 self.engine.run_once()
                 self.assertEqual(self.current()['result']['suitability'], 'UNSUITABLE' if constrained else 'INSUFFICIENTLY_VERIFIED')

@@ -12,6 +12,10 @@ def detail(identity):
     view = presentation(record)
     st.header(record['product']['title'])
     st.caption(record['intent']['use'])
+    if record['product']['attributes'].get('selected_variant'):
+        st.caption('Selected option: ' + record['product']['attributes']['selected_variant'])
+    if record['product'].get('listing_url'):
+        st.link_button('View on eBay', record['product']['listing_url'])
     if record['is_simulated']:
         st.caption('Simulated product scenario · No real seller contact or payment')
     left, right = st.columns([1.6, 1])
@@ -112,7 +116,7 @@ def page():
         detail(identity)
         return
     st.header('Investigate a product')
-    st.caption('Tell the assistant what you want to use it for. It will identify important checks and research the missing information.')
+    st.caption('The same purchase assistant investigates phones, cameras, computers and other products. Tell it what you need.')
     capability = call('GET', '/investigations/capabilities')
     if not capability['model']['configured']:
         st.info('The investigation model is not enabled. You can save a task; intelligent research will remain incomplete.')
@@ -121,6 +125,7 @@ def page():
     with st.form('new_investigation'):
         url = st.text_input('eBay listing URL (optional)')
         title = st.text_input('Product name (for a manual example)')
+        model = st.text_input('Model (optional)')
         use = st.text_area('What will you use it for, and what matters to you?')
         simulated = st.checkbox('This manual entry is a simulated example', value=True)
         submit = st.form_submit_button('Start investigation')
@@ -131,7 +136,7 @@ def page():
             event = uuid4().hex
             result = call('POST', '/investigations/ebay' if url.strip() else '/investigations',
                 {'url': url, 'event_id': event, 'intent': {'use': use, 'requirements': []}} if url.strip() else
-                {'product': {'title': title, 'subject': 'manual_' + event, 'description': title},
+                {'product': {'title': title, 'model': model, 'subject': 'manual_' + event, 'description': title},
                  'intent': {'use': use, 'requirements': []}, 'is_simulated': simulated, 'event_id': event})
             go('investigate', case_id=result['case_id'])
     for record in call('GET', '/investigations'):

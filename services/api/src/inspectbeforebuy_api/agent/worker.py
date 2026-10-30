@@ -23,6 +23,8 @@ class Worker:
         self.investigator = Investigator(store, model=model, heartbeat=self.heartbeat_file)
         from ..investigation_messaging import InvestigationMessages
         self.investigation_messages = InvestigationMessages(self.investigator.repo)
+        from ..purchase_pipeline import PurchasePipeline
+        self.pipeline = PurchasePipeline(store)
 
     def run_once(self):
         with self._run_lock:
@@ -34,6 +36,7 @@ class Worker:
             Path(path).touch()
 
     def _run_claimed(self):
+        self.pipeline.sync_existing()
         job = self.repo.claim(self.owner)
         if job is None:
             return self.messaging.run_once() or self.investigation_messages.run_once() or self.investigator.run_once()

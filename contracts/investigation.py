@@ -73,6 +73,7 @@ class InvestigationInput(Contract):
     context: Context = Field(default_factory=Context)
     is_simulated: bool = False
     engine_version: Literal['investigator-v1'] = 'investigator-v1'
+    initial_retrieval: bool = False
 
     @model_validator(mode='after')
     def unique(self):

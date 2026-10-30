@@ -87,5 +87,6 @@ def page():
         if run and run['status'] in ('completed','partial'): body['inspection_id']=rid
         result=call('POST','/ebay/imports',body)
         st.session_state['notice']='Imported listing added.' if result['created'] else 'This item is already tracked. Opened its existing history.'
-        go('workspace',tracker_id=result['tracker']['tracker_id'],section='Overview')
+        purchase=call('POST','/purchases/from-tracker',{'tracker_id':result['tracker']['tracker_id']})
+        go('investigate',case_id=purchase['case_id'])
 page()

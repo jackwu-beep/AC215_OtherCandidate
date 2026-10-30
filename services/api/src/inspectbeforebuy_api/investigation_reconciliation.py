@@ -104,6 +104,18 @@ def reconcile(engine, record, decision):
     for item in decision.actions:
         try:
             params = TOOL_INPUTS[item.tool].model_validate(item.params).model_dump()
+            if item.tool == 'prepare_seller_question' and params.get('check_attributes'):
+                identities = []
+                for attribute in params['check_attributes']:
+                    matches = [c['check_id'] for c in working['checks'].values() if c['attribute'] == attribute]
+                    if len(matches) != 1:
+                        raise ValueError('research_check_attribute_ambiguous_or_unknown')
+                    identities.append(matches[0])
+                params = {'check_ids': list(dict.fromkeys(identities)), 'question': params['question']}
+                notes.append({'kind': 'action_check_attributes_bound', 'attributes': item.params['check_attributes'],
+                    'check_ids': params['check_ids'], 'strategy_changed': False})
+            elif item.tool == 'prepare_seller_question':
+                params.pop('check_attributes', None)
             if item.tool in ('prepare_seller_question', 'request_human_check') and any(i not in working['checks'] for i in params['check_ids']):
                 raise ValueError('research_unknown_check')
             accepted['actions'].append({'tool': item.tool, 'params': params})

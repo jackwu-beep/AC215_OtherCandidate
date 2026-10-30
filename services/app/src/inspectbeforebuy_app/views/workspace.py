@@ -113,6 +113,14 @@ def history(record):
 @guarded
 def page():
     record=get_tracker();tid=record['tracker_id']
+    unified = call('GET', '/purchases/trackers/' + tid)
+    if unified:
+        go('investigate', case_id=unified['case_id'])
+        return
+    if st.button('Continue with the purchase assistant', key='unify_' + tid):
+        unified = call('POST', '/purchases/from-tracker', {'tracker_id': tid})
+        go('investigate', case_id=unified['case_id'])
+        return
     if st.button('← My listings',key='workspace_back'): go('listings')
     facts=record.get('listing_facts') or {}
     thumbnail,product,price=st.columns([0.6,2.4,1])

@@ -28,7 +28,7 @@ class InvestigationRepository:
                 CREATE TABLE IF NOT EXISTS research_inbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
             ''')
 
-    def create(self, data, event_id, *, limits=None):
+    def create(self, data, event_id, *, limits=None, metadata=None):
         data = InvestigationInput.model_validate(data).model_dump()
         limits = limits or {'model_requests': 6, 'search_requests': 4, 'read_requests': 6, 'turns': 8}
         if (set(limits) != {'model_requests', 'search_requests', 'read_requests', 'turns'}
@@ -38,6 +38,12 @@ class InvestigationRepository:
         identity = 'inv_' + digest(event_id)[:32]
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            if metadata and metadata.get('legacy_source'):
+                source = metadata['legacy_source']
+                db.lock_case(source['tracker_id'])
+                revision = db.execute('SELECT revision FROM trackers WHERE id=?', (source['tracker_id'],)).fetchone()
+                if not revision or revision[0] != source['revision']:
+                    raise Conflict('tracker_changed_during_purchase_migration')
             db.lock('research-case', identity)
             known = db.execute('SELECT payload FROM research_cases WHERE id=?', (identity,)).fetchone()
             if known:
@@ -50,9 +56,17 @@ class InvestigationRepository:
                 'status': 'QUEUED', 'lifecycle': 'OPEN', 'checks': {}, 'sources': {}, 'assertions': [],
                 'assumptions': {}, 'pending_tasks': [], 'result': None, 'result_fresh': False,
                 'limits': limits, 'counters': {'search_requests': 0, 'read_requests': 0},
-                'turn': 0, 'images': [], 'replies': [], 'observations': [], 'last_error': None}
+                'turn': 0, 'images': [], 'replies': [], 'observations': [], 'last_error': None, **(metadata or {})}
+            if metadata and metadata.get('legacy_source'):
+                previous = db.execute('SELECT id,payload FROM agent_runs WHERE tracker_id=?', (source['tracker_id'],)).fetchone()
+                if previous:
+                    lifecycle = json.loads(previous[1])['lifecycle']
+                    if lifecycle in ('PURCHASED', 'DECLINED', 'CANCELLED'):
+                        record.update(lifecycle=lifecycle, status='CLOSED')
+                    db.execute("UPDATE agent_jobs SET status='CANCELLED',generation=generation+1,lease_until=0 WHERE run_id=? AND status IN ('QUEUED','RUNNING')", (previous[0],))
             self._write(db, record)
-            self._queue(db, record, event_id)
+            if record['lifecycle'] == 'OPEN':
+                self._queue(db, record, event_id)
             return record
 
     def _write(self, db, record):

@@ -73,7 +73,7 @@ def shell(current):
         brand, listings, add, settings = st.columns([4, 1.3, 1.3, 1])
         brand.markdown('### InspectBeforeBuy')
         if listings.button('My listings', key='nav_listings', width='stretch'): go('listings')
-        if add.button('Add listing', key='nav_add', width='stretch'): go('add')
+        if add.button('Add listing', key='nav_add', width='stretch'): go('investigate')
         with settings.popover('Settings', width='stretch'):
             if st.button('Buyer preferences', key='nav_preferences'): go('preferences')
             if st.button('Check API connection'):

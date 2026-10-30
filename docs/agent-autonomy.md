@@ -1,23 +1,40 @@
 # Autonomous investigation v1
 
-This is an opt-in engine alongside the existing purchase agent. Existing trackers,
-their Skill/DAG executions, buyer authorization and message sessions keep their
-original path. `/investigations` creates a different, version-pinned case; it does
-not silently upgrade a tracker or inherit permission to contact its seller.
+Investigator is the purchase entry point for every product category. Phones,
+cameras and computers use the same loop, contracts and source tools; product,
+buyer intent and evidence are inputs. The legacy tracker APIs remain for history
+and compatibility. `POST /purchases/from-tracker` binds an existing tracker to one
+idempotent Investigator case, preserving its requirements, selected variant,
+raw replies and OCR. The same transaction fences legacy jobs. Later tracker
+replies queue that case; legacy jobs cannot run for a bound tracker. Closed
+purchases remain closed. Seller send permission is never inherited.
+
+The Add listing and reviewed eBay import paths enter this common assistant.
+Linked old workspace URLs resolve to the same investigation. Historical
+snapshots and old Skill/DAG traces remain available through their existing APIs.
 
 ## Control loop
 
 1. The buyer supplies a product and intended use, with optional typed requirements.
-2. Investigator sends the full current state and strict action contracts to the
+2. A bounded generic product query first discovers sources, then Investigator
+   sends the full current state and strict action contracts to the
    configured JSON model. It can propose arbitrary check attributes, material
    functional predicates, anchored buyer constraints and unresolved assumptions.
 3. Code preserves explicit requirements and exact-quoted constraints extracted from buyer use, validates read-only check IDs, references and quotes, and
    executes bounded actions through the existing ToolRuntime. It can search the
-   local knowledge service, search Brave, read public HTTPS sources, inspect
+   local knowledge service, search Exa, search community notes, read public HTTPS sources, inspect
    supplied evidence, prepare a seller question or request a human observation.
 4. Actual tool observations enter the next model input. A separate model review
    checks coverage, evidence support, conflict, assumptions and action necessity.
    Code computes the verdict; the model cannot publish one directly.
+   A rejected review returns its omissions and blockers to the planner, rather
+   than ending the investigation. Feedback and review history persist across
+   rounds. The same three-request round ceiling and case budget apply to repairs.
+   New checks can bind a seller question by unique attribute in the same
+   decision. This is identifier binding, not a controller-generated strategy.
+   A planned research action is allowed to return its observation before the
+   goal controller prepares outreach; unresolved goals cannot interrupt that
+   search/read/decision loop merely because a seller question is also possible.
 5. New evidence immediately invalidates the old result and queues reassessment.
    Waiting is event driven. GET and repeated worker polls do not call a model.
 
@@ -25,6 +42,9 @@ Prior knowledge proposes investigations. It is not an evidence source. Search
 snippets are candidates; only read content can support an assertion. Knowledge
 excerpts retain their frozen index hash and are not treated as current device
 specifications. Manufacturer specifications never prove physical unit condition.
+Initial retrieval queries are generic controller queries, not evidence of model
+query generation. Real-model source use and subsequent adaptive research must be
+reported separately from transport or scripted-decision tests.
 
 Seller statements and observations remain distinct. New seller statements are
 ordered by the arrival of their source evidence, rather than model output order.

@@ -6,15 +6,25 @@ st.session_state["current_page"] = "listings"
 def page():
     st.header('My listings')
     st.caption('Your purchase decisions, in one place.')
-    if st.button('Investigate another type of product'):
+    if st.button('Investigate a product'):
         go('investigate')
+    investigations = call('GET', '/investigations')
+    linked = {r['legacy_source']['tracker_id']: r for r in investigations if r.get('legacy_source')}
+    from inspectbeforebuy_app.investigation_view import presentation as investigation_presentation
+    for record in investigations:
+        with st.container(border=True):
+            if st.button(record['product']['title'], key='purchase_' + record['case_id']):
+                go('investigate', case_id=record['case_id'])
+            st.write(investigation_presentation(record)['recommendation'])
     records=call('GET','/trackers')
     if st.button('Refresh tracking list'): st.rerun()
-    if not records:
+    if not records and not investigations:
         st.info('No tracked listings yet. Add an eBay listing, a manual entry or a demo.')
         return
     runs={r['tracker_id']:r for r in call('GET','/agent/trackers')}
     for record in records:
+        if record['tracker_id'] in linked:
+            continue
         messaging=call('GET','/messaging/trackers/'+record['tracker_id'])
         shown=presentation(record,runs.get(record['tracker_id']),messaging)
         with st.container(border=True):

@@ -54,9 +54,22 @@ class Pause(Contract):
     paused: bool
 
 
+class ExistingPurchase(Contract):
+    tracker_id: str = Field(min_length=1, max_length=160)
+
+
 def register_investigation_routes(app, store, ebay_client):
     engine = app.state.purchase_agent.investigator
     app.state.investigator = engine
+
+    @app.post('/purchases/from-tracker', status_code=202)
+    def unify(payload: ExistingPurchase):
+        return app.state.purchase_agent.pipeline.from_tracker(payload.tracker_id)
+
+    @app.get('/purchases/trackers/{tracker_id}')
+    def unified_tracker(tracker_id: str):
+        store.get(tracker_id)
+        return app.state.purchase_agent.pipeline.linked(tracker_id)
 
     @app.get('/investigations/capabilities')
     def capabilities():
@@ -67,7 +80,7 @@ def register_investigation_routes(app, store, ebay_client):
 
     @app.post('/investigations', status_code=201)
     def create(payload: CreateInvestigation):
-        return engine.repo.create(payload.model_dump(exclude={'event_id'}), payload.event_id)
+        return engine.repo.create({**payload.model_dump(exclude={'event_id'}), 'initial_retrieval': True}, payload.event_id)
 
     @app.post('/investigations/ebay', status_code=201)
     def import_ebay(payload: ImportInvestigation):
@@ -83,7 +96,7 @@ def register_investigation_routes(app, store, ebay_client):
                 or next((v for k, v in attrs.items() if k.casefold() == 'model'), ''))[:160],
             subject=item['item_id'], attributes=attrs, listing_url=preview['canonical_url'])
         record = engine.repo.create({'product': product.model_dump(), 'intent': payload.intent.model_dump(),
-            'is_simulated': preview['environment'] == 'sandbox'}, payload.event_id)
+            'is_simulated': preview['environment'] == 'sandbox', 'initial_retrieval': True}, payload.event_id)
         with store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', record['case_id'])

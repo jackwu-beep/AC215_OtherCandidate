@@ -101,6 +101,8 @@ def wake(db, record, event_id, action):
 class AgentRepository:
     def __init__(self, store):
         self.store = store
+        from ..investigation_store import InvestigationRepository
+        InvestigationRepository(store)
 
     def workflow_live(self, job, revision, db=None):
         if db is None:
@@ -178,6 +180,10 @@ class AgentRepository:
                                  AND a.status='RUNNING' AND a.lease_until>?)
                 ORDER BY j.rowid LIMIT 64''', (clock, clock, clock)).fetchall()
             for job_id, run_id, generation, attempts, payload, tracker_id in rows:
+                from ..purchase_pipeline import case_id
+                if db.execute('SELECT 1 FROM research_cases WHERE id=?', (case_id(tracker_id),)).fetchone():
+                    db.execute("UPDATE agent_jobs SET status='CANCELLED',lease_until=0 WHERE id=?", (job_id,))
+                    continue
                 # Acquire the case before a job row, matching lifecycle/publish
                 # lock order. Busy cases do not block unrelated purchases.
                 if not db.lock_case(tracker_id, wait=False):

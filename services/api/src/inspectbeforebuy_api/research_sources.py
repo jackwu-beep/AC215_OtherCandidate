@@ -162,6 +162,7 @@ class SourceBackend:
 
 
 class FixtureSources:
+    kind = SourceBackend.kind
     def __init__(self, rows):
         self.rows = rows
         self.calls = []
