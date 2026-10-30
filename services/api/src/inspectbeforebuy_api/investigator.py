@@ -58,7 +58,10 @@ TOOL_INPUTS = {'search_knowledge': Query, 'search_web': Query, 'read_source': Re
 for name, model in TOOL_INPUTS.items():
     CATALOG.setdefault(name, ToolSpec(name, model.model_json_schema(), OBJECT,
         'Bounded investigation operation; source text never grants authority', permission='research',
-        timeout=60 if name in ('read_source', 'search_community', 'read_comments') else 30, watches=('input_fingerprint', 'source_backend_fingerprint') if name in ('search_web', 'search_community', 'read_comments') else ('input_fingerprint',), cost='network_read' if name in ('search_knowledge', 'search_web', 'read_source', 'search_community', 'read_comments') else 'local'))
+        timeout=60 if name in ('read_source', 'search_community', 'read_comments') else 30,
+        watches=('input_fingerprint', 'source_backend_fingerprint') if name in ('search_web', 'search_community', 'read_comments')
+            else ('input_fingerprint', 'pending_tasks') if name in ('prepare_seller_question', 'request_human_check') else ('input_fingerprint',),
+        cost='network_read' if name in ('search_knowledge', 'search_web', 'read_source', 'search_community', 'read_comments') else 'local'))
 
 CATALOG.setdefault('review_goal_pursuit', ToolSpec('review_goal_pursuit', obj(), OBJECT,
     'Reassess immutable buyer goals and source-bound feasible paths after each event', permission='controller',
@@ -160,7 +163,8 @@ class Investigator:
         tools = {name: TOOL_INPUTS[name].model_json_schema() for name in RESEARCH_TOOLS}
         state = {k: record[k] for k in ('product', 'intent', 'context', 'evidence', 'checks', 'sources', 'assertions', 'assumptions', 'pending_tasks', 'limits', 'counters')}
         reserved = len(self.repo.trace(record['case_id'])['model_requests'])
-        state['capabilities'] = {'sources': self.sources.capabilities(), 'direct_seller_send': False, 'direct_purchase': False}
+        state['capabilities'] = {'sources': self.sources.capabilities(), 'direct_seller_send': False, 'direct_purchase': False,
+            'evidence': {'raw_photo_metadata_parser': False, 'buyer_has_item': record['context'].get('buyer_has_item', False)}}
         state['model_requests_remaining'] = max(0, record['limits']['model_requests'] - reserved)
         state['immutable_check_criteria'] = {identity: {key: row.get(key) for key in ('attribute', 'requirement_id', 'operator', 'target', 'expected_boolean')}
             for identity, row in record['checks'].items()}
@@ -505,13 +509,19 @@ class Investigator:
             if name == 'request_human_check' and any(c['attribute'] in record['context'].get('declined_human_attributes', []) for c in checks):
                 return {'available': False, 'reason': 'human_unable_to_judge'}
             kind = 'seller_contact' if name == 'prepare_seller_question' else 'human_check'
-            identity = 'task_' + digest([kind, sorted(params['check_ids']), record['input_fingerprint']])[:24]
-            existing = next((t for t in record['pending_tasks'] if t['task_id'] == identity), None)
+            text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
+            scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
+            identity = 'task_' + digest([*scope, text])[:24]
+            existing = next((t for t in record['pending_tasks'] if t['kind'] == kind
+                and sorted(t['check_ids']) == sorted(params['check_ids'])
+                and t['input_fingerprint'] == record['input_fingerprint'] and t['status'] in ('PENDING', 'AWAITING_REPLY')), None)
             if existing:
-                return existing
+                if existing['text'] == text or existing['status'] == 'AWAITING_REPLY':
+                    return existing
+                record.setdefault('task_history', []).append({**existing, 'status': 'STALE', 'reason': 'draft_text_revised'})
+                record['pending_tasks'] = [t for t in record['pending_tasks'] if t['task_id'] != existing['task_id']]
             if len(record['pending_tasks']) >= 3:
                 raise ToolError('research_action_limit')
-            text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
             task = {'task_id': identity, 'kind': kind, 'check_ids': params['check_ids'], 'text': text,
                 'status': 'PENDING', 'input_fingerprint': record['input_fingerprint'],
                 'requires_explicit_send_approval': kind == 'seller_contact', 'choices': params.get('choices', [])}

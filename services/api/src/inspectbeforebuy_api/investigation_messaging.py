@@ -122,6 +122,13 @@ class InvestigationMessages:
             with self.repo.store.connect() as db:
                 db.execute('BEGIN IMMEDIATE')
                 db.lock('research-case', identity)
+                latest = self.repo.get(identity)
+                task = next((t for t in latest['pending_tasks'] if t['task_id'] == key
+                    and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
+                if (not latest['result_fresh'] or latest['lifecycle'] != 'OPEN' or latest.get('paused')
+                        or latest['input_fingerprint'] != session['input_fingerprint'] or not task
+                        or task['text'] != session['approved_text'] or latest.get('ebay_source') != session['source']):
+                    raise MessageError('approved_question_invalidated')
                 if not row:
                     count = db.execute('SELECT COUNT(*) FROM research_outbox WHERE case_id=?', (identity,)).fetchone()[0]
                     if count >= session['send_limit']:

@@ -10,6 +10,25 @@ ScriptModel, check, payload, proposal, reviewed = fixtures.ScriptModel, fixtures
 
 
 class UnifiedPurchaseTests(unittest.TestCase):
+    def test_replanned_message_replaces_draft_and_cannot_replay_obsolete_cached_text(self):
+        data = payload()
+        data['evidence'] = []
+        self.create(data)
+        def question(text, disposition, initial=False):
+            return proposal(checks=[check()] if initial else [], actions=[{'tool': 'prepare_seller_question',
+                'params': {'check_attributes': ['recording_minutes'], 'question': text}}], disposition=disposition)
+        self.engine.model = ScriptModel([
+            question('Could you send the recording screen?', 'CONTINUE', True),
+            question('Could you send the actual unit recording test?', 'CONTINUE'),
+            question('Could you send the recording screen?', 'WAIT')])
+        self.engine.run_once()
+        current = self.current()
+        self.assertEqual(current['status'], 'WAITING')
+        self.assertEqual(len(current['pending_tasks']), 1)
+        self.assertIn('recording screen', current['pending_tasks'][0]['text'])
+        self.assertEqual(len(current['task_history']), 2)
+        self.assertTrue(all(t['status'] == 'STALE' for t in current['task_history']))
+
     def test_invalid_action_feedback_returns_to_next_planner_without_losing_valid_draft(self):
         data = payload()
         data['evidence'] = []

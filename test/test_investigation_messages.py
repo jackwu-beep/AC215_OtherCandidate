@@ -98,6 +98,17 @@ class InvestigationMessageTests(unittest.TestCase):
         self.loop.run_once()
         self.assertEqual(self.loop.status(self.record['case_id'])['status'], 'CLOSED')
 
+    def test_changed_draft_does_not_inherit_previous_body_approval(self):
+        self.prepare()
+        record = self.current()
+        record['pending_tasks'][0]['text'] = 'A revised question that has not been approved.'
+        with self.app.state.store.connect() as db:
+            self.engine.repo._write(db, record)
+        self.loop.run_once()
+        self.assertFalse(any(request.method == 'POST' for request in self.calls))
+        self.assertEqual(self.loop.status(record['case_id'])['status'], 'BLOCKED')
+        self.assertEqual(self.loop.status(record['case_id'])['last_error'], 'approved_question_invalidated')
+
     def test_known_receipt_survives_conversation_failure_without_another_post(self):
         self.prepare()
         with patch.object(EbayMessageClient, 'conversations', side_effect=MessageError('conversation_binding_unresolved')):
