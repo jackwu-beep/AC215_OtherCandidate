@@ -148,6 +148,23 @@ class UnifiedPurchaseTests(unittest.TestCase):
         self.assertEqual(len(self.current()['pending_tasks']), 1)
         self.assertFalse(self.current()['assertions'])
 
+    def test_merged_evidence_subcheck_keeps_original_question_bound(self):
+        data = payload()
+        data['intent']['use'] = 'I need an actual unit photo before purchase.'
+        self.create(data)
+        evidence_check = {**check('unit_photo', None), 'importance': 'required', 'origin': 'buyer',
+            'buyer_quote': data['intent']['use']}
+        text = 'Could you send a photo of the actual unit?'
+        self.engine.model = ScriptModel([proposal(checks=[check(), evidence_check], actions=[{
+            'tool': 'prepare_seller_question', 'params': {'check_attributes': ['recording_minutes', 'unit_photo'],
+                'question': text}}], disposition='WAIT')])
+        self.engine.run_once()
+        current = self.current()
+        self.assertEqual(len(current['checks']), 1)
+        self.assertEqual(len(current['pending_tasks']), 1)
+        self.assertIn(text, current['pending_tasks'][0]['text'])
+        self.assertEqual(len(current['pending_tasks'][0]['check_ids']), 1)
+
     def legacy(self):
         result = self.client.post('/trackers', json={'listing_id': 'saved-phone', 'seller': 'simulated-seller',
             'title': 'Apple iPhone 13 128GB', 'description': 'All units have at least 80% battery health.',

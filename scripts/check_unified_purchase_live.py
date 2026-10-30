@@ -122,19 +122,33 @@ class PhaseModel:
         return self.budget.complete(request, messages, 1, self.case)
 
 
-def run(identity):
+def run(identity, replay=False):
     freeze = json.loads((OUTPUT / 'freeze.json').read_text())
     if source_hashes() != freeze['source_hashes']:
-        raise ValueError('frozen_live_source_changed')
-    if (OUTPUT / (identity + '.json')).exists():
+        amendment = json.loads((OUTPUT / 'freeze-amendment.json').read_text())
+        if amendment['original_freeze_sha256'] != sha(OUTPUT / 'freeze.json') or amendment['source_hashes'] != source_hashes():
+            raise ValueError('frozen_live_source_changed')
+    suffix = '-repaired' if replay else ''
+    if (OUTPUT / (identity + suffix + '.json')).exists():
         raise ValueError('existing_result_preserved')
     model = PhaseModel(configured(), identity)
+    if replay:
+        def forbidden(messages):
+            raise AssertionError('new_provider_call_forbidden_in_replay')
+        model.complete = forbidden
     engine = engine_for(identity, model)
     from inspectbeforebuy_api.agent.tools import digest
     record = engine.repo.get('inv_' + digest('unified-live-' + identity)[:32])
     engine.repo.resume(record['case_id'], record['revision'], 'authorized-one-call')
     started = time.monotonic()
-    engine.run_once()
+    if replay:
+        engine.repo.resume(record['case_id'], record['revision'], 'known-response-binding-repair')
+        job = engine.repo.claim('replay-original-real-response')
+        original = json.loads((OUTPUT / (identity + '-sources.json')).read_text())['state']
+        engine.repo.save(job, original)
+        engine.execute(job)
+    else:
+        engine.run_once()
     current = engine.repo.get(record['case_id'])
     trace = engine.repo.trace(record['case_id'])
     received = (trace['model_requests'][0].get('output') or {}) if trace['model_requests'] else {}
@@ -160,14 +174,16 @@ def run(identity):
         'all_checks': checks, 'raw_model_decision': raw, 'effective_decision': current.get('last_effective_decision'),
         'decision_reconciliation': current.get('decision_reconciliation'), 'provider_request_id': received.get('provider_request_id'),
         'usage': received.get('usage'), 'seconds': time.monotonic() - started, 'state': current, 'trace': trace,
-        'remaining': model.budget.remaining, 'real_seller_sends': 0, 'is_simulated_product_and_buyer': True}
-    write(OUTPUT / (identity + '.json'), report)
+        'remaining': model.budget.remaining, 'new_provider_requests': 0 if replay else 1,
+        'response_origin': 'stored_real_response_revalidated' if replay else 'new_real_response',
+        'real_seller_sends': 0, 'is_simulated_product_and_buyer': True}
+    write(OUTPUT / (identity + suffix + '.json'), report)
     print(json.dumps({k: report[k] for k in ['case', 'passed', 'checks', 'status', 'last_error', 'messages_for_review',
         'provider_request_id', 'usage', 'remaining']}, ensure_ascii=False), flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer'])
+    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer', 'replay-phone'])
     args = parser.parse_args()
-    prepare() if args.command == 'prepare' else run(args.command)
+    prepare() if args.command == 'prepare' else run('phone' if args.command == 'replay-phone' else args.command, args.command == 'replay-phone')

@@ -52,6 +52,7 @@ def reconcile(engine, record, decision):
     accepted = empty_decision(decision.reason).model_dump()
     accepted.update(disposition=decision.disposition, review=decision.review.model_dump() if decision.review else None)
     notes = []
+    check_aliases = {}
     requirements = {r['requirement_id']: r for r in working['intent']['requirements']}
     for group in ('checks', 'assertions', 'assumptions'):
         for item in getattr(decision, group):
@@ -84,6 +85,7 @@ def reconcile(engine, record, decision):
                         if quote and len(observational) == 1 and re.search(r'screenshot|photo|evidence|record|截图|照片|证据|记录', quote, re.I):
                             notes.append({'kind': 'evidence_subcheck_already_required', 'proposal': original,
                                 'requirement_id': observational[0]['requirement_id'], 'quote': quote})
+                            check_aliases[row['attribute']] = observational[0]['attribute']
                             continue
                 if group == 'assumptions' and row['resolved'] and row['source_id'] == 'intent':
                     quote = anchored_quote(row['quote'], working['intent']['use'])
@@ -107,6 +109,7 @@ def reconcile(engine, record, decision):
             if item.tool == 'prepare_seller_question' and params.get('check_attributes'):
                 identities = []
                 for attribute in params['check_attributes']:
+                    attribute = check_aliases.get(attribute, attribute)
                     matches = [c['check_id'] for c in working['checks'].values() if c['attribute'] == attribute]
                     if len(matches) != 1:
                         raise ValueError('research_check_attribute_ambiguous_or_unknown')
