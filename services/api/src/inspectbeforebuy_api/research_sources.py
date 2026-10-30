@@ -2,7 +2,10 @@ import base64
 import hashlib
 import ipaddress
 import json
+import re
 import socket
+import subprocess
+import sys
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
 
@@ -38,11 +41,14 @@ class SourceBackend:
     def capabilities(self):
         provider = self.env.get('WEB_SEARCH_PROVIDER', 'exa')
         available = provider == 'exa' or provider == 'brave' and bool(self.env.get('BRAVE_SEARCH_API_KEY'))
-        community = self.env.get('XHS_RETRIEVAL_ENABLED') == '1' and bool(self.env.get('XHS_BRIDGE_URL') and self.env.get('XHS_BRIDGE_TOKEN'))
-        return {'search_community': community, 'read_comments': community, 'community_scope': 'anecdotal_reference_only',
+        xhs = self.env.get('XHS_RETRIEVAL_ENABLED') == '1' and bool(self.env.get('XHS_BRIDGE_URL') and self.env.get('XHS_BRIDGE_TOKEN'))
+        community_provider = self.env.get('COMMUNITY_SEARCH_PROVIDER', 'public_web')
+        community = available if community_provider == 'public_web' else xhs if community_provider == 'xiaohongshu' else False
+        return {'search_community': community, 'read_comments': xhs and community_provider == 'xiaohongshu',
+            'community_provider': community_provider, 'community_scope': 'anecdotal_reference_only',
             'search_knowledge': bool(self.rag_url),
             'search_web': available, 'web_search_provider': provider,
-            'read_source': True, 'supported_formats': ['text/html', 'text/plain'],
+            'read_source': True, 'supported_formats': ['text/html', 'text/plain', 'application/pdf'],
             'missing_web_configuration': ['BRAVE_SEARCH_API_KEY'] if provider == 'brave' and not available else []}
 
     def search_knowledge(self, query, category=''):
@@ -96,6 +102,18 @@ class SourceBackend:
             raise SourceError('web_search_unavailable') from None
 
     def search_community(self, query, category=''):
+        if self.env.get('COMMUNITY_SEARCH_PROVIDER', 'public_web') == 'public_web':
+            if not self.capabilities()['search_community']:
+                raise SourceError('community_retrieval_disabled')
+            from .exa_search import ExaError, ExaSearch
+            try:
+                return ExaSearch(transport=self.transport, timeout=20).search(query, category, purpose='community')
+            except ExaError as error:
+                failure = SourceError(str(error))
+                failure.retry_after = error.retry_after
+                raise failure from None
+        if self.env.get('COMMUNITY_SEARCH_PROVIDER') != 'xiaohongshu':
+            raise SourceError('community_retrieval_disabled')
         from .community_sources import CommunitySources
         return CommunitySources(self.env, self.transport).call('search', query)
 
@@ -107,6 +125,7 @@ class SourceBackend:
         host = (urlsplit(url).hostname or '').lower()
         domains = {'support.apple.com': 'manufacturer_spec', 'helpguide.sony.net': 'manufacturer_spec',
             'cam.start.canon': 'manufacturer_spec', 'onlinemanual.nikonimglib.com': 'manufacturer_spec',
+            'psref.lenovo.com': 'manufacturer_spec', 'support.lenovo.com': 'manufacturer_spec',
             'www.ebay.com': 'platform_policy', 'developer.ebay.com': 'platform_policy'}
         return domains.get(host, 'reference')
 
@@ -140,21 +159,41 @@ class SourceBackend:
                             continue
                         response.raise_for_status()
                         mime = response.headers.get('content-type', '').split(';')[0].strip()
-                        if mime not in ('text/html', 'text/plain'):
+                        if mime not in ('text/html', 'text/plain', 'application/pdf'):
                             raise SourceError('source_format_unsupported')
                         raw = bytearray()
                         for chunk in response.iter_bytes():
                             raw.extend(chunk)
                             if len(raw) > 1024 * 1024:
                                 raise SourceError('source_size_limit')
-                        text = raw.decode(response.encoding or 'utf-8', errors='replace')
-                        text = plain_text(text) if mime == 'text/html' else text
+                        if mime == 'application/pdf':
+                            code = ('import sys; from io import BytesIO; from pypdf import PdfReader; '
+                                'reader=PdfReader(BytesIO(sys.stdin.buffer.read())); '
+                                'assert not reader.is_encrypted; '
+                                'print("\\n".join((p.extract_text() or "") for p in reader.pages[:12])[:20000])')
+                            try:
+                                parsed = subprocess.run([sys.executable, '-I', '-c', code], input=raw,
+                                    capture_output=True, timeout=10, check=False)
+                            except (OSError, subprocess.TimeoutExpired):
+                                raise SourceError('source_pdf_parse_unavailable') from None
+                            if parsed.returncode:
+                                raise SourceError('source_pdf_parse_failed')
+                            text = parsed.stdout.decode('utf-8', errors='replace')
+                        else:
+                            text = raw.decode(response.encoding or 'utf-8', errors='replace')
+                            if mime == 'text/html':
+                                title = re.search(r'<title[^>]*>(.*?)</title>', text, re.I | re.S)
+                                text = plain_text(text)
+                                if title and text.strip() == plain_text(title[1]).strip():
+                                    raise SourceError('source_body_unavailable')
                         if not text.strip():
                             raise SourceError('source_empty')
                         card = source_card(url, text, title=parts.hostname, kind=self.kind(url), origin='web', fresh=True)
                         card.update(requested_url=original, raw_sha256=hashlib.sha256(raw).hexdigest(), raw_base64=base64.b64encode(raw).decode(),
                             http_status=response.status_code, request_ids={k: v for k, v in response.headers.items()
                                 if 'request-id' in k or 'correlation-id' in k})
+                        if mime == 'application/pdf':
+                            card.update(content_scope='pdf_text_excerpt', exhaustive=False, parser='pypdf-6.18.1', page_limit=12)
                         return {'sources': [card]}
                 raise SourceError('source_redirect_limit')
         except httpx.HTTPError:

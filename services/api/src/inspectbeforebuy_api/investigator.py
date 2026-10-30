@@ -467,6 +467,12 @@ class Investigator:
                 if name in ('search_web', 'search_community'):
                     record['web_retrieval'] = (record.get('web_retrieval', []) + [{'query': query, **result}])[-2:]
                 for card in result.get('sources', []):
+                    community_candidate = name == 'read_source' and any(
+                        c.get('url') == params.get('url') and c.get('evidence_scope') == 'community_anecdote'
+                        for search in record.get('web_retrieval', []) for c in search.get('candidates', []))
+                    if community_candidate:
+                        card.update(evidence_scope='community_anecdote', is_unit_evidence=False,
+                            origin='public_community', content_scope=card.get('content_scope', 'public_discussion_excerpt'), exhaustive=False)
                     original = card.pop('raw_base64', None)
                     if original:
                         raw_reference = self.repo.store.artifacts.put(base64.b64decode(original, validate=True))
@@ -613,9 +619,10 @@ class Investigator:
                     break
                 runtime.call('read_source', {'url': candidate['url']}, permissions={'research'})
         if self.sources.capabilities().get('search_community') and record['counters']['search_requests'] < record['limits']['search_requests']:
-            found = runtime.call('search_community', {'query': name[:150] + ' 二手 验机'}, permissions={'research'})
-            for candidate in found.get('candidates', [])[:1]:
-                for tool in ('read_source', 'read_comments'):
+            found = runtime.call('search_community', {'query': name[:150] + ' used buying problems owner experiences forum'}, permissions={'research'})
+            for candidate in found.get('candidates', [])[:2]:
+                tools = ['read_source'] + (['read_comments'] if self.sources.capabilities().get('read_comments') else [])
+                for tool in tools:
                     if record['counters']['read_requests'] < record['limits']['read_requests']:
                         runtime.call(tool, {'url': candidate['url']}, permissions={'research'})
         record['initial_retrieval_done'] = True

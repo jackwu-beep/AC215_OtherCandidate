@@ -80,19 +80,30 @@ The assistant's own web tools are not used as an application backend. Search
 results, provider receipts and source availability enter the next investigation
 turn, while raw search responses are stored as hashed artifacts.
 
-Source reads support HTML and plain text, up to 1 MiB per HTTP response and 20k
+Source reads support HTML, plain text and text PDFs, up to 1 MiB per HTTP response and 20k
 characters in the model snapshot. HTTPS destinations and every redirect are
 validated and pinned to public resolved addresses with original TLS SNI. No
 private cookies or account authorization headers are forwarded. Public search
 rejects email/phone/token-shaped queries and verbatim private evidence; this is a
-limited guard, not a complete semantic privacy classifier. PDF is unsupported.
+limited guard, not a complete semantic privacy classifier. PDF extraction uses
+pypdf 6.18.1 in a separate process with a ten-second deadline and twelve-page
+limit. Encrypted, malformed or scanned-only PDFs return unavailable; no OCR or
+complete-document claim is made. JavaScript title-only shells are rejected.
 
 Raw response bytes and extracted text use the existing content-addressed artifact
 store, with hashes and case bindings. New reads do not modify the global RAG
 corpus. The configured official-domain classification is deliberately limited;
 an arbitrary new brand is not automatically an authoritative manufacturer source.
 
-Community retrieval is opt-in and initially disabled. Agent-Reach 1.6.0 at
+`COMMUNITY_SEARCH_PROVIDER=public_web` is the default community route. Exa finds
+public owner reports and forum discussions without an end-user account. Actual
+page reads, not search snippets, enter the planner. Login-gated Xiaohongshu note
+candidates are excluded from this route. Public discussion excerpts are marked
+as anecdotes and do not imply exhaustive comment collection.
+
+Xiaohongshu is an optional operator-managed experimental connector, disabled by
+default. It is never a required buyer login. Select `xiaohongshu` explicitly and
+enable `XHS_RETRIEVAL_ENABLED` only for that experiment. Agent-Reach 1.6.0 at
 `14c213405669414492bda0f8d52cc6531d062c45`, with OpenCLI 1.8.7, was tested separately
 for search, note body, loaded comments/replies and dedicated-browser restart.
 The acceptance gate must pass before the local bridge is enabled.

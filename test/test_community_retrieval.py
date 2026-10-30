@@ -73,7 +73,8 @@ class CommunityTests(unittest.TestCase):
         backend.env['XHS_RETRIEVAL_ENABLED'] = '0'
         with self.assertRaisesRegex(SourceError, 'disabled'):
             backend.read_source(URL)
-        self.assertFalse(backend.capabilities()['search_community'])
+        self.assertTrue(backend.capabilities()['search_community'])
+        self.assertFalse(backend.capabilities()['read_comments'])
 
     def test_bridge_rejects_write_actions_and_unpassed_gate(self):
         with tempfile.TemporaryDirectory() as directory:

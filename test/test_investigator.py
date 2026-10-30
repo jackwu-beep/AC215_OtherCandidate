@@ -496,7 +496,7 @@ class SourceBackendTests(unittest.TestCase):
             backend.read_source('https://public.test/')
         backend = SourceBackend(resolver=self.resolver, transport=httpx.MockTransport(lambda r:
             httpx.Response(200, headers={'content-type': 'application/pdf'}, content=b'%PDF')))
-        with self.assertRaisesRegex(SourceError, 'format_unsupported'):
+        with self.assertRaisesRegex(SourceError, 'pdf_parse_failed'):
             backend.read_source('https://public.test/manual')
 
     def test_brave_adapter_requires_configuration_and_does_not_treat_snippets_as_evidence(self):

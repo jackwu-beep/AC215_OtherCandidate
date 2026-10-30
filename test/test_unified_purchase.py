@@ -124,6 +124,30 @@ class UnifiedPurchaseTests(unittest.TestCase):
         self.assertEqual(len(self.engine.model.calls), 2)
         self.assertIn('thermal_stability', {c['attribute'] for c in self.current()['checks'].values()})
 
+    def test_public_community_body_reaches_planner_without_becoming_unit_fact(self):
+        class PublicSources(FixtureSources):
+            def search_community(self, query, category=''):
+                return {'candidates': [{'url': self.rows[0]['url'], 'evidence_scope': 'community_anecdote'}]}
+        self.engine.sources = PublicSources([{'url': 'https://forum.test/topic', 'text': 'Inspect the sensor for scratches.'}])
+        data = payload()
+        data.update(evidence=[])
+        data['intent']['requirements'] = []
+        self.create(data)
+        def investigate(messages):
+            state = json.loads(messages[-1]['content'])
+            source = next(iter(state['sources'].values()))
+            self.assertEqual(source['evidence_scope'], 'community_anecdote')
+            return proposal(checks=[{**check('sensor_condition', None), 'origin': 'source', 'source_ids': [source['source_id']]}],
+                actions=[{'tool': 'prepare_seller_question', 'params': {'check_attributes': ['sensor_condition'],
+                    'question': 'Could you share an image showing the sensor condition?'}}], disposition='WAIT')
+        self.engine.model = ScriptModel([
+            proposal(actions=[{'tool': 'search_community', 'params': {'query': 'camera owners'}}], disposition='CONTINUE'),
+            proposal(actions=[{'tool': 'read_source', 'params': {'url': 'https://forum.test/topic'}}], disposition='CONTINUE'), investigate])
+        self.engine.run_once()
+        self.assertEqual(len(self.engine.model.calls), 3)
+        self.assertEqual(len(self.current()['pending_tasks']), 1)
+        self.assertFalse(self.current()['assertions'])
+
     def legacy(self):
         result = self.client.post('/trackers', json={'listing_id': 'saved-phone', 'seller': 'simulated-seller',
             'title': 'Apple iPhone 13 128GB', 'description': 'All units have at least 80% battery health.',

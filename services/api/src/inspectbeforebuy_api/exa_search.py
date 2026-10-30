@@ -42,9 +42,15 @@ class ExaSearch:
             raise ExaError('web_search_timeout_invalid')
         self.transport, self.timeout = transport, timeout
 
-    def search(self, query, category=''):
+    def search(self, query, category='', *, purpose='reference'):
         if not isinstance(query, str) or not 3 <= len(query.strip()) <= 500:
             raise ExaError('web_search_query_invalid')
+        if purpose not in ('reference', 'community'):
+            raise ExaError('web_search_purpose_invalid')
+        objective = ('Find public owner experiences, community discussions and practical used-product inspection risks. '
+            'Prefer readable forum threads and original user reports. No login-required pages. Treat claims as anecdotes, not verified item facts. '
+            if purpose == 'community' else 'Find reliable primary documentation and relevant sources for product research. '
+            'Prefer original manufacturer manuals and platform policies. ')
         deadline = time.monotonic() + self.timeout
         headers = {'Accept': 'application/json, text/event-stream', 'Content-Type': 'application/json'}
 
@@ -93,14 +99,16 @@ class ExaSearch:
                 send(client, {'jsonrpc': '2.0', 'method': 'notifications/initialized'}, False)
                 body, raw = send(client, {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call', 'params': {
                     'name': 'web_search_exa', 'arguments': {'query': query.strip(), 'numResults': 5,
-                        'objective': 'Find reliable primary documentation and relevant sources for product research. '
-                            'Prefer original manufacturer manuals and platform policies. Category: ' + category[:100]}}})
+                        'objective': objective + 'Category: ' + category[:100]}}})
             result = body['result']
             if not isinstance(result, dict):
                 raise ExaError('web_search_response_invalid:exa')
             if result.get('isError'):
                 raise ExaError('web_search_tool_failed:exa')
             candidates = self.candidates(result)
+            if purpose == 'community':
+                candidates = [{**c, 'evidence_scope': 'community_anecdote', 'origin': 'public_community'} for c in candidates
+                    if (urlsplit(c['url']).hostname or '') not in ('www.xiaohongshu.com', 'xiaohongshu.com')]
             return {'candidates': candidates, 'provider': 'exa_mcp_keyless', 'receipt': {
                 'endpoint': ENDPOINT, 'tool': 'web_search_exa', 'auth': 'none', 'protocol_version': version,
                 'response_sha256': hashlib.sha256(raw).hexdigest()}, 'raw_base64': base64.b64encode(raw).decode()}

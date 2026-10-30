@@ -12,6 +12,16 @@ from test.test_investigator import ScriptModel, payload, proposal
 
 
 class ExaTests(unittest.TestCase):
+    def test_public_community_needs_no_account_and_filters_login_gated_notes(self):
+        backend = SourceBackend(transport=self.transport({'structuredContent': {'results': [
+            {'url': 'https://public-forum.test/discussion', 'title': 'Owner report'},
+            {'url': 'https://www.xiaohongshu.com/explore/private', 'title': 'Login required'}]}}))
+        backend.env.update(WEB_SEARCH_PROVIDER='exa', COMMUNITY_SEARCH_PROVIDER='public_web', XHS_RETRIEVAL_ENABLED='0')
+        result = backend.search_community('camera owner experiences')
+        self.assertEqual(len(result['candidates']), 1)
+        self.assertEqual(result['candidates'][0]['evidence_scope'], 'community_anecdote')
+        self.assertFalse(backend.capabilities()['read_comments'])
+
     def transport(self, result, *, sse=False):
         def handle(request):
             self.assertEqual(str(request.url), 'https://mcp.exa.ai/mcp')

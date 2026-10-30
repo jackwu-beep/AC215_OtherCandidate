@@ -50,7 +50,7 @@ def sha(path):
 
 def source_hashes():
     paths = [*list((ROOT / 'services/api/src/inspectbeforebuy_api').rglob('*.py')),
-        ROOT / 'contracts/investigation.py', Path(__file__)]
+        ROOT / 'contracts/investigation.py', ROOT / 'services/api/pyproject.toml', ROOT / 'services/api/uv.lock', Path(__file__)]
     return {str(p.relative_to(ROOT)): sha(p) for p in paths}
 
 
