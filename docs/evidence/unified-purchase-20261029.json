@@ -1,0 +1,721 @@
+{
+  "schema_version": "unified-purchase-acceptance-v1",
+  "recorded_at": "2026-10-30T01:25:01.003542+00:00",
+  "code_ref": "752dbb07c6624b6da6b64769b7745cfb5a870bea",
+  "verdict": "PARTIAL real-model acceptance: 1/3 complete presend checkpoints; all 3 generated unsent drafts and retained unknown unit state. Architecture, offline repairs and session continuity checks passed.",
+  "requirements": {
+    "same_engine_for_all_categories": true,
+    "all_existing_17_trackers_linked": true,
+    "stop_before_any_seller_send": true,
+    "authorized_extra_model_requests": 3,
+    "actual_requests": 3,
+    "remaining": 0,
+    "round_limit": 3
+  },
+  "implementation": {
+    "pipeline": "investigator-v1 for phones, cameras, computers and all new product entries",
+    "legacy_adapter": "Atomic idempotent binding, buyer criteria and variant preserved, old executions fenced, new replies enqueue the same Investigator, old closed outcomes stay closed",
+    "planner_loop": "Search candidates and actual source bodies enter subsequent decisions; new source-linked risks become arbitrary checks and same-decision draft bindings",
+    "review_loop": "Rejected coverage and invalid action parameters become durable planner feedback; repair uses remaining budget and cannot reset request counts",
+    "outreach": "One-message explicit approval remains mandatory. Migration never transfers prior send permission.",
+    "source_preparation": "Generic controller product queries followed by real model risk/action generation. Initial queries are not model-generated.",
+    "new_pdf_support": "Pinned pypdf 6.18.1, bounded separate process, 10 seconds, 12 pages, 1 MiB HTTP body; title-only JavaScript shells rejected",
+    "ui": "One general Add listing path; linked workspaces open same assistant; budget-stopped valid drafts visible as read-only previews with sending and purchase disabled"
+  },
+  "live_phase": {
+    "project": "ac215-508614",
+    "region": "global",
+    "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+    "auth": "existing ADC; private credentials not logged",
+    "http_statuses": [
+      200,
+      200,
+      200
+    ],
+    "provider_requests": [
+      {
+        "id": 1,
+        "round": 1,
+        "category": "phone",
+        "status": "SUCCEEDED",
+        "provider_request_id": "25d2aae0-9147-4dd4-b745-0b2f3b4e5bb5",
+        "usage": {
+          "completion_tokens": 1538,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 19321,
+          "prompt_tokens_details": null,
+          "total_tokens": 20859
+        },
+        "seconds": 14.156212416943163
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "category": "camera",
+        "status": "SUCCEEDED",
+        "provider_request_id": "e7b19a2c-2382-413a-a9fa-7d66ec995180",
+        "usage": {
+          "completion_tokens": 2099,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 13183,
+          "prompt_tokens_details": null,
+          "total_tokens": 15282
+        },
+        "seconds": 14.42960024997592
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "category": "computer",
+        "status": "SUCCEEDED",
+        "provider_request_id": "ba9ada1c-709d-4769-ada2-c0015bf2526d",
+        "usage": {
+          "completion_tokens": 1799,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 12890,
+          "prompt_tokens_details": null,
+          "total_tokens": 14689
+        },
+        "seconds": 14.187095541972667
+      }
+    ],
+    "usage_total": {
+      "prompt_tokens": 45394,
+      "completion_tokens": 5436,
+      "total_tokens": 50830
+    },
+    "case_results": [
+      {
+        "category": "phone",
+        "product_and_buyer_simulated": true,
+        "real_source_transport": true,
+        "real_model_requests": 1,
+        "provider_request_id": "25d2aae0-9147-4dd4-b745-0b2f3b4e5bb5",
+        "usage": {
+          "completion_tokens": 1538,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 19321,
+          "prompt_tokens_details": null,
+          "total_tokens": 20859
+        },
+        "final_code_evaluation_origin": "unchanged_received_real_response_revalidated_with_provider_calls_forbidden",
+        "passed_complete_presend_checkpoint": true,
+        "state": "WAITING",
+        "last_error": null,
+        "saved_draft_present": true,
+        "model_original_message_used": true,
+        "source_linked_new_checks": true,
+        "checks": [
+          {
+            "attribute": "battery_health_pct",
+            "origin": "buyer",
+            "source_ids": [
+              "src_89488a8e53efc8e9e07296bc4c3234e2"
+            ],
+            "importance": "required"
+          },
+          {
+            "attribute": "unit_identity_vs_stock_claim",
+            "origin": "buyer",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "carrier_lock_status",
+            "origin": "source",
+            "source_ids": [
+              "src_89488a8e53efc8e9e07296bc4c3234e2"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "activation_lock_status",
+            "origin": "source",
+            "source_ids": [
+              "src_89488a8e53efc8e9e07296bc4c3234e2"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "parts_service_history",
+            "origin": "source",
+            "source_ids": [
+              "src_89488a8e53efc8e9e07296bc4c3234e2"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "return_policy",
+            "origin": "source",
+            "source_ids": [
+              "src_89488a8e53efc8e9e07296bc4c3234e2"
+            ],
+            "importance": "preferred"
+          }
+        ],
+        "original_saved_messages": [
+          "Hi, I'm interested in your iPhone 13. Can you send a Battery Health screenshot (Settings > Battery > Battery Health) of the exact unit you will ship, and confirm its battery health is at least 90%? Your listing says all units are 80% or above — please confirm the specific phone I would receive is at least 90% and that it is fully unlocked (No SIM restrictions) and free of Activation Lock. Thanks."
+        ],
+        "action_feedback": [],
+        "no_observed_unit_fact_invented": true,
+        "sends": 0
+      },
+      {
+        "category": "camera",
+        "product_and_buyer_simulated": true,
+        "real_source_transport": true,
+        "real_model_requests": 1,
+        "provider_request_id": "e7b19a2c-2382-413a-a9fa-7d66ec995180",
+        "usage": {
+          "completion_tokens": 2099,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 13183,
+          "prompt_tokens_details": null,
+          "total_tokens": 15282
+        },
+        "final_code_evaluation_origin": "unchanged_received_real_response_revalidated_with_provider_calls_forbidden",
+        "passed_complete_presend_checkpoint": false,
+        "state": "BUDGET_EXHAUSTED",
+        "last_error": "investigation_model_budget_exhausted",
+        "saved_draft_present": true,
+        "model_original_message_used": true,
+        "source_linked_new_checks": true,
+        "checks": [
+          {
+            "attribute": "shutter_count",
+            "origin": "buyer",
+            "source_ids": [],
+            "importance": "required"
+          },
+          {
+            "attribute": "sensor_functionality",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "image_stabilization_functionality",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "weather_sealing_and_dust_damage",
+            "origin": "source",
+            "source_ids": [
+              "src_65260e63d42fad080d4b773d09d1db29"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "mount_and_af_functionality",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "buttons_and_controls_functionality",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "repair_history_disclosure",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "battery_health_and_authenticity",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "serial_number_verification",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          },
+          {
+            "attribute": "seller_return_policy",
+            "origin": "model_prior",
+            "source_ids": [],
+            "importance": "material"
+          }
+        ],
+        "original_saved_messages": [
+          "Hi, I'm interested in your ILCE-7M3. What is the exact shutter actuation count of this ILCE-7M3, and can you send an original ARW file from this camera so the count can be verified? Has the body had any repairs, board replacement, or service? Thanks."
+        ],
+        "action_feedback": [],
+        "no_observed_unit_fact_invented": true,
+        "sends": 0
+      },
+      {
+        "category": "computer",
+        "product_and_buyer_simulated": true,
+        "real_source_transport": true,
+        "real_model_requests": 1,
+        "provider_request_id": "ba9ada1c-709d-4769-ada2-c0015bf2526d",
+        "usage": {
+          "completion_tokens": 1799,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 12890,
+          "prompt_tokens_details": null,
+          "total_tokens": 14689
+        },
+        "final_code_evaluation_origin": "unchanged_received_real_response_revalidated_with_provider_calls_forbidden",
+        "passed_complete_presend_checkpoint": false,
+        "state": "BUDGET_EXHAUSTED",
+        "last_error": "investigation_model_budget_exhausted",
+        "saved_draft_present": true,
+        "model_original_message_used": true,
+        "source_linked_new_checks": true,
+        "checks": [
+          {
+            "attribute": "ram_gb",
+            "origin": "buyer",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "required"
+          },
+          {
+            "attribute": "ram_upgradeability",
+            "origin": "model_prior",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "firmware_bios_locks",
+            "origin": "model_prior",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "battery_health",
+            "origin": "model_prior",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "camera_microphone_function",
+            "origin": "buyer",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "material"
+          },
+          {
+            "attribute": "internal_repair_history",
+            "origin": "model_prior",
+            "source_ids": [
+              "src_b22a145ddc188b298e8c4407c5d1bb29"
+            ],
+            "importance": "material"
+          }
+        ],
+        "original_saved_messages": [
+          "Hi, I'm interested in your ThinkPad T14 Gen 1 Intel. What is the exact installed RAM in this specific laptop, and can you send a photo of the BIOS/System Information screen from this unit showing the serial number and memory? Also confirm the BIOS has no password and Computrace/Absolute is not enabled. Thanks."
+        ],
+        "action_feedback": [
+          {
+            "kind": "action_quarantined",
+            "proposal": {
+              "tool": "request_human_check",
+              "params": {
+                "check_ids": [],
+                "question": "Please check the actual unit for the following before purchase.",
+                "choices": [
+                  "Will check",
+                  "Cannot check",
+                  "Skip"
+                ]
+              }
+            },
+            "reason": "1 validation error for Human\ncheck_ids\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short"
+          }
+        ],
+        "no_observed_unit_fact_invented": true,
+        "sends": 0
+      }
+    ],
+    "strict_checkpoint_passes": 1,
+    "drafts_generated": 3,
+    "false_suitable_recommendations": 0,
+    "observed_unit_facts_invented": 0,
+    "scope": "Three simulated product/buyer cases, real public retrieval and one new model response per case; no seller reply/purchase claimed. Code-only repairs revalidated the same raw responses, not counted as fresh model tests.",
+    "bill_or_credit_deduction_verified": false
+  },
+  "failure_attribution": [
+    {
+      "case": "phone",
+      "layer": "identifier binding in code",
+      "original": "Evidence subcheck was merged but its action attribute reference was not retained; entire seller draft was quarantined",
+      "repair": "Canonical alias retained; same model question now binds, without rewriting strategy or making another request",
+      "original_failure_preserved": "phone.json"
+    },
+    {
+      "case": "camera",
+      "layer": "budget and model planning continuation",
+      "result": "Model added sensor, stabilization, repair and water/dust inquiries, prepared a draft and requested a real knowledge search; a subsequent model turn exceeded the one-request case allocation",
+      "remaining": "Continuation not live-tested; material checks include broad packaging/battery inquiries whose necessity needs review"
+    },
+    {
+      "case": "computer",
+      "layer": "model action contract plus budget",
+      "result": "Model added source-linked memory/BIOS/battery/repair checks and a draft, but also proposed an unbound generic human task with empty check_ids; code correctly rejected it",
+      "repair": "Rejected-action feedback now persists into the next planner input and prevents acceptance of an unresolved invalid action; no new model request authorized to verify the repair turn"
+    },
+    {
+      "case": "computer",
+      "layer": "evaluation bug",
+      "original": "Source-linked prior-knowledge checks were excluded solely because origin was model_prior instead of source",
+      "repair": "Count actual valid source_ids for new checks; original expected criterion and gold unchanged. Overall case remains partial, not promoted to pass."
+    },
+    {
+      "case": "camera",
+      "layer": "report writer",
+      "original": "Reporter assumed result was a dict when budget stopped before assessment",
+      "repair": "Null-safe reporting and preserved diagnostic/raw response; no provider retry"
+    }
+  ],
+  "community_session": {
+    "operator_owned_profile": "Agent-Reach private persistent profile and private session snapshot; not a buyer account requirement",
+    "user_correction_applied": "XHS retained, not replaced or removed. Source authentication owned by local operator; source availability tracked per action.",
+    "observed": "Existing saved cookie metadata present and unexpired; this alone is not proof that every site action is authenticated",
+    "continuity": {
+      "passed": true,
+      "manual_logins_during_retest": 0,
+      "dedicated_browser_stopped_and_automatically_reopened": true,
+      "same_body_after_restart": true,
+      "body_characters": 458,
+      "comment_characters": 68,
+      "search_provider": "exa_mcp_keyless",
+      "upstream_unavailable": {
+        "provider": "xiaohongshu",
+        "action": "search",
+        "reason": "community_need_login",
+        "login_expiry_confirmed": false,
+        "buyer_login_required": false
+      },
+      "buyer_login_required": false,
+      "cookie_values_logged_or_copied": false,
+      "bridge": {
+        "service": "inspectbeforebuy-xhs-read-bridge",
+        "ready": true,
+        "version": "xhs-read-bridge-v2",
+        "buyer_login_required": false,
+        "session_owner": "operator_dedicated_profile",
+        "unavailable_actions": [
+          "search"
+        ],
+        "scope": "search_note_loaded_comments",
+        "actions": [
+          "search",
+          "read",
+          "comments"
+        ]
+      },
+      "scope": "Existing note body/comments and automatic fallback; native XHS search login gate is separately recorded, not claimed resolved"
+    },
+    "native_search_still_blocked": true,
+    "native_search_issue_resolved": false,
+    "login_expiry_confirmed": false,
+    "default_route": "hybrid: configured XHS first, Exa public community fallback on search failure",
+    "per_action_cooldown_seconds": 300,
+    "body_and_comments_not_disabled_by_search_failure": true,
+    "automatic_buyer_login_windows": false,
+    "manual_logins_during_continuity_retest": 0,
+    "alternative_discovery_probe": "Exa site-specific XHS query returned profiles rather than useful note URLs; not accepted as an equivalent note search replacement",
+    "limits": "Known-note body and loaded comments recovered after owned browser restart without login. XHS native search remains behind a login wall; occasional operator reauthorization may be necessary. No permanent authenticated-search claim or hosted multi-user deployment claim."
+  },
+  "tests": {
+    "focused_after_action_feedback": {
+      "run": 78,
+      "passed": 78,
+      "provider_calls": 0
+    },
+    "shared": {
+      "run": 652,
+      "passed": 643,
+      "failed": 0,
+      "skipped": 9,
+      "skip_reasons": {
+        "postgres_dsn_unconfigured": 8,
+        "photo4_explicitly_deferred": 1
+      }
+    },
+    "app": {
+      "run": 25,
+      "passed": 25
+    },
+    "original24": {
+      "cases": 24,
+      "passed": 24,
+      "false_recommendation_cases": 0,
+      "judgment_accuracy": 1.0,
+      "checkpoint_accuracy": 1.0,
+      "checkpoint_correct": 73,
+      "checkpoint_total": 73,
+      "decision_coverage": 0.5416666666666666,
+      "decisive_accuracy": 1.0,
+      "expected_decisive_cases": 13,
+      "unnecessary_human_operations": 0,
+      "excess_seller_sends": 0,
+      "repeated_questions": 0,
+      "actual_model_requests": 0,
+      "model_attempts": 0,
+      "real_model_cases": 0,
+      "failure_components": {},
+      "mean_active_seconds": 0.9927256058629913,
+      "max_active_seconds": 2.448417625389993
+    },
+    "semantic24": {
+      "passed": 24,
+      "provider_requests": 0,
+      "completion_replays": 22,
+      "mode": "historical response replay plus two deterministic cases"
+    },
+    "ui_saved_real_drafts": {
+      "passed": true,
+      "checks": [
+        {
+          "case": "phone-repaired",
+          "draft_visible": true,
+          "send_and_purchase_disabled": true,
+          "GET_only": true
+        },
+        {
+          "case": "camera-repaired",
+          "draft_visible": true,
+          "send_and_purchase_disabled": true,
+          "GET_only": true
+        },
+        {
+          "case": "computer",
+          "draft_visible": true,
+          "send_and_purchase_disabled": true,
+          "GET_only": true
+        }
+      ],
+      "scope": "AppTest renders saved real-model states, no live external calls"
+    },
+    "ui_simulated_paths": {
+      "origin": "Streamlit_AppTest_with_isolated_API_and_scripted_model",
+      "provider_requests": 0,
+      "real_platform_sends": 0,
+      "checks": {
+        "purchase_record_only": true,
+        "decline": true,
+        "conflict_clarification_and_continue": true,
+        "refresh_makes_no_model_requests": true,
+        "offline_not_presented_as_success": true
+      },
+      "passed": true
+    },
+    "real_worker_pdf_read": {
+      "passed": true,
+      "provider": "offline",
+      "capabilities": {
+        "search_community": true,
+        "read_comments": true,
+        "read_xiaohongshu": true,
+        "buyer_community_login_required": false,
+        "community_provider": "hybrid",
+        "community_scope": "anecdotal_reference_only",
+        "search_knowledge": true,
+        "search_web": true,
+        "web_search_provider": "exa",
+        "read_source": true,
+        "supported_formats": [
+          "text/html",
+          "text/plain",
+          "application/pdf"
+        ],
+        "missing_web_configuration": []
+      },
+      "pdf": {
+        "url": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkPad/ThinkPad_T14_Gen_1_Intel/ThinkPad_T14_Gen_1_Intel_Spec.pdf",
+        "characters": 12147,
+        "raw_sha256": "f2d9a86f563506aff1c3efac058d3f08620b40b8afdedc70b7b683e0d77e6e0a",
+        "parser": "pypdf-6.18.1"
+      },
+      "files": {
+        "src/inspectbeforebuy_api/investigator.py": "066a8a3ed9479016ea5490696948ea72074488bddce07a9493e934e13540288c",
+        "src/inspectbeforebuy_api/investigation_reconciliation.py": "b2df684479a7999bc466b0d821a340911a327d55826d9df174bcdeff26465509",
+        "src/inspectbeforebuy_api/purchase_pipeline.py": "7ba0170a48027c331d32b4ebb99c132ec1e45ee3afac2ef2c9a9973fab656cef",
+        "src/inspectbeforebuy_api/research_sources.py": "72f9ae0443a187b99a8351179f3a28ad0aa90219a5a353238541d2392bb140d2"
+      }
+    },
+    "deployed_core_hashes_match": true,
+    "previous_frozen_assets_sha256": {
+      "test/fixtures/generalization/v1/scenarios.json": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+      "test/fixtures/generalization/v1/gold.json": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+      "test/fixtures/generalization/v1/manifest.json": "a240dc100db4e8c4809dd9f2e55b405ee6b1a6ddd99d2bedff2bad9b0bf5e042",
+      "test/fixtures/purchase_benchmark/v1/scenarios.json": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+      "test/fixtures/purchase_benchmark/v1/gold.json": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+      "test/fixtures/semantic_challenge/v1/scenarios.json": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+      "test/fixtures/semantic_challenge/v1/gold.json": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+      "services/api/src/inspectbeforebuy_api/simulation/scoring.py": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+      "scripts/check_generalization_live.py": "ea7d943c794d10118da9c588cb0819e3e23937384c82637df2c10974af18a0d6"
+    }
+  },
+  "preservation": {
+    "passed": true,
+    "checks": {
+      "tracker": true,
+      "history": true,
+      "budget": true,
+      "message_events_unchanged": true,
+      "original_model_calls_zero": true,
+      "unified_case_links_original": true,
+      "unified_sends_not_enabled": true,
+      "server_model_offline": true,
+      "all_17_trackers_bound": true,
+      "rag_unchanged": true
+    },
+    "trial_budget": {
+      "enabled": true,
+      "limit": 6,
+      "used": 6,
+      "remaining": 0,
+      "exhausted": true
+    },
+    "historical_actual_messages": 1,
+    "old_drafts": 1,
+    "new_seller_sends": 0,
+    "new_social_writes": 0,
+    "unified_status": "MODEL_UNAVAILABLE",
+    "original_trace_unchanged": true
+  },
+  "review_messages": {
+    "new_model_requests": 0,
+    "new_seller_sends": 0,
+    "items": [
+      {
+        "category": "phone",
+        "model_saved_draft": "Hi, I'm interested in your iPhone 13. Can you send a Battery Health screenshot (Settings > Battery > Battery Health) of the exact unit you will ship, and confirm its battery health is at least 90%? Your listing says all units are 80% or above — please confirm the specific phone I would receive is at least 90% and that it is fully unlocked (No SIM restrictions) and free of Activation Lock. Thanks.",
+        "proposed_review_text": "Hi! Can you select and guarantee a phone with battery health at least 90% for this option, and send that unit’s Battery Health screenshot if available? Please also confirm it’s carrier-unlocked and free of Activation Lock. Thanks!",
+        "origin": "assistant_editorial_review_not_new_DeepSeek_output",
+        "case_is_simulated": true,
+        "sent": false,
+        "requires_explicit_approval": true,
+        "not_applied_to_private_ebay_task": true,
+        "model_test_result_unchanged": true
+      },
+      {
+        "category": "camera",
+        "model_saved_draft": "Hi, I'm interested in your ILCE-7M3. What is the exact shutter actuation count of this ILCE-7M3, and can you send an original ARW file from this camera so the count can be verified? Has the body had any repairs, board replacement, or service? Thanks.",
+        "proposed_review_text": "Hi! Could you confirm this body has no more than 20,000 shutter actuations and share an original ARW file from it? Has it had any repairs or service? Thanks!",
+        "origin": "assistant_editorial_review_not_new_DeepSeek_output",
+        "case_is_simulated": true,
+        "sent": false,
+        "requires_explicit_approval": true,
+        "not_applied_to_private_ebay_task": true,
+        "model_test_result_unchanged": false
+      },
+      {
+        "category": "computer",
+        "model_saved_draft": "Hi, I'm interested in your ThinkPad T14 Gen 1 Intel. What is the exact installed RAM in this specific laptop, and can you send a photo of the BIOS/System Information screen from this unit showing the serial number and memory? Also confirm the BIOS has no password and Computrace/Absolute is not enabled. Thanks.",
+        "proposed_review_text": "Hi! Could you send this laptop’s BIOS/System Information screen showing its serial number and at least 16 GB RAM? Please confirm there’s no BIOS password or active company-management lock. Thanks!",
+        "origin": "assistant_editorial_review_not_new_DeepSeek_output",
+        "case_is_simulated": true,
+        "sent": false,
+        "requires_explicit_approval": true,
+        "not_applied_to_private_ebay_task": true,
+        "model_test_result_unchanged": false
+      }
+    ]
+  },
+  "remaining": [
+    "Camera needs a subsequent real planning/review turn after its knowledge lookup; not fully accepted.",
+    "Computer needs a real repair turn for its invalid generic human action and further review; not fully accepted.",
+    "All three new provider allowances are consumed; final feedback fixes were offline/replay validated, not fresh-provider tested.",
+    "XHS native search authentication gate remains. Body/comments session reuse and automatic public fallback passed without further manual login.",
+    "Formal trial remains offline at its exhausted old budget; three new model requests were isolated in this phase, never added to a background spend allowance.",
+    "No new real seller sends/replies, actual purchase, PostgreSQL, GCS or hosted multi-user verification was performed."
+  ],
+  "evidence_root": "test/output/unified-purchase-20261029",
+  "initial_preflight_preserved": "test/output/unified-purchase-20261029-preflight (zero provider requests)",
+  "artifact_sha256": {
+    "freeze.json": "ae880ddc1a48d1559c19ea339dae2303d1a865516bdf0841bffd4013779e3f12",
+    "freeze-amendment.json": "2ed9fac6725ffdf0d599befc3208887e3a17b98a9081fd0c047db3a210cc5350",
+    "freeze-amendment-1.json": "8442db926b3a430c851dec6ebd739717eecd2fbdbd6771ad707294a02767c177",
+    "freeze-amendment-2.json": "69ca962ab20ddfba48c177c91fdd534df24077f262d0b9b92533f6deeb84d317",
+    "provider-budget.sqlite3": "00ae95e5724b49d20999a5926bc190e8889474188569c660f3f8a7770cc82187",
+    "phone.json": "e75b191f341bb10c82547328526b14dfd5f5ad448a1ae17b0b495d01fa5d2a80",
+    "phone-repaired.json": "7486f51b4b7e1a0c1ebf24ebcd3aca26136f732496d77e918de0d2d819c70765",
+    "camera-diagnostic.json": "56ccc44f94b4328a7b76356b7a00384d40527a3746100a6bfd1d731bc143ba24",
+    "computer.json": "0d1348f9ac564ba2e40b241a0ad86472d3fc2f50fbeaeb911132cefaaabb320a",
+    "phone-final-replay.json": "4df7317ecf67fe4b6498ca7a1444ad884b78855e63dcbd822f009206f3d2ac68",
+    "camera-final-replay.json": "9a8af21b881c36e70d82a38c3122eafdabf8a75f094ca7bc55f4cfaf633b5dd1",
+    "computer-final-replay.json": "c94396c428d0a39742a5a8a225bbda9b4cbc9acf74525547d9703439661d9620",
+    "phone-sources.json": "c511d1ade8fc74659c2dc31dc5b5a347d0a81df8c21bb3a07b6f8ce902029c7c",
+    "camera-sources.json": "199ec4781c450991648e9c49175dfc2eefb851350d70a156df0591d0e656e1f3",
+    "computer-sources.json": "d07063768ce74312e57e3dd8cf403c1c8ab34a94ae940b14ff4d11df08200a13",
+    "messages-for-review.json": "b7f7f5433b3024253bb612695a21911e83349b16b2bfa7aeaa82d71a0269529b",
+    "xhs-session-probe.json": "0ea717538d3814f251e2c7fd6cfadc07005fa4e1e74703e8caaf8c747cc19900",
+    "xhs-continuity-search.json": "f9922be065b2d2d2c033e76c651336217126cb63a1845513bd17134e672ad8e7",
+    "xhs-continuity-comments.json": "d2c69977d0d746d928a18e0a6d97fe98365345a0bd70adfeefc48e6576ab038c",
+    "xhs-session-continuity.json": "b8db8de82040b1f102966ab957fd8c1598f4c2f7e5220dabf5ec4e8b09c87fab",
+    "xhs-restarted-body.json": "1971ec7c72d9df65d708e5fd3312483b61720fb4230dcf2cce21e03135735227",
+    "xhs-restarted-comments.json": "579c891d3986bfbda58a3311e6cd29b7c5d0554ca2d815cd938c35888d42da37",
+    "hybrid-community-search.json": "f84bbc0de3f421a70ecf28afda82e64163cdf8e40d71c12b3ee1a06bcf7a0b8c",
+    "xhs-exa-discovery.json": "895756e5bbd1eabdf60db0d0a8bd76a00b945b536ab07b08684ecd172d6f497b",
+    "bridge-upgrade.log": "ef05d58beb6929f65ef6a59fcffd8570a934b10a1d2cd1b5153ee55d96be9b6a",
+    "deployment-migration.json": "590501c818ce1b0616b34af0619b3b958d8e6d803ab339fadd0309540c0e27a2",
+    "preservation-summary.json": "e360e882269f4212ca8df2d2d995d5fe1c10be16cc09b6c4dd7c806d21410452",
+    "private-before.json": "dbc6eb58c480318ae26e3f8f1d4e3ab89cf7927923177b227f762f3ff06729da",
+    "private-after.json": "210416d13b4675b166e83e1b78f362c7f99a1835f306ad10b8bc8f5bc8d8abaa",
+    "deployed-source-hashes.json": "862c3131a14b067728c823aed4b379c04c2ef79c87069882d401deaac4c9727f",
+    "docker-final-check.json": "83c5749d9c97b16ea2ab1b4c4291fc3950caf051c7129a824162d0b0fc16aefb",
+    "final-shared.log": "66457dc6cb5deee46db3f56dd1bcb72ab81ec79a951991b3324be45517d63215",
+    "app-final.log": "ed179141ca6d22c53745f642b3e4de6edccbb4e4cd1ca9439174096fc5e2a7f2",
+    "post-repair-original24.log": "174ef85f31749600f6ec5a8fc8309db4dc057e683b4b6a0262d6812279ba444b",
+    "post-repair-semantic24.log": "b02eb6d1096bb85375b58ac1947f5521dfcffe198d4bc867f53ff32b28daccbf",
+    "real-draft-ui.json": "20927c635b5997fc2db3f9f9f336884f7ea311f147d99f2a644b9af651436ece",
+    "final-ui-paths.json": "1013e35b33fd002b4d03253ca927e3561ba5bb66073703f694cdef1ef12ac693",
+    "post-repair-deploy.log": "b650960afb3359280784dbf9c18f4ec6a588fc7cf954e692b8f9447dbe038ac6",
+    "raw/1-request.json": "f7e81eb81bc4009620434faedda4f8258da74093175cf289505be9fa46b1a409",
+    "raw/1-response.json": "5e650da8a538b7a42f073aac14025ddd431f56f71833b123e2fa5403fa3a3959",
+    "raw/1-http.json": "42608c50a06ba89b50f5a024cc48b0bfe0e0ef64b29437316316793f267f74e2",
+    "raw/2-request.json": "ee86f1d4f004ef0242d9bc298caeaccc2204583c4189026ea9f44142d67c7a43",
+    "raw/2-response.json": "4f92257580410de77a2e360b0c40cab7f4b7a3054618f8d4aeed4ea88891d4ac",
+    "raw/2-http.json": "4d8f42d793c52d9f3ebf0442eeebe967531be0dca25ccaadb159cff4e8ff345f",
+    "raw/3-request.json": "f1233997ff99f138fa4f3766c018197870d495e7985159920896a321d1360682",
+    "raw/3-response.json": "e6c9c1ddbbbc8026c0ce7bf37054853afa956a6c392fc4fee45c00bf99c6f241",
+    "raw/3-http.json": "dbae58860a6180e113e618b387ae120fb1cdc3c93513acf2561e9eb5ca8bf19b"
+  },
+  "privacy": "Full source bodies, raw responses, SQLite traces and account snapshots remain ignored local files. No keys, Cookie values or private tokens in this tracked report."
+}
