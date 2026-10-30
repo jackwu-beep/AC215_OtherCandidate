@@ -32,6 +32,9 @@ def presentation(record):
         recommendation = label.get(result.get('suitability'), 'Need more evidence')
     tasks = record.get('pending_tasks', [])
     first = next((t for t in tasks if t['status'] == 'PENDING'), None) if fresh and record['lifecycle'] == 'OPEN' else None
+    preview = next((t for t in tasks if t['kind'] == 'seller_contact' and t['status'] == 'PENDING'
+        and record.get('input_fingerprint') and t.get('input_fingerprint') == record['input_fingerprint']), None) if (
+            not fresh and record['lifecycle'] == 'OPEN' and record['status'] in ('BUDGET_EXHAUSTED', 'NEEDS_CONTINUATION')) else None
     next_step = ('Your decision is saved' if record['lifecycle'] != 'OPEN' else
         'Resume when ready' if record.get('paused') else
         'Investigation service is not enabled' if record['status'] == 'MODEL_UNAVAILABLE' else
@@ -44,7 +47,7 @@ def presentation(record):
         'Complete one required check' if first else
         'Waiting for the seller' if any(t['status'] == 'AWAITING_REPLY' for t in tasks) else
         'Review the remaining unknowns' if fresh else 'Waiting for investigation to complete')
-    return {'recommendation': recommendation, 'next_step': next_step, 'task': first,
+    return {'recommendation': recommendation, 'next_step': next_step, 'task': first, 'draft_preview': preview,
         'purchase_allowed': fresh and result.get('suitability') == 'SUITABLE' and result.get('coverage_reviewed') is True
             and record['lifecycle'] == 'OPEN',
         'reasons': [{**c, 'answers': answers(record, c)} for c in record['checks'].values() if c.get('importance') != 'preferred'

@@ -4,6 +4,17 @@ from inspectbeforebuy_app.investigation_view import presentation
 
 
 class InvestigationViewTests(unittest.TestCase):
+    def test_budget_stopped_draft_is_visible_but_not_executable(self):
+        record = self.record()
+        record.update(status='BUDGET_EXHAUSTED', result_fresh=False, input_fingerprint='current',
+            pending_tasks=[{'kind': 'seller_contact', 'status': 'PENDING', 'input_fingerprint': 'current', 'text': 'Saved question'}])
+        shown = presentation(record)
+        self.assertEqual(shown['draft_preview']['text'], 'Saved question')
+        self.assertIsNone(shown['task'])
+        self.assertFalse(shown['purchase_allowed'])
+        record['pending_tasks'][0]['input_fingerprint'] = 'stale'
+        self.assertIsNone(presentation(record)['draft_preview'])
+
     def record(self):
         return {'status': 'COMPLETE', 'lifecycle': 'OPEN', 'result_fresh': True, 'checks': {},
             'pending_tasks': [], 'result': {'suitability': 'SUITABLE', 'coverage_reviewed': True}}

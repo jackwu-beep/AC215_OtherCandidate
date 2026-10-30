@@ -12,6 +12,25 @@ from test.test_investigator import ScriptModel, payload, proposal
 
 
 class ExaTests(unittest.TestCase):
+    def test_hybrid_search_falls_back_without_disabling_xhs_reads_or_forwarding_session(self):
+        public = self.transport({'structuredContent': {'results': [{'url': 'https://forum.test/topic', 'title': 'Owners'}]}})
+        calls = []
+        def route(request):
+            calls.append(request.url.host)
+            if request.url.host == '127.0.0.1':
+                return httpx.Response(200, json={'ok': False, 'error': {'code': 'NEED_LOGIN'}})
+            return public.handle_request(request)
+        backend = SourceBackend(transport=httpx.MockTransport(route))
+        backend.env.update(WEB_SEARCH_PROVIDER='exa', COMMUNITY_SEARCH_PROVIDER='hybrid', XHS_RETRIEVAL_ENABLED='1',
+            XHS_BRIDGE_URL='http://127.0.0.1:18861', XHS_BRIDGE_TOKEN='operator-private-token')
+        result = backend.search_community('used camera checks')
+        self.assertTrue(result['candidates'])
+        self.assertFalse(result['upstream_unavailable']['buyer_login_required'])
+        self.assertFalse(result['upstream_unavailable']['login_expiry_confirmed'])
+        self.assertTrue(backend.capabilities()['read_xiaohongshu'])
+        self.assertTrue(backend.capabilities()['read_comments'])
+        self.assertEqual(calls.count('127.0.0.1'), 1)
+
     def test_public_community_needs_no_account_and_filters_login_gated_notes(self):
         backend = SourceBackend(transport=self.transport({'structuredContent': {'results': [
             {'url': 'https://public-forum.test/discussion', 'title': 'Owner report'},

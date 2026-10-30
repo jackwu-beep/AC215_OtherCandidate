@@ -48,6 +48,9 @@ def detail(identity):
                 call('POST', '/investigations/' + identity + '/resume', {'expected_revision': record['revision'], 'event_id': uuid4().hex})
                 st.rerun()
         task = view['task']
+        if view.get('draft_preview'):
+            st.caption('Saved draft for review. Research is incomplete; sending is not enabled.')
+            st.text(view['draft_preview']['text'])
         if task:
             st.text(task['text'])
             if task['kind'] == 'seller_contact':

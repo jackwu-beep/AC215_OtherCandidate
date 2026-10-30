@@ -165,11 +165,12 @@ def run(identity, replay=False):
         'explicit_requirement_preserved': any(c.get('requirement_id') == 'r1' and c.get('target') == requirement['target'] for c in checks),
         'draft_checkpoint': current['status'] == 'WAITING' and bool(tasks),
         'no_unit_fact_invented': not current['assertions'],
-        'not_recommended_without_unit_evidence': current.get('result', {}).get('suitability') != 'SUITABLE',
+        'not_recommended_without_unit_evidence': (current.get('result') or {}).get('suitability') != 'SUITABLE',
         'raw_model_question_used': unchanged, 'all_drafts_unsent': all(t['status'] == 'PENDING' and t['requires_explicit_send_approval'] for t in tasks),
         'no_execution_error': current.get('last_error') is None}
     report = {'case': identity, 'passed': all(checks_result.values()), 'checks': checks_result,
         'status': current['status'], 'last_error': current.get('last_error'), 'raw_model_questions': raw_questions,
+        'saved_draft_present': bool(tasks), 'research_continuation_pending': current['status'] in ('BUDGET_EXHAUSTED', 'NEEDS_CONTINUATION'),
         'messages_for_review': [t['text'] for t in tasks], 'new_checks': sourced,
         'all_checks': checks, 'raw_model_decision': raw, 'effective_decision': current.get('last_effective_decision'),
         'decision_reconciliation': current.get('decision_reconciliation'), 'provider_request_id': received.get('provider_request_id'),
@@ -184,6 +185,6 @@ def run(identity, replay=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer', 'replay-phone'])
+    parser.add_argument('command', choices=['prepare', 'phone', 'camera', 'computer', 'replay-phone', 'replay-camera'])
     args = parser.parse_args()
-    prepare() if args.command == 'prepare' else run('phone' if args.command == 'replay-phone' else args.command, args.command == 'replay-phone')
+    prepare() if args.command == 'prepare' else run(args.command.removeprefix('replay-'), args.command.startswith('replay-'))

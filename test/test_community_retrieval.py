@@ -19,6 +19,22 @@ URL = 'https://www.xiaohongshu.com/explore/note123?xsec_token=fixture'
 
 
 class CommunityTests(unittest.TestCase):
+    def test_search_login_failure_is_cooled_down_without_disabling_note_reads(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as directory:
+            gate = Path(directory) / 'gate.json'
+            gate.write_text(json.dumps({'passed': True, 'scope': 'search_note_loaded_comments'}))
+            bridge = Bridge(Path('/fixture/agent-reach'), 'x' * 32, gate)
+            failed = {'ok': False, 'error': {'code': 'NEED_LOGIN'}}
+            successful = {'ok': True, 'items': [{'text': 'A note body'}]}
+            with patch('scripts.xhs_read_bridge.subprocess.run', side_effect=[
+                    SimpleNamespace(stdout=json.dumps(failed).encode()), SimpleNamespace(stdout=json.dumps(successful).encode())]) as run:
+                self.assertFalse(bridge.execute('search', {'value': 'used camera'})['ok'])
+                cached = bridge.execute('search', {'value': 'another camera'})
+                self.assertTrue(cached['meta']['cached_unavailable'])
+                self.assertTrue(bridge.execute('read', {'value': URL})['ok'])
+                self.assertEqual(run.call_count, 2)
+
     def client(self, result, calls=None):
         def handle(request):
             if calls is not None:

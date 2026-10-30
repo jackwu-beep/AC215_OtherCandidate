@@ -95,15 +95,22 @@ store, with hashes and case bindings. New reads do not modify the global RAG
 corpus. The configured official-domain classification is deliberately limited;
 an arbitrary new brand is not automatically an authoritative manufacturer source.
 
-`COMMUNITY_SEARCH_PROVIDER=public_web` is the default community route. Exa finds
-public owner reports and forum discussions without an end-user account. Actual
+`COMMUNITY_SEARCH_PROVIDER=hybrid` is the default community route. A configured
+operator-owned Xiaohongshu connection is tried first; a search limitation falls
+back to Exa without asking buyers to log in or disabling note/comment reads.
+Exa finds public owner reports and forum discussions without an end-user account. Actual
 page reads, not search snippets, enter the planner. Login-gated Xiaohongshu note
 candidates are excluded from this route. Public discussion excerpts are marked
 as anecdotes and do not imply exhaustive comment collection.
 
-Xiaohongshu is an optional operator-managed experimental connector, disabled by
-default. It is never a required buyer login. Select `xiaohongshu` explicitly and
-enable `XHS_RETRIEVAL_ENABLED` only for that experiment. Agent-Reach 1.6.0 at
+Xiaohongshu is an operator-managed connector, unconfigured in a new installation.
+It is never a required buyer login. `XHS_RETRIEVAL_ENABLED` enables the existing
+private dedicated profile; it is preserved across requests and browser restarts.
+Native search, body and comments have independent availability. A login error
+for one action cools that action down for five minutes, leaving others usable.
+The application never auto-opens a login window. Genuine server-side revocation
+may still require operator reauthorization; stored cookies do not prove that
+every site action remains authenticated. Agent-Reach 1.6.0 at
 `14c213405669414492bda0f8d52cc6531d062c45`, with OpenCLI 1.8.7, was tested separately
 for search, note body, loaded comments/replies and dedicated-browser restart.
 The acceptance gate must pass before the local bridge is enabled.

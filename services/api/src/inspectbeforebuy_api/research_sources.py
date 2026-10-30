@@ -42,9 +42,10 @@ class SourceBackend:
         provider = self.env.get('WEB_SEARCH_PROVIDER', 'exa')
         available = provider == 'exa' or provider == 'brave' and bool(self.env.get('BRAVE_SEARCH_API_KEY'))
         xhs = self.env.get('XHS_RETRIEVAL_ENABLED') == '1' and bool(self.env.get('XHS_BRIDGE_URL') and self.env.get('XHS_BRIDGE_TOKEN'))
-        community_provider = self.env.get('COMMUNITY_SEARCH_PROVIDER', 'public_web')
-        community = available if community_provider == 'public_web' else xhs if community_provider == 'xiaohongshu' else False
-        return {'search_community': community, 'read_comments': xhs and community_provider == 'xiaohongshu',
+        community_provider = self.env.get('COMMUNITY_SEARCH_PROVIDER', 'hybrid')
+        community = available or xhs if community_provider == 'hybrid' else available if community_provider == 'public_web' else xhs if community_provider == 'xiaohongshu' else False
+        return {'search_community': community, 'read_comments': xhs,
+            'read_xiaohongshu': xhs, 'buyer_community_login_required': False,
             'community_provider': community_provider, 'community_scope': 'anecdotal_reference_only',
             'search_knowledge': bool(self.rag_url),
             'search_web': available, 'web_search_provider': provider,
@@ -102,20 +103,31 @@ class SourceBackend:
             raise SourceError('web_search_unavailable') from None
 
     def search_community(self, query, category=''):
-        if self.env.get('COMMUNITY_SEARCH_PROVIDER', 'public_web') == 'public_web':
-            if not self.capabilities()['search_community']:
+        provider = self.env.get('COMMUNITY_SEARCH_PROVIDER', 'hybrid')
+        upstream_unavailable = None
+        if provider in ('hybrid', 'xiaohongshu') and self.env.get('XHS_RETRIEVAL_ENABLED') == '1':
+            from .community_sources import CommunitySources
+            try:
+                return CommunitySources(self.env, self.transport).call('search', query)
+            except SourceError as error:
+                if provider == 'xiaohongshu':
+                    raise
+                upstream_unavailable = {'provider': 'xiaohongshu', 'action': 'search', 'reason': str(error),
+                    'login_expiry_confirmed': False, 'buyer_login_required': False}
+        if provider in ('public_web', 'hybrid'):
+            if not self.capabilities()['search_web']:
                 raise SourceError('community_retrieval_disabled')
             from .exa_search import ExaError, ExaSearch
             try:
-                return ExaSearch(transport=self.transport, timeout=20).search(query, category, purpose='community')
+                result = ExaSearch(transport=self.transport, timeout=20).search(query, category, purpose='community')
+                if upstream_unavailable:
+                    result['upstream_unavailable'] = upstream_unavailable
+                return result
             except ExaError as error:
                 failure = SourceError(str(error))
                 failure.retry_after = error.retry_after
                 raise failure from None
-        if self.env.get('COMMUNITY_SEARCH_PROVIDER') != 'xiaohongshu':
-            raise SourceError('community_retrieval_disabled')
-        from .community_sources import CommunitySources
-        return CommunitySources(self.env, self.transport).call('search', query)
+        raise SourceError('community_retrieval_disabled')
 
     def read_comments(self, url):
         from .community_sources import CommunitySources
