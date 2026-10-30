@@ -10,6 +10,41 @@ ScriptModel, check, payload, proposal, reviewed = fixtures.ScriptModel, fixtures
 
 
 class UnifiedPurchaseTests(unittest.TestCase):
+    def test_media_boundary_distinguishes_requested_raw_from_negated_alternative(self):
+        from inspectbeforebuy_api.investigator import unsupported_photo_request
+        self.assertTrue(unsupported_photo_request('Could you send an original ARW file?'))
+        for text in ['Send a JPEG rather than ARW.', 'Please do not send an ARW file; send a JPEG screenshot.', 'A screenshot, not RAW files.']:
+            self.assertFalse(unsupported_photo_request(text))
+
+    def test_unsupported_raw_request_returns_feedback_and_accepts_supported_repair(self):
+        data = payload()
+        data['evidence'] = []
+        self.create(data)
+        def repaired(messages):
+            state = json.loads(messages[-1]['content'])
+            self.assertIn('RAW', state['review_feedback']['action_errors'][0]['reason'])
+            return proposal(actions=[{'tool': 'prepare_seller_question', 'params': {
+                'check_attributes': ['recording_minutes'], 'question': 'Could you send a screenshot of the actual unit recording test?'}}], disposition='WAIT')
+        self.engine.model = ScriptModel([proposal(checks=[check()], actions=[{'tool': 'prepare_seller_question', 'params': {
+            'check_attributes': ['recording_minutes'], 'question': 'Could you send an original ARW file?'}}], disposition='CONTINUE'), repaired])
+        self.engine.run_once()
+        self.assertEqual(self.current()['status'], 'WAITING')
+        self.assertEqual(len(self.current()['pending_tasks']), 1)
+        self.assertIn('screenshot', self.current()['pending_tasks'][0]['text'])
+
+    def test_expanded_question_supersedes_covered_pending_draft(self):
+        self.create()
+        self.engine.model = ScriptModel([
+            proposal(checks=[check()], actions=[{'tool': 'prepare_seller_question', 'params': {
+                'check_attributes': ['recording_minutes'], 'question': 'Could you confirm recording time?'}}], disposition='CONTINUE'),
+            proposal(checks=[check('sensor_condition', None)], actions=[{'tool': 'prepare_seller_question', 'params': {
+                'check_attributes': ['recording_minutes', 'sensor_condition'],
+                'question': 'Could you confirm recording time and send a sensor test image?'}}], disposition='WAIT')])
+        self.engine.run_once()
+        self.assertEqual(len(self.current()['pending_tasks']), 1)
+        self.assertEqual(len(self.current()['task_history']), 1)
+        self.assertEqual(len(self.current()['pending_tasks'][0]['check_ids']), 2)
+
     def test_replanned_message_replaces_draft_and_cannot_replay_obsolete_cached_text(self):
         data = payload()
         data['evidence'] = []

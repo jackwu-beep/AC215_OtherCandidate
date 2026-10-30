@@ -90,7 +90,11 @@ class ContinuationModel:
 
 def run(category, attempt):
     frozen = json.loads((OUTPUT / 'freeze.json').read_text())
-    if frozen['source_hashes'] != hashes() or frozen['previous_budget_db_sha256'] != sha(PRIOR / 'provider-budget.sqlite3'):
+    if frozen['source_hashes'] != hashes():
+        amendment = json.loads((OUTPUT / 'freeze-amendment.json').read_text())
+        if amendment['original_freeze_sha256'] != sha(OUTPUT / 'freeze.json') or amendment['source_hashes'] != hashes():
+            raise ValueError('continuation_source_changed')
+    if frozen['previous_budget_db_sha256'] != sha(PRIOR / 'provider-budget.sqlite3'):
         raise ValueError('continuation_baseline_changed')
     output = OUTPUT / (category + '-' + str(attempt) + '.json')
     if output.exists():
@@ -100,7 +104,9 @@ def run(category, attempt):
     identity = 'inv_' + digest('unified-live-' + category)[:32]
     record = engine.repo.get(identity)
     before_count = len(engine.repo.trace(identity)['model_requests'])
-    if record['status'] not in ('BUDGET_EXHAUSTED', 'NEEDS_REVIEW', 'NEEDS_CONTINUATION'):
+    prior_failed = OUTPUT / (category + '-1.json')
+    revisable_wait = attempt == 2 and prior_failed.exists() and not json.loads(prior_failed.read_text())['passed']
+    if record['status'] not in ('BUDGET_EXHAUSTED', 'NEEDS_REVIEW', 'NEEDS_CONTINUATION') and not (record['status'] == 'WAITING' and revisable_wait):
         raise ValueError('case_not_awaiting_continuation')
     with engine.repo.store.connect() as db:
         db.execute('BEGIN IMMEDIATE')

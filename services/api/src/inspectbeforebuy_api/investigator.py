@@ -17,7 +17,7 @@ from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
-PROMPT_VERSION = 'research-prompt-v8'
+PROMPT_VERSION = 'research-prompt-v9'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check', 'search_community', 'read_comments')
 
 
@@ -33,16 +33,26 @@ class References(Contract):
     evidence_ids: list[str] = Field(min_length=1, max_length=12)
 
 
+def unsupported_photo_request(text):
+    for match in re.finditer(r'\b(?:ARW|CR2|CR3|NEF|DNG)\b|\bRAW\s+(?:file|photo|image)\b', text, re.I):
+        before = text[max(0, match.start() - 60):match.start()]
+        if not re.search(r"(?:\bnot|\bno|\bwithout|instead of|rather than|do not send|don't send|no need for)\s+(?:an?\s+)?(?:original\s+)?$", before, re.I):
+            return True
+    return False
+
+
 class Question(Contract):
     check_ids: list[str] = Field(default_factory=list, max_length=3)
     check_attributes: list[str] = Field(default_factory=list, max_length=3)
     question: str = Field(min_length=6, max_length=600,
-        description='At most two short direct questions. Preserve thresholds, unit and evidence requirements. No sales language or repeated explanations.')
+        description='At most two short direct questions. Preserve thresholds, unit and evidence requirements. Request readable images or screenshots (JPEG/PNG/WebP), not RAW metadata files. No sales language or repeated explanations.')
 
     @model_validator(mode='after')
     def bound_checks(self):
         if bool(self.check_ids) == bool(self.check_attributes):
             raise ValueError('provide_check_ids_or_check_attributes')
+        if unsupported_photo_request(self.question):
+            raise ValueError('unsupported_evidence_format: RAW metadata files cannot be inspected; request a readable unit-specific screenshot or JPEG/PNG/WebP image')
         return self
 
 
@@ -164,7 +174,8 @@ class Investigator:
         state = {k: record[k] for k in ('product', 'intent', 'context', 'evidence', 'checks', 'sources', 'assertions', 'assumptions', 'pending_tasks', 'limits', 'counters')}
         reserved = len(self.repo.trace(record['case_id'])['model_requests'])
         state['capabilities'] = {'sources': self.sources.capabilities(), 'direct_seller_send': False, 'direct_purchase': False,
-            'evidence': {'raw_photo_metadata_parser': False, 'buyer_has_item': record['context'].get('buyer_has_item', False)}}
+            'evidence': {'raw_photo_metadata_parser': False, 'readable_image_ocr': True,
+                'seller_image_formats': ['JPEG', 'PNG', 'WebP'], 'buyer_has_item': record['context'].get('buyer_has_item', False)}}
         state['model_requests_remaining'] = max(0, record['limits']['model_requests'] - reserved)
         state['immutable_check_criteria'] = {identity: {key: row.get(key) for key in ('attribute', 'requirement_id', 'operator', 'target', 'expected_boolean')}
             for identity, row in record['checks'].items()}
@@ -512,14 +523,19 @@ class Investigator:
             text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([*scope, text])[:24]
-            existing = next((t for t in record['pending_tasks'] if t['kind'] == kind
-                and sorted(t['check_ids']) == sorted(params['check_ids'])
-                and t['input_fingerprint'] == record['input_fingerprint'] and t['status'] in ('PENDING', 'AWAITING_REPLY')), None)
+            matching = [t for t in record['pending_tasks'] if t['kind'] == kind
+                and set(t['check_ids']) <= set(params['check_ids']) and t['input_fingerprint'] == record['input_fingerprint']
+                and t['status'] in ('PENDING', 'AWAITING_REPLY')]
+            awaiting = next((t for t in matching if t['status'] == 'AWAITING_REPLY'), None)
+            if awaiting:
+                return awaiting
+            existing = next((t for t in matching if sorted(t['check_ids']) == sorted(params['check_ids']) and t['text'] == text), None)
+            for old in matching:
+                if old is not existing:
+                    record.setdefault('task_history', []).append({**old, 'status': 'STALE', 'reason': 'draft_text_or_coverage_revised'})
+            record['pending_tasks'] = [t for t in record['pending_tasks'] if t not in matching or t is existing]
             if existing:
-                if existing['text'] == text or existing['status'] == 'AWAITING_REPLY':
-                    return existing
-                record.setdefault('task_history', []).append({**existing, 'status': 'STALE', 'reason': 'draft_text_revised'})
-                record['pending_tasks'] = [t for t in record['pending_tasks'] if t['task_id'] != existing['task_id']]
+                return existing
             if len(record['pending_tasks']) >= 3:
                 raise ToolError('research_action_limit')
             task = {'task_id': identity, 'kind': kind, 'check_ids': params['check_ids'], 'text': text,
@@ -534,6 +550,13 @@ class Investigator:
     def execute(self, job):
         record = self.repo.get(job['run_id'])
         record['source_backend_fingerprint'] = digest(self.sources.capabilities())
+        unsupported = [t for t in record['pending_tasks'] if t['kind'] == 'seller_contact'
+            and t['status'] == 'PENDING' and unsupported_photo_request(t['text'])]
+        if unsupported:
+            record.setdefault('task_history', []).extend({**t, 'status': 'STALE', 'reason': 'unsupported_evidence_format'} for t in unsupported)
+            record['pending_tasks'] = [t for t in record['pending_tasks'] if t not in unsupported]
+            record['review_feedback'] = {'reasonable_actions': False,
+                'reason': 'Saved drafts requested unsupported RAW files. Prepare one concise current message using readable screenshots or JPEG/PNG/WebP evidence. Preserve the buyer threshold and actual-unit evidence requirement.'}
         from .investigation_reconciliation import empty_decision
         if self.model.settings.provider == 'offline' or not self.model.settings.configured:
             progress = self.review_goals(record)
