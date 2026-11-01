@@ -1,8 +1,11 @@
 """Run with python -m inspectbeforebuy_api.agent.worker; --once drains one job."""
 import argparse
+import faulthandler
 import os
 from pathlib import Path
+import signal
 import threading
+import time
 from uuid import uuid4
 
 from ..tracking_store import Store
@@ -40,9 +43,13 @@ class Worker:
     def heartbeat_file(self):
         path = os.getenv('IBB_WORKER_HEARTBEAT')
         if path:
-            Path(path).touch()
+            from ..runtime_maintenance import atomic
+            atomic(Path(path), {'instance': self.owner, 'epoch': time.time(),
+                'status': 'recovery_hold' if (self.repo.store.root / 'RECOVERY_HOLD').exists() else 'running'})
 
     def _run_claimed(self):
+        if (self.repo.store.root / 'RECOVERY_HOLD').exists():
+            return False
         self.pipeline.sync_existing()
         job = self.repo.claim(self.owner)
         if job is None:
@@ -76,6 +83,9 @@ class Worker:
 
 
 def main():
+    faulthandler.enable(all_threads=True)
+    if hasattr(signal, 'SIGUSR1'):
+        faulthandler.register(signal.SIGUSR1, all_threads=True)
     parser = argparse.ArgumentParser()
     parser.add_argument('--once', action='store_true')
     args = parser.parse_args()
@@ -85,6 +95,8 @@ def main():
     store = Store(root)
     inspections = InspectionService(store, EbayClient(), root, os.getenv('VISION_URL', 'http://vision:8002'))
     worker = Worker(store, inspection_service=inspections)
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM, lambda *_: worker.close())
     try:
         if args.once:
             worker.run_once()
@@ -95,6 +107,9 @@ def main():
     finally:
         worker.close()
         inspections.close()
+        if os.getenv('IBB_WORKER_HEARTBEAT'):
+            from ..runtime_maintenance import atomic
+            atomic(Path(os.environ['IBB_WORKER_HEARTBEAT']), {'instance': worker.owner, 'epoch': time.time(), 'status': 'stopped'})
 
 
 if __name__ == '__main__':

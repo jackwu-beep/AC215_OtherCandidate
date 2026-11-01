@@ -27,7 +27,15 @@ class InvestigationRepository:
                 CREATE TABLE IF NOT EXISTS research_outbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS research_inbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS research_simulated_provider(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_payloads(id TEXT PRIMARY KEY,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_snapshots(case_id TEXT,sequence INTEGER,payload TEXT NOT NULL,PRIMARY KEY(case_id,sequence));
             ''')
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('schema', 'research-history-v1')
+            from .runtime_history import snapshot
+            for identity, payload in db.execute('SELECT id,payload FROM research_cases').fetchall():
+                if not db.execute('SELECT 1 FROM research_snapshots WHERE case_id=?', (identity,)).fetchone():
+                    snapshot(db, json.loads(payload), now(), 'baseline_on_upgrade')
 
     def create(self, data, event_id, *, limits=None, metadata=None):
         data = InvestigationInput.model_validate(data).model_dump()
@@ -71,8 +79,10 @@ class InvestigationRepository:
             return record
 
     def _write(self, db, record):
+        from .runtime_history import snapshot
         db.execute('INSERT INTO research_cases VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET input_revision=excluded.input_revision,payload=excluded.payload',
             (record['case_id'], record['revision'], json.dumps(record)))
+        snapshot(db, record, now())
         for source in record.get('sources', {}).values():
             for field in ('artifact_sha256', 'raw_artifact_sha256'):
                 if source.get(field):
@@ -269,6 +279,7 @@ class InvestigationRepository:
         emit('tool.finished', source_call_id=identity, status=status)
 
     def reserve(self, job, key, messages, config):
+        from .runtime_history import put, expand_request
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', job['run_id'])
@@ -276,15 +287,15 @@ class InvestigationRepository:
                 raise Conflict('stale_investigation_worker')
             row = db.execute('SELECT status,payload FROM research_requests WHERE run_id=? AND request_key=?', (job['run_id'], key)).fetchone()
             if row:
-                return False, {'status': row[0], **json.loads(row[1])}
+                return False, {'status': row[0], **expand_request(db, json.loads(row[1]))}
             record = self.get(job['run_id'])
             count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (job['run_id'],)).fetchone()[0]
             if count >= record['limits']['model_requests']:
                 raise ValueError('investigation_model_budget_exhausted')
             from .observability import correlation
-            payload = {'messages': messages, 'config': config, 'at': now(), 'correlation': correlation()}
+            payload = {'input_ref': put(db, {'messages': messages, 'config': config}), 'at': now(), 'correlation': correlation()}
             db.execute('INSERT INTO research_requests VALUES(?,?,?,?)', (job['run_id'], key, 'STARTED', json.dumps(payload)))
-            return True, payload
+            return True, expand_request(db, payload)
 
     def receipt(self, job, key, status, output):
         from .observability import emit
@@ -299,8 +310,22 @@ class InvestigationRepository:
             source_call_id=key, provider_request_id=output.get('provider_request_id'))
 
     def trace(self, identity):
+        from .runtime_history import expand_request
         self.get(identity)
         with self.store.connect() as db:
             calls = [{'call_id': r[0], 'tool': r[1], 'status': r[2], **json.loads(r[3])} for r in db.execute('SELECT id,tool,status,payload FROM research_audit WHERE run_id=? ORDER BY rowid', (identity,))]
-            requests = [{'request_key': r[0], 'status': r[1], **json.loads(r[2])} for r in db.execute('SELECT request_key,status,payload FROM research_requests WHERE run_id=? ORDER BY rowid', (identity,))]
+            requests = [{'request_key': r[0], 'status': r[1], **expand_request(db, json.loads(r[2]))} for r in db.execute('SELECT request_key,status,payload FROM research_requests WHERE run_id=? ORDER BY rowid', (identity,))]
             return {'calls': calls, 'model_requests': requests}
+
+    def snapshots(self, identity, sequence=None):
+        from .runtime_history import get
+        self.get(identity)
+        with self.store.connect() as db:
+            rows = db.execute('SELECT sequence,payload FROM research_snapshots WHERE case_id=? ORDER BY sequence', (identity,)).fetchall()
+            if sequence is None:
+                return [{'sequence': row[0], **json.loads(row[1])} for row in rows]
+            for seq, payload in rows:
+                if seq == sequence:
+                    metadata = json.loads(payload)
+                    return {'sequence': seq, **metadata, 'state': get(db, metadata['state_ref'])}
+        raise KeyError(sequence)

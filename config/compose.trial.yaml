@@ -19,10 +19,10 @@ services:
       IBB_PROVIDER_BUDGET_LABEL: trial
       IBB_DATABASE_URL: ""
       IBB_GCS_BUCKET: ""
-      IBB_WORKER_HEARTBEAT: /tmp/ibb-worker-heartbeat
+      IBB_WORKER_HEARTBEAT: /app/runtime/health/worker.json
     healthcheck:
       disable: false
-      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/ibb-worker-heartbeat').st_mtime<65"]
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/app/runtime/health/worker.json').st_mtime<65"]
       interval: 15s
       timeout: 5s
       start_period: 30s
@@ -33,3 +33,7 @@ services:
     restart: unless-stopped
   vision:
     restart: unless-stopped
+  runtime-maintenance:
+    user: "${IBB_RUNTIME_UID:-10001}:${IBB_RUNTIME_GID:-10001}"
+    environment:
+      IBB_DATABASE_URL: ""

@@ -136,6 +136,9 @@ class PostgreSQLRuntimeTests(unittest.TestCase):
         self.assertTrue(compare(source.root, self.store)['matches'])
         self.assertEqual(target.get(record['case_id']), engine.repo.get(record['case_id']))
         self.assertEqual(target.trace(record['case_id']), engine.repo.trace(record['case_id']))
+        self.assertEqual(target.snapshots(record['case_id']), engine.repo.snapshots(record['case_id']))
+        for row in target.snapshots(record['case_id']):
+            self.assertEqual(target.snapshots(record['case_id'], row['sequence']), engine.repo.snapshots(record['case_id'], row['sequence']))
         self.assertFalse(target.workflow_live(old, 1))
         self.assertTrue(target.claim('post-migration'))
 

@@ -1,11 +1,18 @@
 name: ${COMPOSE_PROJECT_NAME:-inspectbeforebuy}
+x-runtime-logging: &runtime-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   qdrant:
+    logging: *runtime-logging
     image: docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863
     volumes:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
   rag:
+    logging: *runtime-logging
     build:
       context: ./services/rag
     environment:
@@ -18,6 +25,7 @@ services:
       qdrant:
         condition: service_started
   vision:
+    logging: *runtime-logging
     build:
       context: ./services/vision
     environment:
@@ -28,12 +36,16 @@ services:
       - ./config:/workspace/config:ro
       - ./artifacts:/workspace/artifacts:ro
   api:
+    logging: *runtime-logging
     build:
       context: .
       dockerfile: services/api/Dockerfile
       args:
         IBB_WITH_POSTGRES: ${IBB_WITH_POSTGRES:-0}
     environment:
+      IBB_SERVICE: api
+      IBB_CODE_REF: ${IBB_CODE_REF:-unknown}
+      IBB_RUNTIME_MAINTENANCE: "1"
       IBB_DATABASE_URL: ${IBB_DATABASE_URL:-}
       IBB_DATABASE_SCHEMA: ${IBB_DATABASE_SCHEMA:-inspectbeforebuy}
       IBB_GCS_BUCKET: ${IBB_GCS_BUCKET:-}
@@ -83,6 +95,7 @@ services:
       vision:
         condition: service_healthy
   app:
+    logging: *runtime-logging
     build:
       context: ./services/app
     environment:
@@ -93,6 +106,7 @@ services:
       api:
         condition: service_healthy
   agent-worker:
+    logging: *runtime-logging
     build:
       context: .
       dockerfile: services/api/Dockerfile
@@ -100,11 +114,15 @@ services:
         IBB_WITH_POSTGRES: ${IBB_WITH_POSTGRES:-0}
     command: ["python", "-m", "inspectbeforebuy_api.agent.worker"]
     environment:
+      IBB_SERVICE: worker
+      IBB_CODE_REF: ${IBB_CODE_REF:-unknown}
+      IBB_RUNTIME_MAINTENANCE: "1"
       IBB_DATABASE_URL: ${IBB_DATABASE_URL:-}
       IBB_DATABASE_SCHEMA: ${IBB_DATABASE_SCHEMA:-inspectbeforebuy}
       IBB_GCS_BUCKET: ${IBB_GCS_BUCKET:-}
       IBB_GCS_PREFIX: ${IBB_GCS_PREFIX:-inspectbeforebuy/runtime}
       GCS_AUTH_MODE: ${GCS_AUTH_MODE:-metadata}
+      IBB_WORKER_HEARTBEAT: /app/runtime/health/worker.json
       OCR_LANG: ${OCR_LANG:-eng}
       RAG_URL: http://rag:8001
       XHS_RETRIEVAL_ENABLED: ${XHS_RETRIEVAL_ENABLED:-0}
@@ -144,9 +162,39 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    stop_grace_period: 110s
     healthcheck:
-      disable: true
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/app/runtime/health/worker.json').st_mtime<75"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
+  runtime-maintenance:
+    logging: *runtime-logging
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    command: ["python", "-m", "inspectbeforebuy_api.runtime_maintenance", "serve"]
+    environment:
+      TRACKING_ROOT: /app/runtime
+      IBB_BACKUP_ROOT: /app/backups
+      IBB_BACKUP_PRUNE: "1"
+      IBB_DATABASE_URL: ${IBB_DATABASE_URL:-}
+      IBB_CODE_REF: ${IBB_CODE_REF:-unknown}
+    volumes:
+      - tracking_data:/app/runtime
+      - runtime_backups:/app/backups
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/app/runtime/health/maintenance.json').st_mtime<120"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   qdrant_data:
   tracking_data:
+  runtime_backups:

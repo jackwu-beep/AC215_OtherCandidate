@@ -67,6 +67,14 @@ def register_investigation_routes(app, store, ebay_client):
     engine = app.state.purchase_agent.investigator
     app.state.investigator = engine
 
+    @app.get('/runtime/status')
+    def runtime_status():
+        import os
+        if os.getenv('IBB_RUNTIME_MAINTENANCE') != '1':
+            return {'enabled': False}
+        from .runtime_maintenance import status
+        return {'enabled': True, **status(store.root)}
+
     @app.post('/purchases/from-tracker', status_code=202)
     def unify(payload: ExistingPurchase):
         return app.state.purchase_agent.pipeline.from_tracker(payload.tracker_id)
@@ -135,6 +143,14 @@ def register_investigation_routes(app, store, ebay_client):
     @app.get('/investigations/{case_id}/trace')
     def trace(case_id: str):
         return engine.repo.trace(case_id)
+
+    @app.get('/investigations/{case_id}/snapshots')
+    def snapshots(case_id: str):
+        return engine.repo.snapshots(case_id)
+
+    @app.get('/investigations/{case_id}/snapshots/{sequence}')
+    def snapshot(case_id: str, sequence: int):
+        return engine.repo.snapshots(case_id, sequence)
 
     @app.post('/investigations/{case_id}/resume', status_code=202)
     def resume(case_id: str, payload: Resume):

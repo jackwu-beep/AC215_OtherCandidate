@@ -8,6 +8,14 @@ from inspectbeforebuy_app.ui import call, go, guarded
 
 @st.fragment(run_every='5s')
 def detail(identity):
+    runtime = call('GET', '/runtime/status')
+    if runtime.get('enabled'):
+        if not runtime['worker']['healthy']:
+            st.error('Background processing is unavailable. Saved results remain available; new evidence may wait for recovery.')
+        if not runtime['maintenance_healthy'] or not runtime['backup_healthy']:
+            st.warning('Automatic backup needs attention. Your current data remains saved locally.')
+        if runtime['recovery_hold']:
+            st.warning('This workspace was restored from backup. Automatic execution is paused for review.')
     record = call('GET', '/investigations/' + identity)
     view = presentation(record)
     st.header(record['product']['title'])

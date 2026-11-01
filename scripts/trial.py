@@ -22,6 +22,7 @@ def main():
     if not re.fullmatch('[a-z][a-z0-9-]{0,48}', args.project):
         parser.error('invalid local project name')
     env = runtime_env()
+    env['IBB_CODE_REF'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     env.update(COMPOSE_PROJECT_NAME=args.project, APP_BIND_HOST='127.0.0.1', API_BIND_HOST='127.0.0.1',
         IBB_RUNTIME_UID=str(os.getuid() or 10001), IBB_RUNTIME_GID=str(os.getgid() or 10001),
         IBB_TRIAL_LLM_PROVIDER=env.get('LLM_PROVIDER', 'offline') if args.live else 'offline')
@@ -53,7 +54,7 @@ def main():
     volume = args.project + '_tracking_data'
     volumes = subprocess.check_output(['docker', 'volume', 'ls', '--format', '{{.Name}}'], env=env, text=True).splitlines()
     if volume in volumes:
-        run(compose + ['stop', 'api', 'agent-worker'])
+        run(compose + ['stop', 'api', 'agent-worker', 'runtime-maintenance'])
         folder = ROOT / 'data/backups' / ('trial-' + datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f'))
         folder.mkdir(parents=True)
         revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
@@ -64,13 +65,15 @@ def main():
             '-v', str(folder) + ':/backup', '-e', 'PYTHONPATH=/workspace', '--entrypoint', 'python', image, '-c', code], stdout=subprocess.DEVNULL)
         print('Private pre-start backup:', folder.relative_to(ROOT), flush=True)
     if args.command == 'backup':
-        run(compose + ['start', 'api', 'agent-worker'])
+        run(compose + ['start', 'api', 'agent-worker', 'runtime-maintenance'])
         return
     run(['docker', 'volume', 'create', volume], stdout=subprocess.DEVNULL)
-    code = ('import os; from pathlib import Path; root=Path("/runtime"); '
-        'paths=[root]+list(root.rglob("*")); '
+    backup_volume = args.project + '_runtime_backups'
+    run(['docker', 'volume', 'create', backup_volume], stdout=subprocess.DEVNULL)
+    code = ('import os; from pathlib import Path; roots=[Path("/runtime"),Path("/backups")]; '
+        'paths=[p for root in roots for p in [root]+list(root.rglob("*"))]; '
         '[os.chown(p,' + env['IBB_RUNTIME_UID'] + ',' + env['IBB_RUNTIME_GID'] + ') for p in paths if not p.is_symlink()]')
-    run(['docker', 'run', '--rm', '--user', '0', '-v', volume + ':/runtime', '--entrypoint', 'python', image, '-c', code])
+    run(['docker', 'run', '--rm', '--user', '0', '-v', volume + ':/runtime', '-v', backup_volume + ':/backups', '--entrypoint', 'python', image, '-c', code])
     run(compose + ['up', '-d', '--no-build', '--wait', '--wait-timeout', '180'])
     print('Local App: http://127.0.0.1:' + env.get('APP_PORT', '8501'), flush=True)
     print('Model mode:', env['IBB_TRIAL_LLM_PROVIDER'], '· shared persisted request ceiling: 6', flush=True)

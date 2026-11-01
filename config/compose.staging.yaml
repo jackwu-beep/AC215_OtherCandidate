@@ -1,6 +1,7 @@
 name: ibb-ms3-observability
 x-api-env: &api-env
   TRACKING_ROOT: /app/runtime
+  IBB_RUNTIME_MAINTENANCE: "1"
   IBB_STAGING_FIXTURES: "1"
   IBB_STAGING_ID: ms3-observability
   IBB_INVESTIGATOR_SIMULATED_MESSAGES: "1"
@@ -14,8 +15,15 @@ x-api-env: &api-env
   XHS_RETRIEVAL_ENABLED: "0"
   IBB_CODE_REF: ${IBB_CODE_REF:?supply the tested source revision}
   AGENT_EMBEDDED_WORKER: "0"
+x-runtime-logging: &runtime-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   api:
+    logging: *runtime-logging
+    restart: unless-stopped
     image: ibb-ms3-observability-api:local
     build:
       context: ..
@@ -27,8 +35,11 @@ services:
     ports:
       - "127.0.0.1:${IBB_STAGING_API_PORT:-18080}:8000"
     volumes:
-      - ${IBB_STAGING_RUNTIME:?supply an isolated runtime directory}:/app/runtime
+      - staging_runtime:/app/runtime
   worker:
+    stop_grace_period: 110s
+    logging: *runtime-logging
+    restart: unless-stopped
     image: ibb-ms3-observability-api:local
     pull_policy: never
     command: ["python", "-m", "inspectbeforebuy_api.agent.worker"]
@@ -36,19 +47,21 @@ services:
     environment:
       <<: *api-env
       IBB_SERVICE: worker
-      IBB_WORKER_HEARTBEAT: /tmp/ibb-worker-heartbeat
+      IBB_WORKER_HEARTBEAT: /app/runtime/health/worker.json
     volumes:
-      - ${IBB_STAGING_RUNTIME:?supply an isolated runtime directory}:/app/runtime
+      - staging_runtime:/app/runtime
     depends_on:
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/ibb-worker-heartbeat').st_mtime<65"]
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/app/runtime/health/worker.json').st_mtime<65"]
       interval: 5s
       timeout: 3s
       retries: 12
       start_period: 10s
   app:
+    logging: *runtime-logging
+    restart: unless-stopped
     image: ibb-ms3-observability-app:local
     build:
       context: ../services/app
@@ -59,3 +72,29 @@ services:
     depends_on:
       api:
         condition: service_healthy
+  maintenance:
+    image: ibb-ms3-observability-api:local
+    pull_policy: never
+    logging: *runtime-logging
+    restart: unless-stopped
+    command: ["python", "-m", "inspectbeforebuy_api.runtime_maintenance", "serve"]
+    user: "${IBB_RUNTIME_UID:-10001}:${IBB_RUNTIME_GID:-10001}"
+    environment:
+      TRACKING_ROOT: /app/runtime
+      IBB_BACKUP_ROOT: /app/backups
+      IBB_BACKUP_PRUNE: "1"
+      IBB_CODE_REF: ${IBB_CODE_REF:?supply the tested source revision}
+    volumes:
+      - staging_runtime:/app/runtime
+      - ${IBB_STAGING_BACKUPS:?supply a private backup directory}:/app/backups
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/app/runtime/health/maintenance.json').st_mtime<120"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  staging_runtime:
+    name: ${IBB_STAGING_VOLUME:-ibb-ms3-observability-runtime}
