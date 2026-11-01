@@ -1,15 +1,26 @@
 import copy
 import re
 
-from contracts.investigation import InvestigationDecision
+from contracts.investigation import InvestigationDecision, PlannerDecision, ReviewerDecision
 from .agent.tools import digest
 
 
+def check_scope(record):
+    return digest({identity: {key: value for key, value in row.items()
+        if key not in ('requirement_status', 'evidence_status', 'evidence_ids', 'related_evidence_ids')}
+        for identity, row in record['checks'].items()})
+
+
 def parse_received(data, record=None):
+    model = PlannerDecision if isinstance(data, dict) and 'review' not in data else InvestigationDecision
+    return parse_plan(data, record, model=model)
+
+
+def parse_plan(data, record=None, *, model=PlannerDecision):
     repairs = []
     body = data
-    if isinstance(data, dict) and set(data) == set(InvestigationDecision.model_fields) - {'schema_version'}:
-        version = InvestigationDecision.model_json_schema()['properties']['schema_version']['const']
+    if isinstance(data, dict) and set(data) == set(model.model_fields) - {'schema_version'}:
+        version = model.model_json_schema()['properties']['schema_version']['const']
         body = {'schema_version': version, **data}
         repairs = [{'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'}]
     if record is not None and isinstance(body, dict) and isinstance(body.get('checks'), list):
@@ -22,16 +33,49 @@ def parse_received(data, record=None):
             previous = candidates[0] if len(candidates) == 1 else None
             if row.get('check_id') and (not previous or row['check_id'] != previous['check_id']):
                 continue
-            for key in ('requirement_status', 'evidence_status', 'evidence_ids'):
+            for key in ('requirement_status', 'evidence_status', 'evidence_ids', 'related_evidence_ids'):
                 if key in row and previous and key in previous and row[key] == previous[key]:
                     repairs.append({'field': 'checks[' + str(number) + '].' + key,
                         'value': row.pop(key), 'origin': 'matching_server_readonly_echo'})
-    return InvestigationDecision.model_validate(body), repairs
+    return model.model_validate(body), repairs
+
+
+def parse_review(data, record):
+    decision = ReviewerDecision.model_validate(data)
+    sources = set(record['sources']) | {e['evidence_id'] for e in record['evidence']} | {'intent', 'product'}
+    for issue in decision.issues:
+        if not set(issue.check_ids) <= set(record['checks']):
+            raise ValueError('review_unknown_check')
+        if not set(issue.source_ids) <= sources:
+            raise ValueError('review_unknown_source')
+    return decision, []
+
+
+def adapt_legacy(data, record, *, review=False):
+    old, repairs = parse_plan(data, record, model=InvestigationDecision)
+    if not review:
+        if old.review is not None:
+            raise ValueError('legacy_planner_review_not_null')
+        body = old.model_dump(exclude={'review'})
+        body['schema_version'] = 'investigation-plan-v1'
+        return PlannerDecision.model_validate(body), repairs
+    if old.disposition != 'FINISH' or old.checks or old.assertions or old.assumptions or old.actions or old.review is None:
+        raise ValueError('legacy_review_contract')
+    audit = old.review
+    issues = []
+    for field, kind in [('unsupported_claims', 'evidence'), ('unresolved_conflicts', 'conflict'), ('unverified_assumptions', 'assumption')]:
+        issues.extend({'kind': kind, 'reason': reason, 'required_fix': reason} for reason in getattr(audit, field))
+    if not audit.coverage_complete:
+        issues.append({'kind': 'coverage', 'reason': audit.reason, 'required_fix': audit.reason})
+    if not audit.reasonable_actions:
+        issues.append({'kind': 'action', 'reason': audit.reason, 'required_fix': audit.reason})
+    return ReviewerDecision.model_validate({'schema_version': 'investigation-review-v1',
+        'decision': 'REVISE' if issues else 'APPROVE', 'issues': issues, 'reason': audit.reason}), repairs
 
 
 def empty_decision(reason='Controller review of existing buyer requirements'):
-    return InvestigationDecision.model_validate({'schema_version': 'investigation-decision-v1', 'checks': [],
-        'assertions': [], 'assumptions': [], 'actions': [], 'disposition': 'WAIT', 'reason': reason, 'review': None})
+    return PlannerDecision.model_validate({'schema_version': 'investigation-plan-v1', 'checks': [],
+        'assertions': [], 'assumptions': [], 'actions': [], 'disposition': 'WAIT', 'reason': reason})
 
 
 def anchored_quote(quote, source):
@@ -64,7 +108,7 @@ def reconcile(engine, record, decision):
     from .investigator import TOOL_INPUTS
     working = copy.deepcopy(record)
     accepted = empty_decision(decision.reason).model_dump()
-    accepted.update(disposition=decision.disposition, review=decision.review.model_dump() if decision.review else None)
+    accepted.update(disposition=decision.disposition)
     notes = []
     check_aliases = {}
     requirements = {r['requirement_id']: r for r in working['intent']['requirements']}
@@ -108,7 +152,7 @@ def reconcile(engine, record, decision):
                 one = empty_decision().model_dump()
                 one[group] = [row]
                 probe = copy.deepcopy(working)
-                engine.apply(probe, InvestigationDecision.model_validate(one))
+                engine.apply(probe, PlannerDecision.model_validate(one))
                 if group == 'assertions' and probe['assertions'] == working['assertions']:
                     notes.append({'kind': 'assertion_not_applicable', 'proposal': original,
                                   'reason': 'Source scope, time or certainty does not establish a current offered-unit fact'})
@@ -138,4 +182,4 @@ def reconcile(engine, record, decision):
             accepted['actions'].append({'tool': item.tool, 'params': params})
         except (ValueError, TypeError, KeyError) as error:
             notes.append({'kind': 'action_quarantined', 'proposal': item.model_dump(), 'reason': str(error)})
-    return working, InvestigationDecision.model_validate(accepted), notes
+    return working, PlannerDecision.model_validate(accepted), notes

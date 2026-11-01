@@ -90,7 +90,7 @@ def prepare():
         identity = 'unified-live-' + case['id']
         record = engine.repo.create({k: v for k, v in case.items() if k != 'id'} | {
             'is_simulated': True, 'initial_retrieval': True}, identity,
-            limits={'model_requests': 1, 'search_requests': 4, 'read_requests': 6, 'turns': 6})
+            limits={'model_requests': 2, 'search_requests': 4, 'read_requests': 6, 'turns': 6})
         if record.get('initial_retrieval_done'):
             continue
         job = engine.repo.claim('real-source-preparation')

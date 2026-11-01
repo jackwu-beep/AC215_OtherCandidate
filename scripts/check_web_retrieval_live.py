@@ -24,8 +24,8 @@ class RetrievalScenario:
     def complete(self, messages):
         state = json.loads(messages[-1]['content'])
         self.calls += 1
-        result = {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [],
-            'assumptions': [], 'actions': [], 'disposition': 'CONTINUE', 'reason': 'Scripted retrieval acceptance', 'review': None}
+        result = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [],
+            'assumptions': [], 'actions': [], 'disposition': 'CONTINUE', 'reason': 'Scripted retrieval acceptance'}
         if self.calls == 1:
             result['checks'] = [{'attribute': 'battery_health_pct', 'question': 'Does the actual unit satisfy the buyer requirement?',
                 'why_material': 'Buyer requirement', 'requirement_id': 'r1', 'importance': 'required',

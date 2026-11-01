@@ -23,8 +23,8 @@ class Scenario:
     def complete(self, messages):
         self.calls += 1
         state = json.loads(messages[-1]['content'])
-        result = {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [], 'assumptions': [],
-            'actions': [], 'disposition': 'CONTINUE', 'reason': 'Scripted community transport acceptance', 'review': None}
+        result = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [], 'assumptions': [],
+            'actions': [], 'disposition': 'CONTINUE', 'reason': 'Scripted community transport acceptance'}
         if self.calls == 1:
             result['checks'] = [{'attribute': 'shutter_count', 'requirement_id': 'r1', 'question': 'Is the actual body within the buyer cap?',
                 'why_material': 'Buyer requirement', 'importance': 'required', 'applicability': 'APPLICABLE',

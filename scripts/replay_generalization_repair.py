@@ -11,8 +11,9 @@ import httpx
 ROOT = Path(os.getenv('IBB_ACCEPTANCE_PROJECT') or Path(__file__).resolve().parents[1]).resolve()
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
-from contracts.investigation import InvestigationDecision
-from inspectbeforebuy_api.investigator import Investigator
+from inspectbeforebuy_api.investigation_reconciliation import parse_received
+from inspectbeforebuy_api.investigator import Investigator, LEGACY_PROMPT_VERSION
+from inspectbeforebuy_api.agent.tools import digest
 from inspectbeforebuy_api.llm import Completion, JsonModel, ModelSettings
 from inspectbeforebuy_api.object_storage import LocalObjects
 from inspectbeforebuy_api.research_sources import FixtureSources
@@ -40,6 +41,21 @@ class ReplayModel:
             'replay:' + receipt['provider_request_id'])
 
 
+def cache_received_plan(engine, record, data, request_id):
+    job = engine.repo.claim('historical-response-import')
+    if not job:
+        raise ValueError('replay_job_missing')
+    engine.review_goals(record)
+    key = digest([LEGACY_PROMPT_VERSION, record['input_fingerprint'], record['turn'], False])
+    created, _ = engine.repo.reserve(job, key, engine.messages(record), engine.model.settings.public())
+    if not created:
+        raise ValueError('replay_response_already_imported')
+    engine.repo.receipt(job, key, 'SUCCEEDED', {'data': copy.deepcopy(data), 'provider_request_id': request_id,
+        'origin': 'historical_replay', 'dispatched': False})
+    engine.repo.save(job, record, done=True)
+    engine.repo.resume(record['case_id'], record['revision'], 'cached-historical-response')
+
+
 def run(destination, phase):
     if destination.exists():
         raise ValueError('preserve existing replay evidence')
@@ -55,10 +71,13 @@ def run(destination, phase):
             model=model, sources=FixtureSources([]))
         record = seed(engine, case)
         engine.repo.resume(record['case_id'], record['revision'], 'unchanged-response-replay')
+        if original['raw_decision'] is not None:
+            receipt = original['trace']['model_requests'][0]['output']
+            cache_received_plan(engine, record, receipt['data'], receipt['provider_request_id'])
         assert engine.run_once()
         current = engine.repo.get(record['case_id'])
         raw = current.get('last_effective_decision') if phase == 'after' else original['raw_decision']
-        effective = InvestigationDecision.model_validate(raw) if raw else None
+        effective = parse_received(raw)[0] if raw else None
         error = current.get('last_error')
         evaluated = score(current, effective, gold[case['id']], error)
         trace = engine.repo.trace(record['case_id'])

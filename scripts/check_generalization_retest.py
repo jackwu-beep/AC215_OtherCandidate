@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
 from contracts.investigation import InvestigationDecision
+from inspectbeforebuy_api.investigation_reconciliation import parse_received
 from inspectbeforebuy_api.agent.tools import ToolRuntime, digest
 from inspectbeforebuy_api.investigator import Investigator, PROMPT_VERSION, assess
 from inspectbeforebuy_api.llm import JsonModel, ModelSettings
@@ -162,11 +163,11 @@ def run(case_id):
     output = requests[0].get('output') or {}
     received, contract_error = None, None
     try:
-        received = InvestigationDecision.model_validate(output['data']) if output.get('data') else None
+        received = parse_received(output['data'])[0] if output.get('data') else None
     except ValueError as error:
         contract_error = str(error)[:200]
     shadow = raw_execution(case, received, gold[case_id])
-    effective = InvestigationDecision.model_validate(current['last_effective_decision']) if current.get('last_effective_decision') else None
+    effective = parse_received(current['last_effective_decision'])[0] if current.get('last_effective_decision') else None
     effective_score = score(current, effective, gold[case_id], current.get('last_error'))
     baseline = json.loads((ROOT / 'test/output/deepseek-generalization-20261028' / (case_id + '.json')).read_text())
     report = {'case': case_id, 'seed': case['seed'], 'round': round_id, 'origin': 'fresh_real_DeepSeek',

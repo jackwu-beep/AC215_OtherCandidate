@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
 from contracts.investigation import InvestigationDecision
+from inspectbeforebuy_api.investigation_reconciliation import parse_received
 from inspectbeforebuy_api.agent.tools import ToolRuntime, digest
 from inspectbeforebuy_api.investigator import Investigator, PROMPT_VERSION, assess
 from inspectbeforebuy_api.llm import JsonModel, ModelSettings
@@ -117,7 +118,7 @@ def engine_for(case, model):
 
 def seed(engine, case):
     record = engine.repo.create(case['public_input'], 'frozen-' + case['id'],
-        limits={'model_requests': 1, 'search_requests': 2, 'read_requests': 2, 'turns': 2})
+        limits={'model_requests': 2, 'search_requests': 2, 'read_requests': 2, 'turns': 2})
     if record['checks']:
         return record
     job = engine.repo.claim('fixture-preparation')
@@ -202,7 +203,7 @@ def run(case_id, replay=False):
     try:
         if replay:
             receipt = next(r['output'] for r in engine.repo.trace(record['case_id'])['model_requests'] if r.get('output', {}).get('data'))
-            decision = InvestigationDecision.model_validate(receipt['data'])
+            decision = parse_received(receipt['data'])[0]
             engine.repo.audit(job, 'received_response_replay', {}, {'original_request_id': receipt['provider_request_id'], 'fresh_requests': 0}, 'REPLAYED')
         else:
             decision = engine.decide(job, record)

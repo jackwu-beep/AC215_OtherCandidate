@@ -9,13 +9,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
-from contracts.investigation import InvestigationDecision
+from inspectbeforebuy_api.investigation_reconciliation import parse_received
 from inspectbeforebuy_api.investigator import Investigator
 from inspectbeforebuy_api.llm import Completion, ModelSettings
 from inspectbeforebuy_api.object_storage import LocalObjects
 from inspectbeforebuy_api.research_sources import FixtureSources
 from inspectbeforebuy_api.tracking_store import Store
 from scripts.check_generalization_live import load, score, seed
+from scripts.replay_generalization_repair import cache_received_plan
 
 HISTORY = ROOT / 'test/output/deepseek-generalization-retest-20261028'
 
@@ -49,9 +50,10 @@ def run(destination):
             model=model, sources=FixtureSources([]))
         record = seed(engine, case)
         engine.repo.resume(record['case_id'], record['revision'], 'unchanged-received-json')
+        cache_received_plan(engine, record, data, original['provider_request_id'])
         engine.run_once()
         state = engine.repo.get(record['case_id'])
-        effective = InvestigationDecision.model_validate(state['last_effective_decision'])
+        effective = parse_received(state['last_effective_decision'])[0]
         evaluated = score(state, effective, gold[case['id']], state.get('last_error'))
         report = {'case': case['id'], 'origin': 'unchanged_complete_received_json_replay',
             'source_report_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
@@ -81,7 +83,7 @@ def run(destination):
     assert len(trace['model_requests']) == 1
     assert trace['model_requests'][0]['status'] == 'REJECTED'
     assert current['decision_origin'] == 'known_response_revalidation'
-    known = score(current, InvestigationDecision.model_validate(current['last_effective_decision']), gold['g02'], current.get('last_error'))
+    known = score(current, parse_received(current['last_effective_decision'])[0], gold['g02'], current.get('last_error'))
     (destination / 'known-receipt-g02.json').write_text(json.dumps({'state': current, 'trace': trace,
         'score': known, 'new_provider_requests': 0, 'original_rejected_receipt_preserved': True}, ensure_ascii=False, indent=2))
     report = {'origin': 'post_repair_offline_replay_only', 'complete_received_json_replays': 6,

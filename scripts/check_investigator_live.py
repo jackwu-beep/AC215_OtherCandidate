@@ -141,21 +141,21 @@ def run(folder, round_id, prepare_only=False, replay_first=False, attempt=1, rep
             raise ValueError('inspect_existing_live_result_before_resuming')
     engine.repo.resume(record['case_id'], record['revision'], 'live-round-' + str(round_id) + '-attempt-' + str(attempt))
     if replay_first or replay_request:
-        from contracts.investigation import InvestigationDecision
+        from inspectbeforebuy_api.investigation_reconciliation import parse_received
         prior = engine.repo.trace(record['case_id'])['model_requests']
         original = next((r['output'] for r in prior if r.get('output', {}).get('provider_request_id') == replay_request), None) if replay_request else prior[0]['output']
         if not original:
             raise ValueError('received_response_not_found')
         replay_turn = record['turn']
-        native_decide = engine.decide
-        def decide(job, current, review=False):
-            if current['turn'] == replay_turn and not review:
-                decision = InvestigationDecision.model_validate(original['data'])
+        native_plan = engine.plan
+        def plan(job, current):
+            if current['turn'] == replay_turn:
+                decision = parse_received(original['data'])[0]
                 engine.repo.audit(job, 'model_response_replay', {'original_request_id': original['provider_request_id']},
                     {'data': original['data'], 'new_provider_requests': 0}, 'REPLAYED')
                 return decision
-            return native_decide(job, current, review)
-        engine.decide = decide
+            return native_plan(job, current)
+        engine.plan = plan
     started = time.monotonic()
     if not engine.run_once():
         raise ValueError('live_job_not_queued')

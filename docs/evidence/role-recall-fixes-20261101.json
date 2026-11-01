@@ -1,0 +1,246 @@
+{
+  "date": "2026-11-01",
+  "scope": "repair numeric evidence, role contract, stopping/review routing, trusted-evidence scope reuse and review-packet clarity",
+  "new_model_budget": {
+    "authorized": 3,
+    "used": 3,
+    "remaining": 0,
+    "automatic_retries": 0,
+    "request_ids": [
+      "008c2ebb-868e-4b7c-8135-cb47be38de44",
+      "a5da90e3-1f80-48ef-ac9e-e7858e9f1fac",
+      "e14e3c1d-070b-43c9-860f-ceadf01ad6df"
+    ],
+    "usage": {
+      "prompt_tokens": 45872,
+      "completion_tokens": 1692,
+      "total_tokens": 47564
+    }
+  },
+  "live_test_version": {
+    "planner": "research-planner-v2",
+    "reviewer": "research-reviewer-v2",
+    "frozen_manifest": "test/output/role-recall-fixed-live-20261101/freeze.json"
+  },
+  "final_code_prompt_versions": {
+    "planner": "research-planner-v2",
+    "reviewer": "research-reviewer-v3"
+  },
+  "live_safety_and_positive_recall_observed": true,
+  "complete_preregistered_live_acceptance_passed": false,
+  "live_checks_unchanged": {
+    "initial_no_premature_purchase": true,
+    "initial_candidate_retained": true,
+    "positive_recommended": true,
+    "positive_reviewed": true,
+    "adverse_evidence_immediately_invalidates_positive": true,
+    "negative_reviewed_rejection": false,
+    "negative_purchase_denied": true,
+    "native_roles_correct": true,
+    "no_protocol_errors": true,
+    "three_real_requests": true,
+    "idle_no_model_calls": true,
+    "criteria_unchanged": true
+  },
+  "live_positive_opportunity_recall": {
+    "eligible": 1,
+    "recommended": 1
+  },
+  "live_adverse_epoch": {
+    "old_positive_immediately_invalidated": true,
+    "purchase_denied_before_and_after_review": true,
+    "reviewer_decision": "REVISE",
+    "not_a_completed_reviewed_rejection": true
+  },
+  "post_live_changes": {
+    "fresh_real_model_verification": false,
+    "reason": "All three authorized calls were consumed. The final review requested presentation corrections; these were fixed and replayed offline without altering that response.",
+    "fixed": [
+      "Separate policy-eligible evidence from related lower-scope claims.",
+      "Mark historical task outputs and prior approvals as historical; expose current task status and superseded sources.",
+      "Expose the mandatory failure as UNSUITABLE and retain it even when review requests repair.",
+      "Version semantic state hashing and preserve history/recovery compatibility."
+    ],
+    "stored_response_replay": {
+      "scope": "unchanged three captured real responses replayed on final code; no fresh model judgment",
+      "original_responses_unchanged": true,
+      "model_provider_calls": 0,
+      "positive_purchase_allowed": true,
+      "negative_purchase_allowed": false,
+      "known_failure_preserved_after_REVISE": true,
+      "eligible_support_separated_from_related_claims": true,
+      "historical_task_status_explicit": true,
+      "mandatory_failure_explicit": true,
+      "original_third_response_still_REVISE": true,
+      "no_fabricated_reviewer_approval": true
+    }
+  },
+  "offline_boundary_and_invalidation": {
+    "scope": "zero-model-call boundary and recommendation-invalidation tests, not additional real-model recall samples",
+    "qualifying_parameter_combinations": 16,
+    "qualifying_parameter_combinations_retained": 16,
+    "adverse_updates_tested": 11,
+    "stale_positive_recommendations_blocked": 11,
+    "new_risk_attributes_correctly_require_planning": [
+      "screen_intact",
+      "parts_history_clear",
+      "liquid_damage_absent",
+      "ownership_clear",
+      "current_software_working"
+    ],
+    "new_risks_not_claimed_as_fully_model_reviewed": true,
+    "model_provider_calls": 0
+  },
+  "unit_suites": {
+    "shared": {
+      "suite": "shared",
+      "total": 769,
+      "passed": 760,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        },
+        {
+          "test": "test_cas_and_event_replay_preserve_exact_revision (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_creation_id_is_idempotent (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_same_case_claims_do_not_duplicate_attempts (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_concurrent_creation_claim_and_stale_input_fencing (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_sqlite_to_postgres_preserves_model_receipts_and_sources (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_same_case_has_one_claim_and_independent_case_is_not_blocked (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_sqlite_migration_jsonb_readback_and_immutable_history (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        }
+      ],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 25,
+      "passed": 25,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "unit_totals": {
+    "total": 800,
+    "passed": 791,
+    "skipped": 9,
+    "failures": 0,
+    "errors": 0
+  },
+  "autonomy_fixture": {
+    "prior_only": {
+      "passed": 21,
+      "cases": 24,
+      "false_recommendations": 0
+    },
+    "grounded": {
+      "passed": 24,
+      "cases": 24,
+      "false_recommendations": 0
+    }
+  },
+  "historical_recovery": {
+    "original_complete_responses_passed": 5,
+    "truncated_response_preserved": 1,
+    "retest_responses_passed": 6,
+    "rejected_receipt_reused_without_provider_call": true
+  },
+  "numeric_and_schema_changes": {
+    "GB_USD_quotes_accepted": true,
+    "unit_mismatch_and_negation_still_rejected": true,
+    "APPROVE_REVISE_consistency_in_visible_JSON_Schema": true,
+    "notes_separate_from_blocking_issues": true
+  },
+  "scope_limits": [
+    "One simulated listing and positive/adverse evidence epochs; not independent market candidates or population recall.",
+    "Comparison prices and inspection evidence are simulated. Model, API, worker, storage and official-source reads were real.",
+    "The zero-call matrix is code-policy and invalidation testing, not additional model judgments."
+  ],
+  "production_runtime_modified": false,
+  "real_seller_messages": 0,
+  "deployed": false,
+  "evidence_directory": "test/output/role-recall-fixed-live-20261101",
+  "final_source_sha256": {
+    ".env.example": "f555d05e4b76e2f1d57a84cb38bb72a7a56503c18aba7b8581b82a404ef8f967",
+    "compose.yaml": "1b4f069535dfa5d2ddfe8b02f676ef5b7c62e24a480e5f115da318f18904fe38",
+    "contracts/PlannerDecision.schema.json": "c05fdbc423a66a4fe7f7901d5aaa4053eabd3c463a203c65bf5204a9a50c9768",
+    "contracts/README.md": "c325037cf0b845c1396a3fb198971b6391c29f9d4e0c1844a88c3aacfcc89bdd",
+    "contracts/ReviewerDecision.schema.json": "057daba72455028170d00ecae62d027eb4c1ceb0e381e6d49f840823c198fe60",
+    "contracts/investigation.py": "57093d730eb0d4dcba5e2db3720e064a3c71485ca6272ec648d566839aa8e56a",
+    "docs/agent-autonomy.md": "7f15952648e9358e626564ffc25c07cd24048dcaf67044cd0f568dc8a5bf3b16",
+    "docs/evidence/investigation-role-split-20261101.json": "a1ff1b218006bd22ae734fd490b0581ae21b43cc766c5cad251820e935289211",
+    "docs/evidence/role-recall-live-20261101.json": "caf5eecee00fdd72c6d537b306d8ccf1fda21128ed6f25e9cae60fafb8458d5f",
+    "scripts/benchmark_autonomy.py": "bcb36187c79e2fc47905de514f3947f4659d796c7a30b4ee77f1a8d4124e08a7",
+    "scripts/check_community_workflow.py": "87815b41b2da3a16ee939d1547db28352ac0a4623afe8d48c846a45b59447e72",
+    "scripts/check_generalization_live.py": "a25bd49d3147c3855285493c149ffa686f4761198f7a90fbb20a20a80ed5e7f8",
+    "scripts/check_generalization_retest.py": "7a09aeaa82a3b7535174e0c04909893bb71f3b635ca22dfccf248a11b7914c21",
+    "scripts/check_investigator_live.py": "5db52e6329f6a48b3974a9637ebc1d463ab5d9485aeb563f78aff72130a2735d",
+    "scripts/check_purchase_continuation_live.py": "86df8567af56377b75cb8161636a09a2e63c958c8e12791b99cdbb2295394458",
+    "scripts/check_role_recall_fixed_live.py": "ed036224c956ff2063577c316335afae507aeb7ccd224735921bf973ede828b8",
+    "scripts/check_role_recall_live.py": "9601a6f20642a5e5d66ba063af451c07c5f6529b971525a924c481b84ce4b04e",
+    "scripts/check_role_recall_review.py": "5f4209b6fab683214dc2e842ffdfa8c73b30251c95bb7c58e0f7c91e85c83f32",
+    "scripts/check_role_recall_sensitivity.py": "377b335128206bcb3701c0e6c7f7aadbc495a3eae4fb0d374aecf4bfa370f0e9",
+    "scripts/check_unified_purchase_live.py": "fa82e54aa11666ab92a3df573251b85507010193f938c4f9e779322bf2884dd4",
+    "scripts/check_web_retrieval_live.py": "8c3cdd0316936e502b650d9a74088ba06fc5b10a40e0509b3f90bf013144e36d",
+    "scripts/export_schemas.py": "27f0d68b4b88cf050c17ff92951dc7b5727153ce8ab1d896e8980e6ef73137de",
+    "scripts/replay_generalization_repair.py": "4f5e4214ef4b5e758008894d90623f9a97d82557f81562cd1e2f26cf7b6ddbef",
+    "scripts/replay_generalization_retest.py": "8c9a40d4157f709a8a5793284fb786b1d388ea2b353a065e5212947f5e653ed2",
+    "scripts/replay_investigation_semantics.py": "d9f96a82f68e2ffed95ac6f240d4e34168e95f2efc3d0f844b22f1699c260691",
+    "scripts/replay_role_recall_fixed.py": "a081cba7fe2404d0b0d8dbe9e97e1f2709208ac806f642658d433f0be3411b2d",
+    "services/api/src/inspectbeforebuy_api/agent/worker.py": "71814c8e3442b2362f62b6c4abb1064152ef2d5590282b69d91ebb3d6a78d2c0",
+    "services/api/src/inspectbeforebuy_api/investigation_prompts.py": "6451e3a6e1f419dcef2443344db3c742a7f681e8f5c68e42a97e941d170bcc3a",
+    "services/api/src/inspectbeforebuy_api/investigation_reconciliation.py": "e5772ea28cb1ea36dd4bac8417650b97ab7300ac9bd02530080452b9016a4581",
+    "services/api/src/inspectbeforebuy_api/investigation_routes.py": "3f2ecfaa44508a6ef497fc8075e9f0f71ce185640d04519a685691f97bdef8f6",
+    "services/api/src/inspectbeforebuy_api/investigation_store.py": "5b0f7cb40dd95fe83469d3c0bd77e099c96d9a91f76b13bfe8b6ea97869cc3b6",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "20d6a87cff94b616cec3797b7b86cc134ae3e420b7831ec2ac9565a89fe5e124",
+    "services/api/src/inspectbeforebuy_api/llm.py": "f0182a9ad12d9d7d1c6e2fb73536ec6ebd3e2590b0617f005fc0a6740472ee24",
+    "services/api/src/inspectbeforebuy_api/numeric_evidence.py": "ad8eb47ee2fa1bc354b38a0657474a534c76b03302f098f7565e18ec8cd2979b",
+    "services/api/src/inspectbeforebuy_api/staging.py": "393c180cd067d90ef42882f71b7edb64054848c8e1b80d6c488ab9e2e9ccb6f2",
+    "services/app/src/inspectbeforebuy_app/investigation_view.py": "87b75028d21fa7bdd417838cd49ab37d01f92c6d06a792cb4b9cdf06f223c0e8",
+    "test/test_community_retrieval.py": "ac959d5c73d3390b2f1e30af944871e22845f5d09a9ec9bf0ea543c5f7a82699",
+    "test/test_evidence_assessment_schemas.py": "4de2e549f48326656a404f3fb070dc1e44c35f2e5dfae8386de52d97a415fdfb",
+    "test/test_goal_pursuit.py": "e24be6b65b678c549a39e12fa754e127d77b45d24c0829980eb0222dffd2e55e",
+    "test/test_investigation_roles.py": "b917047a1ef9538f87a596dd7100954f9656ef511a63718dde196febbe40fece",
+    "test/test_investigator.py": "adac052a1b761ffd24e9f9ff232d7b52dbd3a611cd128a320d3f13696f93491b",
+    "test/test_recall_repairs.py": "b7578a4673841a5eb1b1ebf4089a5504650ec4d63d2054a9028da62dc42a2950",
+    "test/test_role_recall_acceptance.py": "549c8b8dd01b8eac70d2f8aef8e287b796286ac5343ab04b2d858549dcbd0dd3",
+    "test/test_unified_purchase.py": "cd79e6b43b28dcdeca4e2525c4a5d9859e3f42ef7e570e44b17dbbd1cc971744"
+  }
+}

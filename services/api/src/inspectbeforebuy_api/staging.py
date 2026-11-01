@@ -25,11 +25,11 @@ class StagingModel:
 
     def complete(self, messages):
         state = json.loads(messages[-1]['content'])
-        output = {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [],
-            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Deterministic staging execution fixture, not a real model response.', 'review': None}
-        if 'REVIEW ONLY.' in messages[0]['content']:
-            output['review'] = {'coverage_complete': True, 'unsupported_claims': [], 'unresolved_conflicts': [],
-                'unverified_assumptions': [], 'reasonable_actions': True, 'reason': 'Fixture contract review, not model quality evidence.'}
+        output = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [],
+            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Deterministic staging execution fixture, not a real model response.'}
+        if state['model_role'] == 'reviewer':
+            output = {'schema_version': 'investigation-review-v1', 'decision': 'APPROVE',
+                'issues': [], 'reason': 'Fixture contract review, not real model quality evidence.'}
         else:
             for req in state['intent']['requirements']:
                 output['checks'].append({'attribute': req['attribute'], 'requirement_id': req['requirement_id'],

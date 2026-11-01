@@ -11,19 +11,19 @@ ScriptModel, check, payload, proposal, reviewed = fixtures.ScriptModel, fixtures
 
 class UnifiedPurchaseTests(unittest.TestCase):
     def test_readonly_echo_repair_is_lossless_and_rejects_forged_status(self):
-        from contracts.investigation import InvestigationDecision
+        from contracts.investigation import PlannerDecision
         from inspectbeforebuy_api.investigation_reconciliation import parse_received
         from inspectbeforebuy_api.investigator import assess
         self.create()
         record = self.current()
-        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[check()])))
+        self.engine.apply(record, PlannerDecision.model_validate(proposal(checks=[check()])))
         assess(record)
         row = next(iter(record['checks'].values()))
         received = proposal(checks=[copy.deepcopy(row)])
         original = copy.deepcopy(received)
         parsed, repairs = parse_received(received, record)
         self.assertEqual(received, original)
-        self.assertEqual(len(repairs), 3)
+        self.assertEqual(len(repairs), 4)
         self.assertEqual(parsed.checks[0].attribute, row['attribute'])
         received['checks'][0]['requirement_status'] = 'UNKNOWN'
         with self.assertRaises(ValueError):

@@ -20,6 +20,7 @@ SCHEMAS = {
     'EvidenceBundle', 'ErrorDetail', 'BuyerProfileRequirements', 'BuyerProfile',
     'BuyerRequirementAssessment', 'BuyerEvidenceAssessment',
     'VisionEvidenceObservation',
+    'PlannerDecision', 'ReviewerDecision',
 }
 FIELD_CONFIG = {
     'model': ('model', 'eq', 'listing_attribute', 'iPhone 13', 'iPhone 13'),

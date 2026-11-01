@@ -28,11 +28,11 @@ class ContractFixtureModel:
     def complete(self, messages):
         self.calls.append(copy.deepcopy(messages))
         state = json.loads(messages[-1]['content'])
-        output = {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [],
-            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Fixture contract exercise, not model quality.', 'review': None}
-        if 'REVIEW ONLY.' in messages[0]['content']:
-            output['review'] = {'coverage_complete': True, 'unsupported_claims': [], 'unresolved_conflicts': [],
-                'unverified_assumptions': [], 'reasonable_actions': True, 'reason': 'Fixture review of supplied checks.'}
+        output = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [],
+            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Fixture contract exercise, not model quality.'}
+        if state['model_role'] == 'reviewer':
+            output = {'schema_version': 'investigation-review-v1', 'decision': 'APPROVE',
+                'issues': [], 'reason': 'Fixture contract review, not real model quality evidence.'}
         else:
             for req in state['intent']['requirements']:
                 output['checks'].append({'attribute': req['attribute'], 'question': 'Can the current offered unit meet ' + req['attribute'] + '?',

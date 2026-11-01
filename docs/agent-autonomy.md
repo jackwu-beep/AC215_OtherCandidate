@@ -65,9 +65,89 @@ observation. OCR transcription cannot establish a boolean visual/function check.
   a real, unique quote and correct device/time/certainty metadata.
 - The new controller directly uses ToolRuntime; the old Skill/DAG execution path
   is preserved. A generic research DAG/Skill representation is not implemented.
-- The final review is a separate request to the same configured model. It is not
-  an independent human audit. One real representative path passed after repairs
-  and unchanged-response replays; broad quality remains unmeasured.
+- The planner and reviewer have separate instructions, response contracts and
+  configurable models. The reviewer reads a frozen packet and has no tool or
+  state mutation interface. This is not an independent human audit. Historical
+  real-model evidence predates the role split; new prompt quality remains unmeasured.
+
+## Planner and reviewer protocol
+
+`PlannerDecision` (`investigation-plan-v1`) contains checks, assertions,
+assumptions, actions and CONTINUE/WAIT/FINISH. It has no review field.
+`ReviewerDecision` (`investigation-review-v1`) contains APPROVE/REVISE, issues
+and a reason. It has no actions or planner disposition, including empty arrays.
+APPROVE requires an empty issue list; REVISE requires at least one issue. Check
+and source references are validated against the actual case. An omitted inquiry
+may be identified by attribute without inventing a check ID. Shared evidence
+rules are reused, while role instructions and schemas are separate.
+The same issue-list condition is now included in the model-visible JSON Schema
+and role instructions. Non-blocking explanations belong in optional `notes`.
+
+Literal numeric anchors support numbers with size units, currency and grouped
+digits as well as numeric/written percentages. Quoted values must match exactly;
+known GB/MB/TB/USD/percentage dimensions cannot be silently converted. Negated,
+ambiguous repeated, mismatched or multi-value number spans remain rejected.
+A material boolean check without a desired boolean predicate remains unknown.
+
+The reviewer receives original product/intent/evidence/source material, current
+checks and assertions, the candidate code assessment, the effective planner
+decision, controller reconciliation and processing blockers. Its packet includes
+the latest 24 relevant audit entries and four prior reviews. Audit input/output
+items over 4,000 characters include an excerpt, hash and truncation marker.
+Counts disclose omitted history. Original evidence/source text is not silently
+trimmed; packets above 512,000 characters stop before a model request.
+Historical action outputs are explicitly marked as snapshots and annotated with
+their current task status. Old PENDING outputs are not current pending tasks.
+The packet separately states current mandatory failures, superseded evidence
+IDs and current task IDs. `evidence_ids` contains policy-eligible support;
+`related_evidence_ids` also includes lower-scope corroboration/conflicts for
+inspection and display. Related evidence does not satisfy a check's policy.
+
+APPROVE accepts the investigation, not the product. Code still computes
+SUITABLE/UNSUITABLE/INSUFFICIENTLY_VERIFIED and checks coverage and processing
+blockers. An APPROVE that fails those checks returns controller repair feedback
+to the planner. New evidence fences the old worker and invalidates its review.
+The published result and review history retain the accepted packet's snapshot ID.
+A rejected review does not erase a code-computed failed mandatory requirement:
+UNSUITABLE remains visible, while freshness and reviewed-purchase gates stay closed.
+
+After a model has established the investigation scope, a trusted current
+observation/buyer-confirmation event may go directly to independent review when
+it updates only existing attributes, leaves buyer context and check predicates
+unchanged, has no processing blockers, and lets code compute a decisive result.
+The case records the old scope fingerprint and new input fingerprint. Unknown
+subjects, seller-only statements, new attributes, changed scope/backend and
+remaining unresolved conditions return to planning. New evidence always
+invalidates the old recommendation first. Neither this route nor the reviewer
+can relax requirements or fabricate missing facts.
+
+Optional `LLM_PLANNER_*` and `LLM_REVIEWER_*` overrides select MODEL, PROVIDER,
+BASE_URL, API_KEY, AUTH_MODE, TIMEOUT_SECONDS, MAX_OUTPUT_TOKENS, JSON_MODE,
+CALL_COST_CEILING_USD, GOOGLE_PROJECT and GOOGLE_REGION. Empty overrides inherit
+the shared configuration. Changing providers does not inherit another provider's
+endpoint, API key, model or auth mode. Global `LLM_PROVIDER=offline` disables both
+configured roles. Programmatic fixture injection is separate. `/investigations/capabilities`
+reports both public model configurations and response contracts.
+
+Both roles share the case and provider budgets. A new planner request leaves one
+case reservation available for review; retries obey the same rule. Consequently
+a one-request case cannot start planning. Waiting and idle reads consume no
+requests, and repairs do not reset budgets.
+When only the reserved slot remains after a valid planning step, the worker
+routes that state to review instead of trying another planner call. A review
+request for repair is still subject to the original budget and cannot silently
+approve the case.
+
+Request reservations persist a stable role/turn/attempt slot, prompt and contract
+versions, effective non-secret settings and the input snapshot. Recovery finds
+the existing slot before checking the remaining budget, even if model settings
+or prompt construction change. A known response is parsed using its recorded
+contract. An unknown outcome blocks another dispatch. Saved responses from
+`research-prompt-v1` through `research-prompt-v9` use an explicit legacy adapter: planner reviews must be null;
+review envelopes must have FINISH, no planner work and a populated old review.
+New provider responses cannot use that compatibility path. Raw historical
+responses and request counts remain unchanged. No active database upgrade or
+deployment is performed by the offline test suite.
 
 ## Sources and deployment
 

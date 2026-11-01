@@ -1,0 +1,426 @@
+{
+  "$defs": {
+    "Assertion": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "title": "Attribute",
+          "type": "string"
+        },
+        "certainty": {
+          "default": "unknown",
+          "enum": [
+            "asserted",
+            "negated",
+            "uncertain",
+            "unknown"
+          ],
+          "title": "Certainty",
+          "type": "string"
+        },
+        "number_quote": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number Quote"
+        },
+        "quote": {
+          "maxLength": 20000,
+          "minLength": 6,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "support": {
+          "default": "UNKNOWN",
+          "enum": [
+            "SUPPORTED",
+            "UNSUPPORTED",
+            "UNKNOWN"
+          ],
+          "title": "Support",
+          "type": "string"
+        },
+        "time": {
+          "default": "unknown",
+          "enum": [
+            "current",
+            "past",
+            "conditional",
+            "unknown"
+          ],
+          "title": "Time",
+          "type": "string"
+        },
+        "unit": {
+          "default": "unknown",
+          "enum": [
+            "offered",
+            "other",
+            "example",
+            "unknown"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "attribute",
+        "source_id",
+        "quote"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "assumption_id": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Assumption Id",
+          "type": "string"
+        },
+        "material": {
+          "default": true,
+          "title": "Material",
+          "type": "boolean"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "resolved": {
+          "default": false,
+          "title": "Resolved",
+          "type": "boolean"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "text": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assumption_id",
+        "text"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "default": "UNKNOWN",
+          "enum": [
+            "APPLICABLE",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ],
+          "title": "Applicability",
+          "type": "string"
+        },
+        "attribute": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "buyer_quote": {
+          "anyOf": [
+            {
+              "maxLength": 1500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buyer Quote"
+        },
+        "check_id": {
+          "anyOf": [
+            {
+              "pattern": "^check_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional read-only existing check identity; omit for a new check. When present it must match the server-derived identity.",
+          "title": "Check Id"
+        },
+        "evidence_kind": {
+          "default": "observation",
+          "enum": [
+            "observation",
+            "seller_statement",
+            "manufacturer_spec",
+            "platform_policy",
+            "buyer_confirmation"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "expected_boolean": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Immutable desired buyer condition, never the observed answer. If buyer needs compatibility, this stays true even when actual compatibility is false; put the observed false in assertions.value.",
+          "title": "Expected Boolean"
+        },
+        "importance": {
+          "default": "material",
+          "enum": [
+            "required",
+            "material",
+            "preferred"
+          ],
+          "title": "Importance",
+          "type": "string"
+        },
+        "operator": {
+          "default": "known",
+          "enum": [
+            "known",
+            "eq",
+            "gte",
+            "lte"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "origin": {
+          "default": "model_prior",
+          "enum": [
+            "buyer",
+            "model_prior",
+            "source"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Id"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Desired buyer comparison target for eq/gte/lte, never an observed result; known checks use null.",
+          "title": "Target"
+        },
+        "why_material": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Why Material",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "question",
+        "why_material"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "ResearchAction": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": true,
+          "title": "Params",
+          "type": "object"
+        },
+        "tool": {
+          "enum": [
+            "search_knowledge",
+            "search_web",
+            "read_source",
+            "inspect_evidence",
+            "prepare_seller_question",
+            "request_human_check",
+            "search_community",
+            "read_comments"
+          ],
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
+      ],
+      "title": "ResearchAction",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/ResearchAction"
+      },
+      "maxItems": 3,
+      "title": "Actions",
+      "type": "array"
+    },
+    "assertions": {
+      "items": {
+        "$ref": "#/$defs/Assertion"
+      },
+      "maxItems": 30,
+      "title": "Assertions",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "maxItems": 20,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "maxItems": 20,
+      "title": "Checks",
+      "type": "array"
+    },
+    "disposition": {
+      "enum": [
+        "CONTINUE",
+        "WAIT",
+        "FINISH"
+      ],
+      "title": "Disposition",
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "investigation-plan-v1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "checks",
+    "assertions",
+    "assumptions",
+    "actions",
+    "disposition",
+    "reason"
+  ],
+  "title": "PlannerDecision",
+  "type": "object"
+}

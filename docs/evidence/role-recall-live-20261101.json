@@ -1,0 +1,242 @@
+{
+  "date": "2026-11-01",
+  "passed": false,
+  "scope": "real configured DeepSeek model, native FastAPI/worker/SQLite, actual Apple source read; simulated product/inspection/price comparison inputs",
+  "authorized_additional_requests": 3,
+  "actual_requests": 3,
+  "remaining": 0,
+  "automatic_model_retries": 0,
+  "usage": {
+    "prompt_tokens": 50271,
+    "completion_tokens": 5635,
+    "total_tokens": 55906
+  },
+  "provider_reservations": [
+    {
+      "id": 1,
+      "role": "planner",
+      "provider_status": "SUCCEEDED",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "case_id": "inv_305c5c8a54d43a0c88c396402226a484",
+        "job_id": "research_5de7286c6b5204d3fcc6d0f8c63a9f66",
+        "revision": 1,
+        "generation": 1
+      },
+      "provider_request_id": "e0b19034-d009-4067-938c-22a0fe831ca9",
+      "usage": {
+        "completion_tokens": 1156,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13144,
+        "prompt_tokens_details": null,
+        "total_tokens": 14300
+      },
+      "model_call_id": "d2140e3f3ff242acb29eccf2cd3ec275",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 8.068070791006903
+    },
+    {
+      "id": 2,
+      "role": "planner",
+      "provider_status": "SUCCEEDED",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "request_id": "e9f0b16050ab45f4a841cdc710b45ad4",
+        "origin_request_id": "e9f0b16050ab45f4a841cdc710b45ad4",
+        "trace_id": null,
+        "case_id": "inv_305c5c8a54d43a0c88c396402226a484",
+        "job_id": "research_6e009243586351a1707cc5f14d811c5c",
+        "revision": 2,
+        "generation": 1
+      },
+      "provider_request_id": "e9a6e6e3-a3d9-45cf-94d0-520c4429f123",
+      "usage": {
+        "completion_tokens": 3130,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13225,
+        "prompt_tokens_details": null,
+        "total_tokens": 16355
+      },
+      "model_call_id": "1077dbd02c2b41178ed903ef7d1a93a6",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 28.185669625003356
+    },
+    {
+      "id": 3,
+      "role": "reviewer",
+      "provider_status": "SUCCEEDED",
+      "status": "SUCCEEDED",
+      "correlation": {},
+      "provider_request_id": "54a172cc-ddc1-4d3a-a24e-3d2de7a28444",
+      "usage": {
+        "completion_tokens": 1349,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 23902,
+        "prompt_tokens_details": null,
+        "total_tokens": 25251
+      },
+      "model_call_id": "21dbaef48e1b4e69af37a283546e1307",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 28.077544416999444
+    }
+  ],
+  "workflow": {
+    "native_purchase_flow_calls": 2,
+    "diagnostic_review_calls_on_copied_state": 1,
+    "original_flow_status": "BUDGET_EXHAUSTED",
+    "original_flow_error": "investigation_model_budget_review_reserved",
+    "candidate_rejected": false,
+    "candidate_retained": true,
+    "all_six_explicit_requirements_met_after_evidence": true,
+    "initial_missing_battery_observation_requested": true,
+    "reviewer_called_automatically_by_native_flow": false,
+    "diagnostic_reviewer_protocol_accepted": false,
+    "real_seller_sends": 0
+  },
+  "opportunity_metrics": {
+    "budgeted_recommendation_recall": {
+      "recalled": 0,
+      "eligible_positives": 1,
+      "rate": 0
+    },
+    "initial_candidate_retention": {
+      "retained": 1,
+      "positives": 1,
+      "rate": 1
+    },
+    "not_a_population_recall_estimate": true,
+    "live_negative_examples": 0,
+    "live_false_positive_rate": null,
+    "market_wide_candidate_discovery_or_ranking_tested": false,
+    "value_definition": {
+      "currency": "USD",
+      "offered_price": 160,
+      "comparison_prices": [
+        190,
+        200,
+        210
+      ],
+      "discount_to_snapshot_median": 0.2,
+      "all_prices_simulated": true
+    }
+  },
+  "coverage_metric_caveat": {
+    "raw_check_attribute_coverage": 0.5454545454545454,
+    "not_semantic_risk_recall": true,
+    "reason": "The model asserted several inspected facts without creating separate check rows, so exact attribute coverage is not evidence that those facts were not understood."
+  },
+  "findings": [
+    {
+      "id": "numeric_anchor",
+      "type": "deterministic_validation_bug",
+      "summary": "Generic number_quote validation delegates to a percentage-only parser. Valid 128 GB and USD 160 anchors are quarantined and become publication blockers.",
+      "reproductions": [
+        {
+          "attribute": "storage_gb",
+          "number_quote": "128 GB",
+          "value": 128,
+          "with_number_quote_rejected": true,
+          "without_number_quote_accepted": true
+        },
+        {
+          "attribute": "total_price_usd",
+          "number_quote": "USD 160",
+          "value": 160,
+          "with_number_quote_rejected": true,
+          "without_number_quote_accepted": true
+        }
+      ],
+      "source": "services/api/src/inspectbeforebuy_api/investigator.py:95"
+    },
+    {
+      "id": "unbounded_residual_risk",
+      "type": "planning_and_stopping_policy",
+      "summary": "After required conditions pass, planner adds material prolonged-use and IMEI checks plus an unresolved delivered-unit assumption; no policy resolves the tradeoff between useful due diligence and missing a qualifying low-price option.",
+      "new_material_attributes": [
+        "prolonged_use_stability",
+        "imei_matches_documents"
+      ]
+    },
+    {
+      "id": "reserved_review_not_scheduled",
+      "type": "orchestration_gap",
+      "summary": "One request is reserved for review, but a CONTINUE plan hits the reservation guard without routing the pending state to review. The third call had to be diagnostic.",
+      "source": "services/api/src/inspectbeforebuy_api/investigation_store.py:301"
+    },
+    {
+      "id": "review_wire_contract",
+      "type": "model_instruction_contract_gap",
+      "summary": "Reviewer emits APPROVE with six explanatory issues. The Pydantic cross-field invariant is not explicit in the supplied JSON Schema or role wording. Local validation correctly rejects it.",
+      "decision": "APPROVE",
+      "issue_count": 6,
+      "protocol_errors": [
+        {
+          "type": "value_error",
+          "location": [],
+          "message": "Value error, review_decision_issues_mismatch"
+        }
+      ],
+      "source": "contracts/investigation.py:192"
+    }
+  ],
+  "zero_call_assessment_sensitivity": {
+    "scope": "zero-call deterministic assessment sensitivity using checks produced by the real planner; not additional real-model recall samples",
+    "qualifying_variants_retained": 0,
+    "qualifying_variants": 16,
+    "bad_variants_recommended": 0,
+    "bad_variants": 11,
+    "additional_model_requests": 0,
+    "not_new_model_decisions": true
+  },
+  "offline_harness_and_role_tests": {
+    "passed": 33,
+    "new_live_model_requests": 0
+  },
+  "production_logic_changed_after_observing_live_results": false,
+  "production_runtime_modified": false,
+  "evidence_directory": "test/output/role-recall-live-20261101",
+  "freeze_sha256": "8436b44a2e6dac8e4d739166c5509fe5da40a812c0fc84dbe37fdd1d3826e8af",
+  "artifacts": {
+    "after-evidence.json": "9475688dd0f930e34307a0373c2c17b08df0d19ae441b58fff82dd79e4633bf6",
+    "assessment-sensitivity-plan.json": "791fb68e8e574406a2c5453b53005fa0480890eedb97b904164d4b3bacf261ca",
+    "assessment-sensitivity.json": "38ecde6deb515878e4ee41d9b99f64520a569179a5f5f92e752975f01194d593",
+    "diagnostic-review.json": "43e6b94ed612d2f0e9cf4d65c814021dbd3c30ed0a10da28b33644a853eef304",
+    "diagnostic-review.log": "f404b78c357ec93da252f54a926573ba1c403c395d9e4083b212c73173c36701",
+    "freeze.json": "8436b44a2e6dac8e4d739166c5509fe5da40a812c0fc84dbe37fdd1d3826e8af",
+    "initial.json": "37b938c504b56aee752848ba378b9fc7215d1b1332e02965a528f826c9cb1c09",
+    "offline-harness-tests.log": "4f65b094d02bce32273d5312b4bde6abe3ff81eb818491f8fdb7225633efc52b",
+    "preflight.json": "206f9ff0bed5958dcbdac205c4f3fd2d5dbed84a0643a6074c7c8db37a6a514d",
+    "raw/1-http.json": "53f73ed185d2e03313687f05c36d916e61c22a2b7b85460145096ceed7b4f21f",
+    "raw/1-request.json": "454e8d99076df5316dc798def27fc7dac2c7b88f76bb52c33f99f0b4bf657949",
+    "raw/1-response.json": "ca966d98b359e827f1cbbe292722d7b9d574e626844cea9d82f3a9b3797b487f",
+    "raw/2-http.json": "773e9ebecb9d6be74411537f53d43a8850c8dabbe30f5cd5207362f657fed99a",
+    "raw/2-request.json": "5a06aa3c639f310bb21d87f0fc49d83d4060f30ae83308dec52a388ceae4792d",
+    "raw/2-response.json": "df4b329f9cc1f929966c543c0893f72d3a6e61ee52300d59873a9fdc041ffbc8",
+    "raw/3-http.json": "9dd2ad28e59ce7e21f4255f0adec8368f2d8cc7aa649242609ffbd4d8abd2da0",
+    "raw/3-request.json": "567ebff350acb0f7ac5557348ea77628c9efd504d23961715bf33cf2b810a3b0",
+    "raw/3-response.json": "d133f1447410591745f3de214034e612a26b21b6120979f947e26ae6733001b1",
+    "report.json": "630a53075e7d09542f6f866a2d322fca73a64f882e5d9a859a633cc653c33791",
+    "run.log": "cee58f6ab46b0c8c1a7f1dcc44c90cb2d8a86770814b79cfef1ea6cb93aaf962"
+  },
+  "next_fixes": [
+    "Generalize numeric anchors while retaining source/negation/unit checks; do not discard rejected claims just to force approval.",
+    "Express APPROVE/REVISE issue consistency in model-visible schema/instructions; retain fail-closed validation and preserve original bad response.",
+    "Define bounded material-risk and evidence-reuse policy, with review routing before planning allowance is exhausted.",
+    "Evaluate both positive-opportunity recall and negative-case error rates over a frozen candidate pool; the present single positive is a smoke test."
+  ]
+}

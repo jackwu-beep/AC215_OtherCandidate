@@ -117,9 +117,9 @@ def run(category, attempt, replay=False):
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', identity)
             record = engine.repo.get(identity)
-            record['limits']['model_requests'] = before_count + 1
+            record['limits']['model_requests'] = before_count + 2
             record.setdefault('budget_grants', []).append({'phase': 'purchase-continuation-20261029',
-                'attempt': attempt, 'prior_requests': before_count, 'new_requests_allowed': 1, 'phase_ceiling': 3})
+                'attempt': attempt, 'prior_requests': before_count, 'new_requests_allowed': 1, 'review_reservation': 1, 'phase_ceiling': 3})
             engine.repo._write(db, record)
     engine.repo.resume(identity, record['revision'], ('revalidate-' if replay else 'authorized-continuation-') + str(attempt))
     engine.run_once()

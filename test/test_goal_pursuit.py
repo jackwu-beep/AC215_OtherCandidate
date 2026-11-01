@@ -134,7 +134,7 @@ class GoalPursuitTests(unittest.TestCase):
         raw = proposal(disposition='WAIT')
         del raw['schema_version']
         decision, repairs = parse_received(raw)
-        self.assertEqual(decision.schema_version, 'investigation-decision-v1')
+        self.assertEqual(decision.schema_version, 'investigation-plan-v1')
         self.assertNotIn('schema_version', raw)
         self.assertEqual(repairs[0]['origin'], 'requested_protocol_metadata')
         for invalid in ({**raw, 'schema_version': 'unknown'}, {**raw, 'extra': True},
@@ -287,8 +287,8 @@ class GoalPursuitExecutionTests(unittest.TestCase):
                 'message': {'content': '{'}}]})
         self.engine.model = JsonModel(ModelSettings('deepseek', 'https://fixture.invalid', 'fixture', 'fixture'),
             transport=httpx.MockTransport(truncated))
-        self.record = self.engine.repo.create(self.data(), 'one-call', limits={
-            'model_requests': 1, 'search_requests': 1, 'read_requests': 1, 'turns': 2})
+        self.record = self.engine.repo.create(self.data(), 'one-plan-and-review', limits={
+            'model_requests': 2, 'search_requests': 1, 'read_requests': 1, 'turns': 2})
         self.engine.run_once()
         after = self.current()
         self.assertEqual(after['response_retry_remaining'], 0)

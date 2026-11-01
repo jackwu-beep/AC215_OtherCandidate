@@ -1,5 +1,5 @@
 import math
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -162,3 +162,46 @@ class InvestigationDecision(Contract):
     disposition: Literal['CONTINUE', 'WAIT', 'FINISH']
     reason: str = Field(min_length=1, max_length=2000)
     review: Review | None
+
+
+class PlannerDecision(Contract):
+    schema_version: Literal['investigation-plan-v1']
+    checks: list[Check] = Field(max_length=20)
+    assertions: list[Assertion] = Field(max_length=30)
+    assumptions: list[Assumption] = Field(max_length=20)
+    actions: list[ResearchAction] = Field(max_length=3)
+    disposition: Literal['CONTINUE', 'WAIT', 'FINISH']
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+class ReviewIssue(Contract):
+    kind: Literal['coverage', 'evidence', 'conflict', 'assumption', 'action']
+    check_ids: list[str] = Field(default_factory=list, max_length=20)
+    source_ids: list[str] = Field(default_factory=list, max_length=20)
+    attribute: str | None = Field(default=None, max_length=100, pattern=r'^[a-z][a-z0-9_]*$')
+    reason: str = Field(min_length=1, max_length=2000)
+    required_fix: str = Field(min_length=1, max_length=2000)
+
+
+class ReviewerDecision(Contract):
+    model_config = ConfigDict(json_schema_extra={'allOf': [
+        {'if': {'properties': {'decision': {'const': 'APPROVE'}}, 'required': ['decision']},
+         'then': {'properties': {'issues': {'maxItems': 0}}}},
+        {'if': {'properties': {'decision': {'const': 'REVISE'}}, 'required': ['decision']},
+         'then': {'properties': {'issues': {'minItems': 1}}}},
+    ]})
+    schema_version: Literal['investigation-review-v1']
+    decision: Literal['APPROVE', 'REVISE'] = Field(description='APPROVE requires issues=[]; REVISE requires one or more actionable blocking issues.')
+    issues: list[ReviewIssue] = Field(max_length=30, description='Only problems that require a concrete correction. Never include passed checks, praise, or no-fix-required commentary. Must be empty for APPROVE.')
+    notes: list[Annotated[str, Field(min_length=1, max_length=2000)]] = Field(default_factory=list, max_length=10,
+        description='Optional non-blocking observations and explanation of passed checks.')
+    reason: str = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode='after')
+    def consistent(self):
+        if (self.decision == 'APPROVE') != (not self.issues):
+            raise ValueError('review_decision_issues_mismatch')
+        return self
+
+
+SCHEMA_MODELS = (PlannerDecision, ReviewerDecision)

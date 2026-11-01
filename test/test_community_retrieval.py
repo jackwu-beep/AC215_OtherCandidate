@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import httpx
 
-from contracts.investigation import InvestigationDecision
+from contracts.investigation import PlannerDecision
 from inspectbeforebuy_api.community_sources import CommunitySources, note_id
 from inspectbeforebuy_api.investigator import assess
 from inspectbeforebuy_api.research_sources import SourceBackend, SourceError, source_card
@@ -120,7 +120,7 @@ class CommunityFactBoundaryTests(unittest.TestCase):
         card = source_card(URL, text, origin='xiaohongshu_community')
         card['evidence_scope'] = 'community_anecdote'
         record['sources'][card['source_id']] = card
-        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[check()], assertions=[{
+        self.engine.apply(record, PlannerDecision.model_validate(proposal(checks=[check()], assertions=[{
             'attribute': 'recording_minutes', 'source_id': card['source_id'], 'quote': text, 'value': 5,
             'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}])))
         self.assertEqual(record['assertions'], [])

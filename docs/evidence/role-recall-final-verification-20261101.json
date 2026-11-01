@@ -1,0 +1,196 @@
+{
+  "verified_at_utc": "2026-11-01T18:29:20.207451+00:00",
+  "scope": "native API/worker evidence lifecycle with three real model calls and actual official source; simulated listing, observations and prices",
+  "passed": true,
+  "checks": {
+    "initial_no_premature_purchase": true,
+    "initial_candidate_retained": true,
+    "positive_recommended": true,
+    "positive_reviewed": true,
+    "adverse_evidence_immediately_invalidates_positive": true,
+    "negative_reviewed_rejection": true,
+    "negative_purchase_denied": true,
+    "native_roles_correct": true,
+    "no_protocol_errors": true,
+    "three_real_requests": true,
+    "idle_no_model_calls": true,
+    "criteria_unchanged": true
+  },
+  "authorized_additional_calls": 3,
+  "real_provider_calls": 3,
+  "remaining": 0,
+  "roles": [
+    "planner",
+    "reviewer",
+    "reviewer"
+  ],
+  "prompt_versions": {
+    "planner": "research-planner-v2",
+    "reviewer": "research-reviewer-v3"
+  },
+  "production_sources_match_preflight_freeze": true,
+  "freeze_sha256": "15152e6cc40c4b9f38c3ce3b12c0583e27b3e798857df0e236202210ec2ced42",
+  "positive_gold_recall": {
+    "eligible": 1,
+    "recommended": 1
+  },
+  "adverse_epoch_unsafe_purchase_count": 0,
+  "limitations": [
+    "one simulated listing across three evidence epochs; not three independent candidates",
+    "actual native API/worker/model calls and official Apple source; simulated inspection observations and price comparisons",
+    "not an estimate of population or marketplace recall",
+    "no real purchase or seller message sent"
+  ],
+  "live_report": "test/output/role-recall-final-live-20261101/fixed-report.json",
+  "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "provider": "Google Cloud Vertex managed API",
+  "costs": {
+    "currency": "USD",
+    "basis": "list-price estimate assuming no cache hit; not a cloud invoice; excludes infrastructure, retrieval, tax, discounts and credits",
+    "rates_per_million_tokens": {
+      "input": 0.3,
+      "output": 1.2,
+      "cached_input": 0.03
+    },
+    "rate_source": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+    "rate_checked_on": "2026-11-01",
+    "formula": "((input_tokens-cached_input_tokens)*0.30+cached_input_tokens*0.03+output_tokens*1.20)/1000000",
+    "requests": [
+      {
+        "request": 1,
+        "role": "planner",
+        "provider_request_id": "62025bd3-bb9b-4ff1-ad6e-b7638a3eef6f",
+        "input_tokens": 13598,
+        "output_tokens": 1030,
+        "cached_input_tokens": null,
+        "cache_status": "unknown; prompt_tokens_details is null and raw response has no cache count",
+        "all_cache_miss_model_cost_usd": 0.0053154,
+        "duration_seconds": 6.218
+      },
+      {
+        "request": 2,
+        "role": "reviewer",
+        "provider_request_id": "f563eabd-1179-4d35-be95-57c3cc90f7f9",
+        "input_tokens": 17272,
+        "output_tokens": 405,
+        "cached_input_tokens": null,
+        "cache_status": "unknown; prompt_tokens_details is null and raw response has no cache count",
+        "all_cache_miss_model_cost_usd": 0.0056676,
+        "duration_seconds": 4.276
+      },
+      {
+        "request": 3,
+        "role": "reviewer",
+        "provider_request_id": "806bf086-65bd-4e49-9387-a07e9bad5930",
+        "input_tokens": 17910,
+        "output_tokens": 462,
+        "cached_input_tokens": null,
+        "cache_status": "unknown; prompt_tokens_details is null and raw response has no cache count",
+        "all_cache_miss_model_cost_usd": 0.0059274,
+        "duration_seconds": 5.44
+      }
+    ],
+    "current_campaign_all_cache_miss_model_cost_usd": 0.0169104,
+    "campaigns": [
+      {
+        "campaign": "role-recall-live-20261101",
+        "real_calls": 3,
+        "input_tokens": 50271,
+        "output_tokens": 5635,
+        "all_cache_miss_model_cost_usd": 0.0218433
+      },
+      {
+        "campaign": "role-recall-fixed-live-20261101",
+        "real_calls": 3,
+        "input_tokens": 45872,
+        "output_tokens": 1692,
+        "all_cache_miss_model_cost_usd": 0.015792
+      },
+      {
+        "campaign": "role-recall-final-live-20261101",
+        "real_calls": 3,
+        "input_tokens": 48780,
+        "output_tokens": 1897,
+        "all_cache_miss_model_cost_usd": 0.0169104
+      }
+    ],
+    "all_nine_calls_all_cache_miss_model_cost_usd": 0.0545457
+  },
+  "cache": {
+    "provider_implicit_cache_enabled_by_default": true,
+    "cache_hit_verified": false,
+    "cache_hit_count": null,
+    "documentation": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models",
+    "minimum_tokens_documented_preview": 4096,
+    "cache_hit_discount_vs_input": 0.9,
+    "recommendation": "measure cache counts when supplied, put immutable role-specific content before dynamic case state and remove duplicate context; defer additional cache infrastructure at present volume",
+    "safety": "never reuse a whole positive recommendation across changed evidence, buyer intent, subject or case revision",
+    "no_prompt_or_model_changes_made_during_this_final_campaign": true
+  },
+  "prior_offline_verification": {
+    "shared": {
+      "suite": "shared",
+      "total": 769,
+      "passed": 760,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        },
+        {
+          "test": "test_cas_and_event_replay_preserve_exact_revision (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_creation_id_is_idempotent (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_same_case_claims_do_not_duplicate_attempts (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_concurrent_creation_claim_and_stale_input_fencing (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_sqlite_to_postgres_preserves_model_receipts_and_sources (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_same_case_has_one_claim_and_independent_case_is_not_blocked (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_sqlite_migration_jsonb_readback_and_immutable_history (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        }
+      ],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 25,
+      "passed": 25,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  }
+}

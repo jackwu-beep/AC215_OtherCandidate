@@ -1,5 +1,5 @@
 def answers(record, check):
-    identities = set(check.get('evidence_ids', []))
+    identities = set(check.get('related_evidence_ids', check.get('evidence_ids', [])))
     labels = {'manufacturer_spec': 'Manufacturer specification', 'seller_statement': 'Seller statement',
         'observation': 'Observation', 'buyer_confirmation': 'Your observation', 'platform_policy': 'Platform policy'}
     result = []

@@ -1,0 +1,199 @@
+{
+  "date": "2026-11-01",
+  "scope": "planner/reviewer protocol separation; offline engineering verification",
+  "role_contracts": {
+    "planner": "investigation-plan-v1",
+    "reviewer": "investigation-review-v1"
+  },
+  "unit_suites": {
+    "shared": {
+      "suite": "shared",
+      "total": 748,
+      "passed": 738,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "setUpClass (test.test_external_integrations.ServiceAccountOAuthTests)",
+          "reason": "Install the pinned requirements-google-auth.txt add-on"
+        },
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        },
+        {
+          "test": "test_cas_and_event_replay_preserve_exact_revision (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_creation_id_is_idempotent (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_concurrent_same_case_claims_do_not_duplicate_attempts (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_concurrent_creation_claim_and_stale_input_fencing (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_research_sqlite_to_postgres_preserves_model_receipts_and_sources (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_same_case_has_one_claim_and_independent_case_is_not_blocked (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        },
+        {
+          "test": "test_sqlite_migration_jsonb_readback_and_immutable_history (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history)",
+          "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+        }
+      ],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 25,
+      "passed": 25,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "role_specific_tests": 29,
+  "supplementary_mocked_oauth": {
+    "passed": 3,
+    "real_oauth_requests": 0,
+    "resolves": "shared suite optional google-auth setUpClass skip"
+  },
+  "remaining_skips": [
+    {
+      "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+      "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+    },
+    {
+      "test": "test_cas_and_event_replay_preserve_exact_revision (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_concurrent_creation_id_is_idempotent (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_concurrent_same_case_claims_do_not_duplicate_attempts (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_research_concurrent_creation_claim_and_stale_input_fencing (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_research_sqlite_to_postgres_preserves_model_receipts_and_sources (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_same_case_has_one_claim_and_independent_case_is_not_blocked (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    },
+    {
+      "test": "test_sqlite_migration_jsonb_readback_and_immutable_history (test.test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history)",
+      "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+    }
+  ],
+  "unit_totals": {
+    "methods_run": 782,
+    "passed": 773,
+    "skipped": 9,
+    "failed": 0
+  },
+  "schemas": {
+    "export_current": true,
+    "draft_2020_12_schemas": 17,
+    "golden_bundles": 6
+  },
+  "autonomy_fixture": {
+    "summary": {
+      "prior_only": {
+        "passed": 21,
+        "cases": 24,
+        "false_recommendations": 0
+      },
+      "grounded": {
+        "passed": 24,
+        "cases": 24,
+        "false_recommendations": 0
+      }
+    },
+    "provider_requests": 0,
+    "scope": "offline_contract_and_execution_only",
+    "not_real_model_generalization": true
+  },
+  "historical_replay": {
+    "complete_original_responses_passed": 5,
+    "original_incomplete_response_preserved": 1,
+    "retest_responses_passed": 6,
+    "rejected_v6_receipt_reused_without_call": true,
+    "new_provider_requests": 0
+  },
+  "real_model_quality": {
+    "executed": false,
+    "reason": "No paid model calls in this change; new role prompt quality requires separate evaluation"
+  },
+  "production_data_modified": false,
+  "deployed": false,
+  "logs": "test/output/investigation-role-split-20261101",
+  "source_sha256": {
+    ".env.example": "f555d05e4b76e2f1d57a84cb38bb72a7a56503c18aba7b8581b82a404ef8f967",
+    "compose.yaml": "1b4f069535dfa5d2ddfe8b02f676ef5b7c62e24a480e5f115da318f18904fe38",
+    "contracts/PlannerDecision.schema.json": "c05fdbc423a66a4fe7f7901d5aaa4053eabd3c463a203c65bf5204a9a50c9768",
+    "contracts/README.md": "5adbf9b385a941a14d941fe97c20eba9110dc9d31f3c5ded6814b0ecbf1c77d1",
+    "contracts/ReviewerDecision.schema.json": "a84bdcd95b9ee2a1674e40e2f373716615c28f6890d87058592999d4d2b8bd2f",
+    "contracts/investigation.py": "c3d03fd6784bf4b756281f884157827d56eba80085ea79d41dd56566d6096181",
+    "docs/agent-autonomy.md": "1a3f1a5afaaa18fbfa4e68f7749b2d27cc503ad5a41c0380c6145f4a39783f27",
+    "scripts/benchmark_autonomy.py": "bcb36187c79e2fc47905de514f3947f4659d796c7a30b4ee77f1a8d4124e08a7",
+    "scripts/check_community_workflow.py": "87815b41b2da3a16ee939d1547db28352ac0a4623afe8d48c846a45b59447e72",
+    "scripts/check_generalization_live.py": "a25bd49d3147c3855285493c149ffa686f4761198f7a90fbb20a20a80ed5e7f8",
+    "scripts/check_generalization_retest.py": "7a09aeaa82a3b7535174e0c04909893bb71f3b635ca22dfccf248a11b7914c21",
+    "scripts/check_investigator_live.py": "5db52e6329f6a48b3974a9637ebc1d463ab5d9485aeb563f78aff72130a2735d",
+    "scripts/check_purchase_continuation_live.py": "86df8567af56377b75cb8161636a09a2e63c958c8e12791b99cdbb2295394458",
+    "scripts/check_unified_purchase_live.py": "fa82e54aa11666ab92a3df573251b85507010193f938c4f9e779322bf2884dd4",
+    "scripts/check_web_retrieval_live.py": "8c3cdd0316936e502b650d9a74088ba06fc5b10a40e0509b3f90bf013144e36d",
+    "scripts/export_schemas.py": "27f0d68b4b88cf050c17ff92951dc7b5727153ce8ab1d896e8980e6ef73137de",
+    "scripts/replay_generalization_repair.py": "4f5e4214ef4b5e758008894d90623f9a97d82557f81562cd1e2f26cf7b6ddbef",
+    "scripts/replay_generalization_retest.py": "8c9a40d4157f709a8a5793284fb786b1d388ea2b353a065e5212947f5e653ed2",
+    "scripts/replay_investigation_semantics.py": "d9f96a82f68e2ffed95ac6f240d4e34168e95f2efc3d0f844b22f1699c260691",
+    "services/api/src/inspectbeforebuy_api/agent/worker.py": "71814c8e3442b2362f62b6c4abb1064152ef2d5590282b69d91ebb3d6a78d2c0",
+    "services/api/src/inspectbeforebuy_api/investigation_prompts.py": "7a16f7137ebe7068a20ba9dc2dd9ac8f907653bc2772c52ca77e4788d51ffdb6",
+    "services/api/src/inspectbeforebuy_api/investigation_reconciliation.py": "593f56503f04cd199c232d47b21c3bdd73c5a3dcd41f94ebb6b6ad1fa8974e52",
+    "services/api/src/inspectbeforebuy_api/investigation_routes.py": "3f2ecfaa44508a6ef497fc8075e9f0f71ce185640d04519a685691f97bdef8f6",
+    "services/api/src/inspectbeforebuy_api/investigation_store.py": "d0cc0832974c850aed940a18408fc6cf406a84e064ccf6ba48391589110cc431",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "fe056f434b2114ae1893eb9686ffe48f453537e53996325c1808748e6c023e9e",
+    "services/api/src/inspectbeforebuy_api/llm.py": "f0182a9ad12d9d7d1c6e2fb73536ec6ebd3e2590b0617f005fc0a6740472ee24",
+    "services/api/src/inspectbeforebuy_api/staging.py": "393c180cd067d90ef42882f71b7edb64054848c8e1b80d6c488ab9e2e9ccb6f2",
+    "test/test_community_retrieval.py": "ac959d5c73d3390b2f1e30af944871e22845f5d09a9ec9bf0ea543c5f7a82699",
+    "test/test_evidence_assessment_schemas.py": "4de2e549f48326656a404f3fb070dc1e44c35f2e5dfae8386de52d97a415fdfb",
+    "test/test_goal_pursuit.py": "e24be6b65b678c549a39e12fa754e127d77b45d24c0829980eb0222dffd2e55e",
+    "test/test_investigation_roles.py": "7e4650322cff408990449ef5485c5f069f7469c3bd35dba253824fd069075ce1",
+    "test/test_investigator.py": "adac052a1b761ffd24e9f9ff232d7b52dbd3a611cd128a320d3f13696f93491b",
+    "test/test_unified_purchase.py": "52c120e1c8652b227c3400e4099de7c639eea141fe94b5293496547f4bc648da"
+  }
+}

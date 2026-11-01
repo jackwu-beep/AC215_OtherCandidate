@@ -39,8 +39,8 @@ class ScriptModel(ContractFixtureModel):
 
 
 def proposal(**changes):
-    return {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [],
-        'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Scripted decision', 'review': None, **changes}
+    return {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [],
+        'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Scripted decision', **changes}
 
 
 def check(attribute='recording_minutes', requirement='r1'):
@@ -51,8 +51,16 @@ def check(attribute='recording_minutes', requirement='r1'):
 
 
 def reviewed(**changes):
-    return proposal(review={'coverage_complete': True, 'unsupported_claims': [], 'unresolved_conflicts': [],
-        'unverified_assumptions': [], 'reasonable_actions': True, 'reason': 'Reviewed the supplied input.', **changes})
+    reason = changes.pop('reason', 'Reviewed the supplied input.')
+    issues = []
+    for field, kind in [('unsupported_claims', 'evidence'), ('unresolved_conflicts', 'conflict'), ('unverified_assumptions', 'assumption')]:
+        issues.extend({'kind': kind, 'reason': item, 'required_fix': item} for item in changes.pop(field, []))
+    for field, kind in [('coverage_complete', 'coverage'), ('reasonable_actions', 'action')]:
+        if not changes.pop(field, True):
+            issues.append({'kind': kind, 'reason': reason, 'required_fix': reason})
+    issues = changes.pop('issues', issues)
+    return {'schema_version': 'investigation-review-v1', 'decision': 'REVISE' if issues else 'APPROVE',
+        'issues': issues, 'reason': reason, **changes}
 
 
 class InvestigatorTests(unittest.TestCase):
@@ -110,15 +118,15 @@ class InvestigatorTests(unittest.TestCase):
                 self.assertEqual(self.current()['result']['suitability'], 'SUITABLE')
 
     def test_buyer_intent_resolves_premise_but_never_proves_device_fact(self):
-        from contracts.investigation import InvestigationDecision
+        from contracts.investigation import PlannerDecision
         self.create()
         record = self.current()
         premise = {'assumption_id': 'buyer-use', 'text': 'The buyer wants indoor recording.',
             'material': True, 'resolved': True, 'source_id': 'intent', 'quote': record['intent']['use']}
-        self.engine.apply(record, InvestigationDecision.model_validate(proposal(assumptions=[premise])))
+        self.engine.apply(record, PlannerDecision.model_validate(proposal(assumptions=[premise])))
         self.assertTrue(record['assumptions']['buyer-use']['resolved'])
         with self.assertRaises(ValueError):
-            self.engine.apply(record, InvestigationDecision.model_validate(proposal(assertions=[{
+            self.engine.apply(record, PlannerDecision.model_validate(proposal(assertions=[{
                 'attribute': 'recording_minutes', 'source_id': 'intent', 'quote': record['intent']['use'],
                 'value': 45, 'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}])))
 
@@ -132,7 +140,7 @@ class InvestigatorTests(unittest.TestCase):
     def test_incomplete_coverage_review_blocks_an_otherwise_passing_result(self):
         def repair(messages):
             state = json.loads(messages[-1]['content'])
-            self.assertFalse(state['review_feedback']['coverage_complete'])
+            self.assertEqual(state['review_feedback']['decision'], 'REVISE')
             return proposal(disposition='WAIT')
         self.engine.model = ScriptModel([proposal(checks=[check()]), reviewed(coverage_complete=False), repair])
         self.create()
@@ -241,15 +249,15 @@ class InvestigatorTests(unittest.TestCase):
             self.engine.repo.create({**payload(), 'intent': {'use': 'A different goal'}}, 'case')
 
     def test_existing_check_id_is_readonly_and_foreign_identity_is_rejected(self):
-        from contracts.investigation import InvestigationDecision
+        from contracts.investigation import PlannerDecision
         self.create()
         record = self.current()
-        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[check()])))
+        self.engine.apply(record, PlannerDecision.model_validate(proposal(checks=[check()])))
         identity = next(iter(record['checks']))
-        self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[{**check(), 'check_id': identity}])))
+        self.engine.apply(record, PlannerDecision.model_validate(proposal(checks=[{**check(), 'check_id': identity}])))
         self.assertEqual(list(record['checks']), [identity])
         with self.assertRaises(ValueError):
-            self.engine.apply(record, InvestigationDecision.model_validate(proposal(checks=[{**check(), 'check_id': 'check_' + '0' * 24}])))
+            self.engine.apply(record, PlannerDecision.model_validate(proposal(checks=[{**check(), 'check_id': 'check_' + '0' * 24}])))
 
     def test_new_evidence_invalidates_result_and_reassesses_without_resetting_budget(self):
         self.create()

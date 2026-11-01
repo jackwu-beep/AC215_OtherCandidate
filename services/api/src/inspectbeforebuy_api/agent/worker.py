@@ -14,7 +14,7 @@ from .service import PurchaseExecutor
 
 
 class Worker:
-    def __init__(self, store, *, model=None, inspection_service=None):
+    def __init__(self, store, *, model=None, planner_model=None, reviewer_model=None, inspection_service=None):
         from ..observability import configure
         configure()
         self.repo = AgentRepository(store)
@@ -25,7 +25,8 @@ class Worker:
         from ..messaging import MessagingLoop
         self.messaging = MessagingLoop(store)
         from ..investigator import Investigator
-        self.investigator = Investigator(store, model=model, heartbeat=self.heartbeat_file)
+        self.investigator = Investigator(store, model=model, planner_model=planner_model,
+            reviewer_model=reviewer_model, heartbeat=self.heartbeat_file)
         from ..investigation_messaging import InvestigationMessages
         self.investigation_messages = InvestigationMessages(self.investigator.repo)
         from ..purchase_pipeline import PurchasePipeline

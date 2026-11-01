@@ -125,6 +125,15 @@ class InvestigationRepository:
                 return record
             if record['revision'] != expected_revision or record['lifecycle'] != 'OPEN':
                 raise Conflict('investigation_changed_or_closed')
+            from .investigation_reconciliation import check_scope
+            scope = record.get('plan_scope', {})
+            reusable = bool(entries) and context is None and scope.get('model_planned') and scope.get('input_fingerprint') == record['input_fingerprint']
+            reusable = reusable and scope.get('checks') == check_scope(record) and not record.get('action_feedback') and not record.get('reconciliation_blockers')
+            reusable = reusable and all(e['kind'] in ('observation', 'buyer_confirmation') and e['subject'] == record['product']['subject']
+                and e['time'] == 'current' and e['certainty'] == 'asserted'
+                and e['attribute'] in {c['attribute'] for c in record['checks'].values()} for e in entries)
+            prior_scope = {'base_input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
+                'source_backend_fingerprint': record.get('source_backend_fingerprint')}
             indexed = {e['evidence_id']: e for e in record['evidence']}
             for entry in entries:
                 if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
@@ -140,6 +149,10 @@ class InvestigationRepository:
                     contacts[task['task_id']] = {k: task[k] for k in ('task_id', 'goal_signature', 'source_fingerprint')}
             record['goal_contacts'] = list(contacts.values())
             record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None, review_pending=False)
+            record.pop('evidence_review_candidate', None)
+            record.pop('evidence_review_transition', None)
+            if reusable:
+                record['evidence_review_candidate'] = prior_scope
             record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
             record['pending_tasks'] = []
             record['assertions'] = []
@@ -160,7 +173,8 @@ class InvestigationRepository:
                 return record
             if record['status'] == 'RESPONSE_INCOMPLETE':
                 count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
-                if count >= record['limits']['model_requests']:
+                required = 1 if record.get('review_pending') else 2
+                if count + required > record['limits']['model_requests']:
                     raise ValueError('investigation_model_budget_exhausted')
                 record['response_attempt'] = record.get('response_attempt', 0) + 1
             record.update(status='QUEUED', result_fresh=False, last_error=None)
@@ -278,24 +292,31 @@ class InvestigationRepository:
                 db.execute('UPDATE research_audit SET status=?,payload=? WHERE id=?', (status, json.dumps(payload), identity))
         emit('tool.finished', source_call_id=identity, status=status)
 
-    def reserve(self, job, key, messages, config):
+    def reserve(self, job, key, messages, config, *, legacy_keys=()):
         from .runtime_history import put, expand_request
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', job['run_id'])
             if not self.workflow_live(job, job['revision'], db):
                 raise Conflict('stale_investigation_worker')
-            row = db.execute('SELECT status,payload FROM research_requests WHERE run_id=? AND request_key=?', (job['run_id'], key)).fetchone()
-            if row:
-                return False, {'status': row[0], **expand_request(db, json.loads(row[1]))}
+            matches = []
+            for request_key, status, payload in db.execute('SELECT request_key,status,payload FROM research_requests WHERE run_id=? ORDER BY rowid DESC', (job['run_id'],)).fetchall():
+                prior = expand_request(db, json.loads(payload))
+                if request_key in (key, *legacy_keys) or config.get('slot') and config['slot'] == prior.get('config', {}).get('slot'):
+                    matches.append({'request_key': request_key, 'status': status, **prior})
+            if matches:
+                uncertain = [r for r in matches if r['status'] not in ('SUCCEEDED', 'REJECTED') or not r.get('output', {}).get('data')]
+                return False, (uncertain or matches)[0]
             record = self.get(job['run_id'])
             count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (job['run_id'],)).fetchone()[0]
             if count >= record['limits']['model_requests']:
                 raise ValueError('investigation_model_budget_exhausted')
+            if config.get('role') == 'planner' and count + 1 >= record['limits']['model_requests']:
+                raise ValueError('investigation_model_budget_review_reserved')
             from .observability import correlation
             payload = {'input_ref': put(db, {'messages': messages, 'config': config}), 'at': now(), 'correlation': correlation()}
             db.execute('INSERT INTO research_requests VALUES(?,?,?,?)', (job['run_id'], key, 'STARTED', json.dumps(payload)))
-            return True, expand_request(db, payload)
+            return True, {'request_key': key, **expand_request(db, payload)}
 
     def receipt(self, job, key, status, output):
         from .observability import emit

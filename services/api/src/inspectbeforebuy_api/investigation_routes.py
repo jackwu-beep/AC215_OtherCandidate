@@ -88,6 +88,8 @@ def register_investigation_routes(app, store, ebay_client):
     def capabilities():
         import os
         return {'engine_version': 'investigator-v1', 'model': engine.model.settings.public(),
+            'models': {'planner': engine.planner_model.settings.public(), 'reviewer': engine.reviewer_model.settings.public()},
+            'response_contracts': {'planner': 'investigation-plan-v1', 'reviewer': 'investigation-review-v1'},
             'sources': engine.sources.capabilities(), 'platform_send': os.getenv('IBB_INVESTIGATOR_LIVE_MESSAGES') == '1',
             'purchase': 'buyer_records_outcome', 'legacy_tasks_unchanged': True,
             'deployment': {'code_ref': os.getenv('IBB_CODE_REF', 'unknown'), 'revision': os.getenv('K_REVISION', 'local'),

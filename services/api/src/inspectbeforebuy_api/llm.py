@@ -52,8 +52,17 @@ class ModelSettings:
         return f'https://{host}/v1/projects/{self.google_project}/locations/{self.google_region}/endpoints/openapi'
 
     @classmethod
-    def from_env(cls):
+    def from_env(cls, role=None):
         env = runtime_env()
+        if role not in (None, 'planner', 'reviewer'):
+            raise ModelError('unsupported_model_role')
+        if role and env.get('LLM_PROVIDER', 'offline').lower() != 'offline':
+            prefix = 'LLM_' + role.upper() + '_'
+            overrides = {key[len(prefix):]: value for key, value in env.items() if key.startswith(prefix) and value != ''}
+            if overrides.get('PROVIDER') and overrides['PROVIDER'] != env.get('LLM_PROVIDER'):
+                for key in ('LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL', 'LLM_AUTH_MODE'):
+                    env.pop(key, None)
+            env.update({'LLM_' + key: value for key, value in overrides.items()})
         provider = env.get('LLM_PROVIDER', 'offline').lower()
         if provider not in ('offline', 'openai', 'deepseek', 'openai_compatible', 'vertex'):
             raise ModelError('unsupported_provider')
@@ -97,6 +106,11 @@ class ModelSettings:
         return {'provider': self.provider, 'model': self.model, 'configured': self.configured,
                 'mode': 'offline' if self.provider == 'offline' else 'live',
                 'json_mode': self.json_mode, 'auth_mode': self.auth_mode}
+
+    def execution_config(self):
+        return {**self.public(), 'base_url': self.base_url, 'timeout': self.timeout,
+                'max_output_tokens': self.max_output_tokens, 'call_cost_ceiling_usd': self.call_cost_ceiling_usd,
+                'google_project': self.google_project, 'google_region': self.google_region}
 
 
 @dataclass

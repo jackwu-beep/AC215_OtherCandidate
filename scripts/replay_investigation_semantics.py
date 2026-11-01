@@ -22,11 +22,12 @@ class AdaptedReplay:
 
     def complete(self, messages):
         self.count += 1
-        decision = {'schema_version': 'investigation-decision-v1', 'checks': [], 'assertions': [],
-            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Adapted historical semantic response.', 'review': None}
-        if 'REVIEW ONLY.' in messages[0]['content']:
-            decision['review'] = {'coverage_complete': True, 'unsupported_claims': [], 'unresolved_conflicts': [],
-                'unverified_assumptions': [], 'reasonable_actions': True, 'reason': 'Fixture review; no real investigation quality claim.'}
+        state = json.loads(messages[-1]['content'])
+        decision = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [],
+            'assumptions': [], 'actions': [], 'disposition': 'FINISH', 'reason': 'Adapted historical semantic response.'}
+        if state['model_role'] == 'reviewer':
+            decision = {'schema_version': 'investigation-review-v1', 'decision': 'APPROVE',
+                'issues': [], 'reason': 'Fixture contract review, not real model quality evidence.'}
         else:
             decision['checks'] = [{'attribute': 'battery_capacity_pct', 'question': 'Does the battery meet the explicit requirement?',
                 'why_material': 'The buyer explicitly requires at least 90 percent.', 'requirement_id': 'battery',
