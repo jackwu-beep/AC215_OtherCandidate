@@ -1,0 +1,25 @@
+{
+  "cases_unchanged": 12,
+  "traces_and_messages_unchanged": true,
+  "source_preserved": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/test/output/ms3-observability-20261101/runtime",
+  "new_volume": "ibb-ms3-durability-runtime",
+  "source_backup": {
+    "backup": "backup-20261101T164244-32d1ca0f",
+    "files": 1,
+    "created_epoch": 1793551364.3567328
+  },
+  "code_ref": "fb773dd6c3c1d3a0773c5abdf733e38ebccef981",
+  "runtime_status": {
+    "enabled": true,
+    "worker": {
+      "healthy": true,
+      "instance": "worker_8f0fe424cef544a99351c04816c65933",
+      "reason": "running",
+      "heartbeat_age_seconds": 0.18154644966125488
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  }
+}

@@ -47,7 +47,7 @@ def main():
         run(compose + ['stop'])
         return
     if args.command == 'start' and not args.skip_build:
-        run(compose + ['build', 'api', 'agent-worker', 'app'])
+        run(compose + ['build', 'api', 'agent-worker', 'app', 'runtime-maintenance'])
     image = args.project + '-api'
     if args.project != 'inspectbeforebuy':
         image = subprocess.check_output(compose + ['images', '-q', 'api'], cwd=ROOT, env=env, text=True).strip() or image

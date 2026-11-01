@@ -1,5 +1,11 @@
 # Agent observability and deployed journey acceptance
 
+The current local deployment now includes full state history, automatic backups,
+log rotation and an independent worker watchdog. Its database uses a Docker
+native volume; follow [the newer durability guide](runtime-durability.md) for
+current storage locations and policies. The acceptance below describes the
+earlier November 1 deployment and its preserved evidence.
+
 Implemented and tested on November 1, 2026 at source revision
 `024997018d253dbf16690814c2e23d060dc28ad3`. See the
 [acceptance record](evidence/ms3-observability-20261101.json).

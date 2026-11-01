@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "code_ref": "cd160764b56029d3452a49e74dbd0111da481388",
+  "cases_and_traces_unchanged": 15,
+  "forced_signal": "SIGBUS",
+  "restart_count_before": 0,
+  "automatic_restart_count_after": 1,
+  "restart_count_after_manual_start": 0,
+  "automatic_recovery": {
+    "enabled": true,
+    "worker": {
+      "healthy": true,
+      "instance": "worker_c03255ea69d9430282c33a5c786350f1",
+      "reason": "running",
+      "heartbeat_age_seconds": 0.38691186904907227
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  },
+  "stop_unavailable": {
+    "enabled": true,
+    "worker": {
+      "healthy": false,
+      "instance": "worker_c03255ea69d9430282c33a5c786350f1",
+      "reason": "stopped",
+      "heartbeat_age_seconds": 0.09609532356262207
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  },
+  "final": {
+    "enabled": true,
+    "worker": {
+      "healthy": true,
+      "instance": "worker_d164577e206243ee82f75ebe0e6f9446",
+      "reason": "running",
+      "heartbeat_age_seconds": 0.004706621170043945
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  },
+  "provider_requests_added": 0,
+  "real_messages_added": 0,
+  "historical_exit_cause": "Original SIGBUS native fault not reproducible from missing historical stack; fault injection tests recovery only"
+}

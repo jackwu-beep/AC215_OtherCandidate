@@ -1,0 +1,11 @@
+{"at": "2026-11-01T16:42:51.268893+00:00", "severity": "ERROR", "event": "worker.unavailable"}
+{"at": "2026-11-01T16:42:56.311150+00:00", "severity": "INFO", "event": "worker.recovered"}
+{"at": "2026-11-01T16:48:46.665709+00:00", "severity": "ERROR", "event": "worker.unavailable"}
+{"at": "2026-11-01T16:49:07.486937+00:00", "severity": "INFO", "event": "worker.recovered"}
+{"at": "2026-11-01T16:52:22.694800+00:00", "severity": "ERROR", "event": "worker.unavailable"}
+{"at": "2026-11-01T16:53:27.794458+00:00", "severity": "INFO", "event": "worker.recovered"}
+{"at": "2026-11-01T16:54:07.841823+00:00", "severity": "ERROR", "event": "worker.unavailable"}
+{"at": "2026-11-01T16:54:17.853207+00:00", "severity": "INFO", "event": "worker.recovered"}
+{"at": "2026-11-01T16:56:08.009258+00:00", "severity": "ERROR", "event": "worker.unavailable"}
+{"at": "2026-11-01T16:56:18.030175+00:00", "severity": "INFO", "event": "worker.recovered"}
+

@@ -1,0 +1,65 @@
+{
+  "restart_count": 1,
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 51031,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-01T16:56:05.985640097Z",
+    "FinishedAt": "2026-11-01T16:56:05.955033597Z",
+    "Health": {
+      "Status": "starting",
+      "FailingStreak": 0,
+      "Log": [
+        {
+          "Start": "2026-11-01T16:55:43.536125836Z",
+          "End": "2026-11-01T16:55:43.600548086Z",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-01T16:55:48.61021188Z",
+          "End": "2026-11-01T16:55:48.667154755Z",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-01T16:55:53.674815466Z",
+          "End": "2026-11-01T16:55:53.750467716Z",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-01T16:55:58.758145135Z",
+          "End": "2026-11-01T16:55:58.833593426Z",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-01T16:56:03.840543637Z",
+          "End": "2026-11-01T16:56:03.919889387Z",
+          "ExitCode": 0,
+          "Output": ""
+        }
+      ]
+    }
+  },
+  "health": {
+    "enabled": true,
+    "worker": {
+      "healthy": true,
+      "instance": "worker_c03255ea69d9430282c33a5c786350f1",
+      "reason": "running",
+      "heartbeat_age_seconds": 0.38691186904907227
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  }
+}

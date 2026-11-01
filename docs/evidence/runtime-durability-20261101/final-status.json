@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "worker": {
+    "healthy": true,
+    "instance": "worker_d164577e206243ee82f75ebe0e6f9446",
+    "reason": "running",
+    "heartbeat_age_seconds": 0.10316681861877441
+  },
+  "maintenance_healthy": true,
+  "backup_healthy": true,
+  "last_backup_at": 1793551371.268757,
+  "recovery_hold": false
+}

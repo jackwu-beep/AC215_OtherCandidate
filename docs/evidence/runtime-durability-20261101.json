@@ -1,0 +1,499 @@
+{
+  "schema_version": "runtime-durability-acceptance-v1",
+  "date": "2026-11-01",
+  "branch": "milestone3",
+  "status": "LOCAL_DURABILITY_PASSED_HISTORICAL_NATIVE_CAUSE_UNKNOWN",
+  "application_source_ref": "cd160764b56029d3452a49e74dbd0111da481388",
+  "application_sources_match_all_four_containers": true,
+  "runtime_source_sha256": {
+    "services/api/src/inspectbeforebuy_api/object_storage.py": "9c5b7147bedaa801b21b975a73c605145cfbe81d8a3747d380e4183f025272bd",
+    "services/api/src/inspectbeforebuy_api/community_sources.py": "1d9f861aa005e6ccb215ebdcdf5c464e22f0372be7c98dd5dabdbf365083e70c",
+    "services/api/src/inspectbeforebuy_api/assessment.py": "061c4af518ee17f86167711a54c3de48ea6597304b9977ba9428cc6c426a065c",
+    "services/api/src/inspectbeforebuy_api/planner.py": "f89573b77f6d4243e624e2028c758ba727c44f2063c7e24a73e91e8f442a6378",
+    "services/api/src/inspectbeforebuy_api/purchase_pipeline.py": "7ba0170a48027c331d32b4ebb99c132ec1e45ee3afac2ef2c9a9973fab656cef",
+    "services/api/src/inspectbeforebuy_api/tracking_models.py": "6e8ec3fd77db90810d63bf195d16c210f6aad4574c48f03cfd984fa9363bcd73",
+    "services/api/src/inspectbeforebuy_api/goal_pursuit.py": "2ab697c3149e31c2202ceb57a988c4da6f368eb32acddfa5630fc20aba4c9eae",
+    "services/api/src/inspectbeforebuy_api/config_env.py": "f3e6ea6c9af44e7f865ea18f1e1640a59eb52a1aa1733f17b73db551dd46a32d",
+    "services/api/src/inspectbeforebuy_api/runtime_maintenance.py": "76ec561059af748ea5405dbc579067420d715de4785c72a76b983213da4d301d",
+    "services/api/src/inspectbeforebuy_api/runtime_history.py": "2458da7785f9358802312e5d565395ee00132fbc6cac54261c0d891504171e4c",
+    "services/api/src/inspectbeforebuy_api/profile_routes.py": "bf34e7567f1c5a6a6c3528bf2f88b0ce21e333e657a7047fc2c629a2d673e8bc",
+    "services/api/src/inspectbeforebuy_api/ebay.py": "598d625856b633b18de0b843baf7e3b0bfffd2d2bc167e333a02ec6ff7f888f2",
+    "services/api/src/inspectbeforebuy_api/monitoring.py": "9dba6416c1a922e7c8012cbd4634ca9f82283e8ea96940863212270f8fd87d55",
+    "services/api/src/inspectbeforebuy_api/inspections.py": "4813fbff25b66ae4d160b012e017655ff8813d20c62346a0c75ff080748864f3",
+    "services/api/src/inspectbeforebuy_api/database.py": "2622ce84e99ca548735505c80eee6f9672dbf93da00e1fb4385d1198a24dc987",
+    "services/api/src/inspectbeforebuy_api/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+    "services/api/src/inspectbeforebuy_api/simulated_messages.py": "77a1ab933e57ba126885c226215be1e7ed052e3ba107ba0a2cdfe9d619fa21c7",
+    "services/api/src/inspectbeforebuy_api/exa_search.py": "b5bd7488b5e44efbddd2ae74faa541950022bdf620693b8e3a472f07217ff240",
+    "services/api/src/inspectbeforebuy_api/llm.py": "b6ef2c2915b7b067a3e8295219cfc20b3f060e0ea75872d03ca28f5c992d7602",
+    "services/api/src/inspectbeforebuy_api/observability.py": "bffda7c8ddc28631b40772aac9c01b1b0aba3680bce249edc3d02631ac774c86",
+    "services/api/src/inspectbeforebuy_api/seller_message.py": "201e003b13bd5cd20e3a489d12006b14b4f46594803de90aac5f80477609c320",
+    "services/api/src/inspectbeforebuy_api/tracking_store.py": "feedd625cd0268d72c6f79544f68483f3f32bddc9ded36e3a88095d39740e817",
+    "services/api/src/inspectbeforebuy_api/research_sources.py": "72f9ae0443a187b99a8351179f3a28ad0aa90219a5a353238541d2392bb140d2",
+    "services/api/src/inspectbeforebuy_api/ocr.py": "92ebbc881d331bd61215738dde4488ab23f01b40347048605b7e96a07780153c",
+    "services/api/src/inspectbeforebuy_api/ebay_routes.py": "9b843c39ef146c8a845fd5b3a6cd4fb466dde9875e514f14e54fbd560a94835d",
+    "services/api/src/inspectbeforebuy_api/storage_migration.py": "a1bdc6e7234eb7ea962393f015c072b1b91ffcbebbbab4ab8465cbf12b202758",
+    "services/api/src/inspectbeforebuy_api/seller_semantics.py": "8d7401aa2b68ec560ab1238686d629a095181fc9bd50ba397aaea697e60ff8a1",
+    "services/api/src/inspectbeforebuy_api/investigation_messaging.py": "e5b4e0c4caf203d1cf77660bef97cc758e48b9027af7ad7522a05b371c17793b",
+    "services/api/src/inspectbeforebuy_api/semantic_verifier.py": "b3d222a37aabb78d384d794f70df31b4cf02ead22f7937fecbf5a338637bc322",
+    "services/api/src/inspectbeforebuy_api/investigation_routes.py": "649672cf1c0949c641669d6aaa736d7eed7dbf4ba78d7c551c83a7b29b9b9237",
+    "services/api/src/inspectbeforebuy_api/requirements.py": "3a027ecd53784b12c240a91b2d3691efcb79826fb7219ac2992962501408e18f",
+    "services/api/src/inspectbeforebuy_api/vision_evidence.py": "503e5a5cb97b5f91133dce0e65e494a94d94339ca0ab42c68c7960b9ddc0d86c",
+    "services/api/src/inspectbeforebuy_api/vision_assessment.py": "62a3904cd8acb4e344dabfdf700b480b17225cad972772b8e09c81d111b87e44",
+    "services/api/src/inspectbeforebuy_api/messaging_routes.py": "6f9869e38b3b0384106070050e212ea9b40315d058d48233fa5a5dcca2e23594",
+    "services/api/src/inspectbeforebuy_api/investigation_reconciliation.py": "f6cb713021f1732a88e1a82c0217b3b3a2e16547e42e28508cacc43b18267810",
+    "services/api/src/inspectbeforebuy_api/artifacts.py": "882c91311db75d92b9bbb734b536c1967f709cd58b3fddc8b203fe39f787446e",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "cf57f3b71311e7a3da74b974c7d499bc881eb7ff46e1106856f7a6691ab40a70",
+    "services/api/src/inspectbeforebuy_api/main.py": "8d13f8c718acfe335151d726c6b806faa5102642d24fa83b302bb9cdbe4c1ef2",
+    "services/api/src/inspectbeforebuy_api/tracking.py": "0fbf38a384389bb090f6c49fa45257bbe3d1bff6c4b65c04ab840510346e5ee7",
+    "services/api/src/inspectbeforebuy_api/staging.py": "67972f97a5eb9560377d8977924cff1f166fbcb04a1e56fbddfa3edc921a35f7",
+    "services/api/src/inspectbeforebuy_api/provider_budget.py": "efead1403aeb69a724d3da62d9daa46c611b09b27c6399e93b6bd138bf7d48b0",
+    "services/api/src/inspectbeforebuy_api/evidence.py": "f793cf0c272affeebc0a097d7f60d8ffb12ea2f5e8f8279c4604f46a8c1e0560",
+    "services/api/src/inspectbeforebuy_api/investigation_store.py": "8b603afd47081d124d77733ec61f73eb6ead17e5fc41e08e86b1ff1aac713a4e",
+    "services/api/src/inspectbeforebuy_api/image_processing.py": "2598fae6ee9f8f676117b9c8d3e9d838c732ec4a4f3e439b572d904fdd0b736b",
+    "services/api/src/inspectbeforebuy_api/ebay_oauth.py": "8da773897741a40c73f60a6e2173b192e553aff6f3085a54d4cbec4222e3d7be",
+    "services/api/src/inspectbeforebuy_api/messaging.py": "20a060363069c01dec93af14543862ff906a54a99148e6c5d4dc4d7721ee128b",
+    "services/api/src/inspectbeforebuy_api/simulation/benchmark.py": "f8304d65f1c0700cd70097672a9856876e2a1ab738136475c333a0cbff906087",
+    "services/api/src/inspectbeforebuy_api/simulation/adapter.py": "ae2f5c47f78c3647e3fc4a570d0a277bf6fa911ce7d930710503daf14fb883f9",
+    "services/api/src/inspectbeforebuy_api/simulation/scoring.py": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+    "services/api/src/inspectbeforebuy_api/simulation/__init__.py": "98f2fddc36b371b6b14a89b4b1c17f45bbef06d735a155c3d68d05aaca0b224e",
+    "services/api/src/inspectbeforebuy_api/simulation/episodes.py": "4dc82fbfdb95ba3c107cd970a2d6ff70ebda3fe0be835db3c4ae47c3eab4fa1f",
+    "services/api/src/inspectbeforebuy_api/agent/worker.py": "46d272fa63dae8f22db4960ab71902f6f169a443320075302c742784ebe8690e",
+    "services/api/src/inspectbeforebuy_api/agent/service.py": "4a03c16039475899f04e1f105ee7c3ad3fb1b44f72a7c16c3af6dac2b9efa21c",
+    "services/api/src/inspectbeforebuy_api/agent/skills.py": "08f1aa01d8703584eb8fcbf357f862d730abdef0bd38a10e1b6bfe5b5a1f0e98",
+    "services/api/src/inspectbeforebuy_api/agent/tools.py": "2f90a839092815252562b927d76762b0ec749071157375745beed858e545c793",
+    "services/api/src/inspectbeforebuy_api/agent/dag.py": "82596829fe5082fb65ba6eac2c2d330e261457090bf8e89ec4b63c93872b20f9",
+    "services/api/src/inspectbeforebuy_api/agent/policy.py": "67a0c61542ba20fff3c37565ac1b972902927cf9dfc8f8db3d772a6bb0b5a76a",
+    "services/api/src/inspectbeforebuy_api/agent/__init__.py": "46b970127b02ff78ebe3b8335c26da5b8647199dd1f97ed19363d710183d3c36",
+    "services/api/src/inspectbeforebuy_api/agent/resolution.py": "3449a60b4934e64691874591ba93680620f68f9642c94771f622a62fb03552b6",
+    "services/api/src/inspectbeforebuy_api/agent/repository.py": "8161a8a0f7c28e31ee9aec20b06a47af8f345b399e0f333d327afb31918fccbd",
+    "services/api/src/inspectbeforebuy_api/agent/routes.py": "8a76eef332a7c3799eded79c9ebc1d220c77e904e0f35fd17d3be8544166782c",
+    "services/api/src/inspectbeforebuy_api/agent/adapters.py": "52385e225166ae99b2c2cfc00f4729f95f53741af58fdfec6dd36835094a5d2f",
+    "services/app/src/inspectbeforebuy_app/theme.py": "aa914871eec019146f95abe0266880eca5e60d3b523a191d77cd5f2cffd3fa5e",
+    "services/app/src/inspectbeforebuy_app/ui.py": "35a6f34bb90826746f593f187458b06db3aa6a4a994430c2d9d64eefd611101c",
+    "services/app/src/inspectbeforebuy_app/workspace_components.py": "ec155f2a75ffcdec205ca5e5922690bf9c78f2e4aff0d8450d6a54f0bb1f28e0",
+    "services/app/src/inspectbeforebuy_app/assessment_view.py": "98b241201f06a35d0af3aff8aa1173f1c57e667de3edd54dc4bce3f4ad24892d",
+    "services/app/src/inspectbeforebuy_app/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+    "services/app/src/inspectbeforebuy_app/agent_panel.py": "f685d4059883ac42410130c2699f20a76f5ad695678484587e93c643e28a2e0a",
+    "services/app/src/inspectbeforebuy_app/request_view.py": "a9e4481358ecfc6f91feac44b4ec19f0e9eb185b1852897ee1cd52469a5d1be2",
+    "services/app/src/inspectbeforebuy_app/investigation_view.py": "7c3b809bab7c8576d3a0e71b9e8e142f04377143e029cb432c0197ea13cac6ab",
+    "services/app/src/inspectbeforebuy_app/purchase_view.py": "765215000a901e213d06f938cd6b824229be32b5b112c1c06cd643ec58711227",
+    "services/app/src/inspectbeforebuy_app/main.py": "1dcdfb8a1fdd1502d1d77e0e7bb8c7cd3d7ffa19369ac8265cef7cd82eb0136d",
+    "services/app/src/inspectbeforebuy_app/views/listings.py": "4887e3e8fa6abc7cb73ff0198d733c1da032d32338170fc121044f07bba79a99",
+    "services/app/src/inspectbeforebuy_app/views/add.py": "f8cb859b0bfe1104f365df59fe5b101efe62c07d5e719104e289cad31a0b2729",
+    "services/app/src/inspectbeforebuy_app/views/preferences.py": "86f39fccafcc884901eebf640590a780e7d0b348fef045fca45cd13d94f7143e",
+    "services/app/src/inspectbeforebuy_app/views/review.py": "c893ae4e5be63126cc8d40ccdf12315b343807dcd56c8bd7b5f76ee81d43e516",
+    "services/app/src/inspectbeforebuy_app/views/progress.py": "39c4f608c0e05c615076b94d9191d486c882416ac999ce0b68cfd7a7f06f2c39",
+    "services/app/src/inspectbeforebuy_app/views/workspace.py": "7e4be505e77ae27cc3aeb21d2270210fd5ef229a96f40513f8db184ace5d6fc6",
+    "services/app/src/inspectbeforebuy_app/views/investigate.py": "5b427c93942110a75c102e2e0db60d32d45ec387fce83aaae9f2de0be9441907"
+  },
+  "acceptance_script_sha256": "8fac9ea2561406bcae25712b2f40a8833cea9f63536d2e7e25a9cfa6d637e5eb",
+  "storage": {
+    "database": "SQLite in Docker native named volume",
+    "live_volume": "ibb-ms3-durability-runtime",
+    "live_database_inside_container": "/app/runtime/tracking.sqlite3",
+    "original_bytes_inside_container": "/app/runtime/attachments",
+    "host_automatic_backups": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/test/output/runtime-durability-20261101/automatic-backups",
+    "original_bind_runtime_preserved": true,
+    "restore_validation_directory": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/test/output/runtime-durability-20261101/restored-validation",
+    "postgres_deployed": false,
+    "gcs_deployed": false
+  },
+  "policy": {
+    "snapshot": "Each distinct committed state; atomic with current case; retain; existing cases baseline_on_upgrade only",
+    "model_inputs": "Lossless content-addressed references for new requests; expanded at trace/recovery boundary; does not reduce model token input",
+    "model_outputs_originals_messages": "Retain, no automatic deletion",
+    "backup_interval_seconds": 3600,
+    "backup_retention_days": 14,
+    "minimum_verified_backups_retained": 3,
+    "pinned_backups": "preserve",
+    "unknown_or_invalid_backups": "preserve",
+    "existing_acceptance_evidence": "preserve",
+    "cleanup_default_cli": "dry_run",
+    "automatic_cleanup_scope": "dedicated managed backup root only",
+    "docker_logs": "10MB x 3 per container",
+    "local_alert_logs": "5MB x 5 including active",
+    "restore": "new directory only; RECOVERY_HOLD prevents execution",
+    "backup_consistency": "Online snapshot per SQLite database, not an atomic distributed snapshot of multiple databases"
+  },
+  "tests": {
+    "shared": {
+      "run": 722,
+      "passed": 721,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "User-deferred photo4 original OCR photo",
+      "real_postgresql_tests": 8,
+      "duration_seconds": 80.972
+    },
+    "api": {
+      "passed": 6
+    },
+    "app": {
+      "passed": 25
+    },
+    "new_durability_test_cases": [
+      "test_every_distinct_saved_state_has_an_immutable_snapshot_even_at_same_revision",
+      "test_transaction_rollback_cannot_leave_a_snapshot_of_uncommitted_state",
+      "test_history_get_is_readonly_and_does_not_invoke_model",
+      "test_upgrade_baselines_existing_state_without_fabricating_old_versions",
+      "test_identical_context_is_shared_and_restores_exact_json_types",
+      "test_content_hash_corruption_fails_closed",
+      "test_model_input_is_referenced_in_storage_and_expanded_in_trace",
+      "test_legacy_inline_request_still_reads_without_rewriting",
+      "test_restore_hold_prevents_all_model_and_message_execution",
+      "test_backup_and_restore_preserve_all_history_and_expanded_model_receipts",
+      "test_online_wal_backup_restores_exact_rows_originals_budgets_and_private_tokens",
+      "test_corrupt_backup_cannot_restore_or_overwrite_any_existing_directory",
+      "test_online_backup_excludes_an_uncommitted_writer_and_keeps_wal_consistent",
+      "test_partial_copy_failure_never_commits_or_deletes_source",
+      "test_backup_rejects_dangling_snapshot_references",
+      "test_old_backup_is_not_pruned_until_at_least_three_verified_newer_backups_exist",
+      "test_bad_or_missing_original_never_commits_a_complete_backup",
+      "test_symlinks_and_backup_inside_runtime_are_rejected",
+      "test_parallel_backups_are_unique_complete_and_verified",
+      "test_retention_preserves_newest_three_pins_invalid_backups_and_acceptance_files",
+      "test_automatic_backup_does_not_repeat_on_every_poll",
+      "test_worker_failure_recovery_and_restart_have_persistent_deduplicated_alerts",
+      "test_backup_failure_is_visible_and_recovers_without_leaking_exception_text",
+      "test_future_heartbeat_and_stopped_worker_are_not_healthy",
+      "test_log_rotation_bounds_local_alert_files",
+      "test_trial_launcher_builds_maintenance_and_prepares_both_private_volumes"
+    ],
+    "original24": {
+      "passed": 24,
+      "false_recommendations": 0,
+      "origin": "offline_rules"
+    },
+    "semantic24": {
+      "passed": 24,
+      "facts_and_context": 24,
+      "reasonable_actions": 24,
+      "false_recommendations": 0,
+      "historical_completion_replays": 22,
+      "provider_requests": 0
+    }
+  },
+  "deployed_simulated_journeys": {
+    "passed": true,
+    "api": "http://127.0.0.1:18080",
+    "code_ref": "fb773dd6c3c1d3a0773c5abdf733e38ebccef981",
+    "results": [
+      {
+        "scenario": "purchase",
+        "case_id": "inv_d3e1c343dcc8fa90d507cc6acab8b0da",
+        "passed": true,
+        "final_lifecycle": "PURCHASED"
+      },
+      {
+        "scenario": "decline",
+        "case_id": "inv_30d3f8bd5a3a8f02670bb814535fe2bf",
+        "passed": true,
+        "final_lifecycle": "DECLINED"
+      },
+      {
+        "scenario": "conflict",
+        "case_id": "inv_be274e3d0158ab81080bb94a882931f9",
+        "passed": true,
+        "final_lifecycle": "OPEN"
+      }
+    ],
+    "provider_requests": 0,
+    "real_seller_sends": 0
+  },
+  "fault_acceptance": {
+    "passed": true,
+    "code_ref": "cd160764b56029d3452a49e74dbd0111da481388",
+    "cases_and_traces_unchanged": 15,
+    "forced_signal": "SIGBUS",
+    "restart_count_before": 0,
+    "automatic_restart_count_after": 1,
+    "restart_count_after_manual_start": 0,
+    "automatic_recovery": {
+      "enabled": true,
+      "worker": {
+        "healthy": true,
+        "instance": "worker_c03255ea69d9430282c33a5c786350f1",
+        "reason": "running",
+        "heartbeat_age_seconds": 0.38691186904907227
+      },
+      "maintenance_healthy": true,
+      "backup_healthy": true,
+      "last_backup_at": 1793551371.268757,
+      "recovery_hold": false
+    },
+    "stop_unavailable": {
+      "enabled": true,
+      "worker": {
+        "healthy": false,
+        "instance": "worker_c03255ea69d9430282c33a5c786350f1",
+        "reason": "stopped",
+        "heartbeat_age_seconds": 0.09609532356262207
+      },
+      "maintenance_healthy": true,
+      "backup_healthy": true,
+      "last_backup_at": 1793551371.268757,
+      "recovery_hold": false
+    },
+    "final": {
+      "enabled": true,
+      "worker": {
+        "healthy": true,
+        "instance": "worker_d164577e206243ee82f75ebe0e6f9446",
+        "reason": "running",
+        "heartbeat_age_seconds": 0.004706621170043945
+      },
+      "maintenance_healthy": true,
+      "backup_healthy": true,
+      "last_backup_at": 1793551371.268757,
+      "recovery_hold": false
+    },
+    "provider_requests_added": 0,
+    "real_messages_added": 0,
+    "historical_exit_cause": "Original SIGBUS native fault not reproducible from missing historical stack; fault injection tests recovery only"
+  },
+  "restore_acceptance": {
+    "backup": {
+      "backup": "backup-20261101T165515-a679337b",
+      "files": 1,
+      "created_epoch": 1793552115.2117343
+    },
+    "verified_files": 1,
+    "restored": {
+      "restored": true,
+      "recovery_hold": true,
+      "files": 1
+    },
+    "cases": 15,
+    "snapshots": 41,
+    "backup_code_ref": "cd160764b56029d3452a49e74dbd0111da481388",
+    "new_directory_only": true,
+    "current_api_states_traces_history_exact_match": 15,
+    "restored_worker_refuses_execution": true
+  },
+  "docker_log_rotation_probe": {
+    "passed": true,
+    "generated_records": 100,
+    "retained_records": 8,
+    "retained_last_sequence": 99,
+    "probe_max_size": "16k",
+    "probe_max_file": 2,
+    "deployed_limits": "10m x 3 per container"
+  },
+  "migration": {
+    "cases_unchanged": 12,
+    "traces_and_messages_unchanged": true,
+    "source_preserved": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/test/output/ms3-observability-20261101/runtime",
+    "new_volume": "ibb-ms3-durability-runtime",
+    "source_backup": {
+      "backup": "backup-20261101T164244-32d1ca0f",
+      "files": 1,
+      "created_epoch": 1793551364.3567328
+    },
+    "code_ref": "fb773dd6c3c1d3a0773c5abdf733e38ebccef981",
+    "runtime_status": {
+      "enabled": true,
+      "worker": {
+        "healthy": true,
+        "instance": "worker_8f0fe424cef544a99351c04816c65933",
+        "reason": "running",
+        "heartbeat_age_seconds": 0.18154644966125488
+      },
+      "maintenance_healthy": true,
+      "backup_healthy": true,
+      "last_backup_at": 1793551371.268757,
+      "recovery_hold": false
+    }
+  },
+  "final_health": {
+    "enabled": true,
+    "worker": {
+      "healthy": true,
+      "instance": "worker_d164577e206243ee82f75ebe0e6f9446",
+      "reason": "running",
+      "heartbeat_age_seconds": 0.10316681861877441
+    },
+    "maintenance_healthy": true,
+    "backup_healthy": true,
+    "last_backup_at": 1793551371.268757,
+    "recovery_hold": false
+  },
+  "containers": [
+    {
+      "service": "api",
+      "status": "running",
+      "health": "healthy",
+      "image_id": "sha256:bb0d723efe9e50f2d650770c458f95453e17d7acdf355ef1ab4f48b52bf84173",
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "restart_policy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "ibb-ms3-durability-runtime",
+          "destination": "/app/runtime"
+        }
+      ]
+    },
+    {
+      "service": "app",
+      "status": "running",
+      "health": "healthy",
+      "image_id": "sha256:57b7b7337c70cbeacc17fb838aa8633311dd54c1e56d2bb4f8853d3cc111c374",
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "restart_policy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "mounts": []
+    },
+    {
+      "service": "maintenance",
+      "status": "running",
+      "health": "healthy",
+      "image_id": "sha256:bb0d723efe9e50f2d650770c458f95453e17d7acdf355ef1ab4f48b52bf84173",
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "restart_policy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "ibb-ms3-durability-runtime",
+          "destination": "/app/runtime"
+        },
+        {
+          "type": "bind",
+          "name": null,
+          "destination": "/app/backups"
+        }
+      ]
+    },
+    {
+      "service": "worker",
+      "status": "running",
+      "health": "healthy",
+      "image_id": "sha256:bb0d723efe9e50f2d650770c458f95453e17d7acdf355ef1ab4f48b52bf84173",
+      "logging": {
+        "Type": "json-file",
+        "Config": {
+          "max-file": "3",
+          "max-size": "10m"
+        }
+      },
+      "restart_policy": {
+        "Name": "unless-stopped",
+        "MaximumRetryCount": 0
+      },
+      "mounts": [
+        {
+          "type": "volume",
+          "name": "ibb-ms3-durability-runtime",
+          "destination": "/app/runtime"
+        }
+      ]
+    }
+  ],
+  "original_failure": {
+    "exit_code": 135,
+    "oom_marked": false,
+    "no_original_native_stack": true,
+    "restart_policy_at_failure": "no",
+    "independent_watchdog_at_failure": false,
+    "underlying_native_cause": "unknown; no claim of root-cause elimination"
+  },
+  "recovery_changes": [
+    "init process and native fault stack capture",
+    "unless-stopped automatic restart",
+    "independent five-second maintenance watchdog",
+    "persistent deduplicated alerts and App banner",
+    "live SQLite moved from macOS shared bind directory to Docker native volume; not proof of SIGBUS cause"
+  ],
+  "acceptance_failure_history": [
+    "Docker kill targeted container entry; initial signal test timed out and affected manual-stop behavior",
+    "Corrected harness targets Python child and tolerates injection helper termination only when restart is verified",
+    "Corrected harness requires a different worker instance heartbeat rather than accepting a stale previous heartbeat",
+    "Captured automatic restart count before deliberate stop/start resets the count"
+  ],
+  "calls_and_side_effects": {
+    "real_model_requests_added": 0,
+    "real_seller_sends_added": 0,
+    "cloud_resources_created": 0,
+    "real_orders_or_payments": 0
+  },
+  "limitations": [
+    "Historical native SIGBUS cause remains unconfirmed",
+    "Backups are local on the same computer, not off-site",
+    "Automated PostgreSQL backup unsupported and explicitly fails instead of claiming success",
+    "Local alerts and App warning only; no outbound notification or independent host monitor",
+    "Online backup is per database; restored worker is held for review",
+    "All deployed products, sellers and model outputs in this run are simulated"
+  ],
+  "preservation": {
+    "preexisting_rag_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+    "fixtures_contracts_changed": false,
+    "old_evidence_reports_not_edited": true
+  },
+  "private_evidence_root": "test/output/runtime-durability-20261101",
+  "private_evidence_sha256": {
+    "test/output/runtime-durability-20261101/restore-check.json": "d73e7d31ac42bcd4b2f77c6080218af0836c21962c062dc310ed07f332aa0f1a",
+    "test/output/runtime-durability-20261101/original-worker-exit.json": "f668c7c89b19e415414cfa5ce859c542abf92aaa6cb14a2729c175102e18f10a",
+    "test/output/runtime-durability-20261101/rotation-check.json": "11b31862f458342896e36886e068a4941cb4453ba00b5f3359635fad984afead",
+    "test/output/runtime-durability-20261101/migration-check.json": "3872264cbd2e2fbce4770a5547de5eba9898121ab19af0800ce8cf30b8d69127",
+    "test/output/runtime-durability-20261101/source-freeze.json": "47b3779eccbb796192d85f48bfafb41824aa0e2b3894499a6749906b8398e473",
+    "test/output/runtime-durability-20261101/final-status.json": "244e58308ca5230022e32078ded82d3d1b3f74ed0899e89d29092ad27f0df5fc",
+    "test/output/runtime-durability-20261101/containers-final.json": "65675c1ad2dc0e8024375ba2e491f43a5be442d75c18450b1e93ba68baf4b28c",
+    "test/output/runtime-durability-20261101/before-migration.json": "e39a33d87bf5f825c156d0c2ce7e8e56b01b555ad5ecba08f075e857d94334a1",
+    "test/output/runtime-durability-20261101/api-tests.log": "78ed665d93470e1cdd77819bdadcdb91c3fbd7429231b27db510f8afcae8795a",
+    "test/output/runtime-durability-20261101/redeploy-and-earlier-fault.log": "94941c30c2713a0731976fa4bc9ab30f5205f0e7d037a3998f2325ea845fe5e3",
+    "test/output/runtime-durability-20261101/application-signal.log": "195fc77767302f389959b5d59d7ceec1788dd7993b4753da8124f13671265117",
+    "test/output/runtime-durability-20261101/deployment-final.log": "846aa068d52200641475d06a0467ad5070b31ff7f28ccb7f8b83d130ff050fd2",
+    "test/output/runtime-durability-20261101/app-tests.log": "13fb2f9d0e9d2fd0ac89f5b2e9e121931d720645851b4b88fce886198914c553",
+    "test/output/runtime-durability-20261101/original24.log": "15e9cc9f87cabb7efeef868dec1883a41f68797d3934e0d55d26b3dfc5755de4",
+    "test/output/runtime-durability-20261101/shared-tests.log": "3d820236b3f74d5a5caafa2d278d276f49edc204986de9d0bd8a1a62acedf518",
+    "test/output/runtime-durability-20261101/semantic24.log": "20addd62cd2c9e7463d5ac6f11acd61a14187869e2bbc9423cec068f2d5554a9",
+    "test/output/runtime-durability-20261101/durability-unit-tests.log": "8f51032d94ac08004fe227a1b21e85068babb68e574a4b60dea541a04e627402",
+    "test/output/runtime-durability-20261101/fault-injection-initial-worker.log": "178aee8016d74a06b5b833c72f50522536cdba1be895932a3e65e8aed7ff2f74",
+    "test/output/runtime-durability-20261101/build.log": "db2c525c3cf5539e98ab64cb6334ba47bedec7082c9e8bbda506397d5dbe9450",
+    "test/output/runtime-durability-20261101/fault-acceptance/summary.json": "283719a165d36a20ca0f64a79222c321fd85e40e1f18377007b7b93568ca7ab3",
+    "test/output/runtime-durability-20261101/fault-acceptance/automatic-recovery.json": "3ccf0e97cff8e5cbc0bececb8d8f4c4a2cb410435d4513d657ae2d717cbdbb8f",
+    "test/output/runtime-durability-20261101/fault-acceptance/preflight.json": "c1287e0142dce90f9811dc7b6afb076b9cf50e14086b9cdf804c4a01609bdf45",
+    "test/output/runtime-durability-20261101/fault-acceptance/before.json": "f15a0a09682a4e373eb34a4dce2bde35debbc7cb9e691c3934e426637e423ab1",
+    "test/output/runtime-durability-20261101/fault-acceptance/worker-after-signal.log": "734c568e2df819e4109bfe1c2e10494f14e6957a41f71c7c424d1c2597865e36",
+    "test/output/runtime-durability-20261101/shared-tests-complete.log": "1c4f794d10948053266c489d5ab30a07e78746fdaa00dd36cacc4b8076f049f7",
+    "test/output/runtime-durability-20261101/durability-unit-tests-complete.log": "5d188ee3598da2e8ab4668c23370b1cbebb3afeae06620cb6e521a672a6d6213"
+  },
+  "shareable_evidence_sha256": {
+    "docs/evidence/runtime-durability-20261101/restore-check.json": "d73e7d31ac42bcd4b2f77c6080218af0836c21962c062dc310ed07f332aa0f1a",
+    "docs/evidence/runtime-durability-20261101/alerts.jsonl": "6e065b085a43b018db61e8fa72b1b95187ba21dfc0b8034482d0e466cc63487b",
+    "docs/evidence/runtime-durability-20261101/fault-acceptance-automatic-recovery.json": "3ccf0e97cff8e5cbc0bececb8d8f4c4a2cb410435d4513d657ae2d717cbdbb8f",
+    "docs/evidence/runtime-durability-20261101/rotation-check.json": "11b31862f458342896e36886e068a4941cb4453ba00b5f3359635fad984afead",
+    "docs/evidence/runtime-durability-20261101/migration-check.json": "3872264cbd2e2fbce4770a5547de5eba9898121ab19af0800ce8cf30b8d69127",
+    "docs/evidence/runtime-durability-20261101/fault-acceptance-summary.json": "283719a165d36a20ca0f64a79222c321fd85e40e1f18377007b7b93568ca7ab3",
+    "docs/evidence/runtime-durability-20261101/final-status.json": "244e58308ca5230022e32078ded82d3d1b3f74ed0899e89d29092ad27f0df5fc",
+    "docs/evidence/runtime-durability-20261101/worker-recovered.png": "147eee7d4f14617c438912fe3318cd68a39128b0cbaf63a05c24adc7ce6ff70b",
+    "docs/evidence/runtime-durability-20261101/worker-unavailable.png": "53af5eb5aadcf81fce960b73e110dfe1313e8a0b4b395c503ef23796881ead97"
+  },
+  "launcher_sha256": "4a68a4596ae59329de7637fbbbed829435b593f414adb2279254b97228887d5d",
+  "durability_tests_sha256": "bd662031501c8b80023ed9dc26bc1a9be4d7246601b7c92a1b7a72263e1c3bd4"
+}

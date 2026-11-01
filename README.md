@@ -21,6 +21,15 @@ outputs and observations in these journeys are explicit deterministic fixtures;
 see [monitoring and reproduction](docs/observability.md) and the
 [acceptance record](docs/evidence/ms3-observability-20261101.json).
 
+The local runtime now adds immutable saved-state history, shared storage for
+repeated model inputs, hourly verified SQLite backups, bounded logs and an
+independent worker watchdog with an App warning. The latest checks are 721/722
+shared tests passing (only deferred photo4 skipped), API 6/6 and App 25/25.
+See [storage, recovery and retention](docs/runtime-durability.md) and
+[durability evidence](docs/evidence/runtime-durability-20261101.json). The historical
+native crash cause is unconfirmed; automatic recovery and failure visibility
+have been tested separately.
+
 Harvard AC215 · [Milestone 3 status and remaining work](#milestone-3) ·
 [MS2 report and evidence](docs/InspectBeforeBuy_MS2.md) ·
 [MS2 demo video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing) ·

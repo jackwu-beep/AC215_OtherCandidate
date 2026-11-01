@@ -275,3 +275,19 @@ class MaintenanceTests(unittest.TestCase):
             for _ in range(10):
                 alert(self.root, 'worker.unavailable')
         self.assertLessEqual(len(list((self.root / 'health').glob('alerts.jsonl*'))), 3)
+
+    def test_trial_launcher_builds_maintenance_and_prepares_both_private_volumes(self):
+        from scripts import trial
+        from types import SimpleNamespace
+        calls = []
+        def execute(parts, **kwargs):
+            calls.append(parts)
+            return SimpleNamespace(returncode=0)
+        def output(parts, **kwargs):
+            return 'fixture-ref' if parts[0] == 'git' else ''
+        with patch('sys.argv', ['trial.py', 'start']), patch.object(trial, 'runtime_env', return_value={}), patch.object(trial.subprocess, 'run', side_effect=execute), patch.object(trial.subprocess, 'check_output', side_effect=output):
+            trial.main()
+        built = next(c for c in calls if 'build' in c)
+        self.assertIn('runtime-maintenance', built)
+        self.assertTrue(any('inspectbeforebuy_runtime_backups' in c for c in calls))
+        self.assertTrue(any('inspectbeforebuy_runtime_backups:/backups' in c for c in calls))

@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "generated_records": 100,
+  "retained_records": 8,
+  "retained_last_sequence": 99,
+  "probe_max_size": "16k",
+  "probe_max_file": 2,
+  "deployed_limits": "10m x 3 per container"
+}

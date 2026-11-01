@@ -1,0 +1,19 @@
+{
+  "backup": {
+    "backup": "backup-20261101T165515-a679337b",
+    "files": 1,
+    "created_epoch": 1793552115.2117343
+  },
+  "verified_files": 1,
+  "restored": {
+    "restored": true,
+    "recovery_hold": true,
+    "files": 1
+  },
+  "cases": 15,
+  "snapshots": 41,
+  "backup_code_ref": "cd160764b56029d3452a49e74dbd0111da481388",
+  "new_directory_only": true,
+  "current_api_states_traces_history_exact_match": 15,
+  "restored_worker_refuses_execution": true
+}
