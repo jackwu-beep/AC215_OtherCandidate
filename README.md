@@ -14,6 +14,13 @@ replays; arbitrary-category generalization and actual purchases are not establis
 Cloud Run deployment, serverless training, the training pipeline and cloud monitoring
 remain Milestone 3 work, tracked below.
 
+Structured Agent telemetry and an isolated API/worker/App Docker acceptance
+deployment are now implemented. Purchase, decline and conflict clarification
+paths have API receipts, native traces and browser screenshots. Sellers, model
+outputs and observations in these journeys are explicit deterministic fixtures;
+see [monitoring and reproduction](docs/observability.md) and the
+[acceptance record](docs/evidence/ms3-observability-20261101.json).
+
 Harvard AC215 · [Milestone 3 status and remaining work](#milestone-3) ·
 [MS2 report and evidence](docs/InspectBeforeBuy_MS2.md) ·
 [MS2 demo video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing) ·
@@ -39,6 +46,7 @@ Milestone 2 team contributions are preserved. Continue development on `milestone
 | Communication | Buyer OAuth, approved eBay send/read transport, durable inbox/outbox, duplicate protection and event-triggered reassessment | [Messaging evidence](docs/evidence/ebay-message-connection-v1.md), [received-reply follow-up](docs/evidence/goal-resolution-loop-20261028.json) |
 | Execution and UI | Shared product entry, one current draft, explicit send approval, persisted jobs/leases/trace, restart recovery, bounded model requests and idle waiting without model calls | [Purchase pipeline](services/api/src/inspectbeforebuy_api/purchase_pipeline.py), [unified investigation evidence](docs/evidence/unified-purchase-20261029.json) |
 | Evaluation | Frozen scenarios/gold/scorers, offline rules separated from response replay and actual model requests | [Benchmark](docs/purchase-benchmark-v1.md), [latest real-response checkpoints](docs/evidence/purchase-continuation-20261029.json) |
+| Observability and deployment acceptance | Correlated request/case/job/tool/model JSON events, usage-aware read-only monitoring, isolated simulated messaging and three browser journeys | [Monitoring](docs/observability.md), [MS3 acceptance](docs/evidence/ms3-observability-20261101.json) |
 
 ### Course requirements and remaining deliverables
 
@@ -52,7 +60,7 @@ Pipelines. The Agent's runtime DAG is separate from the course ML training pipel
 | Serverless training | Reproducible local/container training exists; no MS3 serverless training run recorded | Vision teammate: complete at least one successful Vertex AI training job or TF-approved equivalent; commit its configuration, exact reproduction command, job ID and logs |
 | Serverless deployment | Local API, Vision, RAG, worker and App run in Docker; no Cloud Run/Cloud Functions URL recorded | Deploy at least the prediction API with its active model to Cloud Run; document image digest, configuration, redeployment, TF access and a real response from the deployed URL |
 | Automated ML workflow | [Local pipeline runner](scripts/run_pipeline.py) and separate Vision prepare/train/evaluate commands | Build and execute a Vertex AI Pipeline or approved equivalent for preprocessing, training and/or evaluation; save its specification, execution ID and artifacts |
-| Production monitoring | Local HTTP logs, native case audit, model receipts, usage and source hashes | Add structured deployment logs and document Cloud Logging queries; demonstrate a successful request and a failure with correlated identifiers; report latency, errors and model request usage |
+| Production monitoring | Structured API/worker events, native receipts and read-only usage/latency snapshots tested in Docker; success and validation failure correlated; privacy and exception tests | Verify Cloud Logging ingestion, access, retention and actual cloud queries after cloud deployment; no cloud monitoring acceptance yet |
 | Working model API | FastAPI prediction and investigation endpoints, OpenAPI, unit/integration tests | Connect the teammate's final Vision artifact without changing evidence meaning; verify the same contract from the deployed endpoint and document sample inputs/outputs |
 | Submission evidence | Historical MS2 screenshots and bounded local/real-model Agent reports | Add MS3 training-run screenshot, deployed prediction-response screenshot, pipeline execution and logs; record the final tested `milestone3` commit hash |
 
@@ -66,8 +74,8 @@ using DeepSeek does not require training that hosted model for this submission.
 
 - [ ] **P0 — Vision handoff:** agree on the existing `/vision/predict` input/output contract, preprocessing, model version, checkpoint hash, thresholds and abstention behavior. Keep machine findings distinct from verified physical-device facts.
 - [ ] **P0 — Deployable state and execution:** provide Cloud Run configuration, persistent case/job/evidence storage and a supported worker trigger. The current local SQLite volume and continuously running Docker worker are not a cloud deployment plan. Select durable storage and verify restart/concurrency before enabling real user tasks.
-- [ ] **P0 — Deployed user journeys:** demonstrate recommendation then simulated purchase, recommendation invalidation then reassessment, and conflict clarification then continuation on the deployed system. Clearly label simulated sellers, real sources and real model calls; obtain a new bounded model budget before fresh provider requests.
-- [ ] **P0 — Monitoring:** correlate API request, case, job, model request and service revision; record latency, errors/timeouts, retries, source availability, request counts and token usage. Keep credentials and private message bodies out of cloud logs. Document log access for the TF.
+- [x] **P0 — Local deployed user journeys:** purchase, decline and conflict clarification then continuation passed through the isolated Docker API/worker and actual browser UI. Saves requests/responses, trace and screenshots; all model/seller/observation fixtures are labelled. Cloud repetition and fresh real-model acceptance remain pending.
+- [x] **P0 — Monitoring implementation:** correlate requests, cases, jobs, tools and model attempts; record latency, errors, request origin and token usage with unknowns retained. Privacy filtering and concurrent contexts are tested; see [monitoring](docs/observability.md). Cloud log ingestion and TF access remain pending.
 - [ ] **P1 — Quality gate:** freeze new unseen expressions/category cases before fixes; separately score raw model strategy, code-assisted behavior, factual writeback, action necessity and false recommendations. The existing 24-case fixture/replay results do not establish unseen generalization.
 - [ ] **P1 — Submission and shared understanding:** capture cloud evidence, deployment/reproduction commands, cost/latency tradeoffs and limitations; rehearse one purchase investigation trace and the Vision training-to-serving lineage with every team member.
 
@@ -79,9 +87,12 @@ see [Vertex AI Pipelines](https://docs.cloud.google.com/vertex-ai/docs/pipelines
 
 ### Current acceptance boundary
 
-The merge was checked with 659 shared tests: 650 passed, 9 skipped (8 PostgreSQL
-tests without the test DSN in this run; photo4 explicitly deferred), plus 25/25 App
-tests. Latest phone/camera/computer saved real-model states reach one unsent draft
+The monitoring delivery was checked with 696 shared tests: 695 passed, 1 skipped
+(photo4 explicitly deferred), including 8 real temporary PostgreSQL tests, plus
+6/6 API service and 25/25 App tests. There are 37 new telemetry/simulated-messaging
+tests. Original 24-case rules regression and semantic 24-case replay pass with
+zero false recommendations; the latter uses 22 historical completions and makes
+no new provider requests. Latest phone/camera/computer saved real-model states reach one unsent draft
 and stable waiting. The computer continuation passed with a fresh response; the
 camera required exact metadata repair and zero-call replay; the phone reused its
 previous real response. These are pre-send checks for simulated products, not

@@ -1,0 +1,889 @@
+{
+  "schema_version": "ms3-observability-acceptance-v1",
+  "date": "2026-11-01",
+  "branch": "milestone3",
+  "source_ref": "024997018d253dbf16690814c2e23d060dc28ad3",
+  "implementation_commits": [
+    "ef3a5d4c794f92dc28969aa36d2eed2b4b920fca",
+    "024997018d253dbf16690814c2e23d060dc28ad3"
+  ],
+  "status": "LOCAL_DEPLOYMENT_PASSED_CLOUD_BLOCKED",
+  "model_requests_added": 0,
+  "real_seller_messages_added": 0,
+  "real_orders_or_payments": 0,
+  "boundaries": {
+    "deployment": "Loopback-only local Docker API + separate worker + Streamlit App",
+    "model": "Deterministic fixture, not real DeepSeek quality acceptance",
+    "sellers_products_buyer_actions": "Simulated",
+    "images": "Typed simulated observation, not OCR or Vision inference",
+    "cloud_logging_ingestion": "Not tested",
+    "cloud_run_journeys": "Blocked, not passed",
+    "gcs": "Out of scope",
+    "real_ebay": "No new sends or reads needed for these fixtures"
+  },
+  "tests": {
+    "shared": {
+      "run": 696,
+      "passed": 695,
+      "skipped": 1,
+      "failed": 0,
+      "duration_seconds": 78.303,
+      "skip_reason": "User-deferred photo4 original OCR photo",
+      "real_postgresql_tests": 8
+    },
+    "api_service": {
+      "passed": 6,
+      "failed": 0
+    },
+    "app": {
+      "passed": 25,
+      "failed": 0
+    },
+    "new_tests": {
+      "test/test_observability.py": [
+        "test_json_allowlist_excludes_private_bodies_and_query_strings",
+        "test_context_is_reset_after_exceptions",
+        "test_parallel_jobs_and_child_threads_keep_their_own_context",
+        "test_cloud_trace_is_written_only_for_valid_identifiers",
+        "test_unknown_partial_invalid_and_zero_usage_are_distinct",
+        "test_malformed_response_preserves_usage_without_logging_raw_content",
+        "test_authentication_failure_has_no_dispatch_event",
+        "test_http_error_and_timeout_have_unknown_usage",
+        "test_budget_retains_error_receipt_and_reservation_is_not_refunded",
+        "test_logging_failure_does_not_change_business_outcome",
+        "test_invalid_json_preserves_provider_receipt_and_usage",
+        "test_budget_block_happens_before_provider_dispatch",
+        "test_framework_exception_formatter_never_serializes_private_error_text",
+        "test_http_failure_preserves_provider_request_id_and_returned_usage",
+        "test_queue_worker_and_tools_keep_origin_request_after_http_returns",
+        "test_untrusted_request_id_and_query_do_not_enter_logs",
+        "test_validation_errors_have_status_without_body",
+        "test_monitoring_is_readonly_and_fixtures_are_not_live_model_requests",
+        "test_usage_snapshot_separates_unknown_partial_fixture_and_other_case",
+        "test_unhandled_http_failure_is_correlated_without_exception_body"
+      ],
+      "test/test_simulated_investigations.py": [
+        "test_purchase_and_decline_run_the_message_inbox_worker_and_decision_path",
+        "test_conflict_keeps_claim_and_observation_then_receives_second_reply",
+        "test_idle_refresh_and_duplicate_reply_do_not_call_model",
+        "test_unapproved_changed_draft_never_dispatches",
+        "test_simulation_cannot_contact_a_real_or_ebay_bound_product",
+        "test_channel_and_world_cannot_change_after_approval",
+        "test_restart_recovers_known_send_without_duplicate_provider_operation",
+        "test_simulation_requires_explicit_flag_and_confirmation",
+        "test_staging_fixture_mode_rejects_unsafe_configuration",
+        "test_identical_products_and_intents_have_case_scoped_outreach_ids",
+        "test_unknown_send_after_provider_acceptance_never_reposts",
+        "test_foreign_outbox_receipt_cannot_be_reused_even_with_a_colliding_id",
+        "test_pause_between_approval_and_dispatch_cancels_outreach",
+        "test_simulated_provider_state_is_included_in_migration_snapshot",
+        "test_paused_during_approval_is_rechecked_under_case_lock",
+        "test_message_error_does_not_put_private_exception_text_in_logs",
+        "test_disabled_simulation_never_falls_back_to_production"
+      ]
+    },
+    "original24": {
+      "passed": 24,
+      "false_recommendations": 0,
+      "origin": "Offline rules",
+      "source_ref": "ef3a5d4",
+      "provider_requests": 0
+    },
+    "semantic24": {
+      "passed": 24,
+      "facts_and_context": 24,
+      "reasonable_actions": 24,
+      "false_recommendations": 0,
+      "historical_completion_replays": 22,
+      "provider_requests": 0,
+      "source_ref": "ef3a5d4",
+      "note": "Privacy-only follow-up does not change prompt, semantic interpretation or gold"
+    }
+  },
+  "deployed_journeys": [
+    {
+      "scenario": "purchase",
+      "case_id": "inv_4151258eba6de3e1d5b913d5dac74795",
+      "passed": true,
+      "final_lifecycle": "PURCHASED",
+      "stages": [
+        {
+          "stage": "question_ready",
+          "revision": 1,
+          "status": "WAITING",
+          "lifecycle": "OPEN",
+          "suitability": "INSUFFICIENTLY_VERIFIED",
+          "result_fresh": true
+        },
+        {
+          "stage": "reply_1",
+          "revision": 2,
+          "status": "COMPLETE",
+          "lifecycle": "OPEN",
+          "suitability": "SUITABLE",
+          "result_fresh": true
+        },
+        {
+          "stage": "final",
+          "revision": 2,
+          "status": "CLOSED",
+          "lifecycle": "PURCHASED",
+          "suitability": "SUITABLE",
+          "result_fresh": true
+        }
+      ],
+      "outbox_count": 1,
+      "receipt_origin": "deterministic_fixture",
+      "raw_evidence": "test/output/ms3-observability-20261101/journeys-release/purchase.json"
+    },
+    {
+      "scenario": "decline",
+      "case_id": "inv_a6127850aba58c272a1b82dc238c1a53",
+      "passed": true,
+      "final_lifecycle": "DECLINED",
+      "stages": [
+        {
+          "stage": "question_ready",
+          "revision": 1,
+          "status": "WAITING",
+          "lifecycle": "OPEN",
+          "suitability": "INSUFFICIENTLY_VERIFIED",
+          "result_fresh": true
+        },
+        {
+          "stage": "reply_1",
+          "revision": 2,
+          "status": "COMPLETE",
+          "lifecycle": "OPEN",
+          "suitability": "UNSUITABLE",
+          "result_fresh": true
+        },
+        {
+          "stage": "final",
+          "revision": 2,
+          "status": "CLOSED",
+          "lifecycle": "DECLINED",
+          "suitability": "UNSUITABLE",
+          "result_fresh": true
+        }
+      ],
+      "outbox_count": 1,
+      "receipt_origin": "deterministic_fixture",
+      "raw_evidence": "test/output/ms3-observability-20261101/journeys-release/decline.json"
+    },
+    {
+      "scenario": "conflict",
+      "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+      "passed": true,
+      "final_lifecycle": "OPEN",
+      "stages": [
+        {
+          "stage": "question_ready",
+          "revision": 1,
+          "status": "WAITING",
+          "lifecycle": "OPEN",
+          "suitability": "INSUFFICIENTLY_VERIFIED",
+          "result_fresh": true
+        },
+        {
+          "stage": "reply_1",
+          "revision": 2,
+          "status": "WAITING",
+          "lifecycle": "OPEN",
+          "suitability": "INSUFFICIENTLY_VERIFIED",
+          "result_fresh": true
+        },
+        {
+          "stage": "reply_2",
+          "revision": 3,
+          "status": "COMPLETE",
+          "lifecycle": "OPEN",
+          "suitability": "SUITABLE",
+          "result_fresh": true
+        },
+        {
+          "stage": "final",
+          "revision": 3,
+          "status": "COMPLETE",
+          "lifecycle": "OPEN",
+          "suitability": "SUITABLE",
+          "result_fresh": true
+        }
+      ],
+      "outbox_count": 2,
+      "receipt_origin": "deterministic_fixture",
+      "raw_evidence": "test/output/ms3-observability-20261101/journeys-release/conflict.json"
+    }
+  ],
+  "browser_cases": {
+    "purchase": "inv_4e99bd48beb5d7882f5ec3e48b50ebf7",
+    "decline": "inv_1d2bbe909e78fc0edb04b85420da0870",
+    "conflict": "inv_03b38cfce11d24788c7d6b1d8729009e"
+  },
+  "browser_method": "Cases created through public HTTP API, consent/send/decision performed in actual browser UI; no DB injection or direct worker call",
+  "browser_action_source_ref": "ef3a5d4c794f92dc28969aa36d2eed2b4b920fca",
+  "browser_states_retained_on_final_deployment": {
+    "all_browser_cases_unchanged_after_redeployment": true,
+    "code_ref": "024997018d253dbf16690814c2e23d060dc28ad3",
+    "source_verification": {
+      "api": {
+        "files_matched": 60
+      },
+      "worker": {
+        "files_matched": 60
+      },
+      "app": {
+        "files_matched": 17
+      }
+    }
+  },
+  "screenshots": {
+    "decline-recorded.png": {
+      "path": "docs/evidence/ms3-observability-20261101/decline-recorded.png",
+      "sha256": "3ad67f81684bb5e4b1fe724baec672eb57d1c4478327defe4d094afa9ddb140c"
+    },
+    "purchase-recorded.png": {
+      "path": "docs/evidence/ms3-observability-20261101/purchase-recorded.png",
+      "sha256": "cf7fd82f49a1f8a5ed7a6d05f46f9d9867839f09c446aa807176e08674eee42d"
+    },
+    "conflict-resolved.png": {
+      "path": "docs/evidence/ms3-observability-20261101/conflict-resolved.png",
+      "sha256": "9802d39ade18a4fe726c5f871e0e53470c33c11329c391171be6f6a213881820"
+    },
+    "decline-result.png": {
+      "path": "docs/evidence/ms3-observability-20261101/decline-result.png",
+      "sha256": "f23269873e3092c1ade1c17697e4e3f769b3ccbb3bf4ab811905a41734564de1"
+    },
+    "conflict-preserved.png": {
+      "path": "docs/evidence/ms3-observability-20261101/conflict-preserved.png",
+      "sha256": "35b33bedc3189e48a685d414894854691abf27d2718e4d47816096fa290e9ae0"
+    },
+    "purchase-ready.png": {
+      "path": "docs/evidence/ms3-observability-20261101/purchase-ready.png",
+      "sha256": "147eee7d4f14617c438912fe3318cd68a39128b0cbaf63a05c24adc7ce6ff70b"
+    }
+  },
+  "deployed_images": {
+    "api": {
+      "image_id": "sha256:9c826853e90b03e40a05297bbf6c48df76519291a394ed997595c77c451ebd2a",
+      "container_id": "f8ead599762d98c51456b50e0ef8b4e0f93199e950bef87914a270846a940415",
+      "started_at": "2026-11-01T14:35:38.103403251Z"
+    },
+    "worker": {
+      "image_id": "sha256:9c826853e90b03e40a05297bbf6c48df76519291a394ed997595c77c451ebd2a",
+      "container_id": "9dd6f2591b2324c97bb2836cfe1d54f7d88fd45019306dabbaea6c65410ed791",
+      "started_at": "2026-11-01T14:35:43.711782379Z"
+    },
+    "app": {
+      "image_id": "sha256:f230a2ec9da55bbe2ee596f81818a1e184dc58cc50a380119402346524b62274",
+      "container_id": "48ea18d2bc6db281d0cdb887dcfbe32e2e8c7a2fdd5617c7d00b1f5bf90ad179",
+      "started_at": "2026-11-01T14:22:40.528085085Z"
+    }
+  },
+  "source_verification": {
+    "api": {
+      "files_matched": 60
+    },
+    "worker": {
+      "files_matched": 60
+    },
+    "app": {
+      "files_matched": 17
+    }
+  },
+  "correlation": {
+    "passed": true,
+    "final_release_jobs": [
+      {
+        "case_id": "inv_4151258eba6de3e1d5b913d5dac74795",
+        "job_id": "research_62fbf12dfd4d5d62e88b22b0fc21d298",
+        "origin_request_id": "d8bb3ffa7f7f486cb97bf9ead8da5794",
+        "origin_http_status": 201,
+        "queue_ms": 51.657000000000004,
+        "job_duration_ms": 83.887,
+        "timed_tools": 3
+      },
+      {
+        "case_id": "inv_4151258eba6de3e1d5b913d5dac74795",
+        "job_id": "research_bf871f18bb72615569d70e164ecc502c",
+        "origin_request_id": "4d51e4181cd1455b826fe2b15014883d",
+        "origin_http_status": 200,
+        "queue_ms": 13.442,
+        "job_duration_ms": 60.06,
+        "timed_tools": 1
+      },
+      {
+        "case_id": "inv_a6127850aba58c272a1b82dc238c1a53",
+        "job_id": "research_bd8b8e384dc63643621d8efea85873ac",
+        "origin_request_id": "a275682d526646cd88a112b384a827ed",
+        "origin_http_status": 201,
+        "queue_ms": 381.921,
+        "job_duration_ms": 80.485,
+        "timed_tools": 3
+      },
+      {
+        "case_id": "inv_a6127850aba58c272a1b82dc238c1a53",
+        "job_id": "research_935dc6b577a593fa0eb1777590cf1b37",
+        "origin_request_id": "9bff65e9ba314b4b8ccd90551f8729cc",
+        "origin_http_status": 200,
+        "queue_ms": 11.611,
+        "job_duration_ms": 58.609,
+        "timed_tools": 1
+      },
+      {
+        "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+        "job_id": "research_bf9142b2ce19beba6863ceb4067874d4",
+        "origin_request_id": "314d5cceb08247ee8df8b1141f914bc7",
+        "origin_http_status": 201,
+        "queue_ms": 391.254,
+        "job_duration_ms": 74.803,
+        "timed_tools": 3
+      },
+      {
+        "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+        "job_id": "research_817b477861cba3db13be632f2ae9a9d9",
+        "origin_request_id": "0dad5013dda54190b67a7e6f64325201",
+        "origin_http_status": 200,
+        "queue_ms": 14.039,
+        "job_duration_ms": 59.661,
+        "timed_tools": 2
+      },
+      {
+        "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+        "job_id": "research_159118d094bd2f8511b006e5f1b7b9ae",
+        "origin_request_id": "c4b066f70a93433baeb5f5dea31d615d",
+        "origin_http_status": 200,
+        "queue_ms": 13.484,
+        "job_duration_ms": 60.638,
+        "timed_tools": 1
+      }
+    ],
+    "browser_jobs": [
+      {
+        "case_id": "inv_4e99bd48beb5d7882f5ec3e48b50ebf7",
+        "origin_request_id": "3975311391d54ee09840efd32aba9f09",
+        "job_id": "research_c9341ad7a64419590810947195d551ea",
+        "http_status": 201,
+        "tool_timing_samples": 3,
+        "job_duration_ms": 70.015
+      },
+      {
+        "case_id": "inv_4e99bd48beb5d7882f5ec3e48b50ebf7",
+        "origin_request_id": "5ce4517e0cad473f9d2652bd483a7e80",
+        "job_id": "research_3049f597e231cdab3306f6e7b297af1b",
+        "http_status": 200,
+        "tool_timing_samples": 1,
+        "job_duration_ms": 52.292
+      },
+      {
+        "case_id": "inv_1d2bbe909e78fc0edb04b85420da0870",
+        "origin_request_id": "044fe289c47747d488fbf32155dad645",
+        "job_id": "research_c28504c5dc8a5286b8c7bf98665b348b",
+        "http_status": 201,
+        "tool_timing_samples": 3,
+        "job_duration_ms": 68.678
+      },
+      {
+        "case_id": "inv_1d2bbe909e78fc0edb04b85420da0870",
+        "origin_request_id": "a607418dc0a44fe2a0e0ea6206e4566a",
+        "job_id": "research_a6a06b18d580a1c08d7aff8a6bebba67",
+        "http_status": 200,
+        "tool_timing_samples": 1,
+        "job_duration_ms": 54.42
+      },
+      {
+        "case_id": "inv_03b38cfce11d24788c7d6b1d8729009e",
+        "origin_request_id": "f110a6376b2944768e39b6115a401b3e",
+        "job_id": "research_585599396678eb8a788b198e4928bbfd",
+        "http_status": 201,
+        "tool_timing_samples": 3,
+        "job_duration_ms": 68.932
+      },
+      {
+        "case_id": "inv_03b38cfce11d24788c7d6b1d8729009e",
+        "origin_request_id": "71d3786e42024b32854f26b6a4290026",
+        "job_id": "research_0fadd8153e2f0df1dae9913db32f1748",
+        "http_status": 200,
+        "tool_timing_samples": 2,
+        "job_duration_ms": 50.791
+      },
+      {
+        "case_id": "inv_03b38cfce11d24788c7d6b1d8729009e",
+        "origin_request_id": "4db697924cbd4f0288d2b4e30c6334f2",
+        "job_id": "research_119a402a017aa5cb2643b6cb88d8ad77",
+        "http_status": 200,
+        "tool_timing_samples": 1,
+        "job_duration_ms": 55.302
+      }
+    ]
+  },
+  "privacy": {
+    "deployed_query_header_body_marker_absent": true,
+    "probes": {
+      "statuses": [
+        200,
+        422
+      ],
+      "request_ids": [
+        "103cdd76cb544965ab3a6c93dbe54631",
+        "923405f96df64c2e817d2d20b0f85607"
+      ]
+    },
+    "framework_exception_body_test": "Passed",
+    "message_value_error_body_test": "Passed"
+  },
+  "recovery": {
+    "worker_restarted": true,
+    "all_case_states_traces_messages_unchanged": true,
+    "post_restart_idle_confirmed": true,
+    "cases": {
+      "purchase": "inv_4e99bd48beb5d7882f5ec3e48b50ebf7",
+      "decline": "inv_1d2bbe909e78fc0edb04b85420da0870",
+      "conflict": "inv_03b38cfce11d24788c7d6b1d8729009e"
+    }
+  },
+  "monitoring": {
+    "workspace": {
+      "schema_version": "agent-monitoring-v1",
+      "scope": "workspace",
+      "cases": 9,
+      "case_statuses": {
+        "CLOSED": 6,
+        "COMPLETE": 3
+      },
+      "lifecycles": {
+        "PURCHASED": 3,
+        "DECLINED": 3,
+        "OPEN": 3
+      },
+      "jobs": {
+        "SUCCEEDED": 21
+      },
+      "message_sessions": {
+        "CLOSED": 6,
+        "ACTIVE": 3
+      },
+      "outbox": {
+        "APPLIED": 12
+      },
+      "inbox": {
+        "APPLIED": 12
+      },
+      "expired_job_leases": 0,
+      "job_processing_ms": {
+        "samples": 21,
+        "mean": 66.35171428571428,
+        "max": 94.3
+      },
+      "model_receipts": 30,
+      "fixture_completions": 30,
+      "response_revalidations": 0,
+      "tool_cache_hits": 0,
+      "budget_reservations": null,
+      "budget_unattributed_rows": 0,
+      "confirmed_live_dispatches": 0,
+      "dispatch_origin_unknown": 10,
+      "known_token_subtotals": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "unknown_token_fields": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      },
+      "accounting_source": "native_receipts",
+      "billing_verified": false
+    },
+    "cases": {
+      "purchase": {
+        "schema_version": "agent-monitoring-v1",
+        "scope": "single_case",
+        "cases": 1,
+        "case_statuses": {
+          "CLOSED": 1
+        },
+        "lifecycles": {
+          "PURCHASED": 1
+        },
+        "jobs": {
+          "SUCCEEDED": 2
+        },
+        "message_sessions": {
+          "CLOSED": 1
+        },
+        "outbox": {
+          "APPLIED": 1
+        },
+        "inbox": {
+          "APPLIED": 1
+        },
+        "expired_job_leases": 0,
+        "job_processing_ms": {
+          "samples": 2,
+          "mean": 59.866499999999995,
+          "max": 68.98899999999999
+        },
+        "model_receipts": 3,
+        "fixture_completions": 3,
+        "response_revalidations": 0,
+        "tool_cache_hits": 0,
+        "budget_reservations": null,
+        "budget_unattributed_rows": 0,
+        "confirmed_live_dispatches": 0,
+        "dispatch_origin_unknown": 0,
+        "known_token_subtotals": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "unknown_token_fields": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "accounting_source": "native_receipts",
+        "billing_verified": false
+      },
+      "decline": {
+        "schema_version": "agent-monitoring-v1",
+        "scope": "single_case",
+        "cases": 1,
+        "case_statuses": {
+          "CLOSED": 1
+        },
+        "lifecycles": {
+          "DECLINED": 1
+        },
+        "jobs": {
+          "SUCCEEDED": 2
+        },
+        "message_sessions": {
+          "CLOSED": 1
+        },
+        "outbox": {
+          "APPLIED": 1
+        },
+        "inbox": {
+          "APPLIED": 1
+        },
+        "expired_job_leases": 0,
+        "job_processing_ms": {
+          "samples": 2,
+          "mean": 59.869,
+          "max": 66.788
+        },
+        "model_receipts": 3,
+        "fixture_completions": 3,
+        "response_revalidations": 0,
+        "tool_cache_hits": 0,
+        "budget_reservations": null,
+        "budget_unattributed_rows": 0,
+        "confirmed_live_dispatches": 0,
+        "dispatch_origin_unknown": 0,
+        "known_token_subtotals": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "unknown_token_fields": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "accounting_source": "native_receipts",
+        "billing_verified": false
+      },
+      "conflict": {
+        "schema_version": "agent-monitoring-v1",
+        "scope": "single_case",
+        "cases": 1,
+        "case_statuses": {
+          "COMPLETE": 1
+        },
+        "lifecycles": {
+          "OPEN": 1
+        },
+        "jobs": {
+          "SUCCEEDED": 3
+        },
+        "message_sessions": {
+          "ACTIVE": 1
+        },
+        "outbox": {
+          "APPLIED": 2
+        },
+        "inbox": {
+          "APPLIED": 2
+        },
+        "expired_job_leases": 0,
+        "job_processing_ms": {
+          "samples": 3,
+          "mean": 56.77666666666667,
+          "max": 67.248
+        },
+        "model_receipts": 4,
+        "fixture_completions": 4,
+        "response_revalidations": 0,
+        "tool_cache_hits": 0,
+        "budget_reservations": null,
+        "budget_unattributed_rows": 0,
+        "confirmed_live_dispatches": 0,
+        "dispatch_origin_unknown": 0,
+        "known_token_subtotals": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "unknown_token_fields": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "accounting_source": "native_receipts",
+        "billing_verified": false
+      }
+    }
+  },
+  "monitoring_history_note": "Workspace retains 10 early fixture receipts without dispatch metadata; final API/browser cases have explicit fixture origin. Unknown historical metadata was not rewritten as zero live calls.",
+  "fixes": [
+    "Outreach task IDs are scoped to case to prevent identical-input case collisions",
+    "Reject foreign outbox receipts even if task ID collides",
+    "Initialize simulated provider table centrally and include it in migration snapshots",
+    "Preserve error response request ID and usage; unknown usage stays unknown",
+    "Keep private message ValueError text out of operational logs"
+  ],
+  "failure_history": [
+    "Initial migration checks failed because simulation table was not initialized centrally; fixed and real PostgreSQL suite rerun",
+    "Docker public pull blocked by hanging desktop credential helper; task-local public-image client configuration used, global configuration unchanged",
+    "Initial all-workspace known-origin assertion failed because preserved early fixture receipts lacked metadata; verified final cases individually rather than rewriting history"
+  ],
+  "cloud_blocker": {
+    "project": "ac215-508614",
+    "service_listing_result": "PERMISSION_DENIED / SERVICE_DISABLED for run.googleapis.com",
+    "enable_attempt": "Rejected by automatic approval before execution",
+    "reason": "Cloud project configuration change not explicitly authorized for this phase",
+    "enable_permission_tested": false,
+    "cloud_resources_created": false,
+    "required_next_authorization": "Enable run.googleapis.com only; persistent cloud deployment still requires a reviewed execution/storage/access configuration"
+  },
+  "preservation": {
+    "fixtures_and_contracts_changed_since_5618604": false,
+    "protected_file_sha256": {
+      "test/fixtures/rag_queries_v1.json": "cae7b7b84bf523fa2c1b796d640371608dc4ada331e36349699627a1f7f0de59",
+      "test/fixtures/rag_queries_v2.json": "b33112868aaabe5ccc3de71272de3e0ba71fea5a88718352a0201145301547ce",
+      "test/fixtures/purchase_simulation/v1.json": "b7b23b2bab5463089e27ccd5e16583ba590f030b94dcc041bfdb055333b0bf72",
+      "test/fixtures/generalization/v1/gold.json": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+      "test/fixtures/generalization/v1/manifest.json": "a240dc100db4e8c4809dd9f2e55b405ee6b1a6ddd99d2bedff2bad9b0bf5e042",
+      "test/fixtures/generalization/v1/scenarios.json": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+      "test/fixtures/semantic_coverage/v1/baseline.json": "5200cbde01e4b3973c69ccc957bc99db6a90cc72d8de860f5879348ffc33875d",
+      "test/fixtures/semantic_coverage/v1/interactions.json": "8c6db0b9a6b54b124a6364a86c7d387dbc6bf17c8868f2b13e48cd320665de1f",
+      "test/fixtures/semantic_coverage/v1/interactions-lock.json": "3ce8a133941eeedffe47fbf7d7feab219bdb4b7c89f7d4e02c18e9d9f556b5e9",
+      "test/fixtures/p0_workflow_v1/image_specs.json": "85cea1c2068d761cc1193d42d1b14be96fbfa59de5dc1c845c9168f3faab583f",
+      "test/fixtures/p0_workflow_v1/cases.jsonl": "0323a48230caeb834291cea2f3f9f3f3e15d68d6470175f4ca8958ed0854dbfc",
+      "test/fixtures/p0_workflow_v1/evidence_policy.json": "c1b77f2eaeb9f1cb06dabeb82f55efa7a62ec0015486031a548fda27713eb916",
+      "test/fixtures/p0_workflow_v1/ranking_scenarios.json": "c125492d030be328241c3b1629b1518982015592e29fb9c77d057fb764972af5",
+      "test/fixtures/p0_workflow_v1/README.md": "ecd05ee404255ac51229a53919dfdc6a350a74473897da175476710bce5cd12d",
+      "test/fixtures/p0_workflow_v1/manifest.json": "7c185209128961b435cf8871856812764c4973cf314837e49eea8e67d5df8fb9",
+      "test/fixtures/p0_workflow_v1/dataset.json": "395ac6bc4b412503e87cb0809f6133405175d2d3f358dd33b80799411d72c490",
+      "test/fixtures/autonomy/v1/gold.json": "4584dbe3618e84df5ecb4af89286a65659bc358e875084f4bdb38ea82e0e40c3",
+      "test/fixtures/autonomy/v1/policy.json": "c3a6133fd1aced0e988d0bb639c2a01f82c6e42de51c78988fa48f4b4e1a74e7",
+      "test/fixtures/autonomy/v1/manifest.json": "9e842954d09a91b929ddcf4a66b38f05b8f607691fa4ece6e1a292eeb5c7cb6a",
+      "test/fixtures/autonomy/v1/scenarios.json": "fde642114a72999c7a90e8daa24a18f24a7405c3cd2a82114c1043e61cf1c6f2",
+      "test/fixtures/semantic_challenge/responses-v2.json": "20441d0674f52f536985b71af0e65aa32f923848f5cff9fc26e5e7e4772810e6",
+      "test/fixtures/semantic_challenge/received-wrapped-v2.json": "32f6be6f8e5514959d73ac707936e551ae972f2437c635c3063ac31f8e918f56",
+      "test/fixtures/semantic_challenge/received-short-quote-v2.json": "8bb92168499cc804377a47f412d428fac96e1c6dc6f37636e4c3affc6ac4d5f1",
+      "test/fixtures/semantic_challenge/v1/gold.json": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+      "test/fixtures/semantic_challenge/v1/baseline.json": "f1912ff9bd7e64005ec07b6c672ff708dd7624cb2ac661979176bce61627913c",
+      "test/fixtures/semantic_challenge/v1/scenarios.json": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+      "test/fixtures/golden_v1/before.json": "3dc22f8675c85ac29a7cd7a82b1b74d70a486be07e894d38490986e513ade5bd",
+      "test/fixtures/golden_v1/expected_assertions.json": "a7e9e9cdd86dc4881501786749f91b708e7d2c1cba9ed774b9675f2f0f9733be",
+      "test/fixtures/golden_v1/after_92.json": "b7d4d0022248efabf52856e8161b023315a300dd808e9bc819e7e4dd86ec5132",
+      "test/fixtures/golden_v1/reply_87.json": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "test/fixtures/golden_v1/device_info.png": "f7bd59ae32d6ba0e35103b03e81f6c759194cc34faf86f8e2b1ad87620a33bd1",
+      "test/fixtures/golden_v1/listing_conflict_raw.json": "db0b291f15a18f030e8085ae065b149aadc6fd9c61156104904de7111ca0f6b9",
+      "test/fixtures/golden_v1/after_conflict87.json": "403f9d5d9e3454e809d3f6281ac5a4277f60f267cf382035708eabb896c1ed8b",
+      "test/fixtures/golden_v1/conflict_before.json": "4cff0cd888f790883cb9db01619808a550c07231777fe25c60c45d0c429141d4",
+      "test/fixtures/golden_v1/listing_raw.json": "f9905e17051544352ff2cd2bdb45dea5649f26f8dd8c849ba7b0f5c1309ebdaa",
+      "test/fixtures/golden_v1/front_screen.png": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+      "test/fixtures/golden_v1/reply_92.json": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "test/fixtures/golden_v1/battery_unreadable.png": "e1bf2911c1b199f8f613c5c4c96c6af36fc0dc1d80e837bf7b9454f4c96c140c",
+      "test/fixtures/golden_v1/battery_87.png": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d",
+      "test/fixtures/golden_v1/battery_92.png": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+      "test/fixtures/golden_v1/guideline.txt": "3683b426a79891899f6077a02e8062edf510a203be7927c1d5611964ff34bb01",
+      "test/fixtures/golden_v1/after_unreadable.json": "5cdf1674585b565c3cfa14dde713c12176cd75e70bb429946ea53efe1c795861",
+      "test/fixtures/golden_v1/after_87.json": "849cdb9b38c8e832b1d8f4a692e785b7f097d80803268525b46f3fa6e237e270",
+      "test/fixtures/golden_v1/back.png": "eba30af93ec2cbec4708e6b96d424e749470b3e0c76c2a141351d7786621661e",
+      "test/fixtures/golden_v1/reply_unreadable.json": "f335f7ac030b301a969a175bfb4fb1d245632cdcc8d836d04c7a9284847d025d",
+      "test/fixtures/ebay_v1/README.md": "c8a90399ccb99cbc8b4565f92aa28f2b07b1bb5ad3f17357aacafa88ece1fe8d",
+      "test/fixtures/ebay_v1/listing.json": "b7bf7c2ade060eb39cc50737b0e29bc750b5d6ce03ea8858f906ecc46561881c",
+      "test/fixtures/ebay_v1/group.json": "99b73dd92162b56dba5bf477dfe655e2a88edd1f4b56603ccb71fdedabb19425",
+      "test/fixtures/purchase_benchmark/v1/gold.json": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+      "test/fixtures/purchase_benchmark/v1/baseline.json": "3d9a698877c040b42eca6286127faa927617d7e45a526e36d9db5e44b898f166",
+      "test/fixtures/purchase_benchmark/v1/scenarios.json": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+      "contracts/ErrorDetail.schema.json": "9aa387310b2242ad9dbe596f45b322dcb7d88916afdcc13711b8b885b5278491",
+      "contracts/BuyerProfile.schema.json": "2960639d61db9b52076825dcf87d8a73a2971bb8049ea4399434707cb611beb2",
+      "contracts/CanonicalListing.schema.json": "5983d0d7fe3209c53df8dd52ec764f9d7a5c55ecd44cdd4746d47f27e55fbd5a",
+      "contracts/GuidelinePassage.schema.json": "3ff68e0cb2db91d8552fe3cd156692cb88499e068a1a4446ffedc167d423bb75",
+      "contracts/EvidenceBundle.schema.json": "2a0ff61d22bf57f010a9d31952aae7ad59471cabf0eff52f5475aa82e78bb3fa",
+      "contracts/TextEvidence.schema.json": "58e58da2dae5eb6f0ea350fdd3a2eb427d01ee0363e3685864ece2819d87b7ff",
+      "contracts/models.py": "672b4ca131d703ec754e8b49de1c17435b5e2b2680d9f84837c44ee5a9a56b8c",
+      "contracts/SellerClaim.schema.json": "9a66715fb97f8ab2a470adb1001410aaabc37ef2335a079d5d9101eb7852797a",
+      "contracts/BuyerEvidenceAssessment.schema.json": "f4f853f971c1049ecfb5d8c167792e289c295c6975733eaa268a687b29126634",
+      "contracts/RequirementResult.schema.json": "7ceb6d121a1e3cc14ed3128778f1e126f97bdeaca21a51daaba472ad0cfb83fb",
+      "contracts/VisionEvidenceObservation.schema.json": "9ed884554976a421b67b9bd0c33550186cf17eaf9ce389feb08187f7782f4060",
+      "contracts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contracts/VisualEvidence.schema.json": "eb4aa3afa95c9eb7e26f74f7be482f91afe75d6630e803b64b1861d5280792e4",
+      "contracts/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contracts/README.md": "8c248e7f9a748f9db8810fb3209b13dfd51da277e7fdff7f7ccb88f75a996f45",
+      "contracts/buyer_profiles.py": "8c06f82216c7fc7a80d5d396152fb1253b93770d5e111ef2d93dd03614e60f52",
+      "contracts/vision_evidence.py": "aa1aafb16a4e5a199359953c3b39509461931b8836f86c5f28e22cbb92c927ae",
+      "contracts/investigation.py": "d55555c1fbad31112e88970a87b13c52cfc13251d0af17ba592be01444b20b44",
+      "contracts/SellerReply.schema.json": "53087e85665a2d5814c2091d73ed3ac0fdb130420961a4c6d39db2e7b74b388c",
+      "contracts/BuyerProfileRequirements.schema.json": "649f3face0b5a924092cad6d3799725d24785b6262bf498763b16ae0250ebcc3",
+      "contracts/BuyerRequirementAssessment.schema.json": "5b284f19efe2b24b136dc739fe3dc1da58080053649f59c2a9cadf33696f4971",
+      "contracts/evidence_assessment.py": "3c0b700ffc323273fa1ef5e05a4229ae788c44b6d8524a4e6d95c120a0f9c147",
+      "contracts/BuyerRequirements.schema.json": "63df4b95a34e6d2a0a781f03d6efb66408f65a9eadb704143fdb80d46b7fd471",
+      "contracts/validation.py": "14e10146ed2fbbb26c4b8a8b1d7f4dd1a73ef99a1492db94b410877105824562"
+    },
+    "preexisting_uncommitted_rag_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437"
+  },
+  "raw_evidence_root": "test/output/ms3-observability-20261101",
+  "private_runtime_database": "test/output/ms3-observability-20261101/runtime/tracking.sqlite3",
+  "private_evidence_sha256": {
+    "test/output/ms3-observability-20261101/api-tests.log": "111374e4d102ce504fef05e401a8b51c7041088321da8c9a3ffa1ed050c6267b",
+    "test/output/ms3-observability-20261101/release-privacy-probes.json": "c653fefe1f0553d844cea3afcc4687a888c8adfec03071ec410465046e4c2682",
+    "test/output/ms3-observability-20261101/docker-build.log": "5f68d68fbb5c124c9ce66f233b3de505dad229dcacdf5802a3768d827d4927fa",
+    "test/output/ms3-observability-20261101/deployment.log": "fc069061d694433735f53d866190e74f0e9aa3df8a2c17fc7ed71c5961c0cc97",
+    "test/output/ms3-observability-20261101/monitoring-final.json": "37b006b2f6571032e94d4364247bbfb939f83d8e541199fae17cc362d7a75b12",
+    "test/output/ms3-observability-20261101/privacy-tests.log": "23a74c28cef31baecc503bd35d162e1c98717c29b84b8a194207984b2310a458",
+    "test/output/ms3-observability-20261101/app-tests.log": "ed179141ca6d22c53745f642b3e4de6edccbb4e4cd1ca9439174096fc5e2a7f2",
+    "test/output/ms3-observability-20261101/postgres-version.txt": "dc5f2c6e1ced327690122a8761bebaebd01467b0869d7c21c29e416fd1ccada8",
+    "test/output/ms3-observability-20261101/original24.log": "1281728c7293214315211ee5de7bf5e8282c2963e102754e823cc9a38fa4030c",
+    "test/output/ms3-observability-20261101/images.json": "433ac50542c1934c3b786059df2e6800a6454a88c077f456b4205d6e545568cb",
+    "test/output/ms3-observability-20261101/containers.json": "c89d568ecf53f00c9b34ef52a7ccf76a880e52bfa5e70a7cc915b40a17c1749e",
+    "test/output/ms3-observability-20261101/release-shared-tests.log": "db4fb6e9d903c8119314b9389c0cf9345d11197ae49c7c6d628e379a357acab5",
+    "test/output/ms3-observability-20261101/shared-tests.log": "14fa367b8f9378846e79b4785cd39ad7eef7346b8a8e35d75bf13854e463c652",
+    "test/output/ms3-observability-20261101/events.jsonl": "4326597056c3ab31a16ac19020717fd564447dd20d75166dd8bc08ec73d62f51",
+    "test/output/ms3-observability-20261101/semantic24.log": "b9e69db57990bb833316009a81972812d3efcb39c26b665b1b847258ff45ee96",
+    "test/output/ms3-observability-20261101/release-source-verification.json": "14b78e091f6936aaccb574f3cd36adf3033c8eb3b441ff24a49915ace4479ab1",
+    "test/output/ms3-observability-20261101/release-monitoring-workspace.json": "a044fdf655a8b73805993ae6cb7f83c3f3f212d872840e0680fd8117f4f21489",
+    "test/output/ms3-observability-20261101/deployment-final-freeze.json": "6c54a391fea19dfb13928c5204b34147b03d9e131874d57165c47d738e1d5652",
+    "test/output/ms3-observability-20261101/browser-cases.json": "20068351400b1496f07b4d79702315b62d14f01739eee33f5e53dbc6f54cb37e",
+    "test/output/ms3-observability-20261101/privacy-probes.json": "5e0a4b45b2c17f384ac943742a9c62a7c5e2d61be597163cd4b1c80b4a559fed",
+    "test/output/ms3-observability-20261101/restart-check.json": "0c1b602167536f6bca37b353d0d6ee52ef9e752d562c56bf7d767a62405e8604",
+    "test/output/ms3-observability-20261101/deployment-release-freeze.json": "17c8c20a6bf2f76ff03598d4c436d20feb25217f32ff2b043aaa76746ef63b42",
+    "test/output/ms3-observability-20261101/browser-final.json": "de74b79a66f4ebcb435a48e2aa558c2986d3811fcc9dc0f6a2854432c7242ecb",
+    "test/output/ms3-observability-20261101/release-images.json": "503fd128155b53d7104d41cc2ec511854687c9fe0d3f4a167c19a52e9d6a359e",
+    "test/output/ms3-observability-20261101/correlation-check.json": "7541bedc9a08c82b8ab8ee3dc6d211455f513b69c1b3050a44ab98c2df9491a1",
+    "test/output/ms3-observability-20261101/release-deployment.log": "fdfe4d6a3ec70fa005ddbfee4de6713a3f62ece8860eda406207ce0b3aaaca61",
+    "test/output/ms3-observability-20261101/release-docker-build.log": "273595cfc5d8bd433742d7432f69dc81f0b2a390e447cc70ae6113bc3099804a",
+    "test/output/ms3-observability-20261101/release-correlations.json": "c454e65364348eb156577c8f0cfb35e872e62464352d5664fd0c9facc3a310ab",
+    "test/output/ms3-observability-20261101/deployed-source-verification.json": "14b78e091f6936aaccb574f3cd36adf3033c8eb3b441ff24a49915ace4479ab1",
+    "test/output/ms3-observability-20261101/deployment-freeze.json": "4a1fa4b69920a5931f4d25957f9370779cb32fd56fe4603bdba6579a75eae208",
+    "test/output/ms3-observability-20261101/release-retained-cases.json": "45b36941c6ba576191c3fd47df971e71984d1d76f699d27544aab242d5cb30df",
+    "test/output/ms3-observability-20261101/original24/cases/s05/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s02/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s02/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s02/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s03/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s03/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s04/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s04/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s04/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s19/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s21/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s21/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s17/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s17/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s10/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s10/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s11/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s16/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s16/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s16/attachments/7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d",
+    "test/output/ms3-observability-20261101/original24/cases/s20/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s18/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s01/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s01/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s01/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s06/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s08/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s08/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s09/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s09/attachments/e1bf2911c1b199f8f613c5c4c96c6af36fc0dc1d80e837bf7b9454f4c96c140c": "e1bf2911c1b199f8f613c5c4c96c6af36fc0dc1d80e837bf7b9454f4c96c140c",
+    "test/output/ms3-observability-20261101/original24/cases/s07/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s07/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s07/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s22/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s22/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s22/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/original24/cases/s13/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s13/attachments/7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d",
+    "test/output/ms3-observability-20261101/original24/cases/s14/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s14/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s15/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s15/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s15/attachments/7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d": "7a156db0cecb45a888a55f698b3143c117f0e8487018e749f58fd7f4b6f7a74d",
+    "test/output/ms3-observability-20261101/original24/cases/s12/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s24/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s23/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/original24/cases/s23/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/original24/cases/s23/attachments/710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42": "710258f5e0a17cbde1ea1d66e69fe4bdb9b7034437a2462cff437d508de62b42",
+    "test/output/ms3-observability-20261101/journeys-initial/summary.json": "3567066ed233bae4653786bd7096dd4ae75e76670b7740c4e55169a8584d3e27",
+    "test/output/ms3-observability-20261101/journeys-initial/decline.json": "ba0deea73ed05d928c16f50c3d19e16bb3be243a1503c26646c9231918faf419",
+    "test/output/ms3-observability-20261101/journeys-initial/conflict.json": "95f5d3ed1d812194813bc349ab2b2e56bf299bebc539d07f9d212d4cf751f955",
+    "test/output/ms3-observability-20261101/journeys-initial/purchase.json": "c17146d647b5a9d44a8065683b603a4e034f108080e14c14c22c21786dc21c13",
+    "test/output/ms3-observability-20261101/journeys-initial/http-receipts.json": "38c092398b1a97454a8e12c4c08590347bc9f1f42a378b012d821a33a5febd65",
+    "test/output/ms3-observability-20261101/journeys-final/summary.json": "68164b848ddab1d0687a5150c65e7ab2de006da4795b2ff9b1adef27f8bbe537",
+    "test/output/ms3-observability-20261101/journeys-final/decline.json": "5958829494950ff761d8f2a991003e69fd34203ed3c3a215c010449f3794c494",
+    "test/output/ms3-observability-20261101/journeys-final/conflict.json": "b515568bd4cd1cbcee79b10633d3b6198be9c1d016ffa4e7de482f7c1c52544d",
+    "test/output/ms3-observability-20261101/journeys-final/purchase.json": "10cf816ded95de889df8099fb2dad1116cb270cdad5f9de7da4fd12559916fc8",
+    "test/output/ms3-observability-20261101/journeys-final/http-receipts.json": "f9296081e10616a5e2ecc691075f93aa2533a426335166d396420bdfae0f63d6",
+    "test/output/ms3-observability-20261101/journeys-release/summary.json": "308d7a794ac1621c6f255ed7a81a7fe50299af32dd3e9e0127efb2f145671023",
+    "test/output/ms3-observability-20261101/journeys-release/decline.json": "0212352882e9938635e35c76019999bc534d4e821b4becbaf307eacd3197e2a8",
+    "test/output/ms3-observability-20261101/journeys-release/conflict.json": "f335d35a0214bb322ee3a32010aa9a4fce549cecbfdff8c792374e9813c1e98b",
+    "test/output/ms3-observability-20261101/journeys-release/purchase.json": "554205c99f98e741dd6d38d06f1e25b18cccc797698ae0a967f366a4eb197f25",
+    "test/output/ms3-observability-20261101/journeys-release/http-receipts.json": "0ffd49078ad09bb24017642b1255dda786393a2c04b3d1282744c835bc9125c7",
+    "test/output/ms3-observability-20261101/semantic24/cases/t20/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t18/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t11/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t16/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t17/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t10/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t19/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t21/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t03/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t04/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t05/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t02/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t24/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t24/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/semantic24/cases/t23/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t23/attachments/f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "test/output/ms3-observability-20261101/semantic24/cases/t15/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t12/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t13/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t14/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t22/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t07/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t09/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t08/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t01/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058",
+    "test/output/ms3-observability-20261101/semantic24/cases/t06/.purchase-simulation": "e599f704e0a5efa26f666519b42a3e257de29cecf9ae31f82b3e3aaf6b66c058"
+  },
+  "remaining": [
+    "Cloud Run deployment, persistence/worker trigger and TF access",
+    "Real Cloud Logging ingestion and monitoring access/retention/alerts",
+    "Fresh real-model quality acceptance requires separate bounded authorization",
+    "These synthetic observations do not cover OCR/Vision inference or real seller conversations"
+  ],
+  "shareable_synthetic_evidence": {
+    "docs/evidence/ms3-observability-20261101/api-journeys/http-mutations.json": "6c6b491e3ac973e71930cfe4078672249513f618d0f1136e8e405d00388a044f",
+    "docs/evidence/ms3-observability-20261101/api-journeys/decline.json": "ecac40d048ff8609a523bbb3dd7adfbeb3c89b3e292dde6a124d93e6fe47b24f",
+    "docs/evidence/ms3-observability-20261101/api-journeys/conflict.json": "17c72f2b4194ce899e59dc5e2d40e4b978128ad1cf89de28b8e1c4263406a9c5",
+    "docs/evidence/ms3-observability-20261101/api-journeys/correlation.json": "c454e65364348eb156577c8f0cfb35e872e62464352d5664fd0c9facc3a310ab",
+    "docs/evidence/ms3-observability-20261101/api-journeys/purchase.json": "d5a981b403d75b6397b79cb06ec8ee42ce0b34b40e5ad29db8b5ec37aebea188"
+  }
+}

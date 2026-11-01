@@ -1,0 +1,65 @@
+[
+  {
+    "case_id": "inv_4151258eba6de3e1d5b913d5dac74795",
+    "job_id": "research_62fbf12dfd4d5d62e88b22b0fc21d298",
+    "origin_request_id": "d8bb3ffa7f7f486cb97bf9ead8da5794",
+    "origin_http_status": 201,
+    "queue_ms": 51.657000000000004,
+    "job_duration_ms": 83.887,
+    "timed_tools": 3
+  },
+  {
+    "case_id": "inv_4151258eba6de3e1d5b913d5dac74795",
+    "job_id": "research_bf871f18bb72615569d70e164ecc502c",
+    "origin_request_id": "4d51e4181cd1455b826fe2b15014883d",
+    "origin_http_status": 200,
+    "queue_ms": 13.442,
+    "job_duration_ms": 60.06,
+    "timed_tools": 1
+  },
+  {
+    "case_id": "inv_a6127850aba58c272a1b82dc238c1a53",
+    "job_id": "research_bd8b8e384dc63643621d8efea85873ac",
+    "origin_request_id": "a275682d526646cd88a112b384a827ed",
+    "origin_http_status": 201,
+    "queue_ms": 381.921,
+    "job_duration_ms": 80.485,
+    "timed_tools": 3
+  },
+  {
+    "case_id": "inv_a6127850aba58c272a1b82dc238c1a53",
+    "job_id": "research_935dc6b577a593fa0eb1777590cf1b37",
+    "origin_request_id": "9bff65e9ba314b4b8ccd90551f8729cc",
+    "origin_http_status": 200,
+    "queue_ms": 11.611,
+    "job_duration_ms": 58.609,
+    "timed_tools": 1
+  },
+  {
+    "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+    "job_id": "research_bf9142b2ce19beba6863ceb4067874d4",
+    "origin_request_id": "314d5cceb08247ee8df8b1141f914bc7",
+    "origin_http_status": 201,
+    "queue_ms": 391.254,
+    "job_duration_ms": 74.803,
+    "timed_tools": 3
+  },
+  {
+    "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+    "job_id": "research_817b477861cba3db13be632f2ae9a9d9",
+    "origin_request_id": "0dad5013dda54190b67a7e6f64325201",
+    "origin_http_status": 200,
+    "queue_ms": 14.039,
+    "job_duration_ms": 59.661,
+    "timed_tools": 2
+  },
+  {
+    "case_id": "inv_1305687f59d36b9dbc981ecda09a0c44",
+    "job_id": "research_159118d094bd2f8511b006e5f1b7b9ae",
+    "origin_request_id": "c4b066f70a93433baeb5f5dea31d615d",
+    "origin_http_status": 200,
+    "queue_ms": 13.484,
+    "job_duration_ms": 60.638,
+    "timed_tools": 1
+  }
+]
