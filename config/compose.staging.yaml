@@ -37,6 +37,7 @@ services:
     volumes:
       - staging_runtime:/app/runtime
   worker:
+    init: true
     stop_grace_period: 110s
     logging: *runtime-logging
     restart: unless-stopped

@@ -106,6 +106,7 @@ services:
       api:
         condition: service_healthy
   agent-worker:
+    init: true
     logging: *runtime-logging
     build:
       context: .
