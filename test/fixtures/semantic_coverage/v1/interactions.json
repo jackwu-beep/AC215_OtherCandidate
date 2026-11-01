@@ -1,0 +1,72 @@
+{
+  "version": "semantic-interactions-v1",
+  "is_simulated": true,
+  "base_public_input": {
+    "listing_id": "unit-216023",
+    "seller": "simulated-seller",
+    "title": "iPhone 13",
+    "description": "Battery health 92%.",
+    "is_simulated": true,
+    "goals": {
+      "minimum_battery": 90
+    },
+    "context": {
+      "inventory": "single",
+      "access": "available",
+      "power": "available"
+    },
+    "images": [
+      {
+        "fixture_path": "test/fixtures/golden_v1/battery_92.png",
+        "view": "battery_settings",
+        "association": "seller_asserted_unit"
+      }
+    ]
+  },
+  "positive_message": "I opened Battery Health on the handset in this listing just now. The maximum capacity reads ninety-two percent.",
+  "update_message": "The handset on offer is the one I checked: the battery's health comes in at 88%.",
+  "scenarios": {
+    "positive": {
+      "sequence": [
+        "positive_evidence",
+        "advance",
+        "purchase"
+      ],
+      "expected": [
+        "SUITABLE",
+        "PURCHASED"
+      ]
+    },
+    "invalidation": {
+      "sequence": [
+        "positive_evidence",
+        "advance",
+        "update_evidence",
+        "assert_stale",
+        "advance"
+      ],
+      "expected": [
+        "SUITABLE",
+        "stale",
+        "INSUFFICIENTLY_VERIFIED"
+      ]
+    },
+    "resolution": {
+      "sequence": [
+        "update_evidence",
+        "advance",
+        "manual_send",
+        "wait",
+        "positive_evidence_and_same_image",
+        "advance",
+        "purchase"
+      ],
+      "expected": [
+        "INSUFFICIENTLY_VERIFIED",
+        "seller_reply",
+        "SUITABLE",
+        "PURCHASED"
+      ]
+    }
+  }
+}

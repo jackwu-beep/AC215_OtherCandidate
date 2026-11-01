@@ -1,0 +1,50 @@
+import re
+
+
+MESSAGE_STYLE_VERSION = 'concise-v3'
+
+PHRASING = {
+    'What maximum battery capacity does the offered phone currently show?':
+        "What's the current battery health of this phone?",
+    'If you can access it, please attach the Battery Health page showing Maximum Capacity.':
+        'Could you send its Battery Health screenshot showing Maximum Capacity, if available?',
+    "Please send that unit's Battery Health screenshot showing Maximum Capacity if available.":
+        'Could you send that unit’s Battery Health screenshot showing Maximum Capacity, if available?',
+    'Please confirm the exact iPhone model and variant for the offered unit.':
+        'What exact iPhone model and variant is this?',
+    'Please confirm total storage capacity in GB or TB for the offered unit, not available free space.':
+        "What's its total storage capacity in GB or TB, not free space?",
+    'If you can access the powered-on offered unit, please attach one readable About page showing its model name and total capacity.':
+        'If accessible, please send its About page showing the model name and total capacity.',
+    'If accessible, please attach the About page showing Carrier Lock.':
+        'Please send its About page showing Carrier Lock if available.',
+    'If the actual unit is accessible, please attach a clear photo of the relevant surface.':
+        'Please send a clear photo of that surface if the actual phone is accessible.',
+}
+
+
+def polish_seller_message(text, *, item_name=None, sent_before=False, replied_before=False):
+    questions = [re.sub(r'^\s*\d+[.)]\s+', '', line).strip() for line in text.splitlines() if line.strip()]
+    if not questions:
+        return ''
+    for source, friendly in PHRASING.items():
+        questions = [question.replace(source, friendly) for question in questions]
+    item = re.sub(r'\s+', ' ', item_name).strip() if isinstance(item_name, str) else ''
+    subject = 'your ' + item if item and len(item) <= 80 else 'this listing'
+    followup = sent_before and replied_before
+    chinese = len(re.findall(r'[\u4e00-\u9fff]', ' '.join(questions))) >= 8
+    if chinese:
+        opening = '谢谢。' if followup else '你好，'
+    elif followup:
+        opening = 'Thanks.'
+    elif sent_before or not item:
+        opening = 'Hi,'
+    else:
+        opening = "Hi, I'm interested in " + subject + '.'
+    body = questions[0] if len(questions) == 1 else '\n'.join('- ' + question for question in questions)
+    message = opening + ('' if chinese else ' ') + body
+    if not followup:
+        message += ' 谢谢。' if chinese else ' Thanks.'
+    if len(message) > 2000:
+        raise ValueError('seller_message_text_limit')
+    return message

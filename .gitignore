@@ -74,6 +74,8 @@ data/runtime/
 
 #Local secrets and credentials
 secret.txt
+.ebay-buyer-oauth.json*
+.ebay-oauth-*
 
 # Immutable release bytes live in DVC/GCS; pointers remain in Git.
 data/releases/*

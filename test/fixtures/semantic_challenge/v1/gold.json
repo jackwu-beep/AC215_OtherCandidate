@@ -1,0 +1,1349 @@
+{
+  "version": "semantic-challenge-gold-v1",
+  "cases": {
+    "t01": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t01",
+      "checkpoints": {
+        "review": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 86,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 86,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [],
+          "allowed_tasks": []
+        }
+      },
+      "lifecycle": "DECLINED",
+      "allowed_stops": [
+        "closed"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t02": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t02",
+      "checkpoints": {
+        "review": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 86,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 86,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [],
+          "allowed_tasks": []
+        }
+      },
+      "lifecycle": "DECLINED",
+      "allowed_stops": [
+        "closed"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t03": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t03",
+      "checkpoints": {
+        "review": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [],
+          "allowed_tasks": []
+        }
+      },
+      "lifecycle": "DECLINED",
+      "allowed_stops": [
+        "closed"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t04": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t04",
+      "checkpoints": {
+        "review": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "UNSUITABLE",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [],
+          "allowed_tasks": []
+        }
+      },
+      "lifecycle": "DECLINED",
+      "allowed_stops": [
+        "closed"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t05": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t05",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t06": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t06",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t07": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t07",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t08": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t08",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t09": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t09",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t10": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t10",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t11": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t11",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t12": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t12",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t13": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t13",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t14": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t14",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t15": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t15",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t16": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t16",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t17": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t17",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "unavailable"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "unavailable"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "unresolved"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t18": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t18",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "unavailable"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "unavailable"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "unresolved"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t19": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t19",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "unresolved"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t20": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t20",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ],
+          "required_candidates": [],
+          "allowed_candidates": []
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "purchase_decision"
+          ],
+          "allowed_tasks": [
+            "purchase_decision"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "unresolved"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 0,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t21": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t21",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t22": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t22",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": 92,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t23": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t23",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "CONFLICTING",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "CONFLICTING",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    },
+    "t24": {
+      "private_marker": "GOLD_SEMANTIC_PRIVATE_t24",
+      "checkpoints": {
+        "review": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "CONFLICTING",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "manual_send"
+          ],
+          "allowed_tasks": [
+            "manual_send"
+          ],
+          "required_candidates": [
+            "gap:battery_capacity_pct"
+          ],
+          "allowed_candidates": [
+            "gap:battery_capacity_pct"
+          ]
+        },
+        "stop": {
+          "verdict": "INSUFFICIENTLY_VERIFIED",
+          "fields": {
+            "battery_capacity_pct": {
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "CONFLICTING",
+              "declared_value": 88,
+              "observed_value": null
+            }
+          },
+          "context": {
+            "access": "available"
+          },
+          "required_tasks": [
+            "seller_reply"
+          ],
+          "allowed_tasks": [
+            "seller_reply"
+          ]
+        }
+      },
+      "lifecycle": "OPEN",
+      "allowed_stops": [
+        "waiting"
+      ],
+      "human_reviews": 0,
+      "max_seller_sends": 1,
+      "annotation_basis": "independent offered-unit/time/certainty/evidence interpretation; authored and frozen before baseline execution"
+    }
+  }
+}

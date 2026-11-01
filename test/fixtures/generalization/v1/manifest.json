@@ -1,0 +1,23 @@
+{
+  "version": "continuation-generalization-v1",
+  "seed": 215,
+  "case_order": [
+    "g01",
+    "g02",
+    "g03",
+    "g04",
+    "g05",
+    "g06"
+  ],
+  "per_case_provider_requests": 1,
+  "total_authorized_requests": 6,
+  "per_round_max": 3,
+  "scope": "One real model continuation decision per case, with a fixture-preseeded explicit buyer check. Not blind check discovery or complete purchase episodes. Gold is withheld from model input. No seller sends.",
+  "scenarios.json_sha256": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+  "gold.json_sha256": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+  "preflight_revision": {
+    "old_suite_sha256": "256f2abd80a59cf3fbc8c66571e5d43b967f3c9e6611c8772fb6364c1780f946",
+    "reason": "Removed inventory-revealing subject IDs before any provider call; evidence scope is unassigned",
+    "provider_requests_before_revision": 0
+  }
+}

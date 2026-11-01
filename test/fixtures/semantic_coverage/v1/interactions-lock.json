@@ -1,0 +1,9 @@
+{
+  "version": "semantic-interactions-v1",
+  "agent_ref": "0851298fa18318f6d17787a6d8382e975fcc2f21",
+  "suite_sha256": "8c6db0b9a6b54b124a6364a86c7d387dbc6bf17c8868f2b13e48cd320665de1f",
+  "positive_live_if_budget_remains": true,
+  "other_interactions_reuse_received_semantic_responses": true,
+  "source_88_database": "test/output/semantic-verifier-v2/live/final-contract/cases/t23/tracking.sqlite3",
+  "source_88_request_id": "8d7be59a-7761-4be2-a094-5630e9e0ee0c"
+}

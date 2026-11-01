@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-23",
+  "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "project": "ac215-508614",
+  "source_example_readable": true,
+  "oauth_adapter": "implemented",
+  "local_env_configured": true,
+  "oauth_contract_tests": 9,
+  "suites": {
+    "shared": {
+      "total": 357,
+      "passed": 350,
+      "skipped": 7
+    },
+    "api": {
+      "total": 6,
+      "passed": 6,
+      "skipped": 0
+    }
+  },
+  "compose_config": "passed",
+  "live_status": "blocked_before_model_response",
+  "model_responses_received": 0,
+  "blockers": [
+    "gcloud credentials.db write denied in this execution environment",
+    "aiplatform.googleapis.com DNS resolution fails even with an existing valid cached OAuth token"
+  ],
+  "diagnostic_minimal": {
+    "auth": "read-only existing Cloud SDK token cache; token remains in memory",
+    "account_found": true,
+    "token_current": true,
+    "passed": false,
+    "error_type": "ConnectError"
+  },
+  "application_live_check": {
+    "status": "failed",
+    "checks": {},
+    "maximum_model_calls": 3,
+    "tokens_saved": false,
+    "model": {
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "configured": true,
+      "mode": "live",
+      "json_mode": true,
+      "auth_mode": "gcloud"
+    },
+    "endpoint": "https://aiplatform.googleapis.com/v1/projects/ac215-508614/locations/global/endpoints/openapi/chat/completions",
+    "calls": [
+      {
+        "status": "FAILED",
+        "reason_code": "model_google_auth_unavailable",
+        "seconds": 0.554
+      }
+    ],
+    "reason_code": "model_google_auth_unavailable"
+  },
+  "cached_token_written_to_project": false,
+  "credentials_written_to_trace": false,
+  "external_user_report": "Earlier OK response supplied by user; not revalidated by this session",
+  "rerun": "python scripts/check_llm_live.py --run",
+  "rerun_maximum_model_calls": 3
+}

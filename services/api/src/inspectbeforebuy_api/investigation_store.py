@@ -1,0 +1,289 @@
+import copy
+import json
+from uuid import uuid4
+
+from contracts.investigation import InvestigationInput
+from .agent.tools import digest
+from .tracking_store import Conflict, now
+
+
+class InvestigationRepository:
+    def __init__(self, store):
+        self.store = store
+        with store.connect() as db:
+            db.lock('schema', 'investigator-v1')
+            db.executescript('''
+                CREATE TABLE IF NOT EXISTS research_cases(id TEXT PRIMARY KEY,input_revision INTEGER NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_events(case_id TEXT,event_id TEXT,payload TEXT NOT NULL,PRIMARY KEY(case_id,event_id));
+                CREATE TABLE IF NOT EXISTS research_jobs(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,
+                    owner TEXT,generation INTEGER NOT NULL DEFAULT 0,lease_until REAL NOT NULL DEFAULT 0,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_audit(id TEXT PRIMARY KEY,run_id TEXT NOT NULL,tool TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_checkpoints(run_id TEXT,checkpoint_key TEXT,kind TEXT NOT NULL,status TEXT NOT NULL,
+                    payload TEXT NOT NULL,PRIMARY KEY(run_id,checkpoint_key));
+                CREATE TABLE IF NOT EXISTS research_requests(run_id TEXT,request_key TEXT,status TEXT NOT NULL,payload TEXT NOT NULL,
+                    PRIMARY KEY(run_id,request_key));
+                CREATE TABLE IF NOT EXISTS research_message_sessions(id TEXT PRIMARY KEY,status TEXT NOT NULL,next_poll REAL NOT NULL,
+                    lease_until REAL NOT NULL,owner TEXT,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_outbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_inbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
+            ''')
+
+    def create(self, data, event_id, *, limits=None, metadata=None):
+        data = InvestigationInput.model_validate(data).model_dump()
+        limits = limits or {'model_requests': 6, 'search_requests': 4, 'read_requests': 6, 'turns': 8}
+        if (set(limits) != {'model_requests', 'search_requests', 'read_requests', 'turns'}
+                or any(type(v) is not int or v < 1 for v in limits.values()) or limits['model_requests'] > 20
+                or limits['search_requests'] > 8 or limits['read_requests'] > 12 or limits['turns'] > 12):
+            raise ValueError('investigation_limits_invalid')
+        identity = 'inv_' + digest(event_id)[:32]
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if metadata and metadata.get('legacy_source'):
+                source = metadata['legacy_source']
+                db.lock_case(source['tracker_id'])
+                revision = db.execute('SELECT revision FROM trackers WHERE id=?', (source['tracker_id'],)).fetchone()
+                if not revision or revision[0] != source['revision']:
+                    raise Conflict('tracker_changed_during_purchase_migration')
+            db.lock('research-case', identity)
+            known = db.execute('SELECT payload FROM research_cases WHERE id=?', (identity,)).fetchone()
+            if known:
+                old = json.loads(known[0])
+                if old['creation_digest'] != digest([data, limits]):
+                    raise Conflict('investigation_event_reused')
+                return old
+            record = {**data, 'case_id': identity, 'tracker_id': identity, 'revision': 1,
+                'input_fingerprint': digest(data), 'creation_digest': digest([data, limits]), 'created_at': now(),
+                'status': 'QUEUED', 'lifecycle': 'OPEN', 'checks': {}, 'sources': {}, 'assertions': [],
+                'assumptions': {}, 'pending_tasks': [], 'result': None, 'result_fresh': False,
+                'limits': limits, 'counters': {'search_requests': 0, 'read_requests': 0},
+                'turn': 0, 'images': [], 'replies': [], 'observations': [], 'last_error': None, **(metadata or {})}
+            if metadata and metadata.get('legacy_source'):
+                previous = db.execute('SELECT id,payload FROM agent_runs WHERE tracker_id=?', (source['tracker_id'],)).fetchone()
+                if previous:
+                    lifecycle = json.loads(previous[1])['lifecycle']
+                    if lifecycle in ('PURCHASED', 'DECLINED', 'CANCELLED'):
+                        record.update(lifecycle=lifecycle, status='CLOSED')
+                    db.execute("UPDATE agent_jobs SET status='CANCELLED',generation=generation+1,lease_until=0 WHERE run_id=? AND status IN ('QUEUED','RUNNING')", (previous[0],))
+            self._write(db, record)
+            if record['lifecycle'] == 'OPEN':
+                self._queue(db, record, event_id)
+            return record
+
+    def _write(self, db, record):
+        db.execute('INSERT INTO research_cases VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET input_revision=excluded.input_revision,payload=excluded.payload',
+            (record['case_id'], record['revision'], json.dumps(record)))
+        for source in record.get('sources', {}).values():
+            for field in ('artifact_sha256', 'raw_artifact_sha256'):
+                if source.get(field):
+                    self.store.artifacts.bind(db, 'research_source', record['case_id'] + ':' + source['source_id'] + ':' + field, source[field])
+        for search in record.get('web_retrieval', []):
+            sha = search.get('receipt', {}).get('raw_artifact_sha256')
+            if sha:
+                self.store.artifacts.bind(db, 'research_search', record['case_id'] + ':' + sha, sha)
+
+    def _queue(self, db, record, event_id):
+        key = 'research_' + digest([record['case_id'], event_id])[:32]
+        db.execute('INSERT INTO research_jobs(id,case_id,status,payload) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING',
+            (key, record['case_id'], 'QUEUED', json.dumps({'event_id': event_id, 'revision': record['revision']})))
+
+    def get(self, identity):
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM research_cases WHERE id=?', (identity,)).fetchone()
+        if not row:
+            raise KeyError(identity)
+        return self.store.artifacts.unpack(json.loads(row[0]))
+
+    def list(self):
+        with self.store.connect() as db:
+            return [json.loads(r[0]) for r in db.execute('SELECT payload FROM research_cases ORDER BY rowid DESC')]
+
+    def evidence(self, identity, expected_revision, event_id, entries, context=None):
+        from contracts.investigation import Context, Evidence, validate_corrections
+        entries = [Evidence.model_validate(e).model_dump() for e in entries]
+        body = {'evidence': entries, 'context': context}
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', identity)
+            record = self.get(identity)
+            old = db.execute('SELECT payload FROM research_events WHERE case_id=? AND event_id=?', (identity, event_id)).fetchone()
+            if old:
+                if json.loads(old[0])['digest'] != digest(body):
+                    raise Conflict('research_event_content_changed')
+                return record
+            if record['revision'] != expected_revision or record['lifecycle'] != 'OPEN':
+                raise Conflict('investigation_changed_or_closed')
+            indexed = {e['evidence_id']: e for e in record['evidence']}
+            for entry in entries:
+                if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
+                    raise Conflict('evidence_identity_changed')
+                indexed[entry['evidence_id']] = entry
+            record['evidence'] = list(indexed.values())
+            validate_corrections(record['evidence'])
+            if context is not None:
+                record['context'] = Context.model_validate(context).model_dump()
+            contacts = {c['task_id']: c for c in record.get('goal_contacts', [])}
+            for task in record['pending_tasks']:
+                if task['status'] == 'AWAITING_REPLY' and task.get('goal_signature'):
+                    contacts[task['task_id']] = {k: task[k] for k in ('task_id', 'goal_signature', 'source_fingerprint')}
+            record['goal_contacts'] = list(contacts.values())
+            record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None, review_pending=False)
+            record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
+            record['pending_tasks'] = []
+            record['assertions'] = []
+            self._write(db, record)
+            db.execute('INSERT INTO research_events VALUES(?,?,?)', (identity, event_id, json.dumps({'digest': digest(body), 'at': now()})))
+            self._queue(db, record, event_id)
+        return record
+
+    def resume(self, identity, revision, event_id):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', identity)
+            record = self.get(identity)
+            if record['revision'] != revision or record['lifecycle'] != 'OPEN' or record.get('paused'):
+                raise Conflict('investigation_changed_or_closed')
+            key = 'research_' + digest([record['case_id'], 'resume:' + event_id])[:32]
+            if db.execute('SELECT 1 FROM research_jobs WHERE id=?', (key,)).fetchone():
+                return record
+            if record['status'] == 'RESPONSE_INCOMPLETE':
+                count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
+                if count >= record['limits']['model_requests']:
+                    raise ValueError('investigation_model_budget_exhausted')
+                record['response_attempt'] = record.get('response_attempt', 0) + 1
+            record.update(status='QUEUED', result_fresh=False, last_error=None)
+            self._write(db, record)
+            self._queue(db, record, 'resume:' + event_id)
+        return record
+
+    def pause(self, identity, revision, paused):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', identity)
+            record = self.get(identity)
+            if record['revision'] != revision or record['lifecycle'] != 'OPEN':
+                raise Conflict('investigation_changed_or_closed')
+            record.update(paused=paused, revision=revision + 1, result_fresh=False,
+                status='PAUSED' if paused else 'QUEUED')
+            self._write(db, record)
+            db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
+            if not paused:
+                self._queue(db, record, 'unpause:' + str(record['revision']))
+        return record
+
+    def claim(self, owner, lease_seconds=120):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            clock = db.clock()
+            rows = db.execute("SELECT id,case_id FROM research_jobs WHERE status='QUEUED' OR (status='RUNNING' AND lease_until<=?) ORDER BY rowid", (clock,)).fetchall()
+            for identity, case_id in rows:
+                if not db.lock('research-case', case_id, wait=False):
+                    continue
+                record = self.get(case_id)
+                if record['lifecycle'] != 'OPEN' or record.get('paused'):
+                    db.execute("UPDATE research_jobs SET status='CANCELLED' WHERE id=?", (identity,))
+                    continue
+                if db.execute("SELECT 1 FROM research_jobs WHERE case_id=? AND id<>? AND status='RUNNING' AND lease_until>?", (case_id, identity, clock)).fetchone():
+                    continue
+                row = db.execute(db.for_update('SELECT status,generation,lease_until FROM research_jobs WHERE id=?', skip_locked=True), (identity,)).fetchone()
+                if not row or row[0] not in ('QUEUED', 'RUNNING') or row[0] == 'RUNNING' and row[2] > clock:
+                    continue
+                generation = row[1] + 1
+                db.execute("UPDATE research_jobs SET status='RUNNING',owner=?,generation=?,lease_until=? WHERE id=?", (owner, generation, clock + lease_seconds, identity))
+                db.execute("UPDATE research_jobs SET status='COALESCED' WHERE case_id=? AND id<>? AND status='QUEUED'", (case_id, identity))
+                return {'execution_id': identity, 'run_id': case_id, 'owner': owner, 'generation': generation, 'revision': record['revision']}
+        return None
+
+    def workflow_live(self, job, revision, db=None):
+        if db is None:
+            with self.store.connect() as connection:
+                return self.workflow_live(job, revision, connection)
+        return bool(db.execute("SELECT 1 FROM research_jobs j JOIN research_cases c ON c.id=j.case_id WHERE j.id=? AND j.owner=? AND j.generation=? AND j.status='RUNNING' AND j.lease_until>? AND c.input_revision=?",
+            (job['execution_id'], job['owner'], job['generation'], db.clock(), revision)).fetchone())
+
+    def heartbeat(self, job):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            if not self.workflow_live(job, job['revision'], db):
+                return False
+            db.execute('UPDATE research_jobs SET lease_until=? WHERE id=?', (db.clock() + 120, job['execution_id']))
+            return True
+
+    def save(self, job, record, *, done=False):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            if not self.workflow_live(job, record['revision'], db):
+                return False
+            self._write(db, record)
+            if done:
+                db.execute("UPDATE research_jobs SET status='SUCCEEDED',lease_until=0 WHERE id=?", (job['execution_id'],))
+        return True
+
+    def abandon(self, job):
+        with self.store.connect() as db:
+            db.execute("UPDATE research_jobs SET status='STALE',lease_until=0 WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
+                (job['execution_id'], job['owner'], job['generation']))
+
+    def workflow_get(self, run_id, key):
+        with self.store.connect() as db:
+            row = db.execute('SELECT status,payload FROM research_checkpoints WHERE run_id=? AND checkpoint_key=?', (run_id, key)).fetchone()
+        return {**self.store.artifacts.unpack(json.loads(row[1])), 'status': row[0]} if row else None
+
+    def workflow_put(self, job, revision, key, kind, status, payload, *, published=False):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            if not self.workflow_live(job, revision, db):
+                return False
+            db.execute('INSERT INTO research_checkpoints VALUES(?,?,?,?,?) ON CONFLICT(run_id,checkpoint_key) DO UPDATE SET kind=excluded.kind,status=excluded.status,payload=excluded.payload',
+                (job['run_id'], key, kind, status, json.dumps(payload)))
+        return True
+
+    def audit(self, job, tool, inputs, output=None, status='STARTED'):
+        identity = 'research_call_' + uuid4().hex
+        with self.store.connect() as db:
+            db.execute('INSERT INTO research_audit VALUES(?,?,?,?,?)', (identity, job['run_id'], tool, status,
+                json.dumps({'at': now(), 'execution_id': job['execution_id'], 'input': inputs, 'output': output})))
+        return identity
+
+    def finish_model(self, identity, output, status):
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM research_audit WHERE id=?', (identity,)).fetchone()
+            if row:
+                payload = json.loads(row[0])
+                payload.update(output=output, finished_at=now())
+                db.execute('UPDATE research_audit SET status=?,payload=? WHERE id=?', (status, json.dumps(payload), identity))
+
+    def reserve(self, job, key, messages, config):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            if not self.workflow_live(job, job['revision'], db):
+                raise Conflict('stale_investigation_worker')
+            row = db.execute('SELECT status,payload FROM research_requests WHERE run_id=? AND request_key=?', (job['run_id'], key)).fetchone()
+            if row:
+                return False, {'status': row[0], **json.loads(row[1])}
+            record = self.get(job['run_id'])
+            count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (job['run_id'],)).fetchone()[0]
+            if count >= record['limits']['model_requests']:
+                raise ValueError('investigation_model_budget_exhausted')
+            payload = {'messages': messages, 'config': config, 'at': now()}
+            db.execute('INSERT INTO research_requests VALUES(?,?,?,?)', (job['run_id'], key, 'STARTED', json.dumps(payload)))
+            return True, payload
+
+    def receipt(self, job, key, status, output):
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM research_requests WHERE run_id=? AND request_key=?', (job['run_id'], key)).fetchone()
+            payload = json.loads(row[0])
+            payload.update(output=output, finished_at=now())
+            if not self.workflow_live(job, job['revision'], db):
+                status = 'LATE_RESULT'
+            db.execute('UPDATE research_requests SET status=?,payload=? WHERE run_id=? AND request_key=?', (status, json.dumps(payload), job['run_id'], key))
+
+    def trace(self, identity):
+        self.get(identity)
+        with self.store.connect() as db:
+            calls = [{'call_id': r[0], 'tool': r[1], 'status': r[2], **json.loads(r[3])} for r in db.execute('SELECT id,tool,status,payload FROM research_audit WHERE run_id=? ORDER BY rowid', (identity,))]
+            requests = [{'request_key': r[0], 'status': r[1], **json.loads(r[2])} for r in db.execute('SELECT request_key,status,payload FROM research_requests WHERE run_id=? ORDER BY rowid', (identity,))]
+            return {'calls': calls, 'model_requests': requests}

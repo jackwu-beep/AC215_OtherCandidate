@@ -10,6 +10,7 @@ from unittest.mock import patch
 import httpx
 from streamlit.testing.v1 import AppTest
 from test.guided_ui_smoke import MAIN, ROOT, clean, page, widget, wait_run
+from test.original_fixtures import photo4_path, read_photo4
 
 
 def battery_row(at):
@@ -18,7 +19,7 @@ def battery_row(at):
 
 
 def run(api,path):
-    raw=path.read_bytes()
+    raw=read_photo4(path)
     digest=hashlib.sha256(raw).hexdigest()
     assert digest=='026844a0880acfb7f72655658072f87b7e4a5426415c3e23a0d062c3bda45e09','Use the unchanged saved photo 4'
     checks={}
@@ -71,5 +72,5 @@ def run(api,path):
     return report
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--api',required=True);p.add_argument('--photo-path',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--api',required=True);p.add_argument('--photo-path',type=Path,default=photo4_path());a=p.parse_args()
     print(json.dumps(run(a.api,a.photo_path),indent=2))

@@ -31,18 +31,48 @@ services:
     build:
       context: .
       dockerfile: services/api/Dockerfile
+      args:
+        IBB_WITH_POSTGRES: ${IBB_WITH_POSTGRES:-0}
     environment:
+      IBB_DATABASE_URL: ${IBB_DATABASE_URL:-}
+      IBB_DATABASE_SCHEMA: ${IBB_DATABASE_SCHEMA:-inspectbeforebuy}
+      IBB_GCS_BUCKET: ${IBB_GCS_BUCKET:-}
+      IBB_GCS_PREFIX: ${IBB_GCS_PREFIX:-inspectbeforebuy/runtime}
+      GCS_AUTH_MODE: ${GCS_AUTH_MODE:-metadata}
       RAG_URL: http://rag:8001
+      XHS_RETRIEVAL_ENABLED: ${XHS_RETRIEVAL_ENABLED:-0}
+      COMMUNITY_SEARCH_PROVIDER: ${COMMUNITY_SEARCH_PROVIDER:-hybrid}
+      XHS_BRIDGE_URL: ${XHS_BRIDGE_DOCKER_URL:-http://host.docker.internal:18861}
+      XHS_BRIDGE_TOKEN: ${XHS_BRIDGE_TOKEN:-}
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-exa}
+      WEB_SEARCH_TIMEOUT_SECONDS: ${WEB_SEARCH_TIMEOUT_SECONDS:-20}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      IBB_INVESTIGATOR_LIVE_MESSAGES: ${IBB_INVESTIGATOR_LIVE_MESSAGES:-0}
       VISION_URL: http://vision:8002
-      LLM_PROVIDER: ${LLM_PROVIDER:-deepseek}
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
-      LLM_MODEL: ${LLM_MODEL:-deepseek-flash}
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_AUTH_MODE: ${LLM_AUTH_MODE:-api_key}
+      LLM_GOOGLE_PROJECT: ${LLM_GOOGLE_PROJECT:-}
+      LLM_GOOGLE_REGION: ${LLM_GOOGLE_REGION:-global}
+      LLM_GOOGLE_ACCOUNT: ${LLM_GOOGLE_ACCOUNT:-}
+      LLM_GCLOUD_COMMAND: ${LLM_GCLOUD_COMMAND:-gcloud}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      LLM_JSON_MODE: ${LLM_JSON_MODE:-1}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4096}
+      LLM_CALL_COST_CEILING_USD: ${LLM_CALL_COST_CEILING_USD:-0.05}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
       OCR_LANG: ${OCR_LANG:-eng}
       EBAY_ENVIRONMENT: ${EBAY_ENVIRONMENT:-production}
       EBAY_MARKETPLACE_ID: ${EBAY_MARKETPLACE_ID:-EBAY_US}
       EBAY_CLIENT_ID: ${EBAY_CLIENT_ID:-}
       EBAY_CLIENT_SECRET: ${EBAY_CLIENT_SECRET:-}
+      EBAY_REDIRECT_URI: ${EBAY_REDIRECT_URI:-}
     volumes:
       - tracking_data:/app/runtime
     ports:
@@ -62,6 +92,61 @@ services:
     depends_on:
       api:
         condition: service_healthy
+  agent-worker:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+      args:
+        IBB_WITH_POSTGRES: ${IBB_WITH_POSTGRES:-0}
+    command: ["python", "-m", "inspectbeforebuy_api.agent.worker"]
+    environment:
+      IBB_DATABASE_URL: ${IBB_DATABASE_URL:-}
+      IBB_DATABASE_SCHEMA: ${IBB_DATABASE_SCHEMA:-inspectbeforebuy}
+      IBB_GCS_BUCKET: ${IBB_GCS_BUCKET:-}
+      IBB_GCS_PREFIX: ${IBB_GCS_PREFIX:-inspectbeforebuy/runtime}
+      GCS_AUTH_MODE: ${GCS_AUTH_MODE:-metadata}
+      OCR_LANG: ${OCR_LANG:-eng}
+      RAG_URL: http://rag:8001
+      XHS_RETRIEVAL_ENABLED: ${XHS_RETRIEVAL_ENABLED:-0}
+      COMMUNITY_SEARCH_PROVIDER: ${COMMUNITY_SEARCH_PROVIDER:-hybrid}
+      XHS_BRIDGE_URL: ${XHS_BRIDGE_DOCKER_URL:-http://host.docker.internal:18861}
+      XHS_BRIDGE_TOKEN: ${XHS_BRIDGE_TOKEN:-}
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-exa}
+      WEB_SEARCH_TIMEOUT_SECONDS: ${WEB_SEARCH_TIMEOUT_SECONDS:-20}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      IBB_INVESTIGATOR_LIVE_MESSAGES: ${IBB_INVESTIGATOR_LIVE_MESSAGES:-0}
+      VISION_URL: http://vision:8002
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_AUTH_MODE: ${LLM_AUTH_MODE:-api_key}
+      LLM_GOOGLE_PROJECT: ${LLM_GOOGLE_PROJECT:-}
+      LLM_GOOGLE_REGION: ${LLM_GOOGLE_REGION:-global}
+      LLM_GOOGLE_ACCOUNT: ${LLM_GOOGLE_ACCOUNT:-}
+      LLM_GCLOUD_COMMAND: ${LLM_GCLOUD_COMMAND:-gcloud}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS:-}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-global}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      LLM_JSON_MODE: ${LLM_JSON_MODE:-1}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4096}
+      LLM_CALL_COST_CEILING_USD: ${LLM_CALL_COST_CEILING_USD:-0.05}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      EBAY_ENVIRONMENT: ${EBAY_ENVIRONMENT:-production}
+      EBAY_MARKETPLACE_ID: ${EBAY_MARKETPLACE_ID:-EBAY_US}
+      EBAY_CLIENT_ID: ${EBAY_CLIENT_ID:-}
+      EBAY_CLIENT_SECRET: ${EBAY_CLIENT_SECRET:-}
+      EBAY_REDIRECT_URI: ${EBAY_REDIRECT_URI:-}
+    volumes:
+      - tracking_data:/app/runtime
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
 volumes:
   qdrant_data:
   tracking_data:

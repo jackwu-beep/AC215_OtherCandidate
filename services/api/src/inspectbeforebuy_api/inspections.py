@@ -147,7 +147,7 @@ class InspectionService:
         if time.monotonic() >= deadline:
             raise TimeoutError()
         url, old, simulated = task
-        raw = self.client.download_image(url) if url else base64.b64encode((self.root / 'attachments' / old['sha256']).read_bytes()).decode()
+        raw = self.client.download_image(url) if url else base64.b64encode(self.store.image_bytes(old['sha256'])).decode()
         digest = hashlib.sha256(base64.b64decode(raw)).hexdigest()
         old = next((i for i in old if i['sha256'] == digest), {}) if isinstance(old, list) else old
         meta = {k: old.get(k, 'other' if k == 'view' else 'unknown') for k in ('view','association','relevance','coverage')}
@@ -159,6 +159,7 @@ class InspectionService:
             if image['view'] == 'front_screen':
                 image['vision']=inspect_vision(image, raw, self.vision_url, run_id, simulated)
                 image['observations'].append(image['vision'])
+            self.store.persist_image(image)
             if image.get('processing_status') != 'service_unavailable' and not any(o.get('status') in ('unavailable','invalid_response') for o in image['observations']):
                 self.store.cache_inspection_image(key, image)
         image = copy.deepcopy(image)
@@ -236,7 +237,7 @@ def register_inspection_routes(app, service):
 
     @asynccontextmanager
     async def lifespan(app):
-        store.interrupt_inspections()
+        store.interrupt_inspections(older_than=time.time() - 180 if store.dialect == 'postgres' else None)
         yield
         service.close()
 
@@ -256,7 +257,7 @@ def register_inspection_routes(app, service):
         if run.get('tracker_id'): store.get(run['tracker_id'])
         entry = next((i for i in run['images'] if i['image_id'] == image_id), None)
         if not entry: raise KeyError(image_id)
-        return FileResponse(service.root / 'attachments' / entry['sha256'], media_type=entry['media_type'])
+        return FileResponse(store.image_path(entry['sha256']), media_type=entry['media_type'])
 
     @app.post('/trackers/{tracker_id}/image-metadata')
     def metadata(tracker_id: str, payload: ImageMetadata):

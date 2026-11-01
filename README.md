@@ -1,8 +1,12 @@
 # InspectBeforeBuy
 
+The [single-workspace local trial](docs/trial-v1.md) adds a simplified buying assistant and an autonomous simulated seller-message loop. It supports real eBay Production item reads; live seller messaging still needs buyer OAuth and a separate integration acceptance. Current evidence is recorded in [Agent V2](docs/agent-v2.md).
+
 Inspect used-iPhone listings against buyer requirements using seller claims,
 photo OCR, a trained screen-crack model and attributed Apple/eBay guidance.
-The app preserves evidence and assessment history; seller contact stays manual.
+The app preserves evidence and assessment history. Automatic simulated seller
+conversations are available in the local trial; real seller messaging requires
+the buyer-authorized connector described in the trial guide.
 
 Harvard AC215 · [MS2 report and evidence](docs/InspectBeforeBuy_MS2.md) ·
 [Demo video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing)

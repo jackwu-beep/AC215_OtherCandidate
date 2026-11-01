@@ -140,6 +140,12 @@ def _qualified_declaration(row, record):
     Some assessor unit inputs lack a source document. Their injected declaration
     is left intact; production extraction always retains listing/reply text.
     """
+    from .seller_semantics import current_declaration
+    if not current_declaration(row, record):
+        return False
+    from .semantic_verifier import VERSIONS
+    if row.get('method') in VERSIONS:
+        return True
     source_id = row.get('source_id')
     snapshot = record.get('snapshot', {})
     text = (snapshot.get('title', '') + '\n' + snapshot.get('description', '')

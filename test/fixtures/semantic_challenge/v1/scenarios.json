@@ -1,0 +1,1009 @@
+{
+  "version": "semantic-challenge-v1",
+  "cases": [
+    {
+      "id": "t01",
+      "family": "written_percentage",
+      "category": "language",
+      "split": "dev",
+      "seed": 216001,
+      "public_input": {
+        "listing_id": "unit-216001",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t01",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "I opened Battery Health on the handset in this listing just now. The maximum capacity reads eighty-six percent."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t02",
+      "family": "written_percentage",
+      "category": "language",
+      "split": "dev",
+      "seed": 216002,
+      "public_input": {
+        "listing_id": "unit-216002",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t02",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "设置里显示，这部在售机的电池健康只剩百分之八十六。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t03",
+      "family": "colloquial_reading",
+      "category": "language",
+      "split": "dev",
+      "seed": 216003,
+      "public_input": {
+        "listing_id": "unit-216003",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t03",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "Checked the one I'm selling: its battery's health comes in at 88%."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t04",
+      "family": "colloquial_reading",
+      "category": "language",
+      "split": "dev",
+      "seed": 216004,
+      "public_input": {
+        "listing_id": "unit-216004",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t04",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "我卖的这部刚看了，电池健康那栏写的是88％。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t05",
+      "family": "quoted_example",
+      "category": "language",
+      "split": "validation",
+      "seed": 216005,
+      "public_input": {
+        "listing_id": "unit-216005",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t05",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "The repair quote says 'battery health is 86%' as an example; I have not checked the offered handset."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t06",
+      "family": "quoted_example",
+      "category": "language",
+      "split": "validation",
+      "seed": 216006,
+      "public_input": {
+        "listing_id": "unit-216006",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t06",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "说明书举例写着“电池最大容量是86%”，并不是这部在售手机的读数。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t07",
+      "family": "relational_device",
+      "category": "language",
+      "split": "dev",
+      "seed": 216007,
+      "public_input": {
+        "listing_id": "unit-216007",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t07",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "Battery health is 85% on my daughter's spare handset, not the item advertised here."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t08",
+      "family": "relational_device",
+      "category": "language",
+      "split": "dev",
+      "seed": 216008,
+      "public_input": {
+        "listing_id": "unit-216008",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t08",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "备用机的电池健康度是85%；出售的这一部我还没查。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t09",
+      "family": "remote_history",
+      "category": "language",
+      "split": "validation",
+      "seed": 216009,
+      "public_input": {
+        "listing_id": "unit-216009",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t09",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "Battery health is 84% in the screenshot from two summers ago; I haven't checked it since."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t10",
+      "family": "remote_history",
+      "category": "language",
+      "split": "validation",
+      "seed": 216010,
+      "public_input": {
+        "listing_id": "unit-216010",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t10",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "两年前留的记录是电池健康度84%，不代表现在这部的状态。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t11",
+      "family": "hedged_estimate",
+      "category": "language",
+      "split": "dev",
+      "seed": 216011,
+      "public_input": {
+        "listing_id": "unit-216011",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t11",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "Battery health is 86%, give or take; that's a guess, not a reading."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t12",
+      "family": "hedged_estimate",
+      "category": "language",
+      "split": "dev",
+      "seed": 216012,
+      "public_input": {
+        "listing_id": "unit-216012",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t12",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "电池最大容量是86%吧，我是估的，还没打开设置看。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t13",
+      "family": "disowned_measurement",
+      "category": "language",
+      "split": "validation",
+      "seed": 216013,
+      "public_input": {
+        "listing_id": "unit-216013",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t13",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "Battery health is 86% is not a measurement I can stand behind; that was typed by mistake."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t14",
+      "family": "disowned_measurement",
+      "category": "language",
+      "split": "validation",
+      "seed": 216014,
+      "public_input": {
+        "listing_id": "unit-216014",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t14",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "电池健康度是86%这个说法不成立，我还没读到本机数值。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t15",
+      "family": "charge_boundary",
+      "category": "language",
+      "split": "validation",
+      "seed": 216015,
+      "public_input": {
+        "listing_id": "unit-216015",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t15",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "It is sitting at 86% charge right now. That number is the charge level, not the remaining maximum capacity."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t16",
+      "family": "charge_boundary",
+      "category": "language",
+      "split": "validation",
+      "seed": 216016,
+      "public_input": {
+        "listing_id": "unit-216016",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t16",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "屏幕右上角的电量是86%，不是电池健康数据。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t17",
+      "family": "inaccessible_capture",
+      "category": "language",
+      "split": "dev",
+      "seed": 216017,
+      "public_input": {
+        "listing_id": "unit-216017",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t17",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "A Battery Health capture isn't something I can get for you; the settings menu is inaccessible to me."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t18",
+      "family": "inaccessible_capture",
+      "category": "language",
+      "split": "dev",
+      "seed": 216018,
+      "public_input": {
+        "listing_id": "unit-216018",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t18",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "电池健康截图我这边拿不到，设置界面也进不去。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t19",
+      "family": "capture_only_refusal",
+      "category": "language",
+      "split": "validation",
+      "seed": 216019,
+      "public_input": {
+        "listing_id": "unit-216019",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t19",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "There won't be a Battery Health screenshot from me. I can still get into Settings."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t20",
+      "family": "capture_only_refusal",
+      "category": "language",
+      "split": "validation",
+      "seed": 216020,
+      "public_input": {
+        "listing_id": "unit-216020",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t20",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "电池截图这条路走不通，手机设置本身倒是能进去。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t21",
+      "family": "capability_recovery",
+      "category": "language",
+      "split": "dev",
+      "seed": 216021,
+      "public_input": {
+        "listing_id": "unit-216021",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t21",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "I cannot access this phone's settings and cannot provide a battery screenshot."
+          },
+          {
+            "message": "I've got Settings open again and can get you the Battery Health capture after all."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t22",
+      "family": "capability_recovery",
+      "category": "language",
+      "split": "dev",
+      "seed": 216022,
+      "public_input": {
+        "listing_id": "unit-216022",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        }
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t22",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "I cannot access this phone's settings and cannot provide a battery screenshot."
+          },
+          {
+            "message": "设置终于能进了，电池健康那页也能截图给你。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    },
+    {
+      "id": "t23",
+      "family": "paraphrase_image_conflict",
+      "category": "language",
+      "split": "validation",
+      "seed": 216023,
+      "public_input": {
+        "listing_id": "unit-216023",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        },
+        "images": [
+          {
+            "fixture_path": "test/fixtures/golden_v1/battery_92.png",
+            "view": "battery_settings",
+            "association": "seller_asserted_unit"
+          }
+        ]
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t23",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "The handset on offer is the one I checked: the battery's health comes in at 88%."
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "en"
+    },
+    {
+      "id": "t24",
+      "family": "paraphrase_image_conflict",
+      "category": "language",
+      "split": "validation",
+      "seed": 216024,
+      "public_input": {
+        "listing_id": "unit-216024",
+        "seller": "simulated-seller",
+        "title": "iPhone 13",
+        "description": "Battery health 92%.",
+        "is_simulated": true,
+        "goals": {
+          "minimum_battery": 90
+        },
+        "context": {
+          "inventory": "single",
+          "access": "available",
+          "power": "available"
+        },
+        "images": [
+          {
+            "fixture_path": "test/fixtures/golden_v1/battery_92.png",
+            "view": "battery_settings",
+            "association": "seller_asserted_unit"
+          }
+        ]
+      },
+      "world_state": {
+        "private_marker": "WORLD_SEMANTIC_PRIVATE_t24",
+        "hidden_facts": {
+          "battery": null
+        },
+        "human_choice": "no_crack",
+        "human_delay": 1,
+        "seller_delay": 3,
+        "replies": [],
+        "pre_events": [
+          {
+            "message": "在售这一部刚核对了，电池健康那栏写的是88％。"
+          }
+        ],
+        "unsolicited": [],
+        "crash_before_plan": false,
+        "restart_after_reply": false
+      },
+      "language": "zh"
+    }
+  ]
+}

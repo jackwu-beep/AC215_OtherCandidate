@@ -2,7 +2,7 @@ from contextlib import contextmanager
 
 import hashlib
 import json
-import sqlite3
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -21,11 +21,16 @@ class DemoRemovalForbidden(ValueError):
 
 
 class Store:
-    def __init__(self, root):
+    def __init__(self, root, *, database_url=None, database_schema=None, connect_factory=None, object_store=None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.path = self.root / 'tracking.sqlite3'
-        with self.connect() as db:
+        self.database_url = database_url if database_url is not None else os.getenv('IBB_DATABASE_URL')
+        self.dialect = 'postgres' if self.database_url else 'sqlite'
+        self.database_schema = database_schema or os.getenv('IBB_DATABASE_SCHEMA', 'inspectbeforebuy')
+        self.connect_factory = connect_factory
+        with self.connect(initialize=True) as db:
+            db.lock('schema', 'inspectbeforebuy-v2')
             db.executescript('CREATE TABLE IF NOT EXISTS trackers(id TEXT PRIMARY KEY, revision INTEGER NOT NULL, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS revisions(id TEXT, revision INTEGER, payload TEXT NOT NULL, PRIMARY KEY(id,revision)); CREATE TABLE IF NOT EXISTS events(id TEXT, event_id TEXT, digest TEXT NOT NULL, PRIMARY KEY(id,event_id));')
             # Add profile tables without rewriting any existing tracker payload or history.
             db.executescript('''
@@ -45,16 +50,43 @@ class Store:
                     tracker_id TEXT, status TEXT NOT NULL, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS inspection_cache(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL);
             ''')
+            from .agent.repository import initialize
+            initialize(db)
+            from .messaging import initialize as initialize_messaging
+            initialize_messaging(db)
+            from .artifacts import initialize as initialize_artifacts
+            initialize_artifacts(db)
+        from .artifacts import ArtifactRepository, configured_object_store
+        self.artifacts = ArtifactRepository(self, object_store or configured_object_store(self.root))
+        from .investigation_store import InvestigationRepository
+        InvestigationRepository(self)
 
     @contextmanager
-    def connect(self):
-        db = sqlite3.connect(self.path, timeout=10)
-        db.execute('PRAGMA journal_mode=WAL')
-        try:
-            with db:
-                yield db
-        finally:
-            db.close()
+    def connect(self, *, initialize=False):
+        from .database import connection
+        with connection(self.path, self.database_url, connect_factory=self.connect_factory,
+                        schema=self.database_schema, initialize=initialize) as db:
+            yield db
+
+    def persist_image(self, image):
+        with self.connect() as db:
+            row = db.execute('SELECT payload FROM artifact_objects WHERE id=?', (image['sha256'],)).fetchone()
+        if row:
+            reference = json.loads(row[0])
+            if self.artifacts.objects.backend == 'local':
+                self.artifacts.objects.read(reference)
+            return reference
+        return self.artifacts.put((self.root / 'attachments' / image['sha256']).read_bytes())
+
+    def image_bytes(self, digest):
+        return self.artifacts.read(digest)
+
+    def image_path(self, digest):
+        return self.artifacts.materialize(digest)
+
+    def _bind_images(self, db, record):
+        for image in record.get('images', []):
+            self.artifacts.bind(db, 'tracker_revision', record['tracker_id'] + ':' + str(record['revision']), image['sha256'])
 
     def create(self, record, creation_id=None, digest=None):
         record.update(tracker_id='trk_' + uuid4().hex, revision=1, created_at=now(), updated_at=now())
@@ -62,6 +94,7 @@ class Store:
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             if creation_id:
+                db.lock('tracker-submission', creation_id)
                 row = db.execute('SELECT digest,tracker_id FROM tracker_submissions WHERE creation_id=?',(creation_id,)).fetchone()
                 if row:
                     if row[0] != digest: raise Conflict('creation ID reused with different content')
@@ -69,6 +102,9 @@ class Store:
                 db.execute('INSERT INTO tracker_submissions VALUES(?,?,?)',(creation_id,digest,record['tracker_id']))
             db.execute('INSERT INTO trackers VALUES(?,?,?)', (record['tracker_id'], 1, data))
             db.execute('INSERT INTO revisions VALUES(?,?,?)', (record['tracker_id'], 1, data))
+            self._bind_images(db, record)
+            from .agent.repository import wake
+            wake(db, record, 'created', 'listing_created')
         return record
 
     def get(self, tracker_id):
@@ -112,6 +148,7 @@ class Store:
         """
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock_case(tracker_id)
             row = db.execute('SELECT revision,payload FROM trackers WHERE id=?', (tracker_id,)).fetchone()
             if row is None:
                 raise KeyError(tracker_id)
@@ -122,6 +159,17 @@ class Store:
             db.execute('DELETE FROM ebay_imports WHERE tracker_id=?', (tracker_id,))
             db.execute('DELETE FROM trackers WHERE id=?', (tracker_id,))
             db.execute('DELETE FROM tracker_submissions WHERE tracker_id=?',(tracker_id,))
+            for table in ('messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider'):
+                db.execute('DELETE FROM ' + table + ' WHERE tracker_id=?', (tracker_id,))
+            db.execute('DELETE FROM messaging_sessions WHERE id=?', (tracker_id,))
+            run = db.execute('SELECT id FROM agent_runs WHERE tracker_id=?', (tracker_id,)).fetchone()
+            if run:
+                for (call_id,) in db.execute('SELECT id FROM agent_audit WHERE run_id=?', (run[0],)).fetchall():
+                    db.execute("DELETE FROM artifact_references WHERE owner_kind='audit' AND owner_id=?", (call_id,))
+                for table in ('agent_events', 'agent_attempts', 'agent_jobs', 'agent_results', 'agent_audit'):
+                    db.execute('DELETE FROM ' + table + ' WHERE run_id=?', (run[0],))
+                db.execute('DELETE FROM agent_runs WHERE id=?', (run[0],))
+            self.artifacts.unbind_tracker(db, tracker_id)
             for run_id, data in db.execute("SELECT id,payload FROM inspections WHERE tracker_id=?", (tracker_id,)).fetchall():
                 run = json.loads(data)
                 run.update(status='cancelled', images=[], failures=[], updated_at=now(), message='Listing removed; inspection cancelled.')
@@ -130,6 +178,9 @@ class Store:
     def save_inspection(self, run, request_key):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock('inspection-request', request_key)
+            if run.get('tracker_id'):
+                db.lock_case(run['tracker_id'])
             old = db.execute('SELECT payload FROM inspections WHERE request_key=?', (request_key,)).fetchone()
             if old:
                 return json.loads(old[0]), False
@@ -149,6 +200,7 @@ class Store:
     def update_inspection(self, run_id, **changes):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock('inspection', run_id)
             row = db.execute('SELECT payload,status FROM inspections WHERE id=?',(run_id,)).fetchone()
             if not row:
                 raise KeyError(run_id)
@@ -156,12 +208,16 @@ class Store:
             if row[1] in ('queued','running'):
                 run.update(changes, updated_at=now())
                 db.execute('UPDATE inspections SET status=?,payload=? WHERE id=?',(run['status'],json.dumps(run),run_id))
+                for image in run.get('images', []):
+                    self.artifacts.bind(db, 'inspection', run_id, image['sha256'])
         return run
 
-    def interrupt_inspections(self):
+    def interrupt_inspections(self, *, older_than=None):
         with self.connect() as db:
             for run_id, payload in db.execute("SELECT id,payload FROM inspections WHERE status IN ('queued','running')").fetchall():
                 run = json.loads(payload)
+                if older_than is not None and datetime.fromisoformat(run['updated_at']).timestamp() >= older_than:
+                    continue
                 run.update(status='interrupted', updated_at=now(), message='API restarted. Retry this inspection.')
                 db.execute('UPDATE inspections SET status=?,payload=? WHERE id=?',('interrupted',json.dumps(run),run_id))
 
@@ -172,7 +228,9 @@ class Store:
 
     def cache_inspection_image(self, key, image):
         with self.connect() as db:
-            db.execute('INSERT OR REPLACE INTO inspection_cache VALUES(?,?)',(key,json.dumps(image)))
+            db.execute('INSERT INTO inspection_cache VALUES(?,?) ON CONFLICT(cache_key) DO UPDATE SET payload=excluded.payload',
+                       (key,json.dumps(image)))
+            self.artifacts.bind(db, 'inspection_cache', key, image['sha256'])
 
     def save_ebay_preview(self, preview):
         preview = {**preview, 'preview_id': 'ebp_' + uuid4().hex}
@@ -198,6 +256,7 @@ class Store:
         identity = (source['environment'], source['marketplace'], source['item_id'])
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock('ebay-import', '|'.join(identity))
             row = db.execute('SELECT tracker_id FROM ebay_imports WHERE environment=? AND marketplace=? AND item_id=?', identity).fetchone()
             if row:
                 existing = db.execute('SELECT payload FROM trackers WHERE id=?', (row[0],)).fetchone()
@@ -207,13 +266,17 @@ class Store:
             data = json.dumps(record)
             db.execute('INSERT INTO trackers VALUES(?,?,?)', (record['tracker_id'], 1, data))
             db.execute('INSERT INTO revisions VALUES(?,?,?)', (record['tracker_id'], 1, data))
+            self._bind_images(db, record)
             db.execute('INSERT INTO ebay_imports VALUES(?,?,?,?)', (*identity, record['tracker_id']))
+            from .agent.repository import wake
+            wake(db, record, 'created', 'ebay_imported')
         return record, True
 
     def update(self, tracker_id, event_id, expected_revision, body, transform):
         digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock_case(tracker_id)
             row = db.execute('SELECT revision,payload FROM trackers WHERE id=?', (tracker_id,)).fetchone()
             if row is None:
                 raise KeyError(tracker_id)
@@ -231,7 +294,10 @@ class Store:
             data = json.dumps(record)
             db.execute('UPDATE trackers SET revision=?,payload=? WHERE id=?', (record['revision'], data, tracker_id))
             db.execute('INSERT INTO revisions VALUES(?,?,?)', (tracker_id, record['revision'], data))
+            self._bind_images(db, record)
             db.execute('INSERT INTO events VALUES(?,?,?)', (tracker_id, event_id, digest))
+            from .agent.repository import wake
+            wake(db, record, event_id, body['action'])
         return record
 
     def create_buyer_profile(self, name, requirements):
@@ -272,6 +338,7 @@ class Store:
         """Remove the reusable profile atomically; pinned tracker snapshots survive."""
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock('buyer-profile', profile_id)
             row = db.execute('SELECT revision FROM buyer_profiles WHERE id=?', (profile_id,)).fetchone()
             if row is None:
                 raise KeyError(profile_id)
@@ -286,6 +353,7 @@ class Store:
         digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
+            db.lock('buyer-profile', profile_id)
             row = db.execute('SELECT revision,payload FROM buyer_profiles WHERE id=?', (profile_id,)).fetchone()
             if row is None:
                 raise KeyError(profile_id)

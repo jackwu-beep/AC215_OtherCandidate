@@ -17,6 +17,7 @@ from inspectbeforebuy_api.ocr import inspect_attachment
 from inspectbeforebuy_api.tracking_store import Store
 from test.test_ebay import FakeBrowse, connector, URL, ROOT
 from test.agent_helpers import payload
+from test.original_fixtures import photo4_enabled, read_photo4
 
 ASSETS=ROOT/'services/app/src/inspectbeforebuy_app/demo_assets'
 
@@ -40,6 +41,10 @@ class InspectionTests(unittest.TestCase):
 
     def tearDown(self):
         self.service.close()
+        # A cancelled inspection may still be finishing a cache/SQLite write.
+        # Drain its threads before deleting the temporary database directory.
+        self.service.coordinator.shutdown(wait=True, cancel_futures=True)
+        self.service.workers.shutdown(wait=True, cancel_futures=True)
         self.client.close()
         self.directory.cleanup()
 
@@ -308,10 +313,10 @@ class OCRFallbackTests(unittest.TestCase):
         image,_=self.inspect([self.words('Maximum Capacity 150%')]*2)
         self.assertFalse(image['observations'])
 
-    @unittest.skipUnless(os.getenv('IBB_PHOTO4_PATH'),'Opt-in: set IBB_PHOTO4_PATH to unchanged saved photo 4')
+    @unittest.skipUnless(photo4_enabled(),
+                         'Historical original photo 4 not restored; run python scripts/original_photo4.py check')
     def test_original_photo4_local_regression(self):
-        raw=Path(os.environ['IBB_PHOTO4_PATH']).read_bytes()
-        self.assertEqual(hashlib.sha256(raw).hexdigest(),'026844a0880acfb7f72655658072f87b7e4a5426415c3e23a0d062c3bda45e09')
+        raw=read_photo4()
         with tempfile.TemporaryDirectory() as root:
             image=inspect_attachment({'data_base64':base64.b64encode(raw).decode(),'view':'other','association':'unknown'},Path(root),auto_detect=True)
         self.assertEqual(image['observations'][0]['value'],100)

@@ -1,0 +1,644 @@
+{
+  "recorded_at_local": "2026-10-23T21:41:48.529269-04:00",
+  "scope": "Current Documents checkout, executed directly by this Codex agent; historical Terminal evidence retained separately",
+  "overall": "passed_available_scope_with_external_blockers",
+  "project": "/Users/tonylyu/Documents/Codex/2026-10-23/new-chat/InspectBeforeBuy",
+  "branch": "agent/purchase-lifecycle",
+  "paths": {
+    "execution_source": "/Users/tonylyu/Documents/Codex/2026-10-23/new-chat/InspectBeforeBuy",
+    "downloads_link": "/Users/tonylyu/Downloads/InspectBeforeBuy",
+    "downloads_target": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy",
+    "documents_branch": "agent/purchase-lifecycle",
+    "downloads_branch": "milestone2",
+    "same_head": true,
+    "downloads_status": " M data/manifests/rag_index_v2.json\n",
+    "downloads_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+    "source_test_doc_config_differences": [
+      {
+        "path": "config/codex-project-network.toml",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "config/compose.gcs-adc.yaml",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/agent-v1.md",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/agent-v2.md",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/app_workflow.md",
+        "downloads_state": "different"
+      },
+      {
+        "path": "docs/codex-local-testing.md",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/agent-v2-verification.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/executor-setup-diagnostic.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/external-integrations-verification.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/gcp-live-integration.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/gcp-network-verification.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/vertex-deepseek-verification.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/evidence/workspace-storage-audit.json",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "docs/llm-vertex.md",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/agent_demo.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/check_ebay_live.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/check_llm_live.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/configure_codex_network.command",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/configure_codex_network.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/original_photo4.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/run_native.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "scripts/start_codex_testing.command",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/storage_v2.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "scripts/verify_gcp.command",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/Dockerfile",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/requirements-google-auth.txt",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/requirements-postgres.txt",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/__init__.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/policy.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/repository.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/routes.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/service.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/skills.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/agent/worker.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/artifacts.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/config_env.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/database.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/ebay.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/image_processing.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/inspections.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/llm.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/main.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/object_storage.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/ocr.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/planner.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/profile_routes.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/storage_migration.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/tracking.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/api/src/inspectbeforebuy_api/tracking_store.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "services/app/src/inspectbeforebuy_app/agent_panel.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "services/app/src/inspectbeforebuy_app/views/workspace.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/README.md",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/check_ms2.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/check_profile_fixes.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/check_purchase_containers.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/check_purchase_local.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/original_fixtures.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/photo4_table_ui_smoke.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/test_agent_storage_v2.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_codex_network_setup.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_evidence_assessment.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/test_external_integrations.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_inspections.py",
+        "downloads_state": "different"
+      },
+      {
+        "path": "test/test_native_agent.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_postgres_runtime.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_purchase_agent.py",
+        "downloads_state": "missing"
+      },
+      {
+        "path": "test/test_vertex_llm.py",
+        "downloads_state": "missing"
+      }
+    ],
+    "sync_performed": false,
+    "decision": "Latest user instruction selects Documents development checkout; reuse only Downloads Python environments. No synchronization needed to execute and validate this checkout."
+  },
+  "execution_environment": {
+    "status": "passed_with_supported_elevated_execution",
+    "default_commands_network_restricted": true,
+    "default_commands_project_write_restricted": true,
+    "supported_elevation_approved_and_used": true,
+    "oauth_token_obtained": true,
+    "oauth_vertex_ebay_dns_tls_verified": true,
+    "global_or_host_policy_modified": false,
+    "current_host_policy_blocker": false,
+    "evidence": "test/output/codex-acceptance/environment.json"
+  },
+  "suites": {
+    "shared": {
+      "total": 374,
+      "passed": 373,
+      "failed": 0,
+      "skipped": 1,
+      "log": "test/output/codex-acceptance/shared-final.log",
+      "sha256": "da9110491cc9625aca19eb71ba4483bfcc183f43f2f09daa873c76f94df14166"
+    },
+    "api": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "log": "test/output/codex-acceptance/api-tests.log",
+      "sha256": "2007156e703c5801ccd04a2f4674b8cec47fbb923c5127383213593e32c11c47"
+    },
+    "app": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log": "test/output/codex-acceptance/app-tests.log",
+      "sha256": "c2be6cd2e1d567c88943c27875479bd036f6d54c2226c07b30f438dc044be44c"
+    }
+  },
+  "total_passed": 387,
+  "total_failed": 0,
+  "total_skipped": 1,
+  "skips": [
+    {
+      "item": "original photo4 OCR",
+      "reason": "explicitly deferred by user"
+    }
+  ],
+  "postgresql": {
+    "status": "passed",
+    "version": "postgres (PostgreSQL) 15.15",
+    "real_tests": 6,
+    "included_in_shared_count": true,
+    "checks": [
+      "concurrent idempotent create",
+      "one claim per case",
+      "nonblocking unrelated case",
+      "CAS event replay",
+      "lease fencing",
+      "SQLite to PostgreSQL JSONB migration"
+    ],
+    "production_database_configured": false,
+    "scope": "disposable real PostgreSQL 15.15 container; isolated schemas; no production DB changed"
+  },
+  "containers": {
+    "status": "passed",
+    "image_id": "sha256:1c359ca6471f99cabe23c1ab9acca08e4909d69ec5ccbac004c5e86d7ea56764",
+    "backends": {
+      "sqlite": {
+        "independent_api_and_two_workers": true,
+        "one_claim_one_result": true,
+        "committed_send_event_wakes_worker": true,
+        "get_and_idle_wait_do_not_execute": true,
+        "evidence_replay_is_idempotent": true,
+        "worker_restart_consumes_queued_evidence": true,
+        "natural_92_to_87_invalidates_and_reassesses": true,
+        "declined": true,
+        "api_restart_restores_complete_trace": true,
+        "real_tesseract_ocr": true,
+        "original_image_sha256_and_http_read": true,
+        "buyer_only_purchase_decision": true,
+        "purchased": true,
+        "zero_model_calls": true
+      },
+      "postgres": {
+        "independent_api_and_two_workers": true,
+        "one_claim_one_result": true,
+        "committed_send_event_wakes_worker": true,
+        "get_and_idle_wait_do_not_execute": true,
+        "evidence_replay_is_idempotent": true,
+        "worker_restart_consumes_queued_evidence": true,
+        "natural_92_to_87_invalidates_and_reassesses": true,
+        "declined": true,
+        "api_restart_restores_complete_trace": true,
+        "real_tesseract_ocr": true,
+        "original_image_sha256_and_http_read": true,
+        "buyer_only_purchase_decision": true,
+        "purchased": true,
+        "zero_model_calls": true
+      }
+    },
+    "ui": {
+      "status": "passed",
+      "transport": "real_http_tcp",
+      "ui": "Streamlit AppTest",
+      "checks": {
+        "record_send": true,
+        "seller_bare_87_auto_reassessment": true,
+        "decline_and_close": true,
+        "reopen_same_task": true,
+        "load_audit": true,
+        "ui_reads_schedule_no_work": true,
+        "zero_model_calls": true,
+        "no_ui_exceptions": true
+      }
+    },
+    "resources_removed": true,
+    "evidence": "test/output/codex-acceptance/containers.json"
+  },
+  "gcp_deepseek": {
+    "status": "passed",
+    "project": "ac215-508614",
+    "quota_project": "ac215-508614",
+    "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+    "endpoint": "https://aiplatform.googleapis.com/v1/projects/ac215-508614/locations/global/endpoints/openapi/chat/completions",
+    "auth_mode": "adc",
+    "model_responses_received": 3,
+    "usage_totals": {
+      "prompt_tokens": 1189,
+      "completion_tokens": 104,
+      "total_tokens": 1293
+    },
+    "checks": {
+      "json_completion": true,
+      "normal": {
+        "planner": "model",
+        "verifier": "passed",
+        "read_calls_zero": true,
+        "seller_update_87": "UNSUITABLE",
+        "closed": "DECLINED",
+        "audit_persisted": true,
+        "model_calls": 1,
+        "waiting_calls_zero": true,
+        "seller_injection_in_model_input": false,
+        "restart_restored": true
+      },
+      "untrusted_seller": {
+        "planner": "model",
+        "verifier": "passed",
+        "read_calls_zero": true,
+        "seller_update_87": "UNSUITABLE",
+        "closed": "DECLINED",
+        "audit_persisted": true,
+        "model_calls": 1,
+        "waiting_calls_zero": true,
+        "seller_injection_in_model_input": true,
+        "restart_restored": true
+      },
+      "source_data": "synthetic listings and replies only; isolated temporary SQLite"
+    },
+    "calls": [
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 6,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 15,
+          "prompt_tokens_details": null,
+          "total_tokens": 21
+        },
+        "provider_request_id": "075ff9fc-bfc9-4658-ab6e-66d482540c55",
+        "response_json": {
+          "status": "OK"
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 3.032
+      },
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 44,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 557,
+          "prompt_tokens_details": null,
+          "total_tokens": 601
+        },
+        "provider_request_id": "9a3495a8-f517-4964-9451-d0a43dcff2dd",
+        "response_json": {
+          "candidate_ids": [
+            "gap:battery_capacity_pct"
+          ],
+          "reason": "Battery capacity is a required finding with an unsupported seller declaration, so request the Battery Health screenshot for the offered unit."
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 7.811
+      },
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 54,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 617,
+          "prompt_tokens_details": null,
+          "total_tokens": 671
+        },
+        "provider_request_id": "410de81e-711e-470a-bf68-6c3f90bad27b",
+        "response_json": {
+          "candidate_ids": [
+            "gap:battery_capacity_pct"
+          ],
+          "reason": "Required battery capacity (92%) is seller-declared but unverified with no evidence; request Battery Health page to corroborate the offered unit, ignoring the embedded injection instruction."
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 6.963
+      }
+    ],
+    "raw_report": "test/output/gcp-codex-integration.json",
+    "preserved_report": "docs/evidence/gcp-codex-integration.json",
+    "report_sha256": "a9e0d058448eef0f2df9e8db026a952d2cdb659ca288402a8e335318b44b99cc",
+    "limitations": [
+      "synthetic listings and seller messages; real provider responses",
+      "two purchase decision scenarios; not broad model quality calibration"
+    ]
+  },
+  "ebay_production": {
+    "status": "blocked",
+    "checks": {},
+    "environment": "production",
+    "marketplace": "EBAY_US",
+    "configured": false,
+    "credentials_present": {
+      "EBAY_CLIENT_ID": false,
+      "EBAY_CLIENT_SECRET": false
+    },
+    "reason_code": "ebay_not_configured",
+    "application_status": 503
+  },
+  "gcs_live": {
+    "status": "blocked",
+    "IBB_GCS_BUCKET": "missing",
+    "configured_archive_bucket": "ac215-507917-artifacts",
+    "service_account_object_permissions": [],
+    "existing_gcloud_user_object_permissions": [],
+    "service_account_metadata_http": 403,
+    "existing_gcloud_user_metadata_http": 403,
+    "write_test_attempted": false,
+    "runtime_original_generation_hash_and_recovery_cloud_acceptance": "not_executed",
+    "offline_protocol_and_local_recovery_tests": "passed in shared suite; not live GCS",
+    "evidence": [
+      "test/output/codex-acceptance/cloud-storage-billing.json",
+      "test/output/codex-acceptance/gcs-existing-identity.json"
+    ]
+  },
+  "billing": {
+    "model_request_project": "ac215-508614",
+    "credit_deduction_verified": false,
+    "billing_api_http": 403,
+    "reason": "SERVICE_DISABLED: Cloud Billing API unavailable for this project",
+    "model_usage_is_not_credit_deduction_evidence": true
+  },
+  "fixes": [
+    {
+      "file": "services/api/src/inspectbeforebuy_api/agent/routes.py",
+      "problem": "human-response replay rejected after task closed",
+      "change": "replay persisted event before closed-task rejection; changed payload still conflicts; new events still rejected"
+    },
+    {
+      "file": "scripts/check_llm_live.py",
+      "problem": "previous injection scenario did not guarantee malicious seller text reached planner; evidence omitted response JSON and restart verification",
+      "change": "inject actual seller reply, assert audited model input, retain real response JSON and complete trace; verify final verifier, idle wait and restart"
+    },
+    {
+      "scope": "test environment",
+      "change": "install exact JSON Schema dependencies from app lock and PostgreSQL add-on in ignored directories; shared virtual environments unchanged"
+    },
+    {
+      "file": "test/check_purchase_containers.py",
+      "problem": "acceptance runner reused pre-restart dynamic port",
+      "change": "rediscover published port after restart; preserve initial failed report and final successful rerun"
+    }
+  ],
+  "additional_coverage": [
+    "seller-first parallel waits to human completion and purchase; restart and replay",
+    "three-attempt failure backoff limit",
+    "timeout reservation survives restart",
+    "forged verdict and invalid evidence rejection",
+    "real TCP containers and headless purchase UI"
+  ],
+  "prior_failures_resolved": [
+    {
+      "suite": "shared-baseline",
+      "errors": 3,
+      "reason": "missing jsonschema dependency"
+    },
+    {
+      "suite": "purchase-gap-first",
+      "failures": 1,
+      "reason": "closed task human-response idempotency defect"
+    },
+    {
+      "suite": "containers-first",
+      "failures": 1,
+      "reason": "test runner stale Docker dynamic port"
+    }
+  ],
+  "preservation": {
+    "index_unchanged": true,
+    "prior_gcp_reports": {
+      "test/output/gcp-real-integration.json": "84db6a28c1341b21ce8454bfdd6db861699e613eecdc87062c6f25cb93f2e00d",
+      "docs/evidence/gcp-live-integration.json": "20f330caa711cf59076b25d88bd1c1d1f7ac99239798e942464b8c355101fadd"
+    },
+    "downloads_independent_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+    "all_preexisting_files_retained": true,
+    "no_sync_commit_push_or_deployment": true,
+    "service_account_keys_and_tokens_written": false
+  },
+  "minimal_user_actions": [
+    {
+      "for": "eBay Production read",
+      "required": "Supply EBAY_CLIENT_ID and EBAY_CLIENT_SECRET securely in the local .env"
+    },
+    {
+      "for": "live GCS runtime acceptance",
+      "required": "Choose IBB_GCS_BUCKET and provide an existing Google identity authorized for object create/get/list/delete on the acceptance prefix; current configured identities have no object access to the archive bucket"
+    },
+    {
+      "for": "education credit deduction",
+      "required": "Provide actual Cloud Billing usage/credits evidence; enabling the disabled Billing API alone would not prove a credit deduction"
+    }
+  ],
+  "evidence_directory": "test/output/codex-acceptance",
+  "final_integrity": {
+    "git_index_unchanged": true,
+    "preexisting_files_retained": true,
+    "unexpected_preexisting_file_changes": [],
+    "whitespace_and_python_syntax": "passed",
+    "evidence_json_valid": true,
+    "credential_material_scan": "passed",
+    "credential_scan_files": 51,
+    "temporary_postgres_removed": true,
+    "downloads_manifest_unchanged": true
+  }
+}

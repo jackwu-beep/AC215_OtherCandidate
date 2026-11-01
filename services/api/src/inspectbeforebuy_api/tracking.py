@@ -7,32 +7,61 @@ from uuid import uuid4
 import httpx
 
 from .planner import FIELDS, analyze, extract
+from .seller_message import MESSAGE_STYLE_VERSION, polish_seller_message
 from .tracking_store import now
+
+
+def set_current_draft(record, text, gap_ids, fields):
+    question_text = next((r.get('question_text', text) for r in reversed(record['requests']) if r['text'] == text), text)
+    text = polish_seller_message(question_text, item_name=(record.get('listing_facts') or {}).get('model'),
+        sent_before=any(r['sent_at'] for r in record['requests']), replied_before=bool(record['replies']))
+    signature = hashlib.sha256(json.dumps({'text': text, 'gaps': sorted(gap_ids), 'fields': sorted(fields),
+        'listing': record['listing_id'], 'seller': record['seller'], 'variant': record['variant'],
+        'goals': record['goals'], 'context': record['context'], 'profile': record.get('buyer_profile'),
+        'findings': [f for f in record['analysis']['findings'] if f['field'] in fields]}, sort_keys=True).encode()).hexdigest()
+    request = next((r for r in reversed(record['requests']) if r['status'] == 'DRAFT' and r['text'] == text
+        and sorted(r['fields']) == sorted(fields) and sorted(r['gap_ids']) == sorted(gap_ids)
+        and r.get('draft_signature', signature) == signature), None)
+    for old in record['requests']:
+        if old['status'] == 'DRAFT' and old is not request:
+            old.update(status='STALE', stale_reason='draft_replaced_or_invalidated')
+    if request is None:
+        request = {'request_id': 'req_' + uuid4().hex, 'text': text, 'question_text': question_text,
+                   'message_style_version': MESSAGE_STYLE_VERSION, 'gap_ids': gap_ids, 'fields': fields,
+                   'status': 'DRAFT', 'sent_at': None, 'mode': None, 'deadline': None}
+        record['requests'].append(request)
+    request['draft_signature'] = signature
+    record['current_request_id'] = request['request_id']
+    return request
+
+
+def invalidate_drafts(record):
+    for request in record['requests']:
+        if request['status'] == 'DRAFT':
+            request.update(status='STALE', stale_reason='assessment_no_longer_requests_outreach')
 
 
 def refresh_analysis(record):
     if record.get('buyer_profile'):
         ensure_profile_evidence(record)
         record['buyer_profile']['applied_to_assessment'] = True
-        for request in record['requests']:
-            if request['status'] == 'DRAFT':
-                request['status'] = 'STALE'
     record['analysis'] = analyze(record)
+    record['current_request_id'] = None
     if record['listing_status'] != 'active':
         record['status'] = 'LISTING_UNAVAILABLE'
     elif record['analysis']['decision'] == 'DO_NOT_PURCHASE_ON_CURRENT_INFORMATION':
         record['status'] = 'DECLARED_UNSUITABLE' if any(f['decision'] == 'DECLINE_ON_DISCLOSURE' for f in record['analysis']['findings']) else 'REQUIREMENT_UNMET'
     elif any(r['status'] == 'AWAITING_REPLY' for r in record['requests']):
         record['status'] = 'AWAITING_REPLY'
+        record['current_request_id'] = next(r['request_id'] for r in reversed(record['requests']) if r['status'] == 'AWAITING_REPLY')
     elif record['analysis']['draft'] and len([r for r in record['requests'] if r['sent_at']]) < 2:
-        request = {'request_id': 'req_' + uuid4().hex, 'text': record['analysis']['draft'],
-                   'gap_ids': [g['gap_id'] for g in record['analysis']['selected']],
-                   'fields': [g['field'] for g in record['analysis']['selected']],
-                   'status': 'DRAFT', 'sent_at': None, 'mode': None, 'deadline': None}
-        record['requests'].append(request)
+        set_current_draft(record, record['analysis']['draft'], [g['gap_id'] for g in record['analysis']['selected']],
+                          [g['field'] for g in record['analysis']['selected']])
         record['status'] = 'DRAFT_READY'
     else:
         record['status'] = 'REVIEW_READY' if not record['analysis']['gaps'] else 'UNRESOLVED'
+    if record['status'] != 'DRAFT_READY':
+        invalidate_drafts(record)
     return record
 
 
@@ -99,6 +128,11 @@ def mark_sent(record, payload):
     request = next((r for r in record['requests'] if r['request_id'] == payload['request_id']), None)
     if request is None or request['status'] != 'DRAFT' or record['status'] != 'DRAFT_READY':
         raise ValueError('request is absent, already sent or stale')
+    current = record.get('current_request_id') if 'current_request_id' in record else next((r['request_id']
+        for r in reversed(record['requests']) if r['status'] == 'DRAFT'
+        and record['analysis']['draft'] in (r['text'], r.get('question_text'))), None)
+    if current != payload['request_id']:
+        raise ValueError('request is not the current executable draft')
     if not payload['confirmation'] or payload['mode'] == 'simulation' and not record['is_simulated']:
         raise ValueError('manual confirmation required; simulation only allowed for demo data')
     request.update(status='AWAITING_REPLY', sent_at=now(), mode=payload['mode'],
@@ -125,6 +159,7 @@ def add_reply(record, payload, images, extraction):
     record['extraction_mode'] = mode
     record['replies'].append({'reply_id': reply_id, 'message': payload['message'], 'received_at': now(),
         'request_id': request['request_id'], 'conversation_id': payload['conversation_id'],
+        'variant': record['variant'], 'listing_id': record['listing_id'],
         'image_ids': [i['image_id'] for i in images], 'declined_fields': payload.get('declined_fields', [])})
     if payload.get('listing_facts') is not None:
         record['replies'][-1]['listing_facts'] = copy.deepcopy(payload['listing_facts'])
@@ -173,6 +208,8 @@ def add_reply(record, payload, images, extraction):
             if observation['image_id'] == image_id:
                 observation['association'] = 'seller_asserted_unit'
     request['status'] = 'REPLIED'
+    from .seller_semantics import normalize_reply
+    normalize_reply(record, record['replies'][-1])
     previous = record['analysis']['findings']
     refresh_analysis(record)
     record['last_change'] = {'before': previous, 'after': record['analysis']['findings'], 'reply_id': reply_id}

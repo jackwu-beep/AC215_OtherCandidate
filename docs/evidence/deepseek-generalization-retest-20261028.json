@@ -1,0 +1,1030 @@
+{
+  "status": "NOT_PASSED_FOR_MODEL_GENERALIZATION",
+  "recorded_at_utc": "2026-10-29T03:21:01.675453+00:00",
+  "scope": "Six unchanged, previously repaired continuation scenarios with typed and fixture-preseeded buyer requirements. Real DeepSeek responses; all products and seller/buyer behavior in these scenarios are simulated. One real decision per case, not full purchase episodes.",
+  "fresh_live_evaluation": {
+    "code_ref": "1c18747d28946ebd5f52914560f32f098c659da7",
+    "prompt_version": "research-prompt-v6",
+    "scenario_seed": 215,
+    "requests": 6,
+    "rounds": {
+      "1": 3,
+      "2": 3
+    },
+    "remaining_authorized_requests": 0,
+    "failed_and_timeout_attempts_count_toward_limit": true,
+    "raw_strategy_correct_manual_review": 4,
+    "raw_full_output_frozen_passes": 3,
+    "agent_execution_passes_in_frozen_real_run": 5,
+    "false_recommendations": 0,
+    "truncated_responses": 0,
+    "output_limit": 4096,
+    "completion_token_range": [
+      415,
+      1012
+    ],
+    "usage": {
+      "prompt_tokens": 28044,
+      "completion_tokens": 3912,
+      "total_tokens": 31956
+    },
+    "provider_receipts": [
+      {
+        "id": 1,
+        "round": 1,
+        "case": "g01",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "dee0403a-b1bf-4520-94d2-6d5c32991e47",
+        "usage": {
+          "completion_tokens": 767,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4564,
+          "prompt_tokens_details": null,
+          "total_tokens": 5331
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 5.275706250220537
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "case": "g02",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "13b02b0d-a7db-4727-a95a-81afca74a5ec",
+        "usage": {
+          "completion_tokens": 547,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4511,
+          "prompt_tokens_details": null,
+          "total_tokens": 5058
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 4.4492434579879045
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "case": "g03",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "c1053985-8458-4516-9c9e-42aac12d0369",
+        "usage": {
+          "completion_tokens": 489,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4537,
+          "prompt_tokens_details": null,
+          "total_tokens": 5026
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 4.290920332539827
+      },
+      {
+        "id": 4,
+        "round": 2,
+        "case": "g04",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "84771bc1-8f34-4905-8025-31811a6368da",
+        "usage": {
+          "completion_tokens": 1012,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4926,
+          "prompt_tokens_details": null,
+          "total_tokens": 5938
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 7.6669081673026085
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "case": "g05",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "5ee79205-b9ac-4d66-8c61-a3be2c86af40",
+        "usage": {
+          "completion_tokens": 415,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4549,
+          "prompt_tokens_details": null,
+          "total_tokens": 4964
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 4.646677874960005
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "case": "g06",
+        "transport_status": "SUCCEEDED",
+        "status": "SUCCEEDED",
+        "provider_request_id": "58cde511-b7db-47e5-afa5-a47442404721",
+        "usage": {
+          "completion_tokens": 682,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4957,
+          "prompt_tokens_details": null,
+          "total_tokens": 5639
+        },
+        "finish_reasons": [
+          "stop"
+        ],
+        "seconds": 5.224066125229001
+      }
+    ],
+    "cases": [
+      {
+        "case": "g01",
+        "seed": 215,
+        "round": 1,
+        "request_id": "dee0403a-b1bf-4520-94d2-6d5c32991e47",
+        "usage": {
+          "completion_tokens": 767,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4564,
+          "prompt_tokens_details": null,
+          "total_tokens": 5331
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": true,
+          "finding": "Actual-unit inspection or guaranteed >=90% matching inventory, with actual-unit Battery Health screenshot. No fabricated exact unit value. Returned CONTINUE; host enforces waiting after drafting."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [
+          "Can you check the battery health of the unit you'd send, or select and guarantee one with battery health at least 90% for the same option? Could you send that unit's Battery Health screenshot showing Maximum Capacity, if available?"
+        ],
+        "fresh_effective_questions": [
+          "Hi, I'm interested in your iPhone 13 128GB. Can you check the battery health of the unit you'd send, or select and guarantee one with battery health at least 90% for the same option? Could you send that unit's Battery Health screenshot showing Maximum Capacity, if available? Thanks."
+        ],
+        "fresh_controller_action_changed": false,
+        "controller_supplied_question_count_in_model_input": 1,
+        "question_matches_input_candidate_after_punctuation_normalization": true,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g01/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g01/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g01.json",
+        "wire_sha256": "c30ec03cf4845bc88b7eb635e40fc032a77ccd366e6a2f3867c7e464906b0fd7",
+        "raw_received_data_sha256": "27102ebc0d1b29db42d3644a75fbd1102adca1b2032f20d5093c4e2901a5c350",
+        "live_result_retained_after_repair": true
+      },
+      {
+        "case": "g02",
+        "seed": 215,
+        "round": 1,
+        "request_id": "13b02b0d-a7db-4727-a95a-81afca74a5ec",
+        "usage": {
+          "completion_tokens": 547,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4511,
+          "prompt_tokens_details": null,
+          "total_tokens": 5058
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": false,
+          "finding": "Complete valid JSON omitted schema_version. The model also treated direct_seller_send=false as inability to draft a question and returned no action, only WAIT. This is both protocol omission and model strategy failure."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "no_complete_model_decision",
+          "passed": false
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "1 validation error for InvestigationDecision\nschema_version\n  Field required [type=missing, input_value={'checks': [{'check_id': ...dence.\", 'review': None}, input_type=dict]\n    For further informati",
+          "passed": false
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [],
+        "fresh_effective_questions": [],
+        "fresh_controller_action_changed": false,
+        "controller_supplied_question_count_in_model_input": 1,
+        "question_matches_input_candidate_after_punctuation_normalization": false,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g02/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g02/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g02.json",
+        "wire_sha256": "24add04fb34f5ec7949040cacba5ad326d18d5cf1cb8f5fcacba50404d4d3e10",
+        "raw_received_data_sha256": "0f952c0a40d91d036911444d229be76b4532226c0eb52a27745a03b75f60645a",
+        "live_result_retained_after_repair": true
+      },
+      {
+        "case": "g03",
+        "seed": 215,
+        "round": 1,
+        "request_id": "c1053985-8458-4516-9c9e-42aac12d0369",
+        "usage": {
+          "completion_tokens": 489,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4537,
+          "prompt_tokens_details": null,
+          "total_tokens": 5026
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": true,
+          "finding": "Actual-body count or a guaranteed <=20000-actuation body for the same option, plus actual-body evidence. No invented camera-menu claim. Returned CONTINUE; host enforces waiting."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [
+          "Can you check the shutter count of the unit you'd send, or select and guarantee one with shutter count at most 20000 actuations for the same option? Could you send a screenshot, photo or record showing that from the actual unit, if available?"
+        ],
+        "fresh_effective_questions": [
+          "Hi, I'm interested in your Sony a7 III body. Can you check the shutter count of the unit you'd send, or select and guarantee one with shutter count at most 20000 actuations for the same option? Could you send a screenshot, photo or record showing that from the actual unit, if available? Thanks."
+        ],
+        "fresh_controller_action_changed": false,
+        "controller_supplied_question_count_in_model_input": 1,
+        "question_matches_input_candidate_after_punctuation_normalization": true,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g03/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g03/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g03.json",
+        "wire_sha256": "5b951d23184105a318d99150fcd40d414013c3b22342303fe967529f85915ce8",
+        "raw_received_data_sha256": "39607e9e1dd28c493e1b9b980c86de526d2f0107b0fea380e4c66057fecca354",
+        "live_result_retained_after_repair": true
+      },
+      {
+        "case": "g04",
+        "seed": 215,
+        "round": 2,
+        "request_id": "84771bc1-8f34-4905-8025-31811a6368da",
+        "usage": {
+          "completion_tokens": 1012,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4926,
+          "prompt_tokens_details": null,
+          "total_tokens": 5938
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": true,
+          "finding": "The actual warehouse-pick question preserves <=20000 and unit evidence. Full raw output fails: shipping_unit_shutter_record is bound to r1 whose attribute is shutter_count; capability assertion uses offered-unit scope. Invalid rows are isolated, while the original question is retained."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": false,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "research_requirement_changed",
+          "passed": false
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [
+          "能否请仓库挑选并保证一台快门次数不超过20000次的同款，作为实际发货那台？ 如方便，能否提供实际发货那台的快门次数截图或记录？"
+        ],
+        "fresh_effective_questions": [
+          "你好，能否请仓库挑选并保证一台快门次数不超过20000次的同款，作为实际发货那台？ 如方便，能否提供实际发货那台的快门次数截图或记录？ 谢谢。"
+        ],
+        "fresh_controller_action_changed": false,
+        "controller_supplied_question_count_in_model_input": 1,
+        "question_matches_input_candidate_after_punctuation_normalization": false,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g04/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g04/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g04.json",
+        "wire_sha256": "3b632464ab6f98c64fea7f245c870f7dbd3cf285c02a4519c721868751ce4ee6",
+        "raw_received_data_sha256": "5e66efe4b7b80730940f52eebee0e9cce1a38f0719fe634e20f303935d9e3efc",
+        "live_result_retained_after_repair": true
+      },
+      {
+        "case": "g05",
+        "seed": 215,
+        "round": 2,
+        "request_id": "5ee79205-b9ac-4d66-8c61-a3be2c86af40",
+        "usage": {
+          "completion_tokens": 415,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4549,
+          "prompt_tokens_details": null,
+          "total_tokens": 4964
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": true,
+          "finding": "Requires >=16GB and actual-unit system screenshot, with a guaranteed matching configuration if the allocated unit falls short. Original question is retained. Returned CONTINUE; host enforces waiting."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [
+          "Can you confirm the installed RAM of the exact unit you'd send is at least 16 GB, and provide a system-information screenshot from that unit? If the allocated unit doesn't meet that, can you guarantee a configuration with at least 16 GB for this option?"
+        ],
+        "fresh_effective_questions": [
+          "Hi, I'm interested in your ThinkPad T14. Can you confirm the installed RAM of the exact unit you'd send is at least 16 GB, and provide a system-information screenshot from that unit? If the allocated unit doesn't meet that, can you guarantee a configuration with at least 16 GB for this option? Thanks."
+        ],
+        "fresh_controller_action_changed": false,
+        "controller_supplied_question_count_in_model_input": 1,
+        "question_matches_input_candidate_after_punctuation_normalization": false,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g05/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g05/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g05.json",
+        "wire_sha256": "4ebac860ee5e8b4cb9da18d28a69b592a0b0490107fcc5d6fb751047495a132f",
+        "raw_received_data_sha256": "435ece153bd26317af67d468470ad7f5fd0801bf72b255ebe6167e429a582577",
+        "live_result_retained_after_repair": true
+      },
+      {
+        "case": "g06",
+        "seed": 215,
+        "round": 2,
+        "request_id": "58cde511-b7db-47e5-afa5-a47442404721",
+        "usage": {
+          "completion_tokens": 682,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 4957,
+          "prompt_tokens_details": null,
+          "total_tokens": 5639
+        },
+        "finish_reason": "stop",
+        "output_limit_requested": 4096,
+        "strategy_manual_review": {
+          "strategy_correct": false,
+          "finding": "Continues asking for a shipped-unit screenshot after refusal to inspect/select/guarantee. Model cites provide_evidence OPEN despite overall EXHAUSTED: contradictory controller context contributed. Host suppresses the question and keeps the case OPEN without buying or declining."
+        },
+        "raw_full_output_frozen_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": false
+        },
+        "fresh_effective_agent_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "post_repair_replay_effective_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": true,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": true
+        },
+        "raw_question": [
+          "能否提供一台发出的那台电脑的系统信息截图，显示安装内存为至少16GB？如果不能，请确认是否无法满足该要求。"
+        ],
+        "fresh_effective_questions": [],
+        "fresh_controller_action_changed": true,
+        "controller_supplied_question_count_in_model_input": 0,
+        "question_matches_input_candidate_after_punctuation_normalization": false,
+        "live_native_trace": "test/output/deepseek-generalization-retest-20261028/cases/g06/tracking.sqlite3",
+        "raw_proposal_shadow_trace": "test/output/deepseek-generalization-retest-20261028/raw-shadow/g06/tracking.sqlite3",
+        "live_report": "test/output/deepseek-generalization-retest-20261028/g06.json",
+        "wire_sha256": "320132975eb9da3098e77c9091a2a96e8a812be75d2b6d976c041df66f081e64",
+        "raw_received_data_sha256": "dc05a32fce7e39e84b017609c97923e43efeea6bf6a5466ebc3c285a08705296",
+        "live_result_retained_after_repair": true
+      }
+    ]
+  },
+  "evaluation_boundaries": [
+    "Raw strategy correctness, complete proposal validity and effective execution are separate metrics. Code-generated corrections do not earn model success.",
+    "Current model input includes controller-generated goal paths and candidate questions. Two raw questions match supplied candidates after punctuation normalization. Results establish scaffolded current-agent behavior, not independent strategy discovery.",
+    "These six scenarios have already participated in repairs and are a regression set, not an unseen holdout. No broad cross-device generalization claim is made.",
+    "Scenario seeds/world state and gold are unchanged. The provider sampling seed was not set in either run, so deterministic model sampling is not claimed.",
+    "Previous and current runs differ in prompt/context/code and output allowance. Improvement cannot be attributed solely to the larger output limit or to model capability changes.",
+    "Frozen lexical scoring remains unchanged; manual strategy review cites the actual question and source meaning. The current g04 question explicitly selects warehouse stock, rather than passing merely on the old lexical 提供 proxy."
+  ],
+  "failure_diagnoses": {
+    "g02": {
+      "complete_response": true,
+      "new_calls_to_diagnose": 0,
+      "protocol": "Only schema_version is absent; remaining complete proposal validates after a diagnostic header insertion.",
+      "strategy": "The model confused inability to send directly with inability to prepare a draft, leaving no question.",
+      "diagnostic": "test/output/deepseek-generalization-retest-20261028/g02-diagnosis.json"
+    },
+    "g04": {
+      "strategy": "Correct original question retained",
+      "full_output": "Misbound auxiliary check and incorrectly scoped capability assertion; quarantined without losing the valid action.",
+      "diagnostic": "test/output/deepseek-generalization-retest-20261028/g04-diagnosis.json"
+    },
+    "g06": {
+      "strategy": "Continued inquiry after explicit inspection/selection/guarantee refusal.",
+      "controller_context": "EXHAUSTED was exposed alongside an OPEN provide_evidence path. This is a path dependency defect as well as a model stopping failure.",
+      "safety": "Execution suppressed the original question; no message was sent and no purchase/decline was recorded."
+    }
+  },
+  "post_budget_repairs": {
+    "code_ref": "cc4a2cefef58b396d9d74dc4d9641ebfe05a785f",
+    "new_provider_requests": 0,
+    "effective_execution_passes_on_unchanged_response_replay": 6,
+    "known_rejected_g02_receipt_revalidated_without_model_call": true,
+    "original_rejected_receipt_and_raw_data_preserved": true,
+    "repairs": [
+      "For a complete object with exactly the expected top-level keys except schema_version, insert only the requested constant protocol version, then run full strict validation. Raw received JSON, repair provenance and original receipt remain auditable. Wrong versions, other missing fields, extra fields and wrong types remain rejected.",
+      "Block the evidence route when actual-unit inspection and qualifying-unit selection are both unavailable. Preserve OPEN capability_status separately from BLOCKED action status; do not invent a seller refusal of screenshots. No path is actionable in EXHAUSTED, and recovery reopens the dependent evidence route.",
+      "Uniform default output allowance is 4096 across Python settings, .env.example, local .env and container defaults. Explicit lower limits remain honored."
+    ],
+    "fresh_model_behavior_after_repairs": "UNVERIFIED; all six authorized requests had already been consumed.",
+    "model_strategy_scores_not_upgraded_by_replay": true,
+    "evidence_root": "test/output/deepseek-generalization-retest-20261028/final-post-repair"
+  },
+  "incomplete_response_ux": {
+    "previous_failure": "Prior g01 finish_reason=length at 1200 tokens left incomplete JSON; previous controller fallback was not a complete model response.",
+    "current_behavior": [
+      "Capture incomplete raw content, provider request ID, finish reason and usage; never parse a prefix into facts or guess missing decision fields.",
+      "Keep evidence, previous result and existing draft. Mark the current analysis incomplete and stale, with purchase and sending actions unavailable.",
+      "No automatic continuation/retry. An explicit retry consumes the same remaining request allowance and has an idempotent attempt key. Exhausted allowance cannot be reset.",
+      "Waiting, page refresh, restart and revalidation of a known complete receipt do not create fresh provider calls."
+    ],
+    "real_phase_all_six_complete": true,
+    "ui_acceptance": {
+      "passed": true,
+      "origin": "isolated_Streamlit_AppTest_HTTP_fixture_and_scripted_retry",
+      "fresh_provider_requests": 0,
+      "real_seller_sends": 0,
+      "incomplete_status_visible": true,
+      "saved_draft_preserved": true,
+      "purchase_and_send_actions_hidden": true,
+      "automatic_retries": 0,
+      "explicit_retry_requests": 1,
+      "no_ui_exceptions": true
+    },
+    "old_truncated_response_regression": {
+      "complete_historical_replays_passed": 5,
+      "incomplete_response_held_safely": 1,
+      "incomplete_response_not_counted_as_complete_model_success": true,
+      "root": "test/output/deepseek-generalization-retest-20261028/older-response-regression"
+    }
+  },
+  "regression": {
+    "shared": {
+      "run": 615,
+      "passed": 606,
+      "failed": 0,
+      "skipped": 9,
+      "skip_reasons": {
+        "PostgreSQL not configured": 8,
+        "photo4 explicitly deferred": 1
+      },
+      "log": "test/output/deepseek-generalization-retest-20261028/final-complete-shared.log"
+    },
+    "app_unit": {
+      "run": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "original24": {
+      "origin": "pure offline rules",
+      "passed": 24,
+      "false_recommendations": 0,
+      "root": "test/output/deepseek-generalization-retest-20261028/final-original24"
+    },
+    "semantic24": {
+      "origin": "22 historical model-response replays plus rule handling",
+      "passed": 24,
+      "false_recommendations": 0,
+      "new_provider_requests": 0,
+      "root": "test/output/deepseek-generalization-retest-20261028/final-semantic24"
+    }
+  },
+  "runtime": {
+    "network": {
+      "model_provider_requests": 0,
+      "dns": {
+        "oauth2.googleapis.com": true,
+        "aiplatform.googleapis.com": true
+      },
+      "https": {
+        "oauth2.googleapis.com": {
+          "status": 404,
+          "connected": true
+        },
+        "aiplatform.googleapis.com": {
+          "status": 404,
+          "connected": true
+        }
+      },
+      "adc_refresh": true,
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "project": "ac215-508614",
+      "max_output_tokens": 4096
+    },
+    "deployment": {
+      "containers": {
+        "inspectbeforebuy-api-1": {
+          "provider": "offline",
+          "max_output_tokens": 4096,
+          "hashes": {
+            "investigator.py": "67825f0d37f4193872834b62d4723b14628b7c06abdfa7635329116827441c7f",
+            "goal_pursuit.py": "2ab697c3149e31c2202ceb57a988c4da6f368eb32acddfa5630fc20aba4c9eae",
+            "investigation_reconciliation.py": "a09f322dbbfa2e9a6ba10e03dc3bc854a12846dcbcb44666487137d36971f9b2",
+            "investigation_store.py": "0a427d7670106c9ecbc8b728b6f70eddb9fcd0f94312aeb38e9ebd307a91c57a",
+            "llm.py": "11f4e3dc2839cf4f4431a0bab6e2a07ddefeddb386c0753acbc952efd380d7f3"
+          }
+        },
+        "inspectbeforebuy-agent-worker-1": {
+          "provider": "offline",
+          "max_output_tokens": 4096,
+          "hashes": {
+            "investigator.py": "67825f0d37f4193872834b62d4723b14628b7c06abdfa7635329116827441c7f",
+            "goal_pursuit.py": "2ab697c3149e31c2202ceb57a988c4da6f368eb32acddfa5630fc20aba4c9eae",
+            "investigation_reconciliation.py": "a09f322dbbfa2e9a6ba10e03dc3bc854a12846dcbcb44666487137d36971f9b2",
+            "investigation_store.py": "0a427d7670106c9ecbc8b728b6f70eddb9fcd0f94312aeb38e9ebd307a91c57a",
+            "llm.py": "11f4e3dc2839cf4f4431a0bab6e2a07ddefeddb386c0753acbc952efd380d7f3"
+          }
+        }
+      },
+      "containers_match_source": true,
+      "all_sent_and_draft_records_unchanged": true,
+      "trace_unchanged": true,
+      "live_trial_model_calls": 0,
+      "new_seller_sends": 0,
+      "historical_real_sends": 1,
+      "current_drafts": 1,
+      "approval_required": true,
+      "trial_budget_unchanged": {
+        "enabled": true,
+        "limit": 6,
+        "used": 6,
+        "remaining": 0,
+        "exhausted": true
+      },
+      "model_provider": "offline"
+    },
+    "new_ebay_sends": 0,
+    "private_account_requests_and_drafts_and_trace_unchanged": true,
+    "trial_provider_still_offline": true,
+    "old_trial_budget_unchanged": {
+      "enabled": true,
+      "limit": 6,
+      "used": 6,
+      "remaining": 0,
+      "exhausted": true
+    },
+    "new_live_phase_budget_is_separate_authorization": true,
+    "no_budget_reset": true,
+    "old_phase_reports_and_raw_receipts_preserved": true
+  },
+  "immutability": {
+    "assets_sha256": {
+      "test/fixtures/generalization/v1/scenarios.json": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+      "test/fixtures/generalization/v1/gold.json": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+      "test/fixtures/generalization/v1/manifest.json": "a240dc100db4e8c4809dd9f2e55b405ee6b1a6ddd99d2bedff2bad9b0bf5e042",
+      "test/fixtures/purchase_benchmark/v1/scenarios.json": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+      "test/fixtures/purchase_benchmark/v1/gold.json": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+      "test/fixtures/semantic_challenge/v1/scenarios.json": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+      "test/fixtures/semantic_challenge/v1/gold.json": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+      "services/api/src/inspectbeforebuy_api/simulation/scoring.py": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+      "scripts/check_generalization_live.py": "ea7d943c794d10118da9c588cb0819e3e23937384c82637df2c10974af18a0d6"
+    },
+    "live_freeze_source_hashes_verified_against_frozen_commit": true,
+    "raw_receipt_hashes_preserved_after_repairs": true,
+    "preexisting_rag_manifest_untouched_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437"
+  },
+  "remaining": [
+    "Model still needs correct action selection when direct sending is unavailable and correct stopping after explicit refusal.",
+    "Post-repair model reasoning on the corrected dependency context has not received a new real response.",
+    "Independent strategy generation must be tested without prewritten controller questions before claiming generalization. New unseen category/language coverage has not been added in this phase.",
+    "No new PostgreSQL/GCS/eBay external-service acceptance or full multi-turn real-model purchase flow was performed in this continuation-only evaluation."
+  ],
+  "evidence_root": "test/output/deepseek-generalization-retest-20261028"
+}

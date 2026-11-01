@@ -12,7 +12,21 @@ from uuid import uuid4
 from scripts.run_pipeline import job, job_user
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW_FILES = ('scripts/run_pipeline.py', 'test/check_ms2.py', 'test/test_run_pipeline.py')
+NEW_FILES = ('scripts/run_pipeline.py', 'test/check_ms2.py', 'test/test_run_pipeline.py',
+    'scripts/storage_v2.py', 'scripts/original_photo4.py',
+    'services/api/requirements-postgres.txt', 'services/api/requirements-google-auth.txt', 'config/compose.gcs-adc.yaml',
+    'services/api/src/inspectbeforebuy_api/config_env.py',
+    'services/api/src/inspectbeforebuy_api/database.py',
+    'services/api/src/inspectbeforebuy_api/artifacts.py',
+    'services/api/src/inspectbeforebuy_api/object_storage.py',
+    'services/api/src/inspectbeforebuy_api/storage_migration.py',
+    'test/original_fixtures.py', 'test/test_agent_storage_v2.py', 'test/test_postgres_runtime.py',
+    'test/test_native_agent.py', 'test/check_purchase_local.py', 'test/test_vertex_llm.py',
+    'scripts/check_llm_live.py', 'scripts/check_ebay_live.py', 'scripts/verify_gcp.command', 'test/test_external_integrations.py',
+    'scripts/configure_codex_network.py', 'scripts/configure_codex_network.command',
+    'scripts/start_codex_testing.command', 'docs/codex-local-testing.md',
+    'config/codex-project-network.toml', 'test/test_codex_network_setup.py',
+    'docs/agent-v2.md', 'docs/llm-vertex.md')
 
 
 def snapshot(root, destination):
@@ -69,6 +83,8 @@ def check(root=ROOT):
     provenance = {'VISION_GIT_REVISION': revision, 'VISION_GIT_CHANGE_COUNT': str(len(changes))}
     project = 'ibb-ms2-' + uuid4().hex[:12]
     env = dict(os.environ, COMPOSE_PROJECT_NAME=project, DEEPSEEK_API_KEY='',
+               LLM_PROVIDER='offline', LLM_API_KEY='', OPENAI_API_KEY='',
+               IBB_DATABASE_URL='', IBB_GCS_BUCKET='', IBB_WITH_POSTGRES='0',
                API_PORT='0', APP_PORT='0', API_BIND_HOST='127.0.0.1', APP_BIND_HOST='127.0.0.1')
     env.pop('COMPOSE_FILE', None)
     env.pop('COMPOSE_PROFILES', None)

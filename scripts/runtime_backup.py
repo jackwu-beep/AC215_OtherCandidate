@@ -66,6 +66,12 @@ def backup_local(source, dest, backup_id, revision):
             with closing(sqlite3.connect(dest/'tracking.sqlite3')) as dst:
                 src.backup(dst)
                 dst.execute('PRAGMA journal_mode=DELETE')
+        budget = source / 'trial-provider-budget.sqlite3'
+        if budget.is_file():
+            with closing(sqlite3.connect(f'file:{budget}?mode=ro', uri=True)) as src:
+                with closing(sqlite3.connect(dest / budget.name)) as dst:
+                    src.backup(dst)
+                    dst.execute('PRAGMA journal_mode=DELETE')
         shutil.copytree(source/'attachments', dest/'attachments') if (source/'attachments').exists() else (dest/'attachments').mkdir()
         checks=inspect_database(dest/'tracking.sqlite3', dest/'attachments')
         seal(dest, {'schema_version':'ibb-runtime-backup-v1','backup_id':identifier(backup_id),
@@ -92,9 +98,13 @@ def restore_local(folder, dest, expected_revision):
     if dest.exists() and any(dest.iterdir()): raise ValueError('restore target must be empty')
     dest.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(folder/'tracking.sqlite3', dest/'tracking.sqlite3')
+    if (folder / 'trial-provider-budget.sqlite3').is_file():
+        shutil.copyfile(folder / 'trial-provider-budget.sqlite3', dest / 'trial-provider-budget.sqlite3')
     shutil.copytree(folder/'attachments',dest/'attachments')
     with closing(sqlite3.connect(dest/'tracking.sqlite3')) as db, db:
         names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'research_jobs' in names:
+            db.execute("UPDATE research_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0 WHERE status='RUNNING'")
         if 'inspections' in names:
             for run_id,payload in db.execute("SELECT id,payload FROM inspections WHERE status IN ('queued','running')").fetchall():
                 run=json.loads(payload)

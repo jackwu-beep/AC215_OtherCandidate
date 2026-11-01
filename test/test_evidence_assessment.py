@@ -6,6 +6,7 @@ Hand-built observations below are labeled assessor unit inputs, not measured
 OCR output. The companion HTTP smoke test exercises the actual OCR service.
 """
 
+import base64
 import copy
 import hashlib
 import json
@@ -68,6 +69,18 @@ def observation(value, identifier='battery_image', association='seller_asserted_
            'quote': f'Maximum Capacity {value}%', 'start': 0, 'end': len(f'Maximum Capacity {value}%')}
     image['observations'] = [row]
     return image, row
+
+
+def attachment_fixture(image):
+    """Stub OCR semantics while retaining real input bytes and their digest."""
+    def read(entry, root):
+        from inspectbeforebuy_api.object_storage import install_local
+        raw = base64.b64decode(entry['data_base64'], validate=True)
+        result = copy.deepcopy(image)
+        result['sha256'] = hashlib.sha256(raw).hexdigest()
+        install_local(Path(root) / 'attachments' / result['sha256'], raw)
+        return result
+    return read
 
 
 def assessor_record(criteria, title='Apple iPhone 13 128 GB', description='', listing_facts=None, observations=()):
@@ -726,7 +739,7 @@ class ProfileEvidenceApiTests(unittest.TestCase):
     def test_profile_variant_change_archives_old_claims_and_observations(self):
         profile = self.profile(model=criterion('iPhone 13'), battery=criterion(90))
         image, _ = observation(92)
-        with patch('inspectbeforebuy_api.main.inspect_attachment', return_value=image):
+        with patch('inspectbeforebuy_api.main.inspect_attachment', side_effect=attachment_fixture(image)):
             initial = self.create(profile, description='Battery health 92%',
                 images=[{'data_base64': 'YQ==', 'view': 'battery_settings', 'association': 'seller_asserted_unit'}])
         self.assertEqual(finding(initial['analysis'], 'battery')['requirement_status'], 'MET')
@@ -745,7 +758,7 @@ class ProfileEvidenceApiTests(unittest.TestCase):
         image = {'image_id': 'img_generic_exterior', 'view': 'exterior', 'association': 'seller_asserted_unit',
                  'observations': [], 'error': 'exterior needs human review', 'sha256': 'synthetic',
                  'ocr_text': '', 'width': 100, 'height': 100, 'media_type': 'image/png'}
-        with patch('inspectbeforebuy_api.main.inspect_attachment', return_value=image):
+        with patch('inspectbeforebuy_api.main.inspect_attachment', side_effect=attachment_fixture(image)):
             initial = self.create(profile, images=[{'data_base64': 'YQ==', 'view': 'exterior', 'association': 'seller_asserted_unit'}])
         reviewed, _ = self.action(initial, 'review-image', 'unknown-side-review', image_id=image['image_id'], visible_crack=True)
         self.assertEqual(finding(reviewed['analysis'], 'screen')['requirement_status'], 'UNKNOWN')
@@ -768,7 +781,7 @@ class ProfileEvidenceApiTests(unittest.TestCase):
         record = self.create(profile, description='Battery health 92%')
         record = self.send(record)
         image, row = observation(87)
-        with patch('inspectbeforebuy_api.main.inspect_attachment', return_value=image):
+        with patch('inspectbeforebuy_api.main.inspect_attachment', side_effect=attachment_fixture(image)):
             result, reply_body = self.action(record, 'reply', 'reply-conflict', request_id=record['requests'][-1]['request_id'],
                                             message='This screenshot is from the offered phone.',
                                             images=[{'data_base64': 'YQ==', 'view': 'battery_settings', 'association': 'seller_asserted_unit'}])

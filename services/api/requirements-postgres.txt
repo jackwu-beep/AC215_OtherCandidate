@@ -1,0 +1,3 @@
+# Optional PostgreSQL runtime add-on. Base service dependencies remain in uv.lock.
+# Install only for the PostgreSQL-enabled image/native environment.
+psycopg2-binary==2.9.12

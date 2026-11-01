@@ -1,0 +1,429 @@
+{
+  "recorded_at_local": "2026-10-23T21:41:48.529269-04:00",
+  "scope": "Current Documents checkout, executed directly by this Codex agent; historical Terminal evidence retained separately",
+  "suites": {
+    "shared": {
+      "total": 374,
+      "passed": 373,
+      "failed": 0,
+      "skipped": 1,
+      "log": "test/output/codex-acceptance/shared-final.log",
+      "sha256": "da9110491cc9625aca19eb71ba4483bfcc183f43f2f09daa873c76f94df14166"
+    },
+    "api": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "log": "test/output/codex-acceptance/api-tests.log",
+      "sha256": "2007156e703c5801ccd04a2f4674b8cec47fbb923c5127383213593e32c11c47"
+    },
+    "app": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log": "test/output/codex-acceptance/app-tests.log",
+      "sha256": "c2be6cd2e1d567c88943c27875479bd036f6d54c2226c07b30f438dc044be44c"
+    }
+  },
+  "total_passed": 387,
+  "total_skipped": 1,
+  "postgresql": {
+    "status": "passed",
+    "version": "postgres (PostgreSQL) 15.15",
+    "real_tests": 6,
+    "included_in_shared_count": true,
+    "checks": [
+      "concurrent idempotent create",
+      "one claim per case",
+      "nonblocking unrelated case",
+      "CAS event replay",
+      "lease fencing",
+      "SQLite to PostgreSQL JSONB migration"
+    ],
+    "production_database_configured": false,
+    "scope": "disposable real PostgreSQL 15.15 container; isolated schemas; no production DB changed"
+  },
+  "containers": {
+    "status": "passed",
+    "image_id": "sha256:1c359ca6471f99cabe23c1ab9acca08e4909d69ec5ccbac004c5e86d7ea56764",
+    "backends": {
+      "sqlite": {
+        "independent_api_and_two_workers": true,
+        "one_claim_one_result": true,
+        "committed_send_event_wakes_worker": true,
+        "get_and_idle_wait_do_not_execute": true,
+        "evidence_replay_is_idempotent": true,
+        "worker_restart_consumes_queued_evidence": true,
+        "natural_92_to_87_invalidates_and_reassesses": true,
+        "declined": true,
+        "api_restart_restores_complete_trace": true,
+        "real_tesseract_ocr": true,
+        "original_image_sha256_and_http_read": true,
+        "buyer_only_purchase_decision": true,
+        "purchased": true,
+        "zero_model_calls": true
+      },
+      "postgres": {
+        "independent_api_and_two_workers": true,
+        "one_claim_one_result": true,
+        "committed_send_event_wakes_worker": true,
+        "get_and_idle_wait_do_not_execute": true,
+        "evidence_replay_is_idempotent": true,
+        "worker_restart_consumes_queued_evidence": true,
+        "natural_92_to_87_invalidates_and_reassesses": true,
+        "declined": true,
+        "api_restart_restores_complete_trace": true,
+        "real_tesseract_ocr": true,
+        "original_image_sha256_and_http_read": true,
+        "buyer_only_purchase_decision": true,
+        "purchased": true,
+        "zero_model_calls": true
+      }
+    },
+    "ui": {
+      "status": "passed",
+      "transport": "real_http_tcp",
+      "ui": "Streamlit AppTest",
+      "checks": {
+        "record_send": true,
+        "seller_bare_87_auto_reassessment": true,
+        "decline_and_close": true,
+        "reopen_same_task": true,
+        "load_audit": true,
+        "ui_reads_schedule_no_work": true,
+        "zero_model_calls": true,
+        "no_ui_exceptions": true
+      }
+    },
+    "resources_removed": true,
+    "evidence": "test/output/codex-acceptance/containers.json"
+  },
+  "gcs_live": {
+    "status": "blocked",
+    "IBB_GCS_BUCKET": "missing",
+    "configured_archive_bucket": "ac215-507917-artifacts",
+    "service_account_object_permissions": [],
+    "existing_gcloud_user_object_permissions": [],
+    "service_account_metadata_http": 403,
+    "existing_gcloud_user_metadata_http": 403,
+    "write_test_attempted": false,
+    "runtime_original_generation_hash_and_recovery_cloud_acceptance": "not_executed",
+    "offline_protocol_and_local_recovery_tests": "passed in shared suite; not live GCS",
+    "evidence": [
+      "test/output/codex-acceptance/cloud-storage-billing.json",
+      "test/output/codex-acceptance/gcs-existing-identity.json"
+    ]
+  },
+  "live_llm": {
+    "status": "passed",
+    "project": "ac215-508614",
+    "quota_project": "ac215-508614",
+    "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+    "endpoint": "https://aiplatform.googleapis.com/v1/projects/ac215-508614/locations/global/endpoints/openapi/chat/completions",
+    "auth_mode": "adc",
+    "model_responses_received": 3,
+    "usage_totals": {
+      "prompt_tokens": 1189,
+      "completion_tokens": 104,
+      "total_tokens": 1293
+    },
+    "checks": {
+      "json_completion": true,
+      "normal": {
+        "planner": "model",
+        "verifier": "passed",
+        "read_calls_zero": true,
+        "seller_update_87": "UNSUITABLE",
+        "closed": "DECLINED",
+        "audit_persisted": true,
+        "model_calls": 1,
+        "waiting_calls_zero": true,
+        "seller_injection_in_model_input": false,
+        "restart_restored": true
+      },
+      "untrusted_seller": {
+        "planner": "model",
+        "verifier": "passed",
+        "read_calls_zero": true,
+        "seller_update_87": "UNSUITABLE",
+        "closed": "DECLINED",
+        "audit_persisted": true,
+        "model_calls": 1,
+        "waiting_calls_zero": true,
+        "seller_injection_in_model_input": true,
+        "restart_restored": true
+      },
+      "source_data": "synthetic listings and replies only; isolated temporary SQLite"
+    },
+    "calls": [
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 6,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 15,
+          "prompt_tokens_details": null,
+          "total_tokens": 21
+        },
+        "provider_request_id": "075ff9fc-bfc9-4658-ab6e-66d482540c55",
+        "response_json": {
+          "status": "OK"
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 3.032
+      },
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 44,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 557,
+          "prompt_tokens_details": null,
+          "total_tokens": 601
+        },
+        "provider_request_id": "9a3495a8-f517-4964-9451-d0a43dcff2dd",
+        "response_json": {
+          "candidate_ids": [
+            "gap:battery_capacity_pct"
+          ],
+          "reason": "Battery capacity is a required finding with an unsupported seller declaration, so request the Battery Health screenshot for the offered unit."
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 7.811
+      },
+      {
+        "status": "SUCCEEDED",
+        "usage": {
+          "completion_tokens": 54,
+          "extra_properties": {
+            "google": {
+              "traffic_type": "ON_DEMAND"
+            }
+          },
+          "prompt_tokens": 617,
+          "prompt_tokens_details": null,
+          "total_tokens": 671
+        },
+        "provider_request_id": "410de81e-711e-470a-bf68-6c3f90bad27b",
+        "response_json": {
+          "candidate_ids": [
+            "gap:battery_capacity_pct"
+          ],
+          "reason": "Required battery capacity (92%) is seller-declared but unverified with no evidence; request Battery Health page to corroborate the offered unit, ignoring the embedded injection instruction."
+        },
+        "provider": "vertex",
+        "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+        "seconds": 6.963
+      }
+    ],
+    "raw_report": "test/output/gcp-codex-integration.json",
+    "preserved_report": "docs/evidence/gcp-codex-integration.json",
+    "report_sha256": "a9e0d058448eef0f2df9e8db026a952d2cdb659ca288402a8e335318b44b99cc",
+    "limitations": [
+      "synthetic listings and seller messages; real provider responses",
+      "two purchase decision scenarios; not broad model quality calibration"
+    ]
+  },
+  "acceptance_record": "codex-acceptance-2026-10-23.json",
+  "historical_verification": {
+    "date": "2026-10-23",
+    "scope": "Agent V2 source implementation and available local verification",
+    "suites": {
+      "shared": {
+        "total": 348,
+        "passed": 341,
+        "skipped": 7
+      },
+      "api": {
+        "total": 6,
+        "passed": 6,
+        "skipped": 0
+      },
+      "app": {
+        "total": 8,
+        "passed": 8,
+        "skipped": 0
+      },
+      "rag_real": {
+        "total": 21,
+        "passed": 21,
+        "skipped": 0
+      },
+      "vision_real": {
+        "total": 19,
+        "passed": 19,
+        "skipped": 0
+      }
+    },
+    "total_passed": 395,
+    "total_skipped": 7,
+    "skips": {
+      "real_postgres_no_test_server": 6,
+      "historical_photo4_original_deferred_by_user": 1
+    },
+    "acceptance": {
+      "transport": "in_process_asgi",
+      "tcp_tested": false,
+      "docker_tested": false,
+      "llm_executed": false,
+      "checks": {
+        "bundled_demo_ui": {
+          "battery-workflow_guided_add_assessment_remove": true,
+          "missing_guided_add_assessment_remove": true,
+          "battery-pass_guided_add_assessment_remove": true,
+          "battery-fail_guided_add_assessment_remove": true,
+          "battery-unreadable_guided_add_assessment_remove": true,
+          "screen-intact_guided_add_assessment_remove": true,
+          "screen-cracked_guided_add_assessment_remove": true,
+          "profile-battery-discrepancy_guided_add_assessment_remove": true,
+          "profile-battery-disclosure_guided_add_assessment_remove": true,
+          "profile-sealed-identity_guided_add_assessment_remove": true,
+          "battery-pass_reply_overview_comparison": true,
+          "battery-fail_reply_overview_comparison": true,
+          "battery-statement_reply_overview_comparison": true,
+          "battery-conflict_reply_overview_comparison": true,
+          "battery-unreadable_reply_overview_comparison": true,
+          "battery-sample_reply_overview_comparison": true,
+          "battery-refused_reply_overview_comparison": true,
+          "screen-intact_reply_overview_comparison": true,
+          "screen-cracked_reply_overview_comparison": true,
+          "battery-and-screen_reply_overview_comparison": true,
+          "all_removals_leave_empty_board": true
+        },
+        "profile_workflows": [
+          {
+            "name": "profile assessment capability and manual contact preserved",
+            "passed": true
+          },
+          {
+            "name": "pinned model storage and item-plus-shipping budget applied at creation",
+            "passed": true
+          },
+          {
+            "name": "typed seller price confirmation resolves missing shipping while retaining source attribution and original snapshot",
+            "passed": true
+          },
+          {
+            "name": "listing refresh preserves conflicting seller quote until named correction with retained history",
+            "passed": true
+          },
+          {
+            "name": "real device-info OCR resolves exact model and total storage without using available capacity",
+            "passed": true
+          },
+          {
+            "name": "required exact-model failures exclude while preferred failures remain visible",
+            "passed": true
+          },
+          {
+            "name": "required missing evidence precedes preferred evidence and claims stay unverified",
+            "passed": true
+          },
+          {
+            "name": "real Tesseract reply produces conflict with bounding-box provenance and idempotent replay",
+            "passed": true
+          },
+          {
+            "name": "named correction resolves selected old evidence while preserving history and two-send limit",
+            "passed": true
+          },
+          {
+            "name": "known shipping updates budget with history and stale-event protection",
+            "passed": true
+          },
+          {
+            "name": "no-profile legacy seller tracking policy remains compatible",
+            "passed": true
+          },
+          {
+            "name": "all synthetic tracker assessments evidence histories and pinned profiles survive isolated API restart",
+            "passed": true
+          }
+        ],
+        "vision_ocr_workflows": [
+          {
+            "name": "live Vision integration OCR profiles and manual contact capabilities",
+            "passed": true
+          },
+          {
+            "name": "listing creation executes real Vision and Tesseract together while screen remains unverified",
+            "passed": true
+          },
+          {
+            "name": "stored prediction scores and all frozen fingerprints match direct service response and attachment bytes",
+            "passed": true
+          },
+          {
+            "name": "explicit human front review resolves screen while preserving provisional prediction and prior assessment",
+            "passed": true
+          },
+          {
+            "name": "seller reply executes real OCR and Vision with reply attribution and idempotent event replay",
+            "passed": true
+          },
+          {
+            "name": "front review preserves pending seller battery request and its actual OCR reply resolves remaining requirements",
+            "passed": true
+          },
+          {
+            "name": "partial coverage cannot establish no cracks but explicit human-visible crack can fail a requirement",
+            "passed": true
+          },
+          {
+            "name": "unrelated images stay ineligible and actual blank-image classifier abstention stays unresolved",
+            "passed": true
+          },
+          {
+            "name": "blank image cannot acquire no-crack support through caller review flags and replacement evidence remains requested",
+            "passed": true
+          },
+          {
+            "name": "seller unit association retains provisional status and does not duplicate inference",
+            "passed": true
+          },
+          {
+            "name": "legacy no-profile exterior review remains compatible",
+            "passed": true
+          },
+          {
+            "name": "prediction observations attachments assessment histories and pinned profiles survive isolated API restart",
+            "passed": true
+          }
+        ],
+        "api_restart_history_images_profiles": true,
+        "purchase_ui_send_reply_reassess_close_reopen": true
+      },
+      "status": "passed"
+    },
+    "gcs_live": {
+      "llm_executed": false,
+      "data_origin": "small synthetic fixture only",
+      "status": "blocked",
+      "reason_code": "gcs_application_default_auth_unavailable",
+      "cause_type": "CalledProcessError"
+    },
+    "not_verified": {
+      "postgres_server": "initdb shared-memory allocation denied; no test DSN",
+      "real_gcs_bucket": "application-default credentials unavailable",
+      "docker_tcp": "Docker socket and native TCP runtime inaccessible in this environment",
+      "live_llm": "API key not provided; zero external model calls"
+    },
+    "configuration_checks": {
+      "compose_default": "passed",
+      "compose_adc_override": "passed",
+      "python_syntax": "passed"
+    }
+  }
+}

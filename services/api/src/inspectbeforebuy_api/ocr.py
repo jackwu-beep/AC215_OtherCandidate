@@ -9,6 +9,7 @@ import pytesseract
 from PIL import Image, ImageOps
 
 from .planner import extract
+from .object_storage import install_local
 
 OCR_VERSION = 'settings-ocr-v2'
 
@@ -54,8 +55,7 @@ def inspect_attachment(entry, root, *, auto_detect=False, timeout=12):
     folder = Path(root) / 'attachments'
     folder.mkdir(exist_ok=True)
     path = folder / digest
-    if not path.exists():
-        path.write_bytes(data)
+    install_local(path, data)
     result = {'image_id': 'img_' + digest[:24], 'sha256': digest, 'view': entry['view'],
               'association': entry['association'], 'width': image.width, 'height': image.height,
               'media_type': 'image/png' if original.format == 'PNG' else 'image/jpeg',

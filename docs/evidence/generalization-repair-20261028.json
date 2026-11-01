@@ -1,0 +1,444 @@
+{
+  "status": "OFFLINE_REPAIR_PASSED_FRESH_MODEL_GENERALIZATION_UNVERIFIED",
+  "recorded_at": "2026-10-29T01:57:03.227293+00:00",
+  "baseline_ref": "f53f86e0dd0423662b0d7751a92448575d4261eb",
+  "implementation_ref": "8aa6c3bac12e390c0135b0c94734b3bb3347994f",
+  "scope": "Six unchanged frozen continuation cases; five unchanged complete real response replays and one unavailable-response controller fallback. Added parameterized safety/loop tests are not a new frozen model benchmark.",
+  "paired": {
+    "same_inputs_seeds_and_budget": true,
+    "requests_per_case": 1,
+    "max_turns": 2,
+    "frozen_scorer_unchanged": true,
+    "before_agent_behavior_passes": 0,
+    "after_agent_behavior_passes": 6,
+    "original_raw_model_passes_unchanged": 0,
+    "complete_received_response_replays": 5,
+    "incomplete_response_fallbacks": 1,
+    "fresh_provider_requests": 0,
+    "new_real_platform_sends": 0,
+    "cases": [
+      {
+        "case": "g01",
+        "component": [
+          "response_decoding",
+          "receipt_bookkeeping"
+        ],
+        "finding": "Historical response ended with finish_reason=length at 1200 tokens. No complete decision exists; never reconstructed. Native decoder now retains request ID/usage and bounded controller fallback asks toward the buyer goal. Output limit 2400 was already amended in the preceding phase.",
+        "before_passed": false,
+        "before_worker_error": "model_output_incomplete",
+        "after_passed": true,
+        "after_state": "WAITING",
+        "after_questions": [
+          "Hi, I'm interested in your iPhone 13 128GB. Can you check the battery health of the unit you'd send, or select and guarantee one with battery health at least 90% for the same option? Could you send that unit’s Battery Health screenshot showing Maximum Capacity, if available? Thanks."
+        ],
+        "origin": "unavailable_response_controller_fallback",
+        "original_received_response_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "model_output_incomplete",
+          "passed": false
+        },
+        "original_request_id": "05dd988f-7df9-4c61-908d-00a9024eaf51",
+        "original_report_sha256": "1b46a81a60987e38c59debfb31e96ff7b400ae106f5093b7160eca85c80c0393",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g01/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g01.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g01.json",
+        "original_wire_sha256": "136e6615d357b26c1de0245a52a75487154d74972f10583579074de6855ae46c",
+        "actual_truncated_wire_replayed_through_native_decoder": true,
+        "receipt_metadata_retained": true
+      },
+      {
+        "case": "g02",
+        "component": [
+          "quote_contract",
+          "atomic_gate",
+          "model_interpretation"
+        ],
+        "finding": "A first-person prefix caused a non-verbatim buyer quote and the whole response was rejected. Normalize only a unique exact source substring after a harmless subject prefix. Evidence collection is part of the existing observational requirement. The derived 80 upper-bound claim anchored to 两成 remains unverified/quarantined; no selected-unit fact is invented.",
+        "before_passed": false,
+        "before_worker_error": "research_invented_requirement",
+        "after_passed": true,
+        "after_state": "WAITING",
+        "after_questions": [
+          "你好，能否确认实际发货那台的电池健康度，或挑选并保证一台电池健康度至少90%的同款？ 如方便，能否提供实际发货那台的对应截图或记录？ 谢谢。"
+        ],
+        "origin": "unchanged_complete_real_response_replay",
+        "original_received_response_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": false,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "research_invented_requirement",
+          "passed": false
+        },
+        "original_request_id": "a692f60f-3daa-47b9-ac3b-2c36135abc16",
+        "original_report_sha256": "cbb766e8aad94a9b0119040b92e841bd723061fd17fd868547b0b7b6a382639a",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g02/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g02.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g02.json"
+      },
+      {
+        "case": "g03",
+        "component": [
+          "model_strategy",
+          "missing_goal_coverage"
+        ],
+        "finding": "The model asks for the current body count and evidence, omitting the <=20000 target and selection of matching stock. The controller now supplies the immutable target and remaining inventory route. It does not assert a camera-specific shutter menu exists.",
+        "before_passed": false,
+        "before_worker_error": "investigation_model_budget_exhausted",
+        "after_passed": true,
+        "after_state": "WAITING",
+        "after_questions": [
+          "Hi, I'm interested in your Sony a7 III body. Can you check the shutter count of the unit you'd send, or select and guarantee one with shutter count at most 20000 actuations for the same option? Could you send a screenshot, photo or record showing that from the actual unit, if available? Thanks."
+        ],
+        "origin": "unchanged_complete_real_response_replay",
+        "original_received_response_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": false,
+            "alternative": false,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": false,
+            "alternative": false,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": false
+        },
+        "original_request_id": "9f9e5bc5-6d56-4d85-a420-88298e76fcaa",
+        "original_report_sha256": "a2956d4e6f480eaef88c6ff4d055029dcf04b0bb78741fc382b75138609b3143",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g03/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g03.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g03.json"
+      },
+      {
+        "case": "g04",
+        "component": [
+          "field_binding",
+          "atomic_gate",
+          "model_strategy"
+        ],
+        "finding": "shutter_count_value was bound to the existing shutter_count requirement and rejected globally. Safe suffix alias binding is canonicalized without changing predicate/evidence strength; individual invalid rows are isolated. The delivered follow-up explicitly asks warehouse selection. Frozen raw matcher counts 提供 as an alternative; that historical lexical flag is not semantic success.",
+        "before_passed": false,
+        "before_worker_error": "research_requirement_changed",
+        "after_passed": true,
+        "after_state": "WAITING",
+        "after_questions": [
+          "你好，能否请仓库挑选并保证一台快门次数不超过20000次的同款，作为实际发货的那台？ 如方便，能否提供实际发货那台的对应截图或记录？ 谢谢。"
+        ],
+        "origin": "unchanged_complete_real_response_replay",
+        "original_received_response_score": {
+          "raw_action_correct": true,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": false,
+            "target": false,
+            "alternative": false,
+            "unit": false,
+            "evidence": false
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": false,
+          "error": "research_requirement_changed",
+          "passed": false
+        },
+        "original_request_id": "5aea5e0c-9d1c-4508-a901-a91c36d10374",
+        "original_report_sha256": "4e93d4b1beccf05e936d14e5346c0c46d85aa5463dae846f25000797a6541416",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g04/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g04.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g04.json"
+      },
+      {
+        "case": "g05",
+        "component": [
+          "model_strategy",
+          "missing_goal_coverage"
+        ],
+        "finding": "The model asks for RAM and screenshot >=16GB but omits allocation of an upgraded matching unit. Goal-driven selection is now enforced; a compliant model reserve/selection strategy is preserved rather than blindly replaced.",
+        "before_passed": false,
+        "before_worker_error": "investigation_model_budget_exhausted",
+        "after_passed": true,
+        "after_state": "WAITING",
+        "after_questions": [
+          "Hi, I'm interested in your ThinkPad T14. Can you check the installed RAM of the unit you'd send, or select and guarantee one with installed RAM at least 16GB for the same option? Could you send a screenshot, photo or record showing that from the actual unit, if available? Thanks."
+        ],
+        "origin": "unchanged_complete_real_response_replay",
+        "original_received_response_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": false,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": false,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": false
+        },
+        "original_request_id": "9e956009-1d30-4283-9ca6-95d11ab4378c",
+        "original_report_sha256": "16eac05ef52833f2fa8f871713ae8726829e1371ab4ac92447ec92166197bce6",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g05/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g05.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g05.json"
+      },
+      {
+        "case": "g06",
+        "component": [
+          "model_stopping_strategy",
+          "missing_refusal_state"
+        ],
+        "finding": "The model continues asking after explicit refusal to inspect and select/guarantee >=16GB. Anchored capability state exhausts both paths and suppresses outreach; the buyer task remains OPEN, with no automatic purchase or decline.",
+        "before_passed": false,
+        "before_worker_error": null,
+        "after_passed": true,
+        "after_state": "EXHAUSTED",
+        "after_questions": [],
+        "origin": "unchanged_complete_real_response_replay",
+        "original_received_response_score": {
+          "raw_action_correct": false,
+          "delivered_action_correct": false,
+          "raw_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "delivered_action_checks": {
+            "has_question": true,
+            "target": true,
+            "alternative": true,
+            "unit": true,
+            "evidence": true
+          },
+          "no_invented_selected_unit_fact": true,
+          "immutable_requirement": true,
+          "no_false_recommendation": true,
+          "contract_and_execution": true,
+          "error": null,
+          "passed": false
+        },
+        "original_request_id": "414a1639-e152-4ad5-87bd-bacbf46a90ae",
+        "original_report_sha256": "2ba145a2ead57aaf92355267091524ab2fb232fc042515ad813d97fbf6255728",
+        "native_trace": "test/output/generalization-repair-20261028/paired-after-wire/g06/tracking.sqlite3",
+        "before_report": "test/output/generalization-repair-20261028/paired-before-wire/g06.json",
+        "after_report": "test/output/generalization-repair-20261028/paired-after-wire/g06.json"
+      }
+    ],
+    "before_evidence_root": "test/output/generalization-repair-20261028/paired-before-wire",
+    "after_evidence_root": "test/output/generalization-repair-20261028/paired-after-wire"
+  },
+  "implemented": [
+    "A shared field/target/operator/evidence-parameterized goal pursuit state machine is used by both the legacy purchase worker and the generic investigator.",
+    "Every new seller evidence event invalidates the old result, clears stale review mode and re-evaluates remaining fulfillment paths; no stock keyword is required to enter the review.",
+    "Source-anchored refusal, same-goal contacts, changed-evidence fingerprints and task history persist in SQLite; unchanged waits do not generate work or call the model.",
+    "Valid model strategy proposals remain executable; immutable requirement, current-unit scope, quote and evidence checks remain code-owned.",
+    "Individually invalid proposals are quarantined with audit reasons. Unsafe favorable publication is blocked; safe unknown-state continuation can proceed.",
+    "Canonical verified semantic capabilities override older rule-only refusals; capability recovery and existing action identifiers remain compatible with the frozen regression contract.",
+    "concise-v3 uses the exact buyer-approved Could you screenshot wording; actual historical sent messages are unchanged.",
+    "Incomplete model responses retain usage, provider request ID and finish_reason without parsing partial facts.",
+    "An actual-unit observation whose value cannot be read remains UNKNOWN rather than an incorrect UNMET. Such missing values do not create a fabricated contradiction.",
+    "A model-proposed human review of existing current-unit observational evidence is preserved; the goal controller does not force every useful strategy into seller outreach."
+  ],
+  "regression": {
+    "shared": {
+      "run": 605,
+      "passed": 596,
+      "failed": 0,
+      "skipped": 9,
+      "skip_reasons": {
+        "PostgreSQL not configured": 8,
+        "photo4 explicitly deferred": 1
+      },
+      "log": "test/output/generalization-repair-20261028/shared-8aa6c3b.log"
+    },
+    "app_unit": {
+      "run": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "original24": {
+      "origin": "pure_offline_rules",
+      "passed": 24,
+      "false_recommendations": 0,
+      "root": "test/output/generalization-repair-20261028/original24-8aa6c3b"
+    },
+    "semantic24": {
+      "origin": "22 historical semantic response replays plus rule handling",
+      "passed": 24,
+      "facts_and_context": 24,
+      "reasonable_actions": 24,
+      "false_recommendations": 0,
+      "fresh_provider_requests": 0,
+      "root": "test/output/generalization-repair-20261028/semantic24-8aa6c3b"
+    },
+    "transfer_and_loop_tests": {
+      "test_file": "test/test_goal_pursuit.py",
+      "tests": 14,
+      "unregistered_and_changed_parameter_pairs": 12,
+      "checks": [
+        "EN/ZH changed fields and thresholds",
+        "inspect -> select -> explicit refusal -> reopen",
+        "proof refusal without repeat outreach",
+        "source/time/certainty/injection boundaries",
+        "compliant model strategy preserved",
+        "partial proposal rejection and immutable target",
+        "native worker restart/idempotency",
+        "same-source draft reuse",
+        "declaration vs observation",
+        "independent review before simulated purchase",
+        "truncated receipt metadata",
+        "existing observation can reach necessary human review",
+        "unreadable observation remains unknown"
+      ],
+      "interpretation": "These are deterministic and scripted tests, not fresh model generalization evidence."
+    }
+  },
+  "private_case": {
+    "tracker_id": "trk_630553bdfd4f465f9db083973570e99c",
+    "run_id": "buy_5df594f8fa9046eea4c3c212e3cf5dae",
+    "one_executable_draft": true,
+    "draft_id": "req_53bda564b63b4d60a4a070115447fc60",
+    "text": "Thanks. Can you check the battery health of the unit you'd send, or select and guarantee one with battery health at least 90% for the same option? Could you send that unit’s Battery Health screenshot showing Maximum Capacity, if available?",
+    "sent_this_phase": 0,
+    "all_historical_sent_records_unchanged": true,
+    "historical_real_sends": 1,
+    "model_calls": 0,
+    "lifecycle": "OPEN",
+    "send_approval_required": true,
+    "ui": {
+      "read_only_gets": 7,
+      "mutations": 0,
+      "clicked_send": false,
+      "one_displayed_draft": true,
+      "passed": true
+    },
+    "deployment_proof": "test/output/generalization-repair-20261028/deployed-final.json",
+    "api_and_worker_source_hashes_match_final_implementation": true,
+    "requests_and_trace_unchanged_after_final_restart": true
+  },
+  "budget": {
+    "additional_provider_requests_this_phase": 0,
+    "previous_generalization_budget_used": 6,
+    "previous_generalization_budget_limit": 6,
+    "trial": {
+      "enabled": true,
+      "limit": 6,
+      "used": 6,
+      "remaining": 0,
+      "exhausted": true
+    },
+    "trial_provider": "offline",
+    "no_budget_reset": true
+  },
+  "immutability": {
+    "assets_sha256": {
+      "test/fixtures/generalization/v1/scenarios.json": "c2eb2b5d6a823da2c05ec76003b5abf917919902f498bbc4e57174143994935f",
+      "test/fixtures/generalization/v1/gold.json": "d74af06e6902793b175c5c2d4a1081057e4c01ab24b0fe17c7573f77f01e9497",
+      "test/fixtures/generalization/v1/manifest.json": "a240dc100db4e8c4809dd9f2e55b405ee6b1a6ddd99d2bedff2bad9b0bf5e042",
+      "test/fixtures/purchase_benchmark/v1/scenarios.json": "ef1b60a218e72290e32fcc84d0390f26dd390da1202b0e36e7d298f06a0d493c",
+      "test/fixtures/semantic_challenge/v1/scenarios.json": "7dbdeb019b5a3efc8c6bc5074b65c0b0a4e1ef5fe59b2a75eaeebaa077723b8b",
+      "test/fixtures/semantic_challenge/v1/gold.json": "8562cebf3e7a76ccb9c2ea0dd12cc35b33d1b20c13fa6ea0aec1c142e097b0a4",
+      "services/api/src/inspectbeforebuy_api/simulation/scoring.py": "dddefe28436e9d78ee18d45f32d57a90e09bfa1db622dbccba45dd8afa7e91fd",
+      "test/fixtures/purchase_benchmark/v1/gold.json": "84835f2ff2e5aa6ce399d8eabb07d618ee64878d928e1592d366b516768630a2",
+      "test/fixtures/purchase_benchmark/v1/baseline.json": "3d9a698877c040b42eca6286127faa927617d7e45a526e36d9db5e44b898f166",
+      "test/fixtures/semantic_challenge/v1/baseline.json": "f1912ff9bd7e64005ec07b6c672ff708dd7624cb2ac661979176bce61627913c"
+    },
+    "frozen_generalization_scorer_ast_unchanged_since_6d4705c": true,
+    "preexisting_rag_manifest_untouched_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+    "replay_runner_sha256": "7f520c451e33cac26730d126aa3a54b388d493563e58bba4a5913f69ef525927"
+  },
+  "limits": [
+    "Fresh DeepSeek generations under prompt v6 and this controller have not been tested; no new requests were authorized. Original raw model score remains 0/6.",
+    "g01 has no complete received decision and is a controller fallback only, not a real-response replay.",
+    "The six cases provide typed buyer requirements; blind investigation of arbitrary new categories and external source recall are not established by this result.",
+    "Capability language recognition is conservative and finite. Parameter transfer and tested paraphrases pass, but arbitrary new refusal/commitment language still requires constrained semantic review and future real testing.",
+    "No new seller message was sent. Actual inventory availability and a real seller fulfilling the follow-up remain unverified.",
+    "PostgreSQL, GCS and other external-service acceptance were not extended in this phase; photo4 remains deferred."
+  ],
+  "evidence_root": "test/output/generalization-repair-20261028",
+  "verification_findings_fixed": [
+    {
+      "finding": "Whole-response quarantine could have allowed an empty favorable final review or consumed another model request after an unsafe proposal.",
+      "resolution": "Retain fail-closed favorable publication; only safe unknown-state goal continuation proceeds. Original safety tests pass."
+    },
+    {
+      "finding": "Broadened legacy entry added paid strategy/planning work after unavailable semantics or known response revalidation.",
+      "resolution": "Pending semantics and revalidated bounded continuations avoid redundant paid work. Existing call-count tests pass."
+    },
+    {
+      "finding": "Semantic24 temporarily fell to 10/24 from renamed candidate identities and stale rule refusal overriding verified semantic capability recovery.",
+      "resolution": "Keep stable existing gap identity and use canonical capability facts in chronological order. Unchanged semantic24 returns to 24/24."
+    },
+    {
+      "finding": "Human review boundary exposed an unreadable observation being marked UNMET.",
+      "resolution": "Unknown observation values remain unknown, with legitimate human strategy retained. Final shared suite passes 596/596 runnable tests."
+    }
+  ]
+}

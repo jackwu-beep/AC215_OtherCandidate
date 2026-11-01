@@ -158,5 +158,12 @@ requirements. Deleted profiles cannot be selected for a new listing.
 For development and automated testing use [service test commands](../test/README.md).
 Mutation-oriented UI runners require an empty, dedicated API with temporary
 `TRACKING_ROOT`; the fixture-backed `test/ebay_ui_server.py` supports eBay/demo
-checks. The opt-in unchanged-photo-4 test uses `IBB_PHOTO4_PATH`. These checks must
+checks. The historical unchanged-photo-4 input is external and was not included
+in Git. Check availability with `python scripts/original_photo4.py check`.
+Restore unchanged bytes with `python scripts/original_photo4.py install /path/to/original-image`;
+the exact SHA256 must match before anything is installed. The regression then
+runs automatically from `data/raw/regression/photo4-original.image` in future
+sessions. `IBB_PHOTO4_PATH` remains an optional override; an invalid explicit
+path fails the test. An unavailable original stays reported as unavailable and
+is never replaced by a generated picture. These checks must
 not target the normal app's tracking volume.
