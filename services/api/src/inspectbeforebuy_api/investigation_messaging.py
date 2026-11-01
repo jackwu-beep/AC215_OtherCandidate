@@ -150,7 +150,7 @@ class InvestigationMessages:
                 session['last_error'] = None
         except (MessageError, BuyerAuthError, ValueError, KeyError) as error:
             session['last_error'] = str(error)
-            emit('message.failed', severity='WARNING', exception_type=type(error).__name__, error_code=str(error))
+            emit('message.failed', severity='WARNING', exception_type=type(error).__name__, error_code='message_operation_failed')
             status = 'ACTIVE' if str(error) in ('conversation_binding_unresolved', 'message_read_failed', 'message_connection_failed') else 'BLOCKED'
         finally:
             with self.repo.store.connect() as db:

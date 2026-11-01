@@ -203,6 +203,14 @@ class SimulatedInvestigationTests(unittest.TestCase):
             self.loop._approve(record, task['task_id'], 'simulated-buyer',
                 {'seller': 'simulated-seller', 'environment': 'simulated', 'legacy_item_id': record['case_id']}, 'simulated', 'purchase')
 
+    def test_message_error_does_not_put_private_exception_text_in_logs(self):
+        self.prepare();self.approve('purchase')
+        with self.assertLogs('inspectbeforebuy.events', level='WARNING') as captured:
+            with patch.object(self.loop, 'client_factory', side_effect=ValueError('private_exception_marker')):
+                self.loop.run_once()
+        self.assertNotIn('private_exception_marker', str([row.telemetry for row in captured.records]))
+        self.assertEqual(captured.records[0].telemetry['error_code'], 'message_operation_failed')
+
     def test_disabled_simulation_never_falls_back_to_production(self):
         self.prepare();self.approve('purchase')
         with patch.dict(os.environ, {'IBB_INVESTIGATOR_SIMULATED_MESSAGES': '0'}), patch.object(self.loop.auth, 'token', side_effect=AssertionError('no_production')):
