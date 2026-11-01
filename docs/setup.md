@@ -1,7 +1,8 @@
 # Setup
 
-Use the `milestone2` branch. The runtime is five Docker services: App, API, RAG,
-Vision and Qdrant. Each Python service has its own `pyproject.toml` and `uv.lock`.
+Use the `milestone3` branch for current development; historical MS2 instructions
+and acceptance remain available on `milestone2`. The runtime includes App, API,
+RAG, Vision, Qdrant and the purchase Agent worker. Each Python service has its own `pyproject.toml` and `uv.lock`.
 A shared course environment is not required. Each service also has its own
 README and `tests/`; see the [repository layout](../README.md#repository-and-service-layout)
 and [shared test guide](../test/README.md).
@@ -22,7 +23,7 @@ regardless of the host uv version.
 ## Start from a clone
 
 ```bash
-git clone --branch milestone2 https://github.com/jackwu-beep/AC215_OtherCandidate.git
+git clone --branch milestone3 https://github.com/jackwu-beep/AC215_OtherCandidate.git
 cd AC215_OtherCandidate
 make run
 ```
@@ -115,9 +116,11 @@ Production keysets still need Browse access. Raw responses and source metadata
 stay in the tracking volume. See [app workflow](app_workflow.md#import-a-selected-ebay-listing)
 and [import contract](architecture.md#ebay-import-contract).
 
-The optional extractor uses `DEEPSEEK_API_KEY` and the `LLM_*` settings in
-`.env.example`. Credentialed extraction quality has not been evaluated. It is
-not needed for the selected eBay import or the MS2 demonstration. Host DVC/GCS
+The original optional extractor uses `DEEPSEEK_API_KEY` and the `LLM_*` settings in
+`.env.example`; it is not needed for the selected eBay import or the MS2
+demonstration. Current Agent provider configuration, bounded real-response
+evidence and remaining quality gates are documented in [the MS3 README](../README.md#milestone-3)
+and [Agent architecture](agent-autonomy.md). Host DVC/GCS
 credentials are configured separately in [data versioning](data_versioning.md).
 
 ## Development checks and service updates
