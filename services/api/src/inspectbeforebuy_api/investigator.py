@@ -164,6 +164,10 @@ def assess(record):
 class Investigator:
     def __init__(self, store, *, model=None, sources=None, heartbeat=None):
         self.repo = InvestigationRepository(store)
+        from .staging import enabled, StagingModel
+        if enabled() and model is None:
+            from .research_sources import FixtureSources
+            model, sources = StagingModel(), FixtureSources([])
         self.model = model or JsonModel()
         self.sources = sources or SourceBackend()
         self.owner = 'investigator_' + uuid4().hex
@@ -253,20 +257,25 @@ class Investigator:
             self.repo.audit(job, 'received_response_revalidated', {'request_key': key},
                 {'original_status': old['status'], 'raw_data_sha256': digest(old['output']['data']),
                  'protocol_repairs': repairs, 'new_provider_requests': 0}, 'SUCCEEDED')
+            from .observability import emit
+            emit('model.reused', source_call_id=key, origin='stored_response', dispatched=False)
             return decision
         completion = None
         try:
-            completion = self.model.complete(messages)
+            from .observability import bound
+            with bound(model_role='review' if review else 'planner'):
+                completion = self.model.complete(messages)
             decision, repairs = parse_received(completion.data, record)
             record['response_protocol_repairs'] = repairs
             self.repo.receipt(job, key, 'SUCCEEDED', {'data': completion.data, 'usage': completion.usage,
                 'provider_request_id': completion.request_id, 'provider': completion.provider, 'model': completion.model,
-                'protocol_repairs': repairs})
+                'protocol_repairs': repairs, **getattr(completion, 'telemetry', {})})
             return decision
         except Exception as error:
             self.repo.receipt(job, key, 'UNKNOWN' if isinstance(error, ModelError) and str(error) in ('model_timeout', 'model_connection_failed') else 'REJECTED',
                 {'data': completion.data if completion else None, 'usage': completion.usage if completion else {},
                  'provider_request_id': completion.request_id if completion else None,
+                 **(getattr(completion, 'telemetry', {}) if completion else {}),
                  **(error.receipt if isinstance(error, ModelError) else {}), 'reason': type(error).__name__})
             raise
 
@@ -522,7 +531,7 @@ class Investigator:
             kind = 'seller_contact' if name == 'prepare_seller_question' else 'human_check'
             text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
-            identity = 'task_' + digest([*scope, text])[:24]
+            identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
             matching = [t for t in record['pending_tasks'] if t['kind'] == kind
                 and set(t['check_ids']) <= set(params['check_ids']) and t['input_fingerprint'] == record['input_fingerprint']
                 and t['status'] in ('PENDING', 'AWAITING_REPLY')]
@@ -681,6 +690,9 @@ class Investigator:
         self.repo.save(job, record)
 
     def run_once(self):
+        from datetime import datetime, timezone
+        import time
+        from .observability import bound, emit
         job = self.repo.claim(self.owner)
         if not job:
             return False
@@ -692,9 +704,23 @@ class Investigator:
                 self.heartbeat()
         thread = threading.Thread(target=renew, daemon=True)
         thread.start()
-        try:
-            self.execute(job)
-        finally:
-            done.set()
-            thread.join(timeout=1)
+        fields = {**job.get('correlation', {}), 'case_id': job['run_id'], 'job_id': job['execution_id'],
+            'revision': job['revision'], 'generation': job['generation']}
+        started = time.monotonic()
+        with bound(**fields):
+            queued = job.get('queued_at')
+            wait = max(0, (datetime.now(timezone.utc) - datetime.fromisoformat(queued)).total_seconds() * 1000) if queued else None
+            emit('job.started', queue_ms=wait)
+            try:
+                self.execute(job)
+                current = self.repo.get(job['run_id'])
+                emit('job.finished', case_status=current['status'], lifecycle=current['lifecycle'],
+                    result_fresh=current['result_fresh'], duration_ms=round((time.monotonic() - started) * 1000, 3))
+            except BaseException as error:
+                emit('job.failed', severity='ERROR', exception_type=type(error).__name__,
+                    duration_ms=round((time.monotonic() - started) * 1000, 3))
+                raise
+            finally:
+                done.set()
+                thread.join(timeout=1)
         return True

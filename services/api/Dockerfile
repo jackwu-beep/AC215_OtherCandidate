@@ -20,4 +20,4 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src:/app FIELD_REGISTRY_PATH=/ap
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
-CMD ["uvicorn", "inspectbeforebuy_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "inspectbeforebuy_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

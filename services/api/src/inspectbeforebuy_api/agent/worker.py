@@ -12,6 +12,8 @@ from .service import PurchaseExecutor
 
 class Worker:
     def __init__(self, store, *, model=None, inspection_service=None):
+        from ..observability import configure
+        configure()
         self.repo = AgentRepository(store)
         self.executor = PurchaseExecutor(store, self.repo, model=model, inspection_service=inspection_service)
         self.owner = 'worker_' + uuid4().hex
@@ -28,7 +30,12 @@ class Worker:
 
     def run_once(self):
         with self._run_lock:
-            return self._run_claimed()
+            try:
+                return self._run_claimed()
+            except Exception as error:
+                from ..observability import emit
+                emit('worker.failed', severity='ERROR', exception_type=type(error).__name__)
+                raise
 
     def heartbeat_file(self):
         path = os.getenv('IBB_WORKER_HEARTBEAT')
@@ -91,4 +98,10 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from ..observability import configure, emit
+    configure()
+    try:
+        main()
+    except Exception as error:
+        emit('worker.fatal', severity='ERROR', exception_type=type(error).__name__)
+        raise SystemExit(1) from None

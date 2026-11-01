@@ -1,0 +1,61 @@
+name: ibb-ms3-observability
+x-api-env: &api-env
+  TRACKING_ROOT: /app/runtime
+  IBB_STAGING_FIXTURES: "1"
+  IBB_STAGING_ID: ms3-observability
+  IBB_INVESTIGATOR_SIMULATED_MESSAGES: "1"
+  IBB_INVESTIGATOR_LIVE_MESSAGES: "0"
+  LLM_PROVIDER: offline
+  LLM_AUTH_MODE: api_key
+  IBB_PROVIDER_BUDGET_DB: ""
+  IBB_DATABASE_URL: ""
+  IBB_GCS_BUCKET: ""
+  WEB_SEARCH_PROVIDER: disabled
+  XHS_RETRIEVAL_ENABLED: "0"
+  IBB_CODE_REF: ${IBB_CODE_REF:?supply the tested source revision}
+  AGENT_EMBEDDED_WORKER: "0"
+services:
+  api:
+    image: ibb-ms3-observability-api:local
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+    user: "${IBB_RUNTIME_UID:-10001}:${IBB_RUNTIME_GID:-10001}"
+    environment:
+      <<: *api-env
+      IBB_SERVICE: api
+    ports:
+      - "127.0.0.1:${IBB_STAGING_API_PORT:-18080}:8000"
+    volumes:
+      - ${IBB_STAGING_RUNTIME:?supply an isolated runtime directory}:/app/runtime
+  worker:
+    image: ibb-ms3-observability-api:local
+    pull_policy: never
+    command: ["python", "-m", "inspectbeforebuy_api.agent.worker"]
+    user: "${IBB_RUNTIME_UID:-10001}:${IBB_RUNTIME_GID:-10001}"
+    environment:
+      <<: *api-env
+      IBB_SERVICE: worker
+      IBB_WORKER_HEARTBEAT: /tmp/ibb-worker-heartbeat
+    volumes:
+      - ${IBB_STAGING_RUNTIME:?supply an isolated runtime directory}:/app/runtime
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/ibb-worker-heartbeat').st_mtime<65"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+  app:
+    image: ibb-ms3-observability-app:local
+    build:
+      context: ../services/app
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${IBB_STAGING_APP_PORT:-18501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy

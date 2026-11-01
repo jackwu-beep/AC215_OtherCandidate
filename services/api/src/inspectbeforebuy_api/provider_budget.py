@@ -49,18 +49,25 @@ class ProviderBudget:
             return cursor.lastrowid
 
     def complete(self, operation, messages, round_id, label):
+        from .observability import correlation, emit
         request = self.reserve(round_id, label)
-        value = {'status': 'UNKNOWN'}
+        value = {'status': 'UNKNOWN', 'correlation': correlation()}
+        emit('budget.reserved', budget_request_id=str(request), remaining=self.remaining)
         started = time.monotonic()
         try:
             result = operation(messages)
             value.update(status='SUCCEEDED', provider_request_id=result.request_id, usage=result.usage)
+            value.update(getattr(result, 'telemetry', {}))
             return result
         except Exception as error:
             code = str(error) if type(error).__name__ == 'ModelError' else type(error).__name__
             value.update(status='UNKNOWN' if code in ('model_timeout', 'model_connection_failed') else 'FAILED', reason_code=code)
+            receipt = getattr(error, 'receipt', {})
+            value.update({key: receipt[key] for key in ('provider_request_id', 'usage', 'model_call_id',
+                'dispatched', 'origin', 'provider', 'model', 'finish_reason') if key in receipt})
             raise
         finally:
             value['seconds'] = time.monotonic() - started
             with self.connect() as db:
                 db.execute('UPDATE provider_requests SET status=?,payload=? WHERE id=?', (value['status'], json.dumps(value), request))
+            emit('budget.settled', budget_request_id=str(request), status=value['status'], remaining=self.remaining)

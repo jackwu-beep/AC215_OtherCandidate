@@ -18,6 +18,12 @@ def detail(identity):
         st.link_button('View on eBay', record['product']['listing_url'])
     if record['is_simulated']:
         st.caption('Simulated product scenario · No real seller contact or payment')
+    if record.get('execution_origin') == 'fixture':
+        st.caption('Deterministic test model · Not a real model evaluation')
+    if record['lifecycle'] == 'PURCHASED':
+        st.success('Purchase recorded. This app did not place an order or make a payment.')
+    elif record['lifecycle'] == 'DECLINED':
+        st.info('You stopped considering this product. Your decision is saved.')
     left, right = st.columns([1.6, 1])
     with left, st.container(border=True):
         st.caption('PURCHASE RECOMMENDATION')
@@ -55,7 +61,17 @@ def detail(identity):
             st.text(task['text'])
             if task['kind'] == 'seller_contact':
                 messaging = call('GET', '/investigations/' + identity + '/messages')
-                if messaging['production_enabled'] and record.get('ebay_source') and not record['is_simulated']:
+                if record['is_simulated'] and messaging.get('simulation_enabled'):
+                    scenarios = ['purchase', 'decline', 'conflict']
+                    scenario = st.selectbox('Simulated seller scenario', scenarios,
+                        index=scenarios.index(messaging.get('scenario') or 'purchase'), disabled=bool(messaging.get('scenario')),
+                        key='research_simulation_' + task['task_id'])
+                    approve = st.checkbox('I approve this simulated question', key='research_sim_consent_' + task['task_id'])
+                    if st.button('Send simulated question', disabled=not approve, key='research_sim_send_' + task['task_id']):
+                        call('POST', '/investigations/' + identity + '/messages/simulate', {
+                            'expected_revision': record['revision'], 'task_id': task['task_id'], 'confirmation': True, 'scenario': scenario})
+                        st.rerun()
+                elif messaging['production_enabled'] and record.get('ebay_source') and not record['is_simulated']:
                     st.caption('Recipient: ' + record['ebay_source']['seller'] + ' · One question only')
                     approve = st.checkbox('I approve sending exactly this question', key='research_consent_' + task['task_id'])
                     if st.button('Send this question', disabled=not approve, key='research_send_' + task['task_id']):

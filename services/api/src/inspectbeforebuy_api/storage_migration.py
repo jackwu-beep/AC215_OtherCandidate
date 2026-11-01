@@ -21,7 +21,7 @@ TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'agent_results', 'agent_audit', 'agent_attempts', 'agent_checkpoints',
     'messaging_sessions', 'messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider',
     'research_cases', 'research_events', 'research_jobs', 'research_audit', 'research_checkpoints', 'research_requests',
-    'research_message_sessions', 'research_outbox', 'research_inbox')
+    'research_message_sessions', 'research_outbox', 'research_inbox', 'research_simulated_provider')
 CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions', 'research_jobs', 'research_message_sessions'))
 
 

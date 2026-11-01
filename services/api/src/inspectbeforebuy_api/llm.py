@@ -7,7 +7,9 @@ from dataclasses import dataclass, field, replace
 import json
 import os
 import re
+import time
 from urllib.parse import urlparse
+from uuid import uuid4
 
 import httpx
 
@@ -104,6 +106,7 @@ class Completion:
     model: str
     usage: dict = field(default_factory=dict)
     request_id: str | None = None
+    telemetry: dict = field(default_factory=dict)
 
 
 class JsonModel:
@@ -127,6 +130,30 @@ class JsonModel:
         return self._complete(messages)
 
     def _complete(self, messages):
+        from .observability import bound, emit, usage_fields
+        attempt = {'model_call_id': uuid4().hex, 'dispatched': False,
+            'origin': 'fixture' if isinstance(self.transport, httpx.MockTransport) else 'live_provider'}
+        started = time.monotonic()
+        with bound(model_call_id=attempt['model_call_id'], provider=self.settings.provider, model=self.settings.model):
+            try:
+                result = self._request(messages, attempt)
+                result.telemetry = dict(attempt)
+                emit('model.completed', status='SUCCEEDED', duration_ms=round((time.monotonic() - started) * 1000, 3),
+                    provider_request_id=result.request_id, **attempt, **usage_fields(result.usage))
+                return result
+            except Exception as error:
+                receipt = getattr(error, 'receipt', {})
+                if isinstance(error, ModelError):
+                    error.receipt.update(attempt)
+                emit('model.completed', severity='ERROR', status='UNKNOWN' if str(error) in
+                    ('model_timeout', 'model_connection_failed') else 'FAILED',
+                    error_code=str(error) if isinstance(error, ModelError) else 'model_unexpected_error',
+                    exception_type=type(error).__name__, provider_request_id=receipt.get('provider_request_id'),
+                    duration_ms=round((time.monotonic() - started) * 1000, 3), **attempt, **usage_fields(receipt.get('usage')))
+                raise
+
+    def _request(self, messages, attempt):
+        from .observability import emit
         cfg = self.settings
         if cfg.provider == 'offline':
             raise ModelError('offline_mode_no_model_call')
@@ -154,13 +181,23 @@ class JsonModel:
         body['max_completion_tokens' if cfg.provider == 'openai' else 'max_tokens'] = cfg.max_output_tokens
         if cfg.json_mode:
             body['response_format'] = {'type': 'json_object'}
+        receipt = {}
         try:
             with httpx.Client(timeout=cfg.timeout, trust_env=False, transport=self.transport,
                               follow_redirects=False) as client:
+                attempt['dispatched'] = True
+                emit('model.dispatched', **attempt)
                 response = client.post(cfg.base_url + '/chat/completions', json=body,
                                        headers=headers)
+            receipt = {'provider_request_id': response.headers.get('x-request-id'), 'provider': cfg.provider, 'model': cfg.model}
             if response.status_code >= 400:
-                raise ModelError('model_http_' + str(response.status_code))
+                try:
+                    failure = response.json()
+                except ValueError:
+                    failure = {}
+                if isinstance(failure, dict) and isinstance(failure.get('usage'), dict):
+                    receipt['usage'] = failure['usage']
+                raise ModelError('model_http_' + str(response.status_code), receipt=receipt)
             result = response.json()
             receipt = {'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
                 'usage': result.get('usage') or {}, 'provider': cfg.provider, 'model': cfg.model}
@@ -186,4 +223,4 @@ class JsonModel:
         except httpx.HTTPError as exc:
             raise ModelError('model_connection_failed') from exc
         except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-            raise ModelError('model_output_invalid') from exc
+            raise ModelError('model_output_invalid', receipt=receipt) from exc

@@ -26,6 +26,7 @@ class InvestigationRepository:
                     lease_until REAL NOT NULL,owner TEXT,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS research_outbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS research_inbox(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS research_simulated_provider(id TEXT PRIMARY KEY,case_id TEXT NOT NULL,payload TEXT NOT NULL);
             ''')
 
     def create(self, data, event_id, *, limits=None, metadata=None):
@@ -82,9 +83,11 @@ class InvestigationRepository:
                 self.store.artifacts.bind(db, 'research_search', record['case_id'] + ':' + sha, sha)
 
     def _queue(self, db, record, event_id):
+        from .observability import correlation
         key = 'research_' + digest([record['case_id'], event_id])[:32]
         db.execute('INSERT INTO research_jobs(id,case_id,status,payload) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING',
-            (key, record['case_id'], 'QUEUED', json.dumps({'event_id': event_id, 'revision': record['revision']})))
+            (key, record['case_id'], 'QUEUED', json.dumps({'event_id': event_id, 'revision': record['revision'],
+                'correlation': correlation(), 'queued_at': now()})))
 
     def get(self, identity):
         with self.store.connect() as db:
@@ -174,8 +177,8 @@ class InvestigationRepository:
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             clock = db.clock()
-            rows = db.execute("SELECT id,case_id FROM research_jobs WHERE status='QUEUED' OR (status='RUNNING' AND lease_until<=?) ORDER BY rowid", (clock,)).fetchall()
-            for identity, case_id in rows:
+            rows = db.execute("SELECT id,case_id,payload FROM research_jobs WHERE status='QUEUED' OR (status='RUNNING' AND lease_until<=?) ORDER BY rowid", (clock,)).fetchall()
+            for identity, case_id, payload in rows:
                 if not db.lock('research-case', case_id, wait=False):
                     continue
                 record = self.get(case_id)
@@ -188,9 +191,11 @@ class InvestigationRepository:
                 if not row or row[0] not in ('QUEUED', 'RUNNING') or row[0] == 'RUNNING' and row[2] > clock:
                     continue
                 generation = row[1] + 1
-                db.execute("UPDATE research_jobs SET status='RUNNING',owner=?,generation=?,lease_until=? WHERE id=?", (owner, generation, clock + lease_seconds, identity))
+                metadata = {**json.loads(payload), 'started_at': now()}
+                db.execute("UPDATE research_jobs SET status='RUNNING',owner=?,generation=?,lease_until=?,payload=? WHERE id=?", (owner, generation, clock + lease_seconds, json.dumps(metadata), identity))
                 db.execute("UPDATE research_jobs SET status='COALESCED' WHERE case_id=? AND id<>? AND status='QUEUED'", (case_id, identity))
-                return {'execution_id': identity, 'run_id': case_id, 'owner': owner, 'generation': generation, 'revision': record['revision']}
+                return {'execution_id': identity, 'run_id': case_id, 'owner': owner, 'generation': generation,
+                    'revision': record['revision'], 'correlation': metadata.get('correlation', {}), 'queued_at': metadata.get('queued_at')}
         return None
 
     def workflow_live(self, job, revision, db=None):
@@ -217,7 +222,9 @@ class InvestigationRepository:
                 return False
             self._write(db, record)
             if done:
-                db.execute("UPDATE research_jobs SET status='SUCCEEDED',lease_until=0 WHERE id=?", (job['execution_id'],))
+                row = db.execute('SELECT payload FROM research_jobs WHERE id=?', (job['execution_id'],)).fetchone()
+                metadata = {**json.loads(row[0]), 'finished_at': now(), 'case_status': record['status']}
+                db.execute("UPDATE research_jobs SET status='SUCCEEDED',lease_until=0,payload=? WHERE id=?", (json.dumps(metadata), job['execution_id']))
         return True
 
     def abandon(self, job):
@@ -241,19 +248,25 @@ class InvestigationRepository:
         return True
 
     def audit(self, job, tool, inputs, output=None, status='STARTED'):
+        from .observability import correlation, emit
         identity = 'research_call_' + uuid4().hex
         with self.store.connect() as db:
             db.execute('INSERT INTO research_audit VALUES(?,?,?,?,?)', (identity, job['run_id'], tool, status,
-                json.dumps({'at': now(), 'execution_id': job['execution_id'], 'input': inputs, 'output': output})))
+                json.dumps({'at': now(), 'execution_id': job['execution_id'], 'input': inputs, 'output': output,
+                    'correlation': correlation()})))
+        emit('audit.recorded', case_id=job['run_id'], job_id=job['execution_id'], tool=tool, status=status,
+            source_call_id=identity, generation=job['generation'], revision=job['revision'])
         return identity
 
     def finish_model(self, identity, output, status):
+        from .observability import emit
         with self.store.connect() as db:
             row = db.execute('SELECT payload FROM research_audit WHERE id=?', (identity,)).fetchone()
             if row:
                 payload = json.loads(row[0])
                 payload.update(output=output, finished_at=now())
                 db.execute('UPDATE research_audit SET status=?,payload=? WHERE id=?', (status, json.dumps(payload), identity))
+        emit('tool.finished', source_call_id=identity, status=status)
 
     def reserve(self, job, key, messages, config):
         with self.store.connect() as db:
@@ -268,11 +281,13 @@ class InvestigationRepository:
             count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (job['run_id'],)).fetchone()[0]
             if count >= record['limits']['model_requests']:
                 raise ValueError('investigation_model_budget_exhausted')
-            payload = {'messages': messages, 'config': config, 'at': now()}
+            from .observability import correlation
+            payload = {'messages': messages, 'config': config, 'at': now(), 'correlation': correlation()}
             db.execute('INSERT INTO research_requests VALUES(?,?,?,?)', (job['run_id'], key, 'STARTED', json.dumps(payload)))
             return True, payload
 
     def receipt(self, job, key, status, output):
+        from .observability import emit
         with self.store.connect() as db:
             row = db.execute('SELECT payload FROM research_requests WHERE run_id=? AND request_key=?', (job['run_id'], key)).fetchone()
             payload = json.loads(row[0])
@@ -280,6 +295,8 @@ class InvestigationRepository:
             if not self.workflow_live(job, job['revision'], db):
                 status = 'LATE_RESULT'
             db.execute('UPDATE research_requests SET status=?,payload=? WHERE run_id=? AND request_key=?', (status, json.dumps(payload), job['run_id'], key))
+        emit('model.receipt_saved', case_id=job['run_id'], job_id=job['execution_id'], status=status,
+            source_call_id=key, provider_request_id=output.get('provider_request_id'))
 
     def trace(self, identity):
         self.get(identity)

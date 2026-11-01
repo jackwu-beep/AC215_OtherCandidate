@@ -22,12 +22,15 @@ from .object_storage import ArtifactError
 
 
 def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=None, *, agent_background=None, store=None):
+    from .observability import RequestLogging, configure
+    configure()
     root = Path(storage_root or os.getenv('TRACKING_ROOT') or Path(__file__).resolve().parents[4] / 'data/runtime')
     store = store or Store(root)
     root = store.root
     rag_url = rag_url or os.getenv('RAG_URL', 'http://rag:8001')
     vision_url = (vision_url or os.getenv('VISION_URL', 'http://vision:8002')).rstrip('/')
     app = FastAPI(title='InspectBeforeBuy', version='0.8.1')
+    app.add_middleware(RequestLogging)
     ebay_client = ebay_client or EbayClient()
     app.state.store = store
     register_profile_routes(app, store, lambda record: add_guidance(refresh_analysis(record), rag_url))

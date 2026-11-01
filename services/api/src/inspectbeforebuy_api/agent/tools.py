@@ -183,6 +183,22 @@ class ToolRuntime:
         return result
 
     def call(self, name, inputs, operation=None, *, version='1', permissions=None):
+        import time
+        from ..observability import emit
+        started, cached, status = time.monotonic(), self.cache_hits, 'FAILED'
+        try:
+            result = self._call(name, inputs, operation, version=version, permissions=permissions)
+            status = 'SUCCEEDED'
+            return result
+        except UnknownOutcome:
+            status = 'UNKNOWN'
+            raise
+        finally:
+            emit('tool.completed', tool=name if name in CATALOG else 'unrecognized', status=status,
+                duration_ms=round((time.monotonic() - started) * 1000, 3),
+                origin='cache' if self.cache_hits > cached else 'tool')
+
+    def _call(self, name, inputs, operation=None, *, version='1', permissions=None):
         try:
             spec = self.check(name, version, inputs, permissions)
         except ToolError as error:
@@ -227,7 +243,8 @@ class ToolRuntime:
                 ready.put(value)
                 if expired.is_set():
                     self.repo.finish_model(call, {'raw_output': value[2], 'reason_code': 'late_tool_result'}, 'LATE_RESULT')
-            thread = threading.Thread(target=run, daemon=True)
+            from ..observability import threaded
+            thread = threading.Thread(target=threaded(run), daemon=True)
             thread.start()
             try:
                 output, error, raw = ready.get(timeout=spec.timeout)
