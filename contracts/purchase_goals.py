@@ -185,9 +185,18 @@ class GoalCandidateFeedback(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
     action: Literal['reject', 'deeper', 'restore', 'forget_rule']
-    reason_code: Literal['wifi_only', 'missing_sim_tray', 'random_unit', 'custom', 'not_for_me'] = 'not_for_me'
+    reason_code: str = Field(default='not_for_me', max_length=100, pattern=r'^[a-z][a-z0-9_]*$')
+    reason_codes: list[str] = Field(default_factory=list, max_length=12)
     note: str = Field(default='', max_length=500)
     scope: Literal['listing', 'goal'] = 'listing'
+
+    @model_validator(mode='after')
+    def unique_reasons(self):
+        if len(set(self.reason_codes)) != len(self.reason_codes):
+            raise ValueError('duplicate_feedback_reason')
+        if any(not code or len(code) > 100 for code in self.reason_codes):
+            raise ValueError('invalid_feedback_reason')
+        return self
 
 
 class GoalHandoffInput(Contract):

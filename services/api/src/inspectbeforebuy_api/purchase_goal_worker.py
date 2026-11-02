@@ -198,7 +198,7 @@ class GoalWorker:
                 candidate = {'candidate_id': identity, 'goal_id': goal['goal_id'], 'item_id': item_id,
                     'title': str(item.get('title', item_id))[:500], 'url': item.get('itemWebUrl', ''), 'version': 1,
                     'summary': item, 'case_id': None, 'status': 'DISCOVERED', 'result_invalidated': True,
-                    'source_mode': getattr(self.market, 'source_mode', 'synthetic' if goal['is_simulated'] else 'live_marketplace'),
+                    'source_mode': self.market.item_source_mode(item_id) if hasattr(self.market, 'item_source_mode') else getattr(self.market, 'source_mode', 'synthetic' if goal['is_simulated'] else 'live_marketplace'),
                     'requirements_revision': goal['requirements_revision']}
                 db.execute('INSERT INTO purchase_goal_candidates VALUES(?,?,?,?,?)',
                     (identity, goal['goal_id'], None, goal['requirements_revision'], json.dumps(candidate)))

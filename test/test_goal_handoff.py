@@ -52,6 +52,7 @@ class GoalHandoffTests(unittest.TestCase):
         receipt = self.service.receipt(self.owner, self.identity, handoff['handoff_id'])
         self.assertEqual(receipt['context']['listing_facts']['item_price']['amount_minor'], 16000)
         self.assertEqual(receipt['context']['purchase_outcome'], 'UNKNOWN')
+        self.assertTrue(receipt['context']['is_simulated'])
         self.assertTrue(receipt['context']['recommended_at_preparation'])
         self.assertEqual(receipt['context']['case_id'], self.candidate['case_id'])
         self.assertEqual(self.service.history(self.owner, self.identity)['events'][0]['kind'], 'OUTBOUND_CLICK')
@@ -115,6 +116,10 @@ class GoalHandoffTests(unittest.TestCase):
             self.assertIsNone(listing_target(goal,{**candidate,'url':url}),url)
         self.assertIsNone(listing_target({'is_simulated':True},candidate))
         self.assertIsNone(listing_target(goal,{'item_id':candidate['item_id']}))
+        replay={**candidate,'source_mode':'demo_replay'}
+        self.assertIsNone(listing_target(goal,replay))
+        self.assertIsNone(listing_target({'is_simulated':True},replay))
+        self.assertEqual(listing_target({'is_simulated':True,'demo_scenario':'walkthrough'},replay),'https://www.ebay.com/itm/123456789010?var=987654321012')
 
     def test_display_version_conflict_does_not_prepare_a_mismatched_receipt(self):
         response=self.base.client.post(self.path,json={'requirements_revision':999,'candidate_version':self.candidate['version'],

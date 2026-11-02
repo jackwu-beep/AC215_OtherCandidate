@@ -13,7 +13,7 @@ import httpx
 import streamlit as st
 
 from inspectbeforebuy_app.goal_client import call
-from inspectbeforebuy_app.goal_board import REASONS, presentation
+from inspectbeforebuy_app.goal_board import display_label, evidence_value, presentation
 from inspectbeforebuy_app import goal_design
 from inspectbeforebuy_app.ui import guarded
 
@@ -22,6 +22,14 @@ def act(goal, operation, candidate_id=None):
     call('POST', '/v1/goals/' + goal['goal_id'] + '/actions', {'event_id': uuid4().hex,
         'expected_revision': goal['revision'], 'action': operation, 'candidate_id': candidate_id})
     st.rerun()
+
+
+@st.dialog('Stop this search?')
+@guarded
+def stop_search(goal):
+    st.write('Your candidates and evidence will remain available. Automatic investigation will stop. You can pause instead if you may want to resume.')
+    if st.button('Stop this search', type='primary', key='confirm_stop_' + goal['goal_id']):
+        act(goal, 'cancel')
 
 
 
@@ -33,54 +41,64 @@ def review_feedback(goal, candidate, action, **values):
 @st.dialog('Why reject this option?')
 @guarded
 def reject_option(goal, candidate):
-    risks = candidate.get('decision_summary', {}).get('risks', [])
-    default = risks[0]['code'] if risks else 'custom'
-    reason = st.selectbox('Reason', list(REASONS), index=list(REASONS).index(default), format_func=REASONS.get)
+    options = {row['code']: row['label'] for row in candidate.get('decision_summary', {}).get('feedback_options', []) if row['code'] != 'custom'}
+    st.caption('Choose all that apply, or leave a short reason below. Reasons are optional.')
     with st.form('reject_option_' + candidate['candidate_id']):
-        note = st.text_area('Your reason', max_chars=500, placeholder='What makes this option unsuitable for you?')
-        scope = st.checkbox('Use this preference for other items in this purchase', value=reason in ('wifi_only', 'missing_sim_tray', 'random_unit'),
-            disabled=reason == 'not_for_me', key='reject_scope_' + reason)
-        st.caption('Blank or unclear text will not create a preference. This stays within this purchase.')
-        save = st.form_submit_button('Reject this option')
+        reasons = st.multiselect('Reasons', list(options), format_func=options.get)
+        note = st.text_area('Anything else?', max_chars=500, placeholder='Add a reason that is missing from the suggestions')
+        scope = st.checkbox('Remember these preferences for this purchase', value=False)
+        st.caption('Specific disclosed issues can filter similar listings. Other reasons are saved as notes for investigation. Nothing is shared with other purchases.')
+        save = st.form_submit_button('Reject this option', type='primary')
     if save:
-        review_feedback(goal, candidate, 'reject', reason_code=reason, note=note, scope='goal' if scope and reason != 'not_for_me' else 'listing')
+        if scope and not reasons and not note.strip():
+            st.warning('Choose a reason or add a note before remembering a preference.')
+            return
+        review_feedback(goal, candidate, 'reject', reason_codes=reasons, reason_code='custom' if note.strip() else 'not_for_me',
+            note=note, scope='goal' if scope else 'listing')
+        st.session_state['goal_notice'] = (goal['goal_id'], 'Item rejected. Preferences saved for this purchase.' if scope else 'Item rejected. You can undo this in Ruled out.')
         st.rerun()
 
+
 def evidence(goal, candidate, investigation):
-    with st.form('goal_quick_facts_' + candidate['candidate_id']):
-        facts = st.text_input('Values shown in the seller screenshot', placeholder='Battery health 93%; storage 128 GB')
-        st.caption('Use a screenshot for this exact unit. Seller promises belong in the reply form below.')
-        save = st.form_submit_button('Save observed facts and reassess')
-    if save:
-        call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/observations',
-            {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'text': facts, 'kind': 'observation'})
+    attributes = sorted({c['attribute'] for c in (investigation or {}).get('checks', {}).values()}
+        | {r['attribute'] for r in (goal.get('intent') or {}).get('requirements', goal.get('requirements', []))})
+    missing={c['attribute'] for c in (investigation or {}).get('checks', {}).values() if c.get('requirement_status') != 'MET'}
+    attributes.sort(key=lambda attribute:(attribute not in missing,display_label(attribute)))
+    if not attributes:
+        st.caption('Add a requirement before recording evidence.')
+        return
+    st.caption('Record what the seller supplied. A promise stays a seller claim; a matching unit screenshot or check can supply observed evidence.')
+    sources = {'seller_statement': 'Seller reply or promise', 'observation': 'Screenshot or check of this exact unit', 'buyer_confirmation': 'My confirmation'}
+    with st.form('goal_evidence_' + candidate['candidate_id']):
+        attribute = st.selectbox('Requirement', attributes, format_func=display_label)
+        value = st.text_input('Value shown or stated', help='Use a number, true/false, or text as appropriate')
+        kind = st.selectbox('Evidence source', list(sources), format_func=sources.get)
+        text = st.text_area('Supporting quote or what the screenshot shows')
+        entries={e['evidence_id']: e for e in (investigation or {}).get('evidence', [])}
+        correction = st.multiselect('Corrects earlier evidence (optional)', list(entries), format_func=lambda key: display_label(entries[key]['attribute']) + ' · ' + str(entries[key].get('value')) + ' · ' + entries[key]['text'][:60])
+        confirmed = st.checkbox('This evidence refers to the exact unit offered in this listing')
+        submit = st.form_submit_button('Save evidence and reassess', type='primary')
+    if submit:
+        if not confirmed or not text.strip() or not value.strip():
+            st.warning('Confirm the exact unit and include a value with supporting evidence.')
+            return
+        requirements=(goal.get('intent') or {}).get('requirements', goal.get('requirements', []))
+        requirement=next((r for r in requirements if r['attribute']==attribute),{'attribute':attribute})
+        try:
+            parsed = evidence_value(value,requirement)
+        except ValueError as error:
+            st.warning(str(error))
+            return
+        earlier = {e['evidence_id']: e for e in (investigation or {}).get('evidence', [])}
+        if any(earlier[key]['attribute'] != attribute or earlier[key]['kind'] != kind for key in correction):
+            st.warning('A correction must concern the same requirement and source type as the earlier evidence.')
+            return
+        call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/evidence', {
+            'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'evidence': [{'evidence_id': 'user_' + uuid4().hex,
+                'attribute': attribute, 'value': parsed, 'kind': kind, 'text': text, 'subject': candidate['item_id'],
+                'time': 'current', 'certainty': 'asserted', 'supersedes': correction}]})
+        st.session_state['goal_notice'] = (goal['goal_id'], 'Evidence saved. The candidate is being reassessed.')
         st.rerun()
-    with st.expander('Add a seller reply or other evidence', expanded=False):
-        st.caption('Record seller replies or values from matching unit screenshots. A promise alone remains a seller claim.')
-        attributes = sorted({c['attribute'] for c in (investigation or {}).get('checks', {}).values()})
-        with st.form('goal_evidence_' + candidate['candidate_id']):
-            attribute = st.selectbox('Attribute', attributes or ['battery_health_pct', 'carrier_unlocked', 'total_price_usd'])
-            value = st.text_input('Value', help='A number, true/false, or text')
-            kind = st.selectbox('Source', ['seller_statement', 'observation', 'buyer_confirmation'])
-            text = st.text_area('What did you observe or receive?')
-            correction = st.multiselect('This corrects earlier evidence', [(e['evidence_id']) for e in (investigation or {}).get('evidence', []) if e['attribute'] == attribute and e['kind'] == kind])
-            submit = st.form_submit_button('Save evidence and reassess')
-        if submit:
-            if not text.strip() or not value.strip():
-                st.warning('Add a value and the supporting observation or reply.')
-                return
-            try:
-                parsed = json.loads(value)
-            except ValueError:
-                parsed = value
-            if isinstance(parsed, (list, dict)):
-                st.warning('Use a single value.')
-                return
-            call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/evidence', {
-                'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'evidence': [{'evidence_id': 'user_' + uuid4().hex,
-                    'attribute': attribute, 'value': parsed, 'kind': kind, 'text': text, 'subject': candidate['item_id'],
-                    'time': 'current', 'certainty': 'asserted', 'supersedes': correction}]})
-            st.rerun()
 
 
 def experience_panel(goal):
@@ -111,9 +129,11 @@ def experience_panel(goal):
                 st.write(row['lesson_excerpt'])
                 st.caption('Your reported ' + row['outcome'].replace('_', ' ') + ' outcome from an earlier purchase')
                 st.link_button('Open source purchase', '?goal_id=' + row['source_goal_id'])
-    if goal['lifecycle'] == 'OPEN' and st.button('Refresh relevant past experiences', key='refresh_experiences_' + goal['goal_id']):
+    if saved and goal['lifecycle'] == 'OPEN' and st.button('Refresh relevant past experiences', key='refresh_experiences_' + goal['goal_id']):
         act(goal, 'apply_experiences')
-    with st.expander('Manage saved experiences'):
+    if not saved:
+        return
+    with st.expander('Saved lessons (' + str(len(saved)) + ')'):
         for row in saved:
             st.write(row['lesson'])
             who = 'myself' if row['person'] == 'self' else row['person'].removeprefix('other:')
@@ -124,10 +144,9 @@ def experience_panel(goal):
 
 
 
-def marketplace_handoff(goal, candidate, record):
+def marketplace_handoff(goal, candidate, record, prefix=''):
     if not candidate.get('marketplace_url'):
-        st.button('View on eBay', disabled=True, key='no_listing_' + candidate['candidate_id'], width='stretch')
-        st.caption('No verified marketplace link is attached to this demo item.')
+        st.button('View on eBay', disabled=True, key=prefix + 'no_listing_' + candidate['candidate_id'], width='stretch', help='This item has no verified marketplace link.')
         return
     context = {'requirements_revision': goal['requirements_revision'], 'candidate_version': candidate['version'],
         'case_revision': (record or {}).get('revision'), 'listing_snapshot_sha256': (candidate.get('snapshot') or {}).get('sha256')}
@@ -139,144 +158,159 @@ def marketplace_handoff(goal, candidate, record):
             saved = call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/handoff', context)
         except httpx.HTTPStatusError as error:
             if error.response.status_code == 409:
-                st.caption('The evidence is updating. The listing link will appear after the next refresh.')
+                st.button('Updating listing link…', disabled=True, key=prefix + 'updating_link_' + candidate['candidate_id'], width='stretch', help='The evidence changed. The link will refresh automatically.')
                 return
             raise
         cache[key] = saved
     public_api = os.getenv('GOALS_PUBLIC_API_URL', os.getenv('API_URL', 'http://127.0.0.1:8000')).rstrip('/')
     st.link_button('View on eBay', public_api + saved['redirect_path'], type='primary', width='stretch',
-        key='ebay_' + candidate['candidate_id'], help='Opens this specific listing and variant. A visit is recorded; it does not confirm a purchase.')
+        key=prefix + 'ebay_' + candidate['candidate_id'], help='Opens this specific listing and variant. A visit is recorded; it does not confirm a purchase.')
 
 
 def candidate_card(goal, candidate, record):
-    identity = goal['goal_id']
     card = presentation(goal, candidate, record)
-    recommended, snapshot = card['recommended'], candidate.get('snapshot')
-    with st.container(key='candidate_card_' + candidate['candidate_id'], border=False):
-        goal_design.product_heading(candidate, card)
-        image, price = st.columns([1,1.1], gap='medium')
-        gallery = (snapshot or {}).get('item', {}).get('gallery', [])
-        if gallery:
-            image.image(gallery[0], width='stretch')
-        else:
-            image.markdown('<div class="buy-placeholder">Listing photo<br>not available</div>', unsafe_allow_html=True)
-        with price:
-            st.markdown('<div class="buy-price">' + html.escape(card['price']) + '</div><div class="buy-price-note">' + html.escape(card['price_note']) + '<br>before tax</div>', unsafe_allow_html=True)
-            captured = (snapshot or {}).get('fetched_at')
-            if captured:
-                date = datetime.fromisoformat(captured.replace('Z','+00:00')).astimezone(ZoneInfo(st.context.timezone or 'America/New_York'))
-                st.caption('Listing captured ' + date.strftime('%b %d, %I:%M %p %Z'))
-            st.caption('eBay listing photo and seller information')
-        goal_design.facts(card)
-        if card['reason']:
-            st.caption(card['reason'])
-        marketplace_handoff(goal,candidate,record)
+    with st.container(key='candidate_card_' + candidate['candidate_id'], border=False, height=500):
+        goal_design.summary(candidate, card)
+        marketplace_handoff(goal, candidate, record)
+        detail, reject = st.columns([1.35, 1])
+        if detail.button('Review details', key='details_' + candidate['candidate_id'], width='stretch'):
+            candidate_details(goal, candidate, record)
         if goal['lifecycle'] == 'OPEN':
-            deeper,reject = st.columns(2)
-            if deeper.button('Dive deeper', key='deeper_' + candidate['candidate_id'], disabled=card['rejected'], width='stretch'):
-                review_feedback(goal,candidate,'deeper')
-                st.session_state['deeper_' + candidate['candidate_id'] + '_open'] = True
-                st.rerun()
-            if reject.button('Undo rejection' if (candidate.get('user_feedback') or {}).get('decision') == 'reject' else 'Reject', key='reject_' + candidate['candidate_id'], width='stretch'):
+            if reject.button('Undo rejection' if (candidate.get('user_feedback') or {}).get('decision') == 'reject' else 'Reject',
+                    key='reject_' + candidate['candidate_id'], width='stretch'):
                 if (candidate.get('user_feedback') or {}).get('decision') == 'reject':
-                    review_feedback(goal,candidate,'restore')
+                    review_feedback(goal, candidate, 'restore')
+                    st.session_state['goal_notice'] = (goal['goal_id'], 'Rejection undone. Any purchase-wide preferences still apply.')
                     st.rerun()
                 else:
-                    reject_option(goal,candidate)
-        if (candidate.get('user_feedback') or {}).get('reason_filtered'):
-            st.caption('Only this item was rejected. The unclear reason did not create a preference.')
-        with st.expander('Listing evidence'):
-            item=(snapshot or {}).get('item',{})
-            st.caption('Seller: ' + item.get('seller','unconfirmed'))
-            if card['findings']:
-                st.dataframe([{'Requirement':f['attribute'],'State':f['status'],'Evidence':', '.join(f['source_ids']) or 'Still needed'} for f in card['findings']],hide_index=True,width='stretch')
-            else:
-                st.caption('This listing has not completed unit-specific checks. Advertising is not independent device verification.')
-            excerpts=[line for line in item.get('description','').splitlines() if any(term in line.lower() for term in ('battery','storage capacity','wi-fi only','sim tray','chosen at random'))]
-            for quote in excerpts[:5]:
-                st.text(quote[:500])
-            st.caption('Source snapshot: ' + str((snapshot or {}).get('sha256','not captured'))[:20])
-            with st.expander('Original seller description'):
-                st.text(item.get('description','No description captured.'))
-        if goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
-            with st.expander('Confirm the checkout total'):
-                st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
-                with st.form('checkout_total_' + candidate['candidate_id']):
-                    total = st.text_input('Checkout total in USD', placeholder='173.49')
-                    confirmed = st.checkbox('I checked this exact listing and delivery address; the total includes the item, shipping and tax')
-                    save_total = st.form_submit_button('Save total and reassess', disabled=not bool(snapshot))
-                if save_total:
-                    import re
-                    if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()):
-                        st.warning('Confirm the complete checkout total in USD with at most two decimal places.')
-                    else:
-                        call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/checkout-total', {
-                            'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'total_minor': int(Decimal(total.strip()) * 100),
-                            'includes_item_shipping_and_tax': True})
-                        st.rerun()
-            if candidate.get('checkout_total'):
-                st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax.')
-                if not candidate.get('checkout_current'):
-                    st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
-        if candidate.get('source_mode') != 'captured_marketplace' and goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id'], disabled=goal['detail_count'] >= goal['limits']['candidate_details']):
-            act(goal, 'refresh_candidate', candidate['candidate_id'])
-        with st.expander('Evidence and seller follow-up', expanded=st.session_state.get('deeper_' + candidate['candidate_id'] + '_open', False)):
-            if candidate.get('case_id'):
-                investigation = record
-                review = (investigation.get('result') or {}).get('review') or {}
-                if review.get('decision') == 'REVISE':
-                    st.warning('The independent review requested changes. This candidate is not approved.')
-                    with st.expander('What the review needs'):
-                        st.write(review['reason'])
-                        for issue in review['issues']:
-                            st.write(issue['required_fix'])
-                for check in investigation['checks'].values():
-                    if check.get('requirement_status') != 'MET':
-                        st.write(check['question'], '·', check.get('requirement_status', 'UNKNOWN'))
-                if card['rejected']:
-                    st.caption('Previous investigation retained. Undo rejection before continuing.')
-                for task in ([] if card['rejected'] else investigation['pending_tasks']):
-                    st.info(task['text'])
-                    if task['kind'] == 'seller_contact':
-                        st.caption('Unsent draft. Copy it to the seller, or explicitly authorize this exact message when your account is connected.')
-                        if st.session_state.get('goal_seller_send_enabled') and goal['lifecycle'] == 'OPEN' and not card['rejected']:
-                            confirmed = st.checkbox('Send this exact question to this listing’s seller', key='approve_message_' + task['task_id'])
-                            if st.button('Send approved question', disabled=not confirmed, key='send_message_' + task['task_id']):
-                                call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages', {
-                                    'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'task_id': task['task_id'], 'text': task['text'], 'confirmed': True})
-                                st.rerun()
-                if goal['lifecycle'] == 'OPEN' and candidate['status'] in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED'):
-                    st.caption('The saved investigation can continue within its remaining allowance. Unknown prior provider outcomes require reconciliation first.')
-                    if st.button('Continue saved investigation', key='continue_case_' + candidate['candidate_id']):
-                        act(goal, 'continue_candidate', candidate['candidate_id'])
-                if st.session_state.get('goal_seller_send_enabled'):
-                    with st.expander('Seller conversation'):
-                        if st.button('Verify buyer account for this listing', key='verify_account_' + candidate['candidate_id']):
-                            call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/verify-account', {})
+                    reject_option(goal, candidate)
+
+
+@st.dialog('Review this listing', width='large')
+@guarded
+def candidate_details(goal, candidate, record):
+    identity = goal['goal_id']
+    record = record or {}
+    card = presentation(goal, candidate, record)
+    recommended, snapshot = card['recommended'], candidate.get('snapshot')
+    st.subheader(candidate['title'])
+    st.write(card['price'] + ' · ' + card['price_note'])
+    if goal.get('demo_scenario'):
+        st.info('Demo only: unit evidence is simulated. Do not use it to decide a real purchase.')
+    for risk in card['risks']:
+        st.warning(risk['label'])
+    if card['reason']:
+        st.warning(card['reason'])
+    if card['findings']:
+        st.dataframe([{'Requirement': row['attribute'], 'Status': row['status'].replace('_', ' ').capitalize()} for row in card['findings']], hide_index=True, width='stretch')
+    marketplace_handoff(goal, candidate, record, prefix='detail_')
+    if goal['lifecycle'] == 'OPEN' and not card['rejected'] and not recommended and not candidate.get('case_id'):
+        if st.button('Prioritize this investigation', key='deeper_' + candidate['candidate_id']):
+            review_feedback(goal, candidate, 'deeper')
+            st.session_state['goal_notice'] = (identity, 'This candidate was prioritized within the current investigation allowance.')
+            st.rerun()
+    if (candidate.get('user_feedback') or {}).get('reason_filtered'):
+        st.caption('Only this item was rejected. The unclear reason did not create a preference.')
+    with st.expander('Listing source and full evidence'):
+        item=(snapshot or {}).get('item',{})
+        st.caption('Seller: ' + item.get('seller','unconfirmed'))
+        origin=(snapshot or {}).get('origin') or {}
+        captured=origin.get('fetched_at') or (snapshot or {}).get('fetched_at')
+        if captured:
+            date=datetime.fromisoformat(captured.replace('Z','+00:00')).astimezone(ZoneInfo(st.context.timezone or 'America/New_York'))
+            st.caption('Listing captured ' + date.strftime('%b %d, %I:%M %p %Z'))
+        if origin:
+            st.caption('Historical listing replay. The demo replay time does not establish current price or availability.')
+        if card['findings']:
+            st.dataframe([{'Requirement':f['attribute'],'State':f['status'],'Evidence':', '.join(f['source_ids']) or 'Still needed'} for f in card['findings']],hide_index=True,width='stretch')
+        else:
+            st.caption('This listing has not completed unit-specific checks. Advertising is not independent device verification.')
+        terms={word.lower() for req in (goal.get('intent') or {}).get('requirements', goal.get('requirements', [])) for word in req['attribute'].split('_') if len(word) > 2}
+        excerpts=[line for line in item.get('description','').splitlines() if any(term in line.lower() for term in terms)]
+        for quote in excerpts[:5]:
+            st.text(quote[:500])
+        st.caption('Source snapshot: ' + str((snapshot or {}).get('sha256','not captured'))[:20])
+        with st.expander('Original seller description'):
+            st.text(item.get('description','No description captured.'))
+    if goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
+        with st.expander('Confirm the checkout total'):
+            st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
+            with st.form('checkout_total_' + candidate['candidate_id']):
+                total = st.text_input('Checkout total in USD', placeholder='173.49')
+                confirmed = st.checkbox('I checked this exact listing and delivery address; the total includes the item, shipping and tax')
+                save_total = st.form_submit_button('Save total and reassess', disabled=not bool(snapshot))
+            if save_total:
+                import re
+                if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()):
+                    st.warning('Confirm the complete checkout total in USD with at most two decimal places.')
+                else:
+                    call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/checkout-total', {
+                        'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'total_minor': int(Decimal(total.strip()) * 100),
+                        'includes_item_shipping_and_tax': True})
+                    st.rerun()
+        if candidate.get('checkout_total'):
+            st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax.')
+            if not candidate.get('checkout_current'):
+                st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
+    if candidate.get('source_mode') != 'captured_marketplace' and goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id'], disabled=goal['detail_count'] >= goal['limits']['candidate_details']):
+        act(goal, 'refresh_candidate', candidate['candidate_id'])
+    with st.expander('Questions and evidence', expanded=not recommended):
+        if candidate.get('case_id'):
+            investigation = record
+            review = (investigation.get('result') or {}).get('review') or {}
+            if review.get('decision') == 'REVISE':
+                st.warning('The independent review requested changes. This candidate is not approved.')
+                with st.expander('What the review needs'):
+                    st.write(review['reason'])
+                    for issue in review['issues']:
+                        st.write(issue['required_fix'])
+            for check in investigation['checks'].values():
+                if check.get('requirement_status') != 'MET':
+                    st.write(check['question'].replace(check['attribute'],display_label(check['attribute'])), '·', check.get('requirement_status', 'UNKNOWN').replace('_',' ').capitalize())
+            if card['rejected']:
+                st.caption('Previous investigation retained. Undo rejection before continuing.')
+            for task in ([] if card['rejected'] else investigation['pending_tasks']):
+                st.info(task['text'])
+                if task['kind'] == 'seller_contact':
+                    st.caption('Unsent draft. Copy it to the seller, or explicitly authorize this exact message when your account is connected.')
+                    if st.session_state.get('goal_seller_send_enabled') and goal['lifecycle'] == 'OPEN' and not card['rejected']:
+                        confirmed = st.checkbox('Send this exact question to this listing’s seller', key='approve_message_' + task['task_id'])
+                        if st.button('Send approved question', disabled=not confirmed, key='send_message_' + task['task_id']):
+                            call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages', {
+                                'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'task_id': task['task_id'], 'text': task['text'], 'confirmed': True})
                             st.rerun()
-                        status = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages')
-                        for outgoing in status['outgoing']:
-                            st.write(outgoing['status'].replace('_', ' ').capitalize(), '·', outgoing['text'])
-                        for incoming in status['incoming']:
-                            st.write('Seller reply:', incoming['reply']['messageBody'])
-                            if incoming['status'] == 'REVIEW_REQUIRED':
-                                st.caption('The goal changed since this question. Review and transfer relevant evidence manually.')
-                with st.expander('Inspect a screen photo'):
+            if goal['lifecycle'] == 'OPEN' and candidate['status'] in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED'):
+                st.caption('The saved investigation can continue within its remaining allowance. Unknown prior provider outcomes require reconciliation first.')
+                if st.button('Continue saved investigation', key='continue_case_' + candidate['candidate_id']):
+                    act(goal, 'continue_candidate', candidate['candidate_id'])
+            if st.session_state.get('goal_seller_send_enabled'):
+                with st.expander('Seller conversation'):
+                    if st.button('Verify buyer account for this listing', key='verify_account_' + candidate['candidate_id']):
+                        call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/verify-account', {})
+                        st.rerun()
+                    status = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages')
+                    for outgoing in status['outgoing']:
+                        st.write(outgoing['status'].replace('_', ' ').capitalize(), '·', outgoing['text'])
+                    for incoming in status['incoming']:
+                        st.write('Seller reply:', incoming['reply']['messageBody'])
+                        if incoming['status'] == 'REVIEW_REQUIRED':
+                            st.caption('The goal changed since this question. Review and transfer relevant evidence manually.')
+            if goal.get('category') == 'phone':
+                with st.expander('Inspect a phone screen photo'):
                     image = st.file_uploader('Photo of the offered unit', type=['png', 'jpg', 'jpeg'], key='goal_photo_' + candidate['candidate_id'])
                     if image and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
                         prediction = call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/inspect-photo',
                             {'data_base64': base64.b64encode(image.getvalue()).decode(), 'view_type': 'front_screen'})
                         st.write('Model finding:', prediction.get('finding', 'unavailable'))
                         st.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
-                if goal['lifecycle'] == 'OPEN':
-                    evidence(goal, candidate, investigation)
-        if recommended:
-            with st.expander('Optional purchase history'):
-                st.caption('You can buy on eBay without returning here. Recording an outcome is optional.')
-                checked=st.checkbox('I bought this item on eBay',key='record_purchase_' + candidate['candidate_id'])
-                if st.button('Save purchase outcome',disabled=not checked,key='buy_' + candidate['candidate_id']):
-                    act(goal,'purchased',candidate['candidate_id'])
-
+            if goal['lifecycle'] == 'OPEN':
+                evidence(goal, candidate, investigation)
+    if recommended:
+        with st.expander('Optional purchase history'):
+            st.caption('You can buy on eBay without returning here. Recording an outcome is optional.')
+            checked=st.checkbox('I bought this item on eBay',key='record_purchase_' + candidate['candidate_id'])
+            if st.button('Save purchase outcome',disabled=not checked,key='buy_' + candidate['candidate_id']):
+                act(goal,'purchased',candidate['candidate_id'])
 
 def activity(goal):
     cursor_key='navigation_before_' + goal['goal_id']
@@ -316,6 +350,14 @@ def activity(goal):
 def workspace(identity):
     goal = call('GET', '/v1/goals/' + identity)
     goal_design.header(goal)
+    notice=st.session_state.get('goal_notice')
+    if notice and notice[0] == identity:
+        st.toast(notice[1])
+        st.session_state.pop('goal_notice',None)
+    if goal.get('demo_scenario'):
+        st.caption('DEMO · simulated unit evidence, for walkthrough only')
+    elif goal.get('is_simulated'):
+        st.caption('Preview mode · investigation uses simulated models')
     if goal['budget_scope'] == 'all_in':
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
     if goal.get('last_error'):
@@ -339,11 +381,15 @@ def workspace(identity):
     if (goal.get('plan') or {}).get('clarifications'):
         for question in goal['plan']['clarifications']:
             st.info(question)
-    st.markdown('<div class="buy-section-title">Your shortlist</div><div class="buy-section-note">Real listings, clear trade-offs. Check the evidence, then open the exact item on eBay.</div>',unsafe_allow_html=True)
+    st.markdown('<div class="buy-section-title">Your shortlist</div><div class="buy-section-note">Compare price, evidence and trade-offs. Open details before deciding.</div>',unsafe_allow_html=True)
     recommendation_order={key:n for n,key in enumerate(goal['recommendations'])}
     ordered=sorted(goal['candidates'],key=lambda c:(c['candidate_id'] not in recommendation_order,recommendation_order.get(c['candidate_id'],1000),c.get('priority',[9]),c['title']))
     names=['Candidates','Ready to compare','Ruled out','Activity']
-    groups=st.tabs(names,key='candidate_view_' + identity,default='Ready to compare' if goal['recommendations'] else 'Candidates')
+    cards=[presentation(goal,candidate) for candidate in ordered]
+    counts=[sum(not card['rejected'] and not card['recommended'] for card in cards),sum(card['recommended'] for card in cards),sum(card['rejected'] for card in cards)]
+    st.caption(str(counts[1]) + ' ready to compare · ' + str(counts[0]) + ' need more evidence · ' + str(counts[2]) + ' ruled out')
+    initial=st.session_state.setdefault('candidate_initial_tab_' + identity,'Ready to compare' if goal['recommendations'] else 'Candidates')
+    groups=st.tabs(names,key='candidate_view_' + identity,default=initial)
     for index,name in enumerate(names):
         with groups[index]:
             if name=='Activity':
@@ -355,21 +401,23 @@ def workspace(identity):
                 if name=='Candidates' and not card['rejected'] and not card['recommended'] or name=='Ready to compare' and card['recommended'] or name=='Ruled out' and card['rejected']:
                     selected.append(candidate)
             if not selected:
-                st.caption('No reviewed options yet. We will keep the evidence gaps visible.' if name=='Ready to compare' else 'No options in this group yet.')
-            columns=st.columns(2,gap='large')
+                st.info('No item has enough evidence to recommend yet. Open a candidate’s details to see the missing checks and seller questions.' if name=='Ready to compare' else 'No options in this group yet.')
             for position,candidate in enumerate(selected):
+                if position % 2 == 0:
+                    columns=st.columns(2,gap='medium')
                 record=call('GET','/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])['investigation'] if candidate.get('case_id') else None
                 with columns[position % 2]:
                     candidate_card(goal,candidate,record)
-    if goal['lifecycle'] == 'OPEN':
-        a, b, c = st.columns(3)
-        if a.button('Pause goal', key='pause_' + identity): act(goal, 'pause')
-        if b.button('Search again', key='search_' + identity, disabled=not bool(goal.get('plan'))): act(goal, 'search_again')
-        if c.button('Cancel goal', key='cancel_' + identity): act(goal, 'cancel')
-        if st.button('Try a different search strategy', key='replan_' + identity, disabled=goal['phase'] == 'NEEDS_INPUT'):
-            act(goal, 'replan')
-    elif goal['lifecycle'] == 'PAUSED' and st.button('Resume goal', key='resume_' + identity):
-        act(goal, 'resume')
+    with st.expander('Manage this search'):
+        if goal['lifecycle'] == 'OPEN':
+            a, b, c = st.columns(3)
+            if a.button('Pause search', key='pause_' + identity): act(goal, 'pause')
+            if b.button('Search again', key='search_' + identity, disabled=not bool(goal.get('plan'))): act(goal, 'search_again')
+            if c.button('Stop search', key='cancel_' + identity): stop_search(goal)
+            if st.button('Try a different search strategy', key='replan_' + identity, disabled=goal['phase'] == 'NEEDS_INPUT'):
+                act(goal, 'replan')
+        elif goal['lifecycle'] == 'PAUSED' and st.button('Resume search', key='resume_' + identity):
+            act(goal, 'resume')
     if st.session_state.get('goal_experience_memory_enabled'):
         experience_panel(goal)
     with st.expander('What this purchase remembers'):
@@ -412,6 +460,8 @@ def workspace(identity):
                     'Higher battery health': {'attribute': 'battery_health_pct', 'direction': 'higher'}}
                 if goal['category'] == 'camera':
                     choices['Lower shutter count, when applicable'] = {'attribute': 'shutter_count', 'direction': 'lower'}
+                relevant={'total_price_usd'} | {r['attribute'] for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[]))}
+                choices={name:value for name,value in choices.items() if value['attribute'] in relevant}
                 defaults = [name for rule in goal.get('value_priorities', []) for name, value in choices.items() if rule == value]
                 with st.form('goal_value_priorities_' + identity):
                     selected_priorities = st.multiselect('Priorities, most important first', list(choices), default=defaults)
@@ -476,8 +526,10 @@ def page():
         st.caption('Private purchase workspace')
     if account['goal_model'].get('provider') == 'offline':
         st.warning('Analysis is offline. Goals are saved, but automatic investigation needs a configured model.')
-    elif account['goal_model'].get('provider') == 'fixture':
-        st.caption('Real eBay listings. Investigation is a model simulation; no unit inspections or seller messages.' if account.get('marketplace_source_mode') == 'captured_marketplace' else 'Simulated demonstration. No real seller contact or payment.')
+    demo_url=os.getenv('IBB_GOALS_DEMO_URL')
+    if demo_url:
+        with st.sidebar:
+            st.link_button('Try the full interactive demo',demo_url,width='stretch')
     goals = call('GET', '/v1/goals')
     if not st.query_params.get('goal_id') and len(goals) == 1:
         st.query_params['goal_id'] = goals[0]['goal_id']

@@ -13,6 +13,21 @@ REASONS = {
 }
 
 
+def feedback_options(goal, candidate):
+    options = [{'code': row['code'], 'label': row['label'], 'source_id': row['source_id'], 'kind': 'disclosure'} for row in signals(candidate)]
+    for requirement in (goal.get('intent') or {}).get('requirements', goal.get('requirements', [])):
+        if requirement['attribute'] == 'total_price_usd':
+            continue
+        name = re.sub(r'_(?:gb|pct|usd|mp)$', '', requirement['attribute']).replace('_', ' ').capitalize()
+        options.append({'code': 'requirement_' + digest(requirement['requirement_id'])[:16],
+            'label': name + ' does not suit my needs',
+            'requirement_id': requirement['requirement_id'], 'kind': 'preference_note'})
+    options.extend({'code': code, 'label': label, 'kind': 'preference_note'} for code, label in [
+        ('price', 'Price or overall value'), ('condition', 'Condition or wear'),
+        ('compatibility', 'Compatibility with my setup'), ('seller', 'Seller or delivery terms'), ('custom', 'Another reason')])
+    return options
+
+
 def clean_reason(text):
     text = ' '.join(''.join(c for c in unicodedata.normalize('NFKC', text) if unicodedata.category(c) not in ('Cc', 'Cf')).split())
     chars = ''.join(c.lower() for c in text if c.isalnum())

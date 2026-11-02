@@ -24,8 +24,9 @@ class GoalService:
         for candidate in candidates:
             from .goal_handoff import listing_target
             candidate['marketplace_url'] = listing_target(goal, candidate)
-            from .goal_review import exclusion, signals
-            candidate['decision_summary'] = {'risks': signals(candidate), 'exclusion': exclusion(goal, candidate)}
+            from .goal_review import exclusion, signals, feedback_options
+            candidate['decision_summary'] = {'risks': signals(candidate), 'exclusion': exclusion(goal, candidate),
+                'feedback_options': feedback_options(goal, candidate)}
             from .goal_checkout import checked_quote
             candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
             from .goal_candidates import priority
@@ -71,7 +72,7 @@ class GoalService:
 
     def feedback(self, owner, identity, candidate_id, payload):
         from contracts.purchase_goals import GoalCandidateFeedback
-        from .goal_review import REASONS, clean_reason, policy_block
+        from .goal_review import REASONS, clean_reason, policy_block, feedback_options
         data = GoalCandidateFeedback.model_validate(payload).model_dump()
         def apply(db, goal):
             if goal['lifecycle'] != 'OPEN':
@@ -79,36 +80,50 @@ class GoalService:
             candidate = self.repo.candidate(owner, identity, candidate_id)
             note = clean_reason(data['note'])
             rules = goal.setdefault('review_rules', [])
+            codes = data['reason_codes'] or [data['reason_code']]
+            options = {row['code']: row for row in feedback_options(goal, candidate)}
+            if data['action'] == 'reject' and any(code not in options and code not in REASONS for code in codes):
+                raise ValueError('feedback_reason_not_available_for_this_candidate')
             if data['action'] == 'forget_rule':
-                goal['review_rules'] = [r for r in rules if r['reason_code'] != data['reason_code']]
-                if data['reason_code'] == 'custom':
+                goal['review_rules'] = [r for r in rules if r['reason_code'] not in codes]
+                if 'custom' in codes:
                     goal['review_notes'] = [r for r in goal.get('review_notes', []) if r['source_candidate_id'] != candidate_id]
-                saved_feedback = candidate.get('user_feedback') or {}
-                if saved_feedback.get('reason_code') == data['reason_code']:
-                    saved_feedback.update(scope='listing', note='' if data['reason_code'] == 'custom' else saved_feedback.get('note', ''))
             elif data['action'] == 'restore':
                 candidate.pop('user_feedback', None)
             else:
-                if data['scope'] == 'goal' and data['reason_code'] == 'custom' and not note:
+                useful = [code for code in codes if code not in ('custom', 'not_for_me')]
+                if data['scope'] == 'goal' and 'custom' in codes and not useful and not note:
                     raise ValueError('meaningful_reason_required_for_goal_memory')
-                if data['scope'] == 'goal' and data['reason_code'] == 'not_for_me':
+                if data['scope'] == 'goal' and not useful and not note:
                     raise ValueError('choose_a_reason_before_applying_to_other_items')
-                candidate['user_feedback'] = {'decision': data['action'], 'reason_code': data['reason_code'],
+                candidate['user_feedback'] = {'decision': data['action'], 'reason_code': codes[0], 'reason_codes': codes,
+                    'reasons': [options.get(code, {'code': code, 'label': REASONS.get(code, code)}) for code in codes],
+                    'goal_reason_codes': (useful + (['custom'] if note or any(code not in REASONS for code in useful) else [])) if data['scope'] == 'goal' else [],
                     'note': note, 'scope': data['scope'], 'at': now(), 'event_id': data['event_id'],
                     'reason_filtered': bool(data['note'].strip() and not note)}
                 if data['action'] == 'reject' and data['scope'] == 'goal':
-                    rule = {'reason_code': data['reason_code'], 'text': note if data['reason_code'] == 'custom' else REASONS[data['reason_code']],
-                        'source_candidate_id': candidate_id, 'event_id': data['event_id'], 'at': now()}
-                    if data['reason_code'] == 'custom':
-                        goal['review_notes'] = [*goal.get('review_notes', []), rule][-20:]
-                    else:
-                        goal['review_rules'] = [r for r in rules if r['reason_code'] != data['reason_code']] + [rule]
+                    shared = {'source_candidate_id': candidate_id, 'event_id': data['event_id'], 'at': now()}
+                    for code in useful:
+                        if code in REASONS:
+                            goal['review_rules'] = [r for r in goal['review_rules'] if r['reason_code'] != code] + [
+                                {**shared, 'reason_code': code, 'text': REASONS[code]}]
+                    descriptions = [options[code]['label'] for code in useful if code not in REASONS]
+                    if note:
+                        descriptions.append(note)
+                    if descriptions:
+                        goal['review_notes'] = [*goal.get('review_notes', []), {**shared, 'reason_code': 'custom',
+                            'reason_codes': [code for code in useful if code not in REASONS], 'text': '; '.join(descriptions)[:1500]}][-20:]
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
             for row in db.execute('SELECT id,payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,)).fetchall():
                 item = json.loads(row[1])
                 saved_feedback = item.get('user_feedback') or {}
-                if data['action'] == 'forget_rule' and data['reason_code'] != 'custom' and saved_feedback.get('reason_code') == data['reason_code']:
-                    saved_feedback['scope'] = 'listing'
+                if data['action'] == 'forget_rule' and saved_feedback:
+                    removed = [code for code in codes if code != 'custom' or row[0] == candidate_id]
+                    active = saved_feedback.get('goal_reason_codes', [saved_feedback.get('reason_code')] if saved_feedback.get('scope') == 'goal' else [])
+                    saved_feedback['goal_reason_codes'] = [code for code in active if code not in removed and not ('custom' in removed and code not in REASONS)]
+                    saved_feedback['scope'] = 'goal' if saved_feedback['goal_reason_codes'] else 'listing'
+                    if 'custom' in removed:
+                        saved_feedback['note'] = ''
                     db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(item), row[0]))
                 blocked = policy_block(goal, item)
                 if blocked:
@@ -122,7 +137,10 @@ class GoalService:
                 raise ValueError('remove_purchase_preference_before_investigating')
             self.worker.aggregate(db, goal)
             self.repo.enqueue(db, goal, 'RANK', ['user-feedback', data['event_id']])
-        self.repo.mutate(owner, identity, data['event_id'], data['expected_revision'], {**data, 'candidate_id': candidate_id}, apply)
+        signature = {**data, 'candidate_id': candidate_id}
+        if not data['reason_codes']:
+            signature.pop('reason_codes')
+        self.repo.mutate(owner, identity, data['event_id'], data['expected_revision'], signature, apply)
         return self.view(owner, identity)
 
     def value_priorities(self, owner, identity, payload):

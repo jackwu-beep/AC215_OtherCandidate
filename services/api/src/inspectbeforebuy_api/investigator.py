@@ -140,14 +140,16 @@ def assess(record):
             related_evidence_ids=[e.get('evidence_id') or e.get('source_id') for e in active])
         findings.append(copy.deepcopy(check))
     covered = {c['requirement_id'] for c in findings if c.get('requirement_id')}
-    constraints = re.findall(r'(at least|minimum|at most|maximum|under|less than|more than|>=|<=|≥|≤|至少|不少于|最多|不超过|小于|大于|低于|高于)\s*\$?\s*(\d+(?:\.\d+)?)',
+    from .numeric_evidence import NUMBER
+    constraints = re.findall(r'(at least|minimum|at most|maximum|under|less than|more than|>=|<=|≥|≤|至少|不少于|最多|不超过|小于|大于|低于|高于)\s*\$?\s*(' + NUMBER + ')',
         record['intent']['use'], re.I)
     uncovered_intent = []
     for direction, amount in constraints:
+        value = float(amount.replace(',', ''))
         operator = 'gte' if direction.lower() in ('at least', 'minimum', '>=', '≥', '至少', '不少于') else 'lte' if direction.lower() in ('at most', 'maximum', '<=', '≤', '最多', '不超过') else None
-        if not operator or not any(c.get('operator') == operator and c.get('target') == float(amount)
+        if not operator or not any(c.get('operator') == operator and c.get('target') == value
                 and c.get('buyer_quote') and direction in c['buyer_quote'] and amount in c['buyer_quote'] for c in findings
-            ) and not any(r['operator'] == operator and r['target'] == float(amount) for r in requirements.values()):
+            ) and not any(r['operator'] == operator and r['target'] == value for r in requirements.values()):
             uncovered_intent.append(direction + ' ' + amount)
     blockers = [c for c in findings if c['importance'] != 'preferred' and c['applicability'] != 'NOT_APPLICABLE']
     failed = any(c['requirement_status'] == 'UNMET' for c in blockers)

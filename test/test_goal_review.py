@@ -6,7 +6,7 @@ import unittest
 from inspectbeforebuy_api.agent.tools import digest
 from inspectbeforebuy_api.goal_allocation import allocate
 from inspectbeforebuy_api.goal_candidates import priority
-from inspectbeforebuy_api.goal_review import battery_question, clean_reason, exclusion, explicit_battery, signals
+from inspectbeforebuy_api.goal_review import battery_question, clean_reason, exclusion, explicit_battery, signals, feedback_options
 from inspectbeforebuy_api.goal_working_memory import GoalWorkspace
 from inspectbeforebuy_api.purchase_goal_service import GoalService
 from inspectbeforebuy_api.purchase_goal_worker import GoalWorker
@@ -56,6 +56,67 @@ class GoalReviewTests(unittest.TestCase):
         self.assertTrue(next(c for c in view['candidates'] if c['candidate_id'] == candidate['candidate_id'])['user_feedback']['reason_filtered'])
         with self.assertRaises(ValueError):
             self.feedback(goal, candidate, 'reject', event_id='bad-goal-note', reason_code='custom', note='...', scope='goal')
+
+    def test_multiple_reasons_apply_atomically_and_can_be_removed_independently(self):
+        self.worker.market = MarketFixture((160,170,180))
+        for snapshot, description in zip(self.worker.market.items.values(), ['Wi-Fi only. SIM tray missing', 'Wi-Fi only', 'SIM tray missing']):
+            snapshot['item']['description'] = description
+        goal=self.create(); self.drain()
+        candidate=self.repo.candidates('alice',goal['goal_id'])[0]
+        view=self.feedback(goal,candidate,'reject',reason_codes=['wifi_only','missing_sim_tray'],scope='goal')
+        self.assertEqual({r['reason_code'] for r in view['review_rules']},{'wifi_only','missing_sim_tray'})
+        memory=GoalWorkspace(self.repo).read('alice',goal['goal_id'])
+        self.assertEqual(memory['candidate_feedback'][0]['reason_codes'],['wifi_only','missing_sim_tray'])
+        self.assertEqual(view['recommendations'],[])
+        view=self.feedback(goal,candidate,'forget_rule',event_id='forget-wifi',reason_code='wifi_only')
+        self.assertEqual([r['reason_code'] for r in view['review_rules']],['missing_sim_tray'])
+        saved=next(c for c in view['candidates'] if c['candidate_id']==candidate['candidate_id'])['user_feedback']
+        self.assertEqual(saved['scope'],'goal')
+        self.assertEqual(saved['goal_reason_codes'],['missing_sim_tray'])
+
+    def test_reasons_derive_from_requirements_and_generic_notes_do_not_become_hard_rules(self):
+        requirements=[{'requirement_id':'mount','attribute':'lens_mount','operator':'eq','target':'Canon EF','evidence_kind':'observation'}]
+        options=feedback_options({'category':'camera','requirements':requirements},{'candidate_id':'camera'})
+        codes={r['code'] for r in options}
+        self.assertNotIn('wifi_only',codes)
+        self.assertNotIn('missing_sim_tray',codes)
+        self.assertTrue(any('lens mount' in r['label'].lower() for r in options))
+        goal=self.create(); self.drain(); candidate=self.repo.candidates('alice',goal['goal_id'])[0]
+        view=self.feedback(goal,candidate,'reject',reason_codes=['condition','compatibility'],note='asdf',scope='goal')
+        self.assertEqual(view['review_rules'],[])
+        self.assertEqual(len(view['review_notes']),1)
+        self.assertIn('Condition',view['review_notes'][0]['text'])
+        self.assertEqual(len(view['recommendations']),1)
+        self.assertTrue(next(c for c in view['candidates'] if c['candidate_id']==candidate['candidate_id'])['user_feedback']['reason_filtered'])
+
+    def test_unknown_or_duplicate_multiselect_codes_do_not_change_feedback(self):
+        goal=self.create(); self.drain(); candidate=self.repo.candidates('alice',goal['goal_id'])[0]
+        revision=self.repo.get('alice',goal['goal_id'])['revision']
+        for codes in [['wifi_only','wifi_only'],['invented_attribute']]:
+            with self.assertRaises(ValueError):
+                self.feedback(goal,candidate,'reject',event_id='invalid-'+str(len(codes)),reason_codes=codes)
+        self.assertEqual(self.repo.get('alice',goal['goal_id'])['revision'],revision)
+        self.assertNotIn('user_feedback',self.repo.candidate('alice',goal['goal_id'],candidate['candidate_id']))
+
+    def test_legacy_single_reason_receipt_can_be_replayed_after_upgrade(self):
+        goal=self.create(); self.drain(); candidate=self.repo.candidates('alice',goal['goal_id'])[0]
+        payload={'event_id':'legacy-ack','expected_revision':self.repo.get('alice',goal['goal_id'])['revision'],
+            'action':'reject','reason_code':'custom','note':'too heavy','scope':'listing'}
+        self.repo.mutate('alice',goal['goal_id'],payload['event_id'],payload['expected_revision'],
+            {**payload,'candidate_id':candidate['candidate_id']},lambda db,current:None)
+        revision=self.repo.get('alice',goal['goal_id'])['revision']
+        self.service.feedback('alice',goal['goal_id'],candidate['candidate_id'],payload)
+        self.assertEqual(self.repo.get('alice',goal['goal_id'])['revision'],revision)
+
+    def test_removing_one_custom_note_preserves_another_candidates_feedback(self):
+        goal=self.create(); self.drain(); first,second=self.repo.candidates('alice',goal['goal_id'])
+        self.feedback(goal,first,'reject',event_id='first-note',reason_code='custom',note='too heavy',scope='goal')
+        self.feedback(goal,second,'reject',event_id='second-note',reason_code='custom',note='delivery too slow',scope='goal')
+        view=self.feedback(goal,first,'forget_rule',reason_code='custom')
+        self.assertEqual([n['text'] for n in view['review_notes']],['delivery too slow'])
+        saved=next(c for c in view['candidates'] if c['candidate_id']==second['candidate_id'])['user_feedback']
+        self.assertEqual(saved['note'],'delivery too slow')
+        self.assertEqual(saved['scope'],'goal')
 
     def test_goal_rule_survives_worker_replacement_and_is_owner_and_goal_scoped(self):
         for row in self.market.items.values():

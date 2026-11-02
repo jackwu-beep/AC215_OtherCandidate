@@ -14,7 +14,10 @@ from .tracking_store import Conflict
 
 def listing_target(goal, candidate):
     mode = candidate.get('source_mode', 'synthetic' if goal.get('is_simulated') else 'live_marketplace')
-    if mode not in ('live_marketplace', 'captured_marketplace'):
+    if mode == 'demo_replay':
+        if not goal.get('is_simulated') or not goal.get('demo_scenario'):
+            return None
+    elif mode not in ('live_marketplace', 'captured_marketplace'):
         return None
     identity = re.fullmatch(r'v1\|(\d{9,15})\|(0|\d{9,15})', candidate.get('item_id', ''))
     if not identity:
@@ -49,9 +52,11 @@ class GoalHandoffs:
                 raise KeyError('goal_candidate_not_found')
         item = (candidate.get('snapshot') or {}).get('item') or {}
         return {'requirements_revision': goal['requirements_revision'], 'budget_scope': goal['budget_scope'],
+            'is_simulated': goal.get('is_simulated', False), 'demo_scenario': goal.get('demo_scenario'),
             'requirements': (goal.get('intent') or {}).get('requirements', goal['requirements']),
             'item_id': candidate['item_id'], 'title': candidate['title'], 'seller': item.get('seller'),
             'source_mode': candidate.get('source_mode', 'live_marketplace'),
+            'source_origin': (candidate.get('snapshot') or {}).get('origin'),
             'listing_snapshot_sha256': (candidate.get('snapshot') or {}).get('sha256'),
             'listing_fetched_at': (candidate.get('snapshot') or {}).get('fetched_at'),
             'listing_facts': item.get('listing_facts', {}), 'candidate_version': candidate['version'],

@@ -1,0 +1,35 @@
+{
+  "phone": [
+    {
+      "buttonsInside": true,
+      "height": 500,
+      "sourcesInside": true,
+      "width": 320.40625
+    },
+    {
+      "buttonsInside": true,
+      "height": 500,
+      "sourcesInside": true,
+      "width": 320.40625
+    }
+  ],
+  "real": {
+    "cards": [
+      {
+        "height": 500,
+        "width": 320.40625
+      },
+      {
+        "height": 500,
+        "width": 320.40625
+      },
+      {
+        "height": 500,
+        "width": 320.40625
+      }
+    ],
+    "noCaptureMetadataOnCards": true,
+    "noEmptyExperience": true,
+    "noUnhelpfulSourceCaption": true
+  }
+}
