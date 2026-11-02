@@ -1,0 +1,452 @@
+[
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780005|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780005|0",
+      "v1|223456780012|0",
+      "v1|223456780018|0"
+    ],
+    "world_id": "goal-v2-0"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780105|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780105|0",
+      "v1|223456780112|0",
+      "v1|223456780118|0"
+    ],
+    "world_id": "goal-v2-1"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780205|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780205|0",
+      "v1|223456780212|0",
+      "v1|223456780218|0"
+    ],
+    "world_id": "goal-v2-2"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780305|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780305|0",
+      "v1|223456780312|0",
+      "v1|223456780318|0"
+    ],
+    "world_id": "goal-v2-3"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780405|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780405|0",
+      "v1|223456780412|0",
+      "v1|223456780418|0"
+    ],
+    "world_id": "goal-v2-4"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780505|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780505|0",
+      "v1|223456780512|0",
+      "v1|223456780518|0"
+    ],
+    "world_id": "goal-v2-5"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780605|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780605|0",
+      "v1|223456780612|0",
+      "v1|223456780618|0"
+    ],
+    "world_id": "goal-v2-6"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780705|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780705|0",
+      "v1|223456780712|0",
+      "v1|223456780718|0"
+    ],
+    "world_id": "goal-v2-7"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780805|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780805|0",
+      "v1|223456780812|0",
+      "v1|223456780818|0"
+    ],
+    "world_id": "goal-v2-8"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456780905|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456780905|0",
+      "v1|223456780912|0",
+      "v1|223456780918|0"
+    ],
+    "world_id": "goal-v2-9"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781005|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781005|0",
+      "v1|223456781012|0",
+      "v1|223456781018|0"
+    ],
+    "world_id": "goal-v2-10"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781105|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781105|0",
+      "v1|223456781112|0",
+      "v1|223456781118|0"
+    ],
+    "world_id": "goal-v2-11"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781205|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781205|0",
+      "v1|223456781212|0",
+      "v1|223456781218|0"
+    ],
+    "world_id": "goal-v2-12"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781305|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781305|0",
+      "v1|223456781312|0",
+      "v1|223456781318|0"
+    ],
+    "world_id": "goal-v2-13"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781405|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781405|0",
+      "v1|223456781412|0",
+      "v1|223456781418|0"
+    ],
+    "world_id": "goal-v2-14"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781505|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781505|0",
+      "v1|223456781512|0",
+      "v1|223456781518|0"
+    ],
+    "world_id": "goal-v2-15"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781605|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781605|0",
+      "v1|223456781612|0",
+      "v1|223456781618|0"
+    ],
+    "world_id": "goal-v2-16"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781705|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781705|0",
+      "v1|223456781712|0",
+      "v1|223456781718|0"
+    ],
+    "world_id": "goal-v2-17"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781805|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781805|0",
+      "v1|223456781812|0",
+      "v1|223456781818|0"
+    ],
+    "world_id": "goal-v2-18"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456781905|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456781905|0",
+      "v1|223456781912|0",
+      "v1|223456781918|0"
+    ],
+    "world_id": "goal-v2-19"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782005|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782005|0",
+      "v1|223456782012|0",
+      "v1|223456782018|0"
+    ],
+    "world_id": "goal-v2-20"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782105|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782105|0",
+      "v1|223456782112|0",
+      "v1|223456782118|0"
+    ],
+    "world_id": "goal-v2-21"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782205|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782205|0",
+      "v1|223456782212|0",
+      "v1|223456782218|0"
+    ],
+    "world_id": "goal-v2-22"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782305|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782305|0",
+      "v1|223456782312|0",
+      "v1|223456782318|0"
+    ],
+    "world_id": "goal-v2-23"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782405|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782405|0",
+      "v1|223456782412|0",
+      "v1|223456782418|0"
+    ],
+    "world_id": "goal-v2-24"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782505|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782505|0",
+      "v1|223456782512|0",
+      "v1|223456782518|0"
+    ],
+    "world_id": "goal-v2-25"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782605|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782605|0",
+      "v1|223456782612|0",
+      "v1|223456782618|0"
+    ],
+    "world_id": "goal-v2-26"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782705|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782705|0",
+      "v1|223456782712|0",
+      "v1|223456782718|0"
+    ],
+    "world_id": "goal-v2-27"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782805|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782805|0",
+      "v1|223456782812|0",
+      "v1|223456782818|0"
+    ],
+    "world_id": "goal-v2-28"
+  },
+  {
+    "negative_battery": 87,
+    "positive_candidate_id": "v1|223456782905|0",
+    "positive_inspections": {
+      "battery_health_pct": 93,
+      "storage_gb": 128
+    },
+    "scope": "Synthetic candidate pool and independent typed inspections; not market-wide recall",
+    "valuable_candidate_ids": [
+      "v1|223456782905|0",
+      "v1|223456782912|0",
+      "v1|223456782918|0"
+    ],
+    "world_id": "goal-v2-29"
+  }
+]
