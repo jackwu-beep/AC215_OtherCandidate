@@ -20,6 +20,7 @@ def deploy(args):
     environment = {'TRACKING_ROOT': '/tmp/ibb-goals', 'IBB_GOAL_AUTH_MODE': 'token', 'IBB_GCS_BUCKET': args.bucket,
         'LLM_PROVIDER': 'vertex', 'LLM_MODEL': args.model, 'LLM_GOOGLE_PROJECT': args.project,
         'LLM_GOOGLE_REGION': 'global', 'LLM_AUTH_MODE': 'metadata', 'LLM_TIMEOUT_SECONDS': '90',
+        'LLM_PLANNER_TIMEOUT_SECONDS': '180',
         'LLM_MAX_OUTPUT_TOKENS': '4096', 'RAG_URL': args.rag_url, 'VISION_URL': args.vision_url,
         'IBB_GOAL_VISION_IAM': '1' if args.vision_url else '0', 'IBB_GOAL_LOCAL_WORKERS': '0',
         'IBB_GOAL_SELLER_CONNECTOR': 'disabled',

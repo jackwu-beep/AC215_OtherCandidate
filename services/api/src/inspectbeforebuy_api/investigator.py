@@ -332,6 +332,8 @@ class Investigator:
         if scoped_price:
             legacy_keys = []
         legacy_keys.append(digest(['research-reviewer-v4' if review else 'research-planner-v3', scope]))
+        if not review:
+            legacy_keys.append(digest(['research-planner-v4', scope]))
         key = digest([version, scope])
         messages = self.review_messages(record) if review else self.planner_messages(record)
         config = {**model.settings.execution_config(), 'role': role, 'slot': digest(scope), 'prompt_version': version,

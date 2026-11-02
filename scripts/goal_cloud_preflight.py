@@ -22,7 +22,11 @@ def check():
     if not project:
         return {**report, 'error': 'project_not_configured'}
     try:
-        token = GoogleToken('adc', credential_file=env.get('GOOGLE_APPLICATION_CREDENTIALS', ''), quota_project=project)()
+        from inspectbeforebuy_api.llm import ModelSettings
+        settings = ModelSettings.from_env('goal')
+        mode = 'gcloud_user' if settings.auth_mode == 'gcloud' else settings.auth_mode if settings.auth_mode in ('adc', 'metadata') else 'adc'
+        token = GoogleToken(mode, account=settings.google_account, command=settings.gcloud_command,
+            credential_file=env.get('GOOGLE_APPLICATION_CREDENTIALS', ''), quota_project=project)()
         with httpx.Client(timeout=20, trust_env=False, headers={'Authorization': 'Bearer ' + token}) as client:
             response = client.get('https://serviceusage.googleapis.com/v1/projects/' + project + '/services', params={'filter': 'state:ENABLED', 'pageSize': 200})
             if response.status_code != 200:

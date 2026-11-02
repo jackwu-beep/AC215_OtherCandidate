@@ -97,22 +97,23 @@ class Campaign:
         return Model()
 
 
-def completion_checks(requests, *, revision, fixture):
+def completion_checks(requests, *, revision, fixture, role_caps=None):
     rows = [r for r in requests if r['config']['requirements_revision'] == revision]
-    completed = all(len(found := [r for r in rows if r['config']['role'] == role]) == 1
-        and found[0]['status'] == 'SUCCEEDED' for role in ('goal', 'planner', 'reviewer'))
+    caps = role_caps or {'goal': 1, 'planner': 1, 'reviewer': 1}
+    completed = all(1 <= len(found := [r for r in rows if r['config']['role'] == role]) <= caps[role]
+        and all(r['status'] == 'SUCCEEDED' for r in found) for role in ('goal', 'planner', 'reviewer'))
     return {'all_three_roles_succeeded': completed,
         'no_unresolved_provider_outcomes': all(r['status'] not in ('STARTED', 'UNKNOWN') for r in rows),
         'native_origin_confirmed': fixture or completed and all((r.get('output', {}).get('telemetry') or {}).get('origin') == 'live_provider'
             and (r.get('output', {}).get('telemetry') or {}).get('dispatched') is True for r in rows)}
 
 
-def run(folder, *, fixture, approved_extra=0):
+def run(folder, *, fixture, approved_extra=0, campaign=None, frozen=None, before_price_change=None):
     folder = Path(folder)
     if (folder / 'runtime').exists():
         raise ValueError('goal_memory_campaign_runtime_must_be_new')
-    frozen = freeze(folder, fixture=fixture)
-    campaign = Campaign(folder, fixture=fixture, approved_extra=approved_extra)
+    frozen = frozen or freeze(folder, fixture=fixture)
+    campaign = campaign or Campaign(folder, fixture=fixture, approved_extra=approved_extra)
     market = MarketFixture((160, 250))
     for snapshot in market.items.values():
         snapshot['raw'].update(title='Controlled inspected iPhone 13 128 GB', description=frozen['world']['product']['description'])
@@ -153,21 +154,24 @@ def run(folder, *, fixture, approved_extra=0):
     retained = service.detail('memory-test-owner', identity, candidate['candidate_id'])['investigation']
     (folder / 'ready.json').write_text(json.dumps(ready, indent=2))
     (folder / 'positive-case.json').write_text(json.dumps(retained, indent=2))
+    edge_checks = before_price_change(worker, service, candidate, folder) if before_price_change else {}
     snapshot = market.items[candidate['item_id']]
     snapshot['raw']['price']['value'] = '190'
     snapshot['item'] = normalize_item(snapshot['raw'])
-    service.action('memory-test-owner', identity, {'event_id': 'new-price', 'expected_revision': ready['revision'],
+    service.action('memory-test-owner', identity, {'event_id': 'new-price', 'expected_revision': repo.get('memory-test-owner', identity)['revision'],
         'action': 'refresh_candidate', 'candidate_id': candidate['candidate_id']})
     drain(worker)
     final = service.view('memory-test-owner', identity)
-    checks = {**completion, 'all_three_roles_called_once': campaign.used == {'goal': 1, 'planner': 1, 'reviewer': 1},
+    role_count_check = ({'roles_within_frozen_caps': all(1 <= campaign.used[r] <= cap for r, cap in campaign.role_caps.items())}
+        if hasattr(campaign, 'role_caps') else {'all_three_roles_called_once': campaign.used == {'goal': 1, 'planner': 1, 'reviewer': 1}})
+    checks = {**completion, **role_count_check, **edge_checks,
         'positive_recalled': positive, 'excluded_candidate_never_recommended': ready['recommendations'] == [candidate['candidate_id']],
         'independently_reviewed': bool((retained.get('result') or {}).get('coverage_reviewed')),
-        'new_budget_preserved': next(r['target'] for r in ready['intent']['requirements'] if r['attribute'] == 'total_price_usd') == 180,
+        'new_budget_preserved': next((r['target'] for r in (ready.get('intent') or {}).get('requirements', []) if r['attribute'] == 'total_price_usd'), None) == 180,
         'price_change_revokes': not final['recommendations'], 'fresh_memory_read_by_all_roles': all(p['requirements_revision'] == 2 for p in campaign.packets)}
     report = {'passed': all(checks.values()), 'checks': checks, 'fixture': fixture, 'scope': frozen['scope'],
         'recommendation_recall': 1.0 if positive else 0.0, 'precision': 1.0 if positive and checks['excluded_candidate_never_recommended'] else None,
-        'provider_requests': 0 if fixture else allowance()['used'] - frozen['budget_before']['used'] + 1 - campaign.extra.remaining, 'role_calls': campaign.used,
+        'provider_requests': 0 if fixture else campaign.provider_requests if hasattr(campaign, 'provider_requests') else allowance()['used'] - frozen['budget_before']['used'] + 1 - campaign.extra.remaining, 'role_calls': campaign.used,
         'original_allowance_after': allowance(),
         'role_receipts': [{'role': r['config']['role'], 'status': r['status'], 'request_id': r['request_id']}
             for r in requests if r['config']['requirements_revision'] == 2],

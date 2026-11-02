@@ -1,4 +1,5 @@
 import copy
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 import os
@@ -20,6 +21,14 @@ from .purchase_goal_store import GoalRepository
 from .tracking_store import now
 
 
+def goal_role_settings(role):
+    from .config_env import runtime_env
+    settings = ModelSettings.from_env(role)
+    if role == 'planner' and not runtime_env().get('LLM_PLANNER_TIMEOUT_SECONDS'):
+        settings = replace(settings, timeout=max(180, settings.timeout))
+    return settings
+
+
 def snapshot_total(snapshot):
     facts = snapshot.get('item', {}).get('listing_facts', {})
     item, shipping = facts.get('item_price'), facts.get('shipping_price')
@@ -33,9 +42,9 @@ def snapshot_total(snapshot):
 class GoalWorker:
     def __init__(self, store, *, goal_model=None, planner_model=None, reviewer_model=None, market=None, sources=None):
         self.repo = GoalRepository(store)
-        self.goal_model = goal_model or JsonModel(ModelSettings.from_env('goal'))
-        self.planner_model = planner_model or JsonModel(ModelSettings.from_env('planner'))
-        self.reviewer_model = reviewer_model or JsonModel(ModelSettings.from_env('reviewer'))
+        self.goal_model = goal_model or JsonModel(goal_role_settings('goal'))
+        self.planner_model = planner_model or JsonModel(goal_role_settings('planner'))
+        self.reviewer_model = reviewer_model or JsonModel(goal_role_settings('reviewer'))
         from .research_sources import SourceBackend
         self.market = market or EbayClient()
         self.sources = sources if sources is not None else SourceBackend(rag_url=os.getenv('RAG_URL', ''))
