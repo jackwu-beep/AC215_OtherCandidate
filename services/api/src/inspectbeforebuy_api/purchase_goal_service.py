@@ -23,8 +23,8 @@ class GoalService:
             if candidate['requirements_revision'] != goal['requirements_revision'] or goal['lifecycle'] != 'OPEN':
                 candidate.update(result_fresh=False, result_invalidated=True)
         goal['candidates'] = candidates
-        goal['recommendations'] = [c['candidate_id'] for c in candidates if c['candidate_id'] in goal['recommendations']
-            and self.worker.eligible(goal, c)]
+        indexed = {c['candidate_id']: c for c in candidates}
+        goal['recommendations'] = [identity for identity in goal['recommendations'] if identity in indexed and self.worker.eligible(goal, indexed[identity])]
         if goal['phase'] == 'DECISION_READY' and not goal['recommendations']:
             goal['phase'] = 'NEEDS_ATTENTION'
         requests = self.repo.requests(owner, identity)
@@ -107,6 +107,9 @@ class GoalService:
                 return
             if goal['lifecycle'] != 'OPEN':
                 raise Conflict('purchase_goal_closed')
+            if action == 'replan':
+                self.repo.replan(db, goal, 'user_requested_strategy_change', payload['event_id'])
+                return
             if action == 'refresh_candidate':
                 row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (payload.get('candidate_id'), identity)).fetchone()
                 if not row:

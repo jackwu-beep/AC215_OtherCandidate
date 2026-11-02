@@ -99,7 +99,9 @@ def workspace(identity):
             if add:
                 call('POST', '/v1/goals/' + identity + '/candidates', {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'url': url})
                 st.rerun()
-    ordered = sorted(goal['candidates'], key=lambda c: (c['candidate_id'] not in goal['recommendations'], c['title']))
+    recommendation_order = {identity: n for n, identity in enumerate(goal['recommendations'])}
+    ordered = sorted(goal['candidates'], key=lambda c: (c['candidate_id'] not in recommendation_order,
+        recommendation_order.get(c['candidate_id'], 1000), c.get('priority', [9]), c['title']))
     for candidate in ordered:
         with st.container(border=True):
             st.markdown('**' + candidate['title'] + '**')
@@ -110,6 +112,8 @@ def workspace(identity):
                 st.write(candidate['status'].replace('_', ' ').capitalize())
             if candidate.get('exclusion_reason'):
                 st.caption(candidate['exclusion_reason'])
+            for reason in candidate.get('priority_reasons', [])[:3]:
+                st.caption(reason)
             snapshot = candidate.get('snapshot')
             if snapshot:
                 facts = snapshot['item']['listing_facts']
@@ -156,6 +160,8 @@ def workspace(identity):
         if a.button('Pause goal', key='pause_' + identity): act(goal, 'pause')
         if b.button('Search again', key='search_' + identity, disabled=not bool(goal.get('plan'))): act(goal, 'search_again')
         if c.button('Cancel goal', key='cancel_' + identity): act(goal, 'cancel')
+        if st.button('Try a different search strategy', key='replan_' + identity, disabled=goal['phase'] == 'NEEDS_INPUT'):
+            act(goal, 'replan')
     elif goal['lifecycle'] == 'PAUSED' and st.button('Resume goal', key='resume_' + identity):
         act(goal, 'resume')
     with st.expander('Saved execution details'):

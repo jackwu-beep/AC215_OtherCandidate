@@ -170,6 +170,24 @@ class GoalRepository:
             self.enqueue(db, goal, 'RANK', ['allowance', event_id])
         return self.mutate(owner, identity, event_id, revision, {'limits': limits}, apply)
 
+    def replan(self, db, goal, reason, event_id):
+        history = goal.setdefault('strategy_history', [])
+        if len(history) >= goal['limits'].get('strategy_changes', 2):
+            raise ValueError('goal_strategy_budget_exhausted')
+        if goal['lifecycle'] != 'OPEN' or goal['phase'] == 'NEEDS_INPUT':
+            raise Conflict('goal_strategy_not_actionable')
+        for status, payload in db.execute('SELECT status,payload FROM purchase_goal_requests WHERE goal_id=?', (goal['goal_id'],)):
+            config = json.loads(payload)['config']
+            if status in ('STARTED', 'UNKNOWN') and config.get('role') == 'goal':
+                raise Conflict('goal_prior_model_outcome_unknown')
+        previous = goal.get('plan')
+        history.append({'strategy_revision': goal.get('strategy_revision', 1), 'requirements_revision': goal['requirements_revision'],
+            'reason': reason, 'at': now(), 'queries': (previous or {}).get('queries', [])})
+        goal.update(previous_plan=previous, plan=None, strategy_revision=goal.get('strategy_revision', 1) + 1,
+            strategy_reason=reason, phase='PLANNING', last_error=None)
+        db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND kind IN ('PLAN','SEARCH','RANK') AND status IN ('QUEUED','RUNNING')", (goal['goal_id'],))
+        self.enqueue(db, goal, 'PLAN', ['strategy', event_id, goal['strategy_revision']])
+
     def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')

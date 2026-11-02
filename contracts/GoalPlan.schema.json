@@ -99,6 +99,14 @@
       "title": "Clarifications",
       "type": "array"
     },
+    "model_basis_source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Model Basis Source Ids",
+      "type": "array"
+    },
     "model_options": {
       "items": {
         "type": "string"

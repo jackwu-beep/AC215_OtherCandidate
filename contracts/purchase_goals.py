@@ -58,7 +58,7 @@ class ChangeGoal(Contract):
 class GoalAction(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
-    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate']
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan']
     candidate_id: str | None = None
 
 
@@ -91,6 +91,7 @@ class GoalPlan(Contract):
     requirements: list[GoalRequirement] = Field(default_factory=list, max_length=20)
     queries: list[str] = Field(default_factory=list, max_length=3)
     model_options: list[str] = Field(default_factory=list, max_length=5)
+    model_basis_source_ids: list[str] = Field(default_factory=list, max_length=8)
     clarifications: list[str] = Field(default_factory=list, max_length=3)
     rationale: str = Field(min_length=1, max_length=1600)
 

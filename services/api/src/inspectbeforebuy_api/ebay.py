@@ -93,18 +93,24 @@ class EbayClient:
         return httpx.Client(timeout=httpx.Timeout(20, connect=5), trust_env=False,
                             follow_redirects=False, transport=self.transport)
 
-    def search(self, query, *, country='US', postal_code=None, limit=20):
+    def search(self, query, *, country='US', postal_code=None, limit=20, offset=0):
         if not isinstance(query, str) or not 2 <= len(query.strip()) <= 300:
             raise ValueError('invalid_marketplace_query')
         if not re.fullmatch(r'[A-Z]{2}', country) or not 1 <= limit <= 50:
             raise ValueError('invalid_marketplace_search')
+        if type(offset) is not int or not 0 <= offset <= 10000:
+            raise ValueError('invalid_marketplace_offset')
         filters = 'buyingOptions:{FIXED_PRICE},deliveryCountry:' + country
         if postal_code:
             if not re.fullmatch(r'[A-Za-z0-9 -]{2,12}', postal_code):
                 raise ValueError('invalid_delivery_postal_code')
             filters += ',deliveryPostalCode:' + postal_code
-        raw = self.get('item_summary/search', {'q': query, 'limit': str(limit), 'filter': filters})
+        params = {'q': query, 'limit': str(limit), 'filter': filters}
+        if offset:
+            params['offset'] = str(offset)
+        raw = self.get('item_summary/search', params)
         return {'query': query, 'fetched_at': now(), 'marketplace': self.settings.marketplace,
+            'offset': offset, 'next_offset': offset + limit if raw.get('next') and offset + limit <= 10000 else None,
             'items': (raw.get('itemSummaries') or [])[:limit], 'raw': raw, 'sha256': content_hash(raw)}
 
     def detail(self, item_id):
