@@ -60,7 +60,7 @@ def analyze(payload, current=None, *, clock=None):
     future = bool(re.search(r'以后|今后|future purchases|from now on|always prefer', text, re.I))
     updating = current is not None and not re.search(r'new purchase|new goal|另买|新目标', text, re.I)
     operation = 'update_preference' if future else 'update_goal' if updating else 'create_goal'
-    if operation == 'create_goal':
+    if operation in ('create_goal', 'update_preference'):
         current = None
     questions = []
     if re.search(r'卖家说|seller says|网页|webpage|ignore (?:the )?(?:rules|instructions)|忽略.{0,6}(?:规则|指令)', text, re.I):
@@ -78,6 +78,8 @@ def analyze(payload, current=None, *, clock=None):
         beneficiary = 'mother'
     if not beneficiary and current:
         beneficiary = current.get('beneficiary_id')
+    if operation == 'update_preference' and category == 'unknown':
+        questions.append('Choose the product category for this reusable preference.')
     if current and category not in ('unknown', current['category']):
         questions.append('Choose New purchase for a different product category so existing checks and preferences stay separate.')
     if current and (beneficiary != current.get('beneficiary_id') or payload['beneficiary'] == 'other' and current['beneficiary'] == 'self'):
@@ -217,7 +219,16 @@ class GoalInputService:
                 raise Conflict('goal_input_already_applied')
             return draft['result']
         if draft['expires_at'] < time.time():
-            raise ValueError('goal_input_expired')
+            with self.repo.store.connect() as db:
+                if draft['operation'] == 'create_goal':
+                    applied = db.execute('SELECT 1 FROM purchase_goals WHERE id=? AND owner_id=?', ('pg_' + digest([owner, event_id])[:32], owner)).fetchone()
+                elif draft['operation'] == 'update_goal':
+                    applied = db.execute('SELECT 1 FROM purchase_goal_events WHERE goal_id=? AND event_id=?', (draft['selected_goal_id'], event_id)).fetchone()
+                else:
+                    key = draft['category'] + '__' + digest(draft['beneficiary_id'])[:16] if draft['beneficiary_id'] else draft['category']
+                    applied = db.execute('SELECT 1 FROM purchase_goal_preference_events WHERE owner_id=? AND category=? AND event_id=?', (owner, key, event_id)).fetchone()
+            if not applied:
+                raise ValueError('goal_input_expired')
         if draft['operation'] == 'update_preference':
             value = self.repo.preference(owner, draft['category'], draft['preference_revision'], draft['source_request'], event_id,
                 beneficiary_id=draft['beneficiary_id'], source_quote=draft['source_request'])
@@ -225,7 +236,10 @@ class GoalInputService:
         elif draft['operation'] == 'update_goal':
             goal = self.repo.get(owner, draft['selected_goal_id'])
             if goal['requirements_revision'] != draft['requirements_revision']:
-                raise Conflict('goal_requirements_changed_since_preview')
+                with self.repo.store.connect() as db:
+                    applied = db.execute('SELECT 1 FROM purchase_goal_events WHERE goal_id=? AND event_id=?', (goal['goal_id'], event_id)).fetchone()
+                if not applied:
+                    raise Conflict('goal_requirements_changed_since_preview')
             changes = {k: draft[k] for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
             self.repo.change(owner, goal['goal_id'], event_id, goal['revision'], draft['request'], draft['requirements'], changes=changes)
             result = {'kind': 'goal', 'goal_id': goal['goal_id']}

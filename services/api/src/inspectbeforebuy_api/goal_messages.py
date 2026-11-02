@@ -106,6 +106,16 @@ class GoalMessages:
             raise ValueError('seller_connector_disabled')
         messages = self.list(owner, goal_id, candidate_id)
         client = self.client_factory(owner)
+        if hasattr(client, 'request'):
+            request = client.request
+            reads = 0
+            def bounded_request(*args, **kwargs):
+                nonlocal reads
+                if reads >= 4:
+                    raise ValueError('reply_read_step_limit')
+                reads += 1
+                return request(*args, **kwargs)
+            client.request = bounded_request
         for sent in messages['outgoing']:
             if sent['status'] != 'SENT':
                 continue

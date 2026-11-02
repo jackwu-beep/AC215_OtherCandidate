@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import re
+import time
 
 import httpx
 
@@ -25,8 +26,11 @@ class GoalDispatcher:
         with self.repo.store.connect() as db:
             rows = db.execute("SELECT j.id,j.generation FROM purchase_goal_jobs j JOIN purchase_goals g ON g.id=j.goal_id WHERE g.status='OPEN' AND j.requirements_revision=g.requirements_revision AND (j.status='QUEUED' OR (j.status='RUNNING' AND j.lease_until<=?)) ORDER BY j.rowid LIMIT 40", (db.clock(),)).fetchall()
         count = 0
-        with httpx.Client(timeout=15, transport=self.transport, trust_env=False) as client:
+        started = time.monotonic()
+        with httpx.Client(timeout=5, transport=self.transport, trust_env=False) as client:
             for identity, generation in rows:
+                if time.monotonic() - started >= 40:
+                    break
                 task = {'name': self.queue + '/tasks/' + identity + '-' + str(generation), 'dispatchDeadline': '600s',
                     'httpRequest': {'httpMethod': 'POST', 'url': self.target + '/internal/step',
                         'headers': {'Content-Type': 'application/json'},

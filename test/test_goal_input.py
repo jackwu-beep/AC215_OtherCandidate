@@ -98,3 +98,24 @@ class ObservationParserTests(unittest.TestCase):
 
     def test_calendar_dates_require_clarification(self):
         self.assertFalse(analyze({'request': 'A phone at most USD 200, decide by 2026-11-04', 'decision_days': 3})['ready'])
+
+class InputRecoveryTests(InputServiceTests):
+    def test_commit_recovers_after_change_applies_before_draft_receipt(self):
+        import json
+        first = self.inputs.preview('alice', {'request': 'A phone at most USD 200 within 3 days'})
+        goal_id = self.inputs.commit('alice', first['draft_id'], 'first')['goal_id']
+        draft = self.inputs.preview('alice', {'request': 'This time budget USD 250', 'selected_goal_id': goal_id})
+        result = self.inputs.commit('alice', draft['draft_id'], 'update')
+        current = self.repo.get('alice', goal_id)
+        with self.repo.store.connect() as db:
+            value = json.loads(db.execute('SELECT payload FROM purchase_goal_drafts WHERE id=?', (draft['draft_id'],)).fetchone()[0])
+            value.pop('committed'); value.pop('result'); value['expires_at'] = 0
+            db.execute('UPDATE purchase_goal_drafts SET payload=? WHERE id=?', (json.dumps(value), draft['draft_id']))
+        self.assertEqual(self.inputs.commit('alice', draft['draft_id'], 'update'), result)
+        self.assertEqual(self.repo.get('alice', goal_id)['requirements_revision'], current['requirements_revision'])
+
+    def test_future_preference_does_not_inherit_selected_beneficiary(self):
+        goal = self.repo.create('alice', {'event_id': 'mother', 'request': 'A phone for mother', 'category': 'phone', 'beneficiary': 'other', 'beneficiary_id': 'mother'})
+        draft = self.inputs.preview('alice', {'request': '以后买手机优先 Pixel', 'selected_goal_id': goal['goal_id']})
+        self.assertTrue(draft['ready'])
+        self.assertIsNone(draft['beneficiary_id'])

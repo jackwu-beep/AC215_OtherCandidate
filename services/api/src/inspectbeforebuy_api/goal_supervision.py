@@ -21,9 +21,9 @@ def summary(goal, candidates, clock, kind):
     return {'kind': kind, 'at': datetime.fromtimestamp(clock, timezone.utc).isoformat(),
         'requirements_revision': goal['requirements_revision'], 'requirements': (goal.get('intent') or {}).get('requirements', goal['requirements']),
         'recommendations': fresh,
-        'alternatives': [c['candidate_id'] for c in current if c['candidate_id'] not in goal['recommendations'] and c['status'] not in ('REJECTED', 'UNAVAILABLE', 'OUT_OF_SCOPE')],
+        'alternatives': [c['candidate_id'] for c in current if c['candidate_id'] not in fresh and c['status'] not in ('REJECTED', 'UNAVAILABLE', 'OUT_OF_SCOPE')],
         'missing_evidence': [{'candidate_id': c['candidate_id'], 'status': c['status'],
-            'reason': c.get('exclusion_reason') or (c.get('result') or {}).get('reason')} for c in current if c['candidate_id'] not in goal['recommendations']],
+            'reason': c.get('exclusion_reason') or (c.get('result') or {}).get('reason')} for c in current if c['candidate_id'] not in fresh],
         'tradeoffs': ['Budget scope: ' + goal['budget_scope'], 'Unknown facts remain unverified; requirements were not relaxed.'],
         'stop_reason': goal.get('last_error') or ('decision_deadline' if kind == 'final' else None)}
 
