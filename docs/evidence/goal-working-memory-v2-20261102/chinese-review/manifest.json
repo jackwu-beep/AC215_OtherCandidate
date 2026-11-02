@@ -1,0 +1,20 @@
+{
+  "scope": "Chinese asynchronous review; blank labels are not accepted gold; reviewer provenance distinguishes human and agent",
+  "real_candidates": 40,
+  "native_model_campaign_passed": true,
+  "real_model_requests_for_packaging": 0,
+  "files": {
+    "00_中文评审说明.html": "4c685df25cdb19d60516939f23950acdcea21ad47ce340ba68224c404b1c177a",
+    "01_候选标注表.csv": "ff448c2a4d07984cd88290aee18d8ef14737d4c3003ba7981ddd8c9b57b425d0",
+    "01_原始候选_先独立判断.html": "14282c1bba90cb16e207b9e4d20db91b9c6326fbbde7a4086ea758c818eadb2a",
+    "02_规则初筛输出.csv": "2fc9887ef5e663f75dc7db725604879abc8e5005fd73eb919d6e3f9394ddf514",
+    "02_规则初筛输出_后看.html": "035f101067a69d650dba43d223031d92152949b4271eeed3d982dfb8b97b8b32",
+    "03_模型流程输出与评审.html": "be05dac92f1e841bb03c2bfcf6e5d92d0c19104ab95d92b7204381af0ad146b1",
+    "03_真实模型原始输出.json": "1fb39b013ba7119d1e7a4defeb0544fc463d63e9f0898cf39b4266eb5b8da20b",
+    "04_结果评审表.csv": "bfb89fced38503310686cbbc842de356c6449ed2f7bcbb146a72bebb975718e2",
+    "04_评审者信息.csv": "a3362002f496f6bf7c9bc12427c54c2dfc04395e2f56ac481e588c494d650540",
+    "05_中文逐步输出摘要.html": "b5a10cd3f1d0a22ca457176276fdf001fec78b3251744330425fe818f5e0498a",
+    "06_云端验收需要的条件.html": "7c4686cdf825f07999ae391ae40d928694da083bacb2a6e8398cdd61405b87dd",
+    "模型验收原始报告.json": "832b24b7378294fd0fa6ce2158eb5f54d967c12160634100588c47bc9eb8ebd0"
+  }
+}

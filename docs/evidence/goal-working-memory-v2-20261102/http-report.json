@@ -1,0 +1,39 @@
+{
+  "first_ready": {
+    "ready": true,
+    "database": "postgres",
+    "artifacts": "local"
+  },
+  "replacement_ready": {
+    "ready": true,
+    "database": "postgres",
+    "artifacts": "local"
+  },
+  "passed": true,
+  "scope": "Local built-image HTTP runtime with real PostgreSQL and three fixture identities; not hosted account acceptance",
+  "real_provider_requests": 0,
+  "fixture_owners": 3,
+  "independent_goals": 3,
+  "persisted_cases": 6,
+  "shared_working_memory_survives_replacement": true,
+  "prompt_memory_receipts_verified": true,
+  "controlled_recommendation_quality": {
+    "scope": "One fixture HTTP goal with two labelled candidates, not real-market quality",
+    "positive_recalled": true,
+    "negative_withheld": true,
+    "recommendation_recall": 1.0,
+    "precision": 1.0,
+    "all_three_model_roles_observed": true
+  },
+  "requests_before": {
+    "one": 5,
+    "two": 3,
+    "three": 3
+  },
+  "requests_after": {
+    "one": 5,
+    "two": 3,
+    "three": 3
+  },
+  "image_id": "sha256:84f961c012b4267fcf084c305b71079d16780aeb46d78a530499a8f8613a6456"
+}

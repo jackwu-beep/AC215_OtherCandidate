@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>本轮真实模型流程：中文逐步输出</title><style>body{font:16px/1.7 system-ui;max-width:1100px;margin:40px auto;padding:0 24px;color:#17212b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd4db;padding:9px;text-align:left}article{border:1px solid #ccd4db;border-radius:8px;padding:20px;margin:20px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f7;padding:16px}.note{background:#fff4d6;padding:16px}a{color:#0755ac}</style><h1>本轮真实模型流程：中文逐步输出</h1><p>本轮五次真实模型调用均成功，实际调用数据如下。商品价格、同机观察与时间来自受控测试输入；真实模型是通过 Vertex 调用的 DeepSeek。40 个真实商品的审核材料另列，不混入本表的分数。</p>
+<table><tr><th>步骤</th><th>输入变化</th><th>模型实际输出的中文要点</th><th>系统结果</th></tr>
+<tr><td>1 目标规划</td><td>预算从 200 降至 180 美元</td><td>保留六项原有硬要求和新预算；已有线缆不是新增购买要求。根据价格排除记录与旧搜索记录提出更具体的搜索，型号仍只是搜索假设。</td><td>新预算 180 生效</td></tr>
+<tr><td>2 候选调查</td><td>160 美元候选，同机电池 93%，容量 128 GB，已有功能、锁机与状况证据</td><td>六项硬要求已有当前同机证据；屏幕、维修记录、进水、软件、归属与退货信息也已提供。不重复输出已有检查，不再制造新的假设性阻碍，提交独立审核。</td><td>FINISH，提交审核</td></tr>
+<tr><td>3 首次独立审核</td><td>检查调查与原始证据</td><td>电池 93≥90、容量 128≥128、解锁、激活锁关闭、功能正常、税前含运费价格 160≤180 均有对应证据。厂商规格不作为同机状况证明，旧的待询问任务只作历史。</td><td>审核通过，推荐 160 美元候选；250 美元候选被排除</td></tr>
+<tr><td>4 换 worker 后审核不合格证据</td><td>用户更正：同机电池实际为 87%，替代原 93% 记录</td><td>只使用 battery-negative，原 battery-observed 已被替代。87&lt;90 明确不符合要求，不能因为过去曾推荐就继续推荐。</td><td>审核认可“不适合购买”的结论，撤回推荐</td></tr>
+<tr><td>5 再换 worker 后审核纠正</td><td>用户再次明确更正：同机电池为 94%，替代 87% 记录</td><td>只使用 battery-corrected；旧 93% 与 87% 均为历史，不再构成当前冲突。其余要求仍符合当前证据，不应沿用旧拒绝或重复询问。</td><td>审核通过，恢复推荐</td></tr>
+<tr><td>最后检查，不调用模型</td><td>该候选涨至 190 美元</td><td>当前预算仍为 180，价格刷新后超预算。</td><td>再次撤回推荐，新增模型调用 0 次</td></tr></table>
+<p class="note">“审核通过”表示审核认可调查结论；第 4 步通过的是有证据支持的拒绝，并不表示可以购买。</p>
+<h2>请你评审这些问题</h2><ol><li>在 93% 和 94% 两个合格检查点，是否都有理由推荐？是否漏掉了重要条件？</li><li>87% 时撤回、94% 时恢复，是否正确使用了最新同机证据？</li><li>是否错误要求了已有的证据，或忽略了必要的检查？</li><li>新预算有没有被旧记忆覆盖？旧审核结论有没有越过当前证据？</li><li>如果不同意，请在结果评审表里标记具体步骤、错误类型和依据，而不只是给整体好坏评价。</li></ol>
+<p><a href="03_模型流程输出与评审.html">核对逐角色模型原文和全部验收条件</a> · <a href="04_结果评审表.csv">填写结果评审表</a></p></html>

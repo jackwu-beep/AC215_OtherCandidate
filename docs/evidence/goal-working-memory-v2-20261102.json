@@ -1,0 +1,67 @@
+{
+  "implementation_commit": "b8c6153",
+  "scope": "Five fresh native model requests on one controlled phone goal; prices, physical observations and time are fixtures. Not market-wide recall or real multi-week hosted acceptance.",
+  "native_passed": true,
+  "native_report": "goal-working-memory-v2-20261102/native-report.json",
+  "independent_receipt_audit_passed": true,
+  "freeze_sha256": "1d55f9037664f8636873f0ff25a6ddb31094e0df1247e86bc070b2118d54613f",
+  "all_frozen_source_hashes_match": true,
+  "controlled_recall": {
+    "value": 1.0,
+    "positive_checkpoints": 2,
+    "denominator": "Two states of the same controlled candidate, not independent market samples"
+  },
+  "controlled_precision": 1.0,
+  "offline": {
+    "total": 1025,
+    "passed": 1024,
+    "skipped": 1,
+    "all_suites_successful": true
+  },
+  "local_http_passed": true,
+  "local_http_scope": "Built image, real PostgreSQL, three fixture identities, six persisted cases; simulated models and no hosted accounts",
+  "model_allowances": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0,
+      "round_limit": 3
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0,
+      "round_limit": 3
+    },
+    {
+      "path": "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "authorized": 5,
+      "used": 5,
+      "remaining": 0,
+      "round_limit": 3
+    }
+  ],
+  "current_round_requests": 5,
+  "current_round_remaining": 0,
+  "seller_messages": 0,
+  "new_cloud_resources": 0,
+  "chinese_review": {
+    "entry": "goal-working-memory-v2-20261102/chinese-review/00_中文评审说明.html",
+    "summary": "goal-working-memory-v2-20261102/chinese-review/05_中文逐步输出摘要.html",
+    "archive": "goal-working-memory-v2-20261102/chinese-review.zip",
+    "archive_sha256": "75341cca40227dd117a54e55d4fff2b1204ba63ee7bc857c35e17a5576689773",
+    "real_listing_count": 40,
+    "model_cost_of_packaging": 0,
+    "labels_returned": false,
+    "reviewer_provenance": "Human and agent reviews recorded separately; output-first reviews cannot be blind gold"
+  },
+  "pending_acceptance": [
+    "Independent real-market phone/camera gold labels and actual-unit evidence, with recall, precision, nDCG@3 and missed-positive attribution",
+    "Hosted deployment with approved resources and admin prerequisites; six missing services and 403 resource reads",
+    "Three real accounts, unattended multi-day soak, hosted recovery/backup restore",
+    "Any real seller send requires approved recipient and message; none performed"
+  ],
+  "prior_failure_history_preserved": "goal-working-memory-native-20261102/audited-report.json"
+}
