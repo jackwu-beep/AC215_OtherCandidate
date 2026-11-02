@@ -16,7 +16,12 @@ def reviewed_values(record, snapshot):
         sources = [ledger[i] for i in check.get('evidence_ids', []) if i in ledger and ledger[i]['kind'] in ('observation', 'buyer_confirmation')
             and ledger[i]['subject'] == record['product']['subject'] and ledger[i]['time'] == 'current' and ledger[i]['certainty'] == 'asserted'
             and ledger[i]['attribute'] == check['attribute'] and type(ledger[i]['value']) in (int, float)]
-        if sources and len({e['value'] for e in sources}) == 1:
+        if sources and len({e['value'] for e in sources}) == 1 and all(math.isfinite(e['value']) for e in sources):
+            value = sources[0]['value']
+            if check['attribute'] == 'battery_health_pct' and not 0 <= value <= 100:
+                continue
+            if check['attribute'] == 'storage_gb' and value <= 0 or check['attribute'] == 'shutter_count' and value < 0:
+                continue
             facts[check['attribute']] = {'value': sources[0]['value'], 'source_ids': [e['evidence_id'] for e in sources]}
     return {'case_revision': record['revision'], 'requirements_revision': record['purchase_goal_requirements_revision'],
         'snapshot': digest(snapshot['item']), 'facts': facts}
