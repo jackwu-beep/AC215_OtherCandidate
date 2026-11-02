@@ -1,0 +1,19 @@
+{
+  "suite": "shared",
+  "total": 986,
+  "passed": 982,
+  "failures": [
+    "test_merged_evidence_subcheck_keeps_original_question_bound (test.test_unified_purchase.UnifiedPurchaseTests.test_merged_evidence_subcheck_keeps_original_question_bound)"
+  ],
+  "errors": [
+    "test_expanded_question_supersedes_covered_pending_draft (test.test_unified_purchase.UnifiedPurchaseTests.test_expanded_question_supersedes_covered_pending_draft)",
+    "test_external_handoff_waits_without_an_empty_extra_model_turn (test.test_unified_purchase.UnifiedPurchaseTests.test_external_handoff_waits_without_an_empty_extra_model_turn)"
+  ],
+  "skipped": [
+    {
+      "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+      "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+    }
+  ],
+  "successful": false
+}

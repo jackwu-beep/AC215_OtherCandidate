@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "checks": {
+    "all_three_roles_called_once": true,
+    "positive_recalled": true,
+    "excluded_candidate_never_recommended": true,
+    "independently_reviewed": true,
+    "new_budget_preserved": true,
+    "price_change_revokes": true,
+    "fresh_memory_read_by_all_roles": true
+  },
+  "fixture": true,
+  "scope": "Fresh native coordinator/planner/reviewer on a controlled restored goal. Listings, same-unit inspection observations and time are fixtures; not live-market recall or a real multi-week soak.",
+  "recommendation_recall": 1.0,
+  "precision": 1.0,
+  "provider_requests": 0,
+  "role_calls": {
+    "goal": 1,
+    "planner": 1,
+    "reviewer": 1
+  },
+  "original_allowance_after": {
+    "authorized": 30,
+    "used": 28,
+    "remaining": 2
+  },
+  "memory_contexts_consumed": [
+    {
+      "role": "goal",
+      "context_id": "gwm_55511c6e4133c80d1fa2b5b4b8c23da1e03a56bd9b691830f38495fe444a8df3",
+      "requirements_revision": 2,
+      "focus_candidate_id": null
+    },
+    {
+      "role": "planner",
+      "context_id": "gwm_4282c8d65ba68e7a036baa50f26c9314982b68970c8e3383c9b2b63cd5f37303",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    },
+    {
+      "role": "reviewer",
+      "context_id": "gwm_cbd7cbe54fc96f462fc395939345323d19a52ba956b9bc4181a6e0c565015cbc",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    }
+  ],
+  "seller_messages": 0,
+  "freeze_sha256": "ae56d1ba6ae26a93f2ca485fc1e0aceb4bdd611541a431c7c32f0b74e54c7bab"
+}
