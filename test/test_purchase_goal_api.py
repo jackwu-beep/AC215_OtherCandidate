@@ -275,3 +275,27 @@ class GoalAPITests(unittest.TestCase):
         self.assertEqual(final['requirements'], ready['requirements'])
         self.assertEqual(final['model_requests_used'], ready['model_requests_used'])
         self.assertTrue(all(r['unknown'] for c in final['candidates'] for r in c.get('value_comparison', [])))
+
+    def test_optional_comparison_observation_can_rank_without_becoming_a_hard_requirement(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        ready = self.client.get('/v1/goals/' + identity).json()
+        response = self.client.put('/v1/goals/' + identity + '/value-priorities', json={'event_id': 'storage-priority',
+            'expected_revision': ready['revision'], 'priorities': [{'attribute': 'storage_gb', 'direction': 'higher'}], 'confirmed': True})
+        self.assertEqual(response.status_code, 200)
+        self.drain()
+        candidates = ready['candidates']
+        for n, candidate in enumerate(candidates):
+            current = self.client.get('/v1/goals/' + identity).json()
+            response = self.client.post('/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/observations', json={
+                'event_id': 'optional-storage-' + str(n), 'expected_revision': current['revision'],
+                'text': 'Storage ' + str(128 if n == 0 else 256) + ' GB', 'kind': 'observation'})
+            self.assertEqual(response.status_code, 200)
+            self.drain()
+        final = self.client.get('/v1/goals/' + identity).json()
+        self.assertEqual(final['recommendations'][0], candidates[1]['candidate_id'])
+        self.assertEqual(final['requirements'], ready['requirements'])
+        selected = next(c for c in final['candidates'] if c['candidate_id'] == final['recommendations'][0])
+        self.assertEqual(selected['value_comparison'][0]['value'], 256)
+        self.assertEqual(selected['value_comparison'][0]['scope'], 'provided_unit_observation')

@@ -57,6 +57,21 @@ class ValuePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             GoalValueChange(event_id='x', expected_revision=1, priorities=[], confirmed=False)
 
+    def test_optional_value_requires_current_numeric_user_support_without_conflict(self):
+        snapshot = next(iter(MarketFixture((160,)).items.values()))
+        base = {'revision': 2, 'purchase_goal_requirements_revision': 1, 'result_fresh': True, 'product': {'subject': 'unit'},
+            'result': {'coverage_reviewed': True, 'suitability': 'SUITABLE', 'findings': []}, 'assertions': [],
+            'evidence': [{'evidence_id': 'storage', 'attribute': 'storage_gb', 'value': 256, 'kind': 'observation',
+                'subject': 'unit', 'time': 'current', 'certainty': 'asserted', 'text': 'Storage 256 GB'}]}
+        self.assertEqual(reviewed_values(base, snapshot)['facts']['storage_gb']['value'], 256)
+        for changes in ({'text': 'Storage 128 GB'}, {'kind': 'seller_statement'}, {'subject': 'other'}, {'time': 'past'}):
+            record = copy.deepcopy(base)
+            record['evidence'][0].update(changes)
+            self.assertNotIn('storage_gb', reviewed_values(record, snapshot)['facts'])
+        record = copy.deepcopy(base)
+        record['evidence'].append({**record['evidence'][0], 'evidence_id': 'conflict', 'kind': 'seller_statement', 'value': 128, 'text': 'Storage 128 GB'})
+        self.assertNotIn('storage_gb', reviewed_values(record, snapshot)['facts'])
+
 
 class GoalValueServiceTests(unittest.TestCase):
     setUp = progression.GoalProgressionTests.setUp

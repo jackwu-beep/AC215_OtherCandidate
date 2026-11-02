@@ -214,6 +214,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         from .goal_input import observations
         detail = service.detail(user, identity, candidate_id)
         allowed = {r['attribute'] for r in (detail['investigation'] or {}).get('checks', {}).values()}
+        current = worker.repo.get(user, identity)
+        allowed.update(r['attribute'] for r in current.get('value_priorities', []))
         entries = observations(payload.text, payload.kind, detail['candidate']['item_id'], payload.event_id, allowed)
         service.evidence(user, identity, candidate_id, {'event_id': payload.event_id, 'expected_revision': payload.expected_revision, 'evidence': entries})
         return service.view(user, identity)

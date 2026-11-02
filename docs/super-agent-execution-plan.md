@@ -184,3 +184,6 @@ The next authorized work is zero-model-cost implementation and verification of t
 ### Follow-up freshness correction
 
 Browser verification exposed early listing-read exhaustion during long waits. New goals with more than one hour until the decision deadline now reserve up to three existing detail reads for the last thirty minutes; initial discovery stays inside the reduced available detail allocation. Reviewed options waiting for a decision no longer trigger repeated automatic refresh/search cycles. Manual refresh can still use the approved remaining reads. No history or allowance is reset. The local marketplace fixture now returns a current fetch timestamp for an actual re-read. An accelerated 72-hour fixture regression checks quiet waiting, stable duplicate ticks, final refresh, unchanged model usage and bounded detail usage. This is not a hosted 72-hour soak.
+
+
+Optional comparison facts are now accepted through the compact observation path only for attributes explicitly selected by the user. Current-unit observations can inform ordering after the investigation has a fresh accepted review, even when that optional attribute is not a hard requirement. Numeric quote anchoring, unit/subject/time binding, supersession and conflicting-source checks remain required. Extra comparison facts do not add hard requirements.
