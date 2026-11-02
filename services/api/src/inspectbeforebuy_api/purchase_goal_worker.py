@@ -303,9 +303,18 @@ class GoalWorker:
                         record.pop(key, None)
                     record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
                     db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')", (record['case_id'],))
+                    if job['payload'].get('evidence'):
+                        record['goal_rebase_receipt'] = {'job_id': job['job_id'], 'event_id': job['payload']['event_id'],
+                            'from_revision': prior_revision, 'to_revision': record['revision']}
                     engine.repo._write(db, record)
                     engine.repo._queue(db, record, 'goal-rebase:' + str(goal['requirements_revision']))
                     record['_goal_rebased_from'] = prior_revision
+            saved_rebase = record.get('goal_rebase_receipt', {})
+            if (job['payload'].get('evidence') and saved_rebase.get('job_id') == job['job_id']
+                    and saved_rebase.get('event_id') == job['payload']['event_id']
+                    and saved_rebase.get('from_revision') == job['payload']['case_revision']
+                    and saved_rebase.get('to_revision') == record['revision']):
+                record['_goal_rebased_from'] = saved_rebase['from_revision']
             return engine, record
         snapshot = candidate['snapshot']
         with self.repo.store.connect() as db:
@@ -387,6 +396,11 @@ class GoalWorker:
                 stopped.set()
                 thread.join(timeout=1)
         current = engine.repo.get(record['case_id'])
+        recover_child = False
+        if child:
+            with self.repo.store.connect() as db:
+                pending = db.execute('SELECT status,lease_until FROM research_jobs WHERE id=?', (child['execution_id'],)).fetchone()
+                recover_child = bool(pending and pending[0] == 'RUNNING' and pending[1] <= db.clock())
         def apply(db, goal):
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
             value = json.loads(row[0])
@@ -396,7 +410,9 @@ class GoalWorker:
                 requirements_revision=goal['requirements_revision'], result=current.get('result'),
                 result_fresh=current['result_fresh'], case_revision=current['revision'])
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(value), value['candidate_id']))
-            if current['status'] == 'NEEDS_CONTINUATION':
+            if recover_child:
+                self.repo.enqueue(db, goal, 'INVESTIGATE', ['child-lease-recovery', job['job_id']], candidate_id=value['candidate_id'])
+            elif current['status'] == 'NEEDS_CONTINUATION':
                 self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], current['turn']], candidate_id=value['candidate_id'])
             elif current['status'] in ('MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED', 'NEEDS_REVIEW', 'RESPONSE_INCOMPLETE'):
                 goal.update(phase='NEEDS_ATTENTION')

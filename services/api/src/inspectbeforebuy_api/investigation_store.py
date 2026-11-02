@@ -225,7 +225,8 @@ class InvestigationRepository:
                 db.execute("UPDATE research_jobs SET status='RUNNING',owner=?,generation=?,lease_until=?,payload=? WHERE id=?", (owner, generation, clock + lease_seconds, json.dumps(metadata), identity))
                 db.execute("UPDATE research_jobs SET status='COALESCED' WHERE case_id=? AND id<>? AND status='QUEUED'", (case_id, identity))
                 return {'execution_id': identity, 'run_id': case_id, 'owner': owner, 'generation': generation,
-                    'revision': record['revision'], 'correlation': metadata.get('correlation', {}), 'queued_at': metadata.get('queued_at')}
+                    'revision': record['revision'], 'correlation': metadata.get('correlation', {}), 'queued_at': metadata.get('queued_at'),
+                    'lease_recovery': metadata.get('lease_recovery')}
         return None
 
     def workflow_live(self, job, revision, db=None):
@@ -259,6 +260,24 @@ class InvestigationRepository:
 
     def abandon(self, job):
         with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            row = db.execute("SELECT lease_until FROM research_jobs WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
+                (job['execution_id'], job['owner'], job['generation'])).fetchone()
+            if not row:
+                return
+            record = self.get(job['run_id'])
+            valid = record['lifecycle'] == 'OPEN' and not record.get('paused') and record['revision'] == job['revision']
+            if record.get('purchase_goal_id'):
+                parent = db.execute('SELECT payload FROM purchase_goals WHERE id=?', (record['purchase_goal_id'],)).fetchone()
+                parent = json.loads(parent[0]) if parent else {}
+                valid = valid and parent.get('lifecycle') == 'OPEN' and parent.get('requirements_revision') == record.get('purchase_goal_requirements_revision')
+            if row[0] <= db.clock() and valid:
+                payload = json.loads(db.execute('SELECT payload FROM research_jobs WHERE id=?', (job['execution_id'],)).fetchone()[0])
+                payload['lease_recovery'] = {'input_revision': record['revision'], 'input_fingerprint': record['input_fingerprint']}
+                db.execute('UPDATE research_jobs SET payload=? WHERE id=? AND owner=? AND generation=?',
+                    (json.dumps(payload), job['execution_id'], job['owner'], job['generation']))
+                return
             db.execute("UPDATE research_jobs SET status='STALE',lease_until=0 WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
                 (job['execution_id'], job['owner'], job['generation']))
 

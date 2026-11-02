@@ -345,6 +345,16 @@ class Investigator:
                         raise
                     self.repo.receipt(job, key, 'SUCCEEDED', output)
                     old = {**old, 'status': 'SUCCEEDED', 'output': output}
+            recovery = job.get('lease_recovery') or {}
+            if (old['status'] == 'LATE_RESULT' and old.get('output', {}).get('data')
+                    and recovery.get('input_revision') == record['revision'] == old['config'].get('input_revision')
+                    and recovery.get('input_fingerprint') == record['input_fingerprint']
+                    and old['config'].get('state_hash_version') == 2
+                    and old['config'].get('state_fingerprint') == self.state_fingerprint(record)
+                    and old['config'].get('role') == role):
+                old = {**old, 'status': 'SUCCEEDED'}
+                self.repo.audit(job, 'known_lease_expired_response_revalidated', {'request_key': key},
+                    {'input_revision': record['revision'], 'raw_receipt_status': 'LATE_RESULT', 'dispatched': False}, 'SUCCEEDED')
             if old['status'] not in ('SUCCEEDED', 'REJECTED') or not old.get('output', {}).get('data'):
                 raise UnknownOutcome('research_prior_model_outcome_unknown')
             if old['config'].get('role') not in (None, role):

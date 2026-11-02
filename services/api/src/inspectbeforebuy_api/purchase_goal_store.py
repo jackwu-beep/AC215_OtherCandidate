@@ -255,6 +255,21 @@ class GoalRepository:
 
     def abandon(self, job):
         with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute("SELECT lease_until FROM purchase_goal_jobs WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
+                (job['job_id'], job['owner'], job['generation'])).fetchone()
+            if not row:
+                return
+            goal = self.get(job['owner_id'], job['goal_id'], db)
+            valid = goal['lifecycle'] == 'OPEN' and goal['requirements_revision'] == job['requirements_revision']
+            valid = valid and (not goal.get('deadline_at') or datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() > db.clock())
+            if job['kind'] in ('PLAN', 'SEARCH'):
+                valid = valid and job.get('strategy_revision', 1) == goal.get('strategy_revision', 1)
+            if job.get('candidate_version') is not None:
+                candidate = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (job['candidate_id'],)).fetchone()
+                valid = valid and bool(candidate and json.loads(candidate[0])['version'] == job['candidate_version'])
+            if row[0] <= db.clock() and valid:
+                return
             db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
                 (job['job_id'], job['owner'], job['generation']))
 
