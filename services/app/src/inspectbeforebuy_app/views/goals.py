@@ -141,6 +141,26 @@ def workspace(identity):
                 st.caption(label + ' · ' + delivery + ' · before tax')
             if candidate.get('url'):
                 st.link_button('View listing', candidate['url'])
+            if goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
+                with st.expander('Confirm the checkout total'):
+                    st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
+                    with st.form('checkout_total_' + candidate['candidate_id']):
+                        total = st.text_input('Checkout total in USD', placeholder='173.49')
+                        confirmed = st.checkbox('I checked this exact listing and delivery address; the total includes the item, shipping and tax')
+                        save_total = st.form_submit_button('Save total and reassess', disabled=not bool(snapshot))
+                    if save_total:
+                        import re
+                        if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()):
+                            st.warning('Confirm the complete checkout total in USD with at most two decimal places.')
+                        else:
+                            call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/checkout-total', {
+                                'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'total_minor': int(Decimal(total.strip()) * 100),
+                                'includes_item_shipping_and_tax': True})
+                            st.rerun()
+                if candidate.get('checkout_total'):
+                    st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax; current review is still required.')
+                    if not candidate.get('checkout_current'):
+                        st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
             if goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id']):
                 act(goal, 'refresh_candidate', candidate['candidate_id'])
             if candidate.get('case_id'):
@@ -290,6 +310,8 @@ def page():
                 st.write('Preference:', preference['source_quote'])
             for requirement in preview['requirements']:
                 st.write(requirement['attribute'].replace('_', ' '), {'gte': 'at least', 'lte': 'at most', 'eq': 'equals'}.get(requirement['operator'], requirement['operator']), requirement['target'])
+                if requirement['attribute'] == 'total_price_usd' and preview['budget_scope'] == 'all_in':
+                    st.caption('Requires your confirmation of the complete checkout total for the selected listing and delivery location.')
             if preview.get('deadline_at'):
                 st.caption('Decide by ' + datetime.fromisoformat(preview['deadline_at']).strftime('%b %d, %I:%M %p %Z'))
             for question in preview['clarifications']:

@@ -20,6 +20,8 @@ class GoalService:
         goal = self.repo.get(owner, identity)
         candidates = self.repo.candidates(owner, identity)
         for candidate in candidates:
+            from .goal_checkout import checked_quote
+            candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
             if candidate['requirements_revision'] != goal['requirements_revision'] or goal['lifecycle'] != 'OPEN':
                 candidate.update(result_fresh=False, result_invalidated=True)
         goal['candidates'] = candidates
@@ -55,7 +57,19 @@ class GoalService:
             record['result_fresh'] = False
         return {'candidate': candidate, 'investigation': record}
 
-    def evidence(self, owner, identity, candidate_id, payload):
+    def checkout(self, owner, identity, candidate_id, payload):
+        from contracts.purchase_goals import GoalCheckoutInput
+        data = GoalCheckoutInput.model_validate(payload).model_dump()
+        candidate = self.repo.candidate(owner, identity, candidate_id)
+        value = (str(data['total_minor'] // 100) + '.' + str(data['total_minor'] % 100).zfill(2)).rstrip('0').rstrip('.')
+        evidence_id = 'checkout_' + digest([owner, identity, candidate_id, data['event_id']])[:24]
+        entry = {'evidence_id': evidence_id, 'attribute': 'total_price_usd', 'value': data['total_minor'] / 100,
+            'kind': 'buyer_confirmation', 'text': 'I checked this exact listing checkout total: USD ' + value + ' including item, shipping and tax.',
+            'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'}
+        return self.evidence(owner, identity, candidate_id, {'event_id': data['event_id'], 'expected_revision': data['expected_revision'], 'evidence': [entry]},
+            checkout=data, signature={'checkout_confirmation': data})
+
+    def evidence(self, owner, identity, candidate_id, payload, *, checkout=None, signature=None):
         entries = [Evidence.model_validate(e).model_dump() for e in payload['evidence']]
         event_id = payload['event_id']
         def apply(db, goal):
@@ -69,6 +83,15 @@ class GoalService:
                 raise ValueError('goal_evidence_subject_mismatch')
             if candidate.get('evidence_pending'):
                 raise Conflict('candidate_evidence_is_processing')
+            if checkout:
+                from .goal_checkout import checkout_metadata
+                candidate['checkout_total'] = checkout_metadata(goal, candidate, checkout['total_minor'], entries[0]['evidence_id'])
+                candidate.setdefault('price_evidence_scopes', {})[entries[0]['evidence_id']] = 'all_in'
+                previous = self.cases.get(candidate['case_id'])['evidence'] if candidate.get('case_id') else candidate.get('seed_evidence', [])
+                inactive = {identity for e in previous for identity in e.get('supersedes', [])}
+                entries[0]['supersedes'] = sorted(e['evidence_id'] for e in previous if e['attribute'] == 'total_price_usd'
+                    and e['kind'] == 'buyer_confirmation' and e['evidence_id'] not in inactive and e['evidence_id'] != entries[0]['evidence_id'])
+                Evidence.model_validate(entries[0])
             if candidate.get('case_id'):
                 record = self.cases.get(candidate['case_id'])
                 indexed = {e['evidence_id']: e for e in record['evidence']}
@@ -94,7 +117,7 @@ class GoalService:
             goal['recommendations'] = [c for c in goal['recommendations'] if c != candidate_id]
             goal['phase'] = 'INVESTIGATING'
             self.repo.enqueue(db, goal, 'INVESTIGATE', ['evidence', event_id], candidate_id=candidate_id, payload=work)
-        return self.repo.mutate(owner, identity, event_id, payload['expected_revision'], payload, apply)
+        return self.repo.mutate(owner, identity, event_id, payload['expected_revision'], signature or payload, apply)
 
     def action(self, owner, identity, payload):
         action = payload['action']

@@ -107,6 +107,13 @@ def assess(record):
         requirement = requirements.get(check.get('requirement_id'))
         active = [e for e in ledger if e['attribute'] == check['attribute'] and e.get('subject') == record['product']['subject']
             and e.get('time') == 'current' and e.get('certainty') == 'asserted']
+        if check['attribute'] == 'total_price_usd' and record.get('purchase_goal_budget_scope'):
+            scopes = record.get('price_evidence_scopes', {})
+            if record['purchase_goal_budget_scope'] == 'all_in':
+                active = [e for e in active if e['kind'] == 'buyer_confirmation' and scopes.get(e.get('evidence_id') or e.get('source_id')) == 'all_in'
+                    and (e.get('evidence_id') or e.get('source_id')) == record.get('active_checkout_evidence_id')]
+            else:
+                active = [e for e in active if scopes.get(e.get('evidence_id') or e.get('source_id')) != 'all_in']
         observations = [e for e in active if e['kind'] != 'seller_statement']
         statements = [e for e in active if e['kind'] == 'seller_statement' and e['subject'] in (record['product']['subject'], 'unassigned')]
         statements.sort(key=lambda e: sequence.get(e.get('evidence_id') or e.get('source_id'), -1))
@@ -190,6 +197,10 @@ class Investigator:
             'decision_reconciliation', 'action_feedback', 'reconciliation_blockers', 'source_backend_fingerprint', 'evidence_review_transition')
         state = {key: record.get(key) for key in fields}
         state['checks'] = check_scope(record)
+        if record.get('purchase_goal_budget_scope') == 'all_in' or record.get('price_evidence_scopes'):
+            state['price_scope'] = record.get('purchase_goal_budget_scope')
+            state['price_evidence_scopes'] = record.get('price_evidence_scopes', {})
+            state['active_checkout_evidence_id'] = record.get('active_checkout_evidence_id')
         return digest(state)
 
     def state(self, record):
@@ -210,6 +221,10 @@ class Investigator:
                 and e['evidence_id'] not in superseded})}
         state['immutable_check_criteria'] = {identity: {key: row.get(key) for key in ('attribute', 'requirement_id', 'operator', 'target', 'expected_boolean')}
             for identity, row in record['checks'].items()}
+        if record.get('purchase_goal_budget_scope') == 'all_in' or record.get('price_evidence_scopes'):
+            state['price_scope'] = record.get('purchase_goal_budget_scope')
+            state['price_evidence_scopes'] = record.get('price_evidence_scopes', {})
+            state['active_checkout_evidence_id'] = record.get('active_checkout_evidence_id')
         for key in ('goal_progress', 'web_retrieval', 'review_feedback'):
             state[key] = copy.deepcopy(record.get(key))
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
@@ -295,12 +310,17 @@ class Investigator:
         version = REVIEWER_PROMPT_VERSION if review else PLANNER_PROMPT_VERSION
         contract = 'investigation-review-v1' if review else 'investigation-plan-v1'
         scope = [record['input_fingerprint'], record['turn'], role, record.get('response_attempt', 0)]
+        scoped_price = record.get('purchase_goal_budget_scope') == 'all_in' or bool(record.get('price_evidence_scopes'))
+        if scoped_price:
+            scope.append(digest([record.get('purchase_goal_budget_scope'), record.get('price_evidence_scopes', {}), record.get('active_checkout_evidence_id')]))
         legacy_keys = []
         for legacy_version in [*('research-prompt-v' + str(n) for n in range(1, 10)), PROMPT_VERSION]:
             legacy = [legacy_version, record['input_fingerprint'], record['turn'], review]
             if record.get('response_attempt'):
                 legacy.append(record['response_attempt'])
             legacy_keys.append(digest(legacy))
+        if scoped_price:
+            legacy_keys = []
         key = digest([version, scope])
         messages = self.review_messages(record) if review else self.planner_messages(record)
         config = {**model.settings.execution_config(), 'role': role, 'slot': digest(scope), 'prompt_version': version,

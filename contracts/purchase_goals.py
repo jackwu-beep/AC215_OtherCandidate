@@ -78,6 +78,13 @@ class GoalObservationInput(Contract):
     kind: Literal['observation', 'seller_statement', 'buyer_confirmation'] = 'observation'
 
 
+class GoalCheckoutInput(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    total_minor: int = Field(gt=0, le=10000000, strict=True)
+    includes_item_shipping_and_tax: Literal[True]
+
+
 class AddGoalCandidate(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)

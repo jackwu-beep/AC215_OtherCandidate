@@ -37,6 +37,10 @@ def priority(goal, candidate):
     total = snapshot_total(candidate.get('snapshot') or {})
     price = facts.get('item_price') or {}
     minimum = total if total is not None else price.get('amount_minor') if price.get('currency') == 'USD' else None
+    from .goal_checkout import checked_quote
+    checkout = candidate.get('checkout_total') if goal.get('budget_scope') == 'all_in' and checked_quote(goal, candidate) else None
+    if checkout:
+        minimum = checkout['amount_minor']
     over = ceiling is not None and minimum is not None and minimum > round(ceiling * 100)
     mismatch, preferred = 0, 0
     reasons = []
@@ -55,7 +59,9 @@ def priority(goal, candidate):
             reasons.append('Advertised ' + row['attribute'] + ' matches your stated preference.')
     models = [m for m in (goal.get('plan') or {}).get('model_options', []) if m.lower() not in ('phone', 'camera', 'computer', 'used phone')]
     model_match = not models or not facts.get('model') or any(m.casefold() in str(facts['model']).casefold() for m in models)
-    if minimum is None:
+    if checkout:
+        reasons.append('Buyer-confirmed checkout total: USD ' + format(checkout['amount_minor'] / 100, '.2f') + ' including shipping and tax; qualification requires fresh review.')
+    elif minimum is None:
         reasons.append('Price is unknown; retain for a bounded investigation.')
     elif total is None:
         reasons.append('Item price is known; delivered total remains unconfirmed.')
@@ -64,4 +70,5 @@ def priority(goal, candidate):
     reasons.append('Evidence completeness is not used as a value score.')
     key = (int(over), mismatch, int(not model_match), -preferred, int(minimum is None), minimum or 0)
     return key, reasons, {'advertised_model': facts.get('model'), 'advertised_storage_gb': facts.get('storage_gb'),
-        'item_plus_shipping_minor': total, 'currency': 'USD', 'tax_included': False, 'actual_unit_verified': False}
+        'item_plus_shipping_minor': total, 'checkout_total_minor': checkout['amount_minor'] if checkout else None,
+        'currency': 'USD', 'tax_included': bool(checkout), 'actual_unit_verified': False}

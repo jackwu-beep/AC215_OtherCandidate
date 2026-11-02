@@ -164,10 +164,15 @@ def analyze(payload, current=None, *, clock=None):
         if not rows and not future and not days:
             request = text
     scope = 'before_tax' if re.search(r'before tax|税前', text, re.I) else 'all_in' if re.search(r'including tax|含税|税后', text, re.I) else payload['budget_scope']
+    scope = scope if re.search(r'before tax|税前|including tax|含税|税后', text, re.I) else (current or {}).get('budget_scope', scope)
+    if scope == 'all_in':
+        for row in requirements:
+            if row['attribute'] == 'total_price_usd':
+                row['evidence_kind'] = 'buyer_confirmation'
     return {'operation': operation, 'source_request': text, 'request': request, 'category': category, 'requirements': requirements,
         'soft_preferences': preferences(text) or (current or {}).get('soft_preferences', []), 'deadline_at': deadline,
         'beneficiary': 'other' if beneficiary else (current or {}).get('beneficiary', payload['beneficiary']), 'beneficiary_id': beneficiary,
-        'budget_scope': scope if re.search(r'before tax|税前|including tax|含税|税后', text, re.I) else (current or {}).get('budget_scope', scope),
+        'budget_scope': scope,
         'delivery_postal_code': payload['delivery_postal_code'] or (current or {}).get('delivery_postal_code'), 'limits': payload['limits'],
         'source_kind': payload['source_kind'], 'clarifications': questions, 'ready': not questions}
 

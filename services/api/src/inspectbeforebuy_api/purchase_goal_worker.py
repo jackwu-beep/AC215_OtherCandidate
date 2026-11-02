@@ -265,17 +265,28 @@ class GoalWorker:
         self.repo.finish(job, apply)
 
     def case(self, job, goal, candidate):
+        from .goal_checkout import case_intent, checked_quote
         engine = self.engine(job)
+        intent = case_intent(goal)
+        checkout_id = candidate['checkout_total']['evidence_id'] if checked_quote(goal, candidate) else None
         if candidate.get('case_id'):
             record = engine.repo.get(candidate['case_id'])
-            if record.get('purchase_goal_requirements_revision') != goal['requirements_revision'] or record.get('purchase_goal_snapshot') != digest(candidate['snapshot']['item']):
+            scope_changed = (goal['budget_scope'] == 'all_in' and record.get('purchase_goal_budget_scope') != 'all_in'
+                or record.get('price_evidence_scopes', {}) != candidate.get('price_evidence_scopes', {})
+                or record.get('active_checkout_evidence_id') != checkout_id)
+            if record.get('purchase_goal_requirements_revision') != goal['requirements_revision'] or record.get('purchase_goal_snapshot') != digest(candidate['snapshot']['item']) or scope_changed:
                 with self.repo.store.connect() as db:
                     db.execute('BEGIN IMMEDIATE')
                     db.lock('research-case', record['case_id'])
                     record = engine.repo.get(record['case_id'])
-                    record.update(intent=goal['intent'], revision=record['revision'] + 1, turn=0, checks={}, assertions=[],
+                    prior_revision = record['revision']
+                    if job['payload'].get('evidence') and job['payload']['case_revision'] != prior_revision:
+                        raise ValueError('candidate_input_changed_before_rebase')
+                    record.update(intent=intent, revision=record['revision'] + 1, turn=0, checks={}, assertions=[],
                         assumptions={}, pending_tasks=[], result_fresh=False, review_pending=False, status='QUEUED',
-                        purchase_goal_requirements_revision=goal['requirements_revision'])
+                        purchase_goal_requirements_revision=goal['requirements_revision'], purchase_goal_budget_scope=goal['budget_scope'],
+                        active_checkout_evidence_id=checkout_id,
+                        price_evidence_scopes=candidate.get('price_evidence_scopes', {}))
                     record['purchase_goal_snapshot'] = digest(candidate['snapshot']['item'])
                     item = candidate['snapshot']['item']
                     total = snapshot_total(candidate['snapshot'])
@@ -293,6 +304,7 @@ class GoalWorker:
                     db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')", (record['case_id'],))
                     engine.repo._write(db, record)
                     engine.repo._queue(db, record, 'goal-rebase:' + str(goal['requirements_revision']))
+                    record['_goal_rebased_from'] = prior_revision
             return engine, record
         snapshot = candidate['snapshot']
         with self.repo.store.connect() as db:
@@ -313,10 +325,12 @@ class GoalWorker:
         if total is not None:
             evidence.append({'evidence_id': 'platform-price-' + snapshot['sha256'][:20], 'attribute': 'total_price_usd', 'value': total / 100,
                 'kind': 'seller_statement', 'text': price_text.strip(), 'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'})
-        record = engine.repo.create({'product': product.model_dump(), 'intent': goal['intent'], 'evidence': evidence,
+        record = engine.repo.create({'product': product.model_dump(), 'intent': intent, 'evidence': evidence,
             'is_simulated': goal['is_simulated'], 'initial_retrieval': True}, 'purchase-goal-candidate:' + candidate['candidate_id'],
             limits={'model_requests': 20, 'search_requests': 4, 'read_requests': 6, 'turns': 12},
             metadata={'purchase_goal_id': goal['goal_id'], 'purchase_goal_owner': goal['owner_id'],
+                'purchase_goal_budget_scope': goal['budget_scope'], 'price_evidence_scopes': candidate.get('price_evidence_scopes', {}),
+                'active_checkout_evidence_id': checkout_id,
                 'purchase_goal_requirements_revision': goal['requirements_revision'], 'purchase_goal_snapshot': digest(snapshot['item'])})
         with self.repo.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -333,7 +347,10 @@ class GoalWorker:
         candidate = self.repo.candidate(goal['owner_id'], goal['goal_id'], job['candidate_id'])
         engine, record = self.case(job, goal, candidate)
         if job['payload'].get('evidence'):
-            record = engine.repo.evidence(record['case_id'], job['payload']['case_revision'], job['payload']['event_id'], job['payload']['evidence'])
+            expected = job['payload']['case_revision']
+            if record.get('_goal_rebased_from') == expected:
+                expected = record['revision']
+            record = engine.repo.evidence(record['case_id'], expected, job['payload']['event_id'], job['payload']['evidence'])
         if record['status'] == 'NEEDS_CONTINUATION' or job['payload'].get('resume_case'):
             not_dispatched = job['payload'].get('resume_case') and record.get('last_error') in (
                 'goal_model_budget_exhausted', 'goal_review_request_reserved', 'daily_goal_model_budget_exhausted', 'model_provider_backoff', 'architecture_provider_budget_exhausted')
@@ -348,7 +365,23 @@ class GoalWorker:
             thread = threading.Thread(target=renew_child, daemon=True)
             thread.start()
             try:
-                engine.execute(child, request_limit=1, can_continue=lambda: self.repo.is_live(job))
+                from .goal_checkout import checked_quote
+                ceiling = price_ceiling(goal['intent'])
+                over_checkout = (goal['budget_scope'] == 'all_in' and checked_quote(goal, candidate)
+                    and ceiling is not None and candidate['checkout_total']['amount_minor'] > round(ceiling * 100))
+                if over_checkout:
+                    from .investigator import assess
+                    from .investigation_reconciliation import ensure_requirements
+                    ensure_requirements(record)
+                    result = assess(record)
+                    over_checkout = any(c['attribute'] == 'total_price_usd' and c['requirement_status'] == 'UNMET'
+                        and candidate['checkout_total']['evidence_id'] in c['evidence_ids'] for c in result['findings'])
+                if over_checkout:
+                    record.update(result={**result, 'coverage_reviewed': False, 'as_of_input': record['input_fingerprint']},
+                        result_fresh=True, status='COMPLETE', review_pending=False, last_error=None, decision_origin='controller_hard_price_exclusion')
+                    engine.repo.save(child, record, done=True)
+                else:
+                    engine.execute(child, request_limit=1, can_continue=lambda: self.repo.is_live(job))
             finally:
                 stopped.set()
                 thread.join(timeout=1)
@@ -403,4 +436,13 @@ class GoalWorker:
             return False
         total = snapshot_total(snapshot)
         ceiling = price_ceiling(goal['intent'])
-        return ceiling is None or total is not None and total <= round(ceiling * 100) and goal['budget_scope'] == 'before_tax'
+        if ceiling is None:
+            return True
+        if goal['budget_scope'] == 'all_in':
+            from .goal_checkout import checked_quote
+            quote = candidate.get('checkout_total') or {}
+            findings = result.get('findings', [])
+            return (checked_quote(goal, candidate) and quote['amount_minor'] <= round(ceiling * 100)
+                and any(c['attribute'] == 'total_price_usd' and c.get('requirement_status') == 'MET'
+                    and quote['evidence_id'] in c.get('evidence_ids', []) for c in findings))
+        return total is not None and total <= round(ceiling * 100)

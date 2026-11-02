@@ -235,3 +235,24 @@ class GoalAPITests(unittest.TestCase):
         self.assertEqual(self.client.get('/v1/goals/' + goal['goal_id']).json()['recommendations'], ready['recommendations'])
         self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
         self.assertEqual(self.client.get(path + '/photos/' + sha).status_code, 404)
+
+    def test_checkout_total_requires_owner_exact_amount_and_explicit_scope(self):
+        goal = self.create(budget_scope='all_in', requirements=[{'requirement_id': 'price', 'attribute': 'total_price_usd',
+            'operator': 'lte', 'target': 200, 'evidence_kind': 'buyer_confirmation'}])
+        self.drain()
+        ready = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        candidate = ready['candidates'][0]['candidate_id']
+        route = '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate + '/checkout-total'
+        payload = {'event_id': 'checkout', 'expected_revision': ready['revision'], 'total_minor': 17300,
+            'includes_item_shipping_and_tax': True}
+        self.assertEqual(self.client.post(route, json={**payload, 'includes_item_shipping_and_tax': False}).status_code, 422)
+        self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
+        self.assertEqual(self.client.post(route, json=payload).status_code, 404)
+        self.client.headers['Authorization'] = 'Bearer ' + 'a' * 40
+        self.assertEqual(self.client.post(route, json=payload).status_code, 200)
+        self.drain()
+        final = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        self.assertIn(candidate, final['recommendations'])
+        self.assertEqual(self.client.post(route, json=payload).status_code, 200)
+        self.drain()
+        self.assertEqual(self.client.get('/v1/goals/' + goal['goal_id']).json()['model_requests_used'], final['model_requests_used'])

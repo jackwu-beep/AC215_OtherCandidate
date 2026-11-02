@@ -199,6 +199,11 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         entries = observations(payload.text, payload.kind, detail['candidate']['item_id'], payload.event_id, allowed)
         service.evidence(user, identity, candidate_id, {'event_id': payload.event_id, 'expected_revision': payload.expected_revision, 'evidence': entries})
         return service.view(user, identity)
+    from contracts.purchase_goals import GoalCheckoutInput
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/checkout-total')
+    def checkout_total(identity: str, candidate_id: str, payload: GoalCheckoutInput, user=Depends(owner)):
+        service.checkout(user, identity, candidate_id, payload.model_dump())
+        return service.view(user, identity)
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/inspect-photo')
     def inspect_photo(identity: str, candidate_id: str, payload: GoalPhoto, user=Depends(owner)):
         worker.repo.candidate(user, identity, candidate_id)
