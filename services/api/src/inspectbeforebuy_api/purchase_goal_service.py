@@ -200,6 +200,10 @@ class GoalService:
                     self.worker.aggregate(db, goal)
                     active = db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,)).fetchone()
                     from .goal_supervision import supervise
+                    until = max(self.repo.backoff_until(db, model.settings.execution_config()) for model in
+                        (self.worker.goal_model, self.worker.planner_model, self.worker.reviewer_model))
+                    if until > clock:
+                        goal['provider_retry_after'] = until
                     supervise(self.repo, db, goal, clock, deadline)
                     if goal['next_due'] and goal['next_due'] <= clock and goal.get('plan'):
                         goal['next_due'] = clock + 21600

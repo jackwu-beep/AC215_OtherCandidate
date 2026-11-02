@@ -120,6 +120,9 @@ class GoalModel:
             return result
         except Exception as error:
             unknown = isinstance(error, ModelError) and str(error) in ('model_timeout', 'model_connection_failed')
+            if isinstance(error, ModelError) and str(error) in ('model_rate_limited', 'model_http_429'):
+                self.repo.defer_provider(config)
             self.repo.receipt(identity, 'UNKNOWN' if unknown else 'FAILED', {'exception_type': type(error).__name__,
+                'reason_code': str(error) if isinstance(error, ModelError) else None,
                 'receipt': error.receipt if isinstance(error, ModelError) else {}})
             raise

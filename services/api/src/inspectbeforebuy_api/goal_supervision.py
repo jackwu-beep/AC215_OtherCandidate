@@ -40,7 +40,9 @@ def supervise(repo, db, goal, clock, deadline):
         exhausted.append('model requests')
     if not jobs and not goal['recommendations'] and len(repo.admitted(db, goal)) >= goal['limits']['investigations']:
         exhausted.append('candidate investigations')
-    if expired:
+    if goal.get('provider_retry_after', 0) > clock:
+        reason = 'provider_backoff'
+    elif expired:
         reason = 'expired_lease'
         repo.notice(db, goal, 'expired_leases:' + digest(expired), 'An interrupted step is ready for lease recovery. Saved request receipts prevent blind model retries.')
     elif abandoned and not recent_worker:
@@ -65,6 +67,8 @@ def supervise(repo, db, goal, clock, deadline):
         next_check = clock + (300 if jobs else 3600)
     goal['supervision'] = {'reason': reason, 'next_check_at': next_check}
     due = [goal['supervision']['next_check_at']]
+    if reason == 'provider_backoff':
+        due.append(goal['provider_retry_after'])
     if deadline:
         due.append(max(clock, deadline))
         if deadline - clock <= 86400 and goal.get('deadline_summary', {}).get('requirements_revision') != goal['requirements_revision']:

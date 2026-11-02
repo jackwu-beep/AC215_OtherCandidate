@@ -198,3 +198,17 @@ class PostgreSQLGoalWorkerTests(worker_tests.GoalWorkerTests):
         self.repo = self.worker.repo
 
     tearDown = PostgreSQLGoalStoreTests.tearDown
+
+    def test_provider_cooldown_is_shared_across_worker_instances_and_owners(self):
+        goal = self.repo.create('alice', {'event_id': 'cooldown', 'request': 'A phone'})
+        self.repo.create('bob', {'event_id': 'other', 'request': 'A camera'})
+        config = self.worker.goal_model.settings.execution_config()
+        until = self.repo.defer_provider(config)
+        other = GoalRepository(self.store)
+        with self.store.connect() as db:
+            self.assertEqual(other.backoff_until(db, config), until)
+        self.assertIsNone(other.claim('second', provider_configs={'goal': config}))
+        self.assertEqual(other.requests('alice', goal['goal_id']), [])
+        with self.store.connect() as db:
+            db.execute('UPDATE purchase_goal_provider_backoff SET until_at=0')
+        self.assertIsNotNone(other.claim('after-cooldown', provider_configs={'goal': config}))

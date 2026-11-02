@@ -213,8 +213,14 @@ class JsonModel:
                     receipt['usage'] = failure['usage']
                 raise ModelError('model_http_' + str(response.status_code), receipt=receipt)
             result = response.json()
+            if not isinstance(result, dict):
+                raise ModelError('model_output_invalid', receipt=receipt)
             receipt = {'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
                 'usage': result.get('usage') or {}, 'provider': cfg.provider, 'model': cfg.model}
+            if result.get('error'):
+                description = json.dumps(result['error'])[:3000]
+                code = 'model_rate_limited' if re.search(r'throttl|too many|rate.?limit|quota', description, re.I) else 'model_provider_error'
+                raise ModelError(code, receipt=receipt)
             choice = result['choices'][0]
             content = choice['message'].get('content')
             receipt.update(finish_reason=choice.get('finish_reason'))

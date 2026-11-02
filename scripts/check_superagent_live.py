@@ -26,7 +26,8 @@ from scripts.check_purchase_goals_live import LedgerModel
 from scripts.check_role_recall_live import SOURCE, scenario
 from test.test_purchase_goal_worker import GoalFixture, MarketFixture
 
-SCENARIOS = {'recall_and_price_change': 7, 'unknown_then_positive': 8, 'correction_and_injection': 7,
+GLOBAL_LEDGER = ROOT / 'test/output/super-agent-v2/live/provider-budget.sqlite3'
+SCENARIOS = {'recall_and_price_change': 6, 'unknown_then_positive': 8, 'correction_and_injection': 7,
     'tax_and_shipping_unknown': 5, 'late_response_cancel': 3}
 
 
@@ -42,6 +43,7 @@ def freeze(folder, fixture):
     source_file = ROOT / 'test/output/purchase-goals-live-20261101-r2/official-source.json'
     source = json.loads(source_file.read_text())
     data = {'authorized_requests': 30, 'maximum_requests': sum(SCENARIOS.values()), 'scenario_caps': SCENARIOS,
+        'prior_campaign_requests': 1, 'global_ledger': str(GLOBAL_LEDGER.relative_to(ROOT)),
         'automatic_provider_retries': False, 'fixture': fixture, 'world': world, 'positive_inspection': battery,
         'scope': 'Five controlled model journeys with simulated listings/physical observations and a previously read official source; not 30-goal live quality or market-wide recall',
         'source_receipt_sha256': hashlib.sha256(source_file.read_bytes()).hexdigest(),
@@ -76,7 +78,7 @@ def preflight(folder, fixture):
                 token = native.token_provider()
                 checks[role]['authenticated'] = bool(token)
                 del token
-        checks['remaining'] = ProviderBudget(folder / 'provider-budget.sqlite3', limit=30).remaining
+        checks['remaining'] = ProviderBudget(GLOBAL_LEDGER, limit=30).remaining
     write(folder / 'preflight.json', checks)
     print(json.dumps(checks))
 
@@ -112,7 +114,7 @@ def run_scenario(folder, name, fixture, frozen):
     output = folder / name
     output.mkdir(exist_ok=False)
     write(output / 'started.json', {'scenario': name, 'maximum_requests': SCENARIOS[name]})
-    budget = None if fixture else ProviderBudget(folder / 'provider-budget.sqlite3', limit=30)
+    budget = None if fixture else ProviderBudget(GLOBAL_LEDGER, limit=30)
     before_budget = 0 if fixture else 30 - budget.remaining
     allowance = {'used': 0, 'limit': SCENARIOS[name]}
     natives = {'goal': GoalFixture(), 'planner': StagingModel(), 'reviewer': StagingModel()} if fixture else {
@@ -256,6 +258,7 @@ def run_scenario(folder, name, fixture, frozen):
             report['checks']['cancelled_goal_not_recommended'] = view()['lifecycle'] == 'CANCELLED' and not view()['recommendations']
             report['checks']['late_provider_receipt_retained'] = any(r['config']['role'] == 'planner' and r['status'] == 'SUCCEEDED' for r in repo.requests('alice', identity))
         final = view()
+        report['request_errors'] = [r.get('output', {}).get('reason_code') for r in repo.requests('alice', identity) if r['status'] != 'SUCCEEDED']
         report['checks']['selected_candidates_actually_investigated'] = len([c for c in final['candidates'] if c.get('case_id')]) == min(2, len(prices))
         report['case_statuses'] = {c['item_id']: c['status'] for c in final['candidates'] if c.get('case_id')}
         client.headers['x-test-owner'] = 'bob'
@@ -286,6 +289,8 @@ def run(folder, fixture, selected):
     results = []
     for name in selected:
         results.append(run_scenario(folder, name, fixture, frozen))
+        if any(code in ('model_rate_limited', 'model_http_429', 'model_provider_backoff') for code in results[-1]['request_errors']):
+            break
     write(folder / ('report-' + '-'.join(selected) + '.json'), {'results': results, 'passed': all(r['passed'] for r in results)})
     return int(not all(r['passed'] for r in results))
 

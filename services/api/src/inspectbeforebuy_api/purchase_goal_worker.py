@@ -50,7 +50,8 @@ class GoalWorker:
         self.pulse(job_id)
         if (self.repo.store.root / 'RECOVERY_HOLD').exists():
             return False
-        job = self.repo.claim(self.owner, job_id=job_id)
+        configs = {r: model.settings.execution_config() for r, model in [('goal', self.goal_model), ('planner', self.planner_model), ('reviewer', self.reviewer_model)]}
+        job = self.repo.claim(self.owner, job_id=job_id, provider_configs=configs)
         if not job:
             return False
         if not self.repo.is_live(job):
@@ -76,6 +77,8 @@ class GoalWorker:
                 emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=type(error).__name__, error_code=code)
                 def failed(db, goal):
                     goal.update(phase='NEEDS_ATTENTION', last_error=code)
+                    if code in ('model_rate_limited', 'model_http_429', 'model_provider_backoff'):
+                        goal['provider_retry_after'] = self.repo.backoff_until(db, self.goal_model.settings.execution_config())
                     self.repo.notice(db, goal, 'step_failed:' + job['job_id'], 'A saved step needs attention. Your evidence is retained; no automatic model retry was made.')
                     db.execute('UPDATE purchase_goal_jobs SET payload=? WHERE id=?',
                         (json.dumps({**job['payload'], 'exception_type': type(error).__name__}), job['job_id']))

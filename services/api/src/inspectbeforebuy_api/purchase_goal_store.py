@@ -35,6 +35,7 @@ class GoalRepository:
                     digest TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,category,event_id));
                 CREATE TABLE IF NOT EXISTS purchase_goal_drafts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_workers(id TEXT PRIMARY KEY,seen REAL NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_provider_backoff(id TEXT PRIMARY KEY,until_at REAL NOT NULL);
             ''')
 
     def get(self, owner, identity, db=None):
@@ -196,7 +197,7 @@ class GoalRepository:
         db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND kind IN ('PLAN','SEARCH','RANK') AND status IN ('QUEUED','RUNNING')", (goal['goal_id'],))
         self.enqueue(db, goal, 'PLAN', ['strategy', event_id, goal['strategy_revision']])
 
-    def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120):
+    def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120, provider_configs=None):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('goal-admission', 'global')
@@ -208,6 +209,9 @@ class GoalRepository:
                 + ('AND j.id=? ' if job_id else '') + 'ORDER BY o.last_dispatched,g.last_dispatched,j.rowid', (clock, job_id) if job_id else (clock,)).fetchall()
             for identity, goal_id, candidate_id, kind, generation, version, raw, owner in rows:
                 goal = self.get(owner, goal_id, db)
+                roles = ('goal',) if kind == 'PLAN' else ('planner', 'reviewer') if kind == 'INVESTIGATE' else ()
+                if provider_configs and any(self.backoff_until(db, provider_configs[r]) > clock for r in roles):
+                    continue
                 if goal.get('deadline_at') and datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() <= clock:
                     from .goal_supervision import summary
                     candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (goal_id,))]
@@ -297,6 +301,10 @@ class GoalRepository:
             old = db.execute('SELECT status,payload FROM purchase_goal_requests WHERE id=?', (identity,)).fetchone()
             if old:
                 return identity, {'status': old[0], **json.loads(old[1])}
+            db.lock('goal-provider', self.provider_key(config))
+            if self.backoff_until(db, config) > db.clock():
+                from .llm import ModelError
+                raise ModelError('model_provider_backoff')
             goal = self.get(job['owner_id'], job['goal_id'], db)
             count = db.execute('SELECT COUNT(*) FROM purchase_goal_requests WHERE goal_id=?', (job['goal_id'],)).fetchone()[0]
             if count >= goal['limits']['model_requests']:
@@ -321,6 +329,22 @@ class GoalRepository:
             db.execute('INSERT INTO purchase_goal_requests VALUES(?,?,?,?)',
                 (identity, job['goal_id'], 'STARTED', json.dumps({'messages': messages, 'config': config, 'reserved_at': now()})))
         return identity, None
+
+    @staticmethod
+    def provider_key(config):
+        return digest([config.get(k) for k in ('provider', 'base_url', 'model')])
+
+    def backoff_until(self, db, config):
+        row = db.execute('SELECT until_at FROM purchase_goal_provider_backoff WHERE id=?', (self.provider_key(config),)).fetchone()
+        return row[0] if row else 0
+
+    def defer_provider(self, config, seconds=300):
+        key = self.provider_key(config)
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE'); db.lock('goal-provider', key)
+            until = max(self.backoff_until(db, config), db.clock() + seconds)
+            db.execute('INSERT INTO purchase_goal_provider_backoff VALUES(?,?) ON CONFLICT(id) DO UPDATE SET until_at=excluded.until_at', (key, until))
+        return until
 
     def receipt(self, identity, status, value):
         with self.store.connect() as db:
