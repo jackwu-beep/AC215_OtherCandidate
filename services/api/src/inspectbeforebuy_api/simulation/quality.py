@@ -44,7 +44,7 @@ def score_case(case, gold, trace):
     unsupported = unknown & recommended
     losses = []
     for identity in sorted(qualified - recommended):
-        if absent or trace.get('error_code'):
+        if absent:
             reason = 'execution_failed'
         elif identity not in stages['discovered']:
             reason = 'not_discovered'
@@ -53,9 +53,9 @@ def score_case(case, gold, trace):
         elif identity not in stages['investigated']:
             reason = 'not_allocated'
         else:
-            reason = trace.get('miss_reasons', {}).get(identity, 'unexplained')
+            reason = trace.get('miss_reasons', {}).get(identity, 'execution_failed' if trace.get('error_code') else 'unexplained')
         losses.append({'candidate_id': identity, 'primary_reason': reason,
-            'reported_reason': trace.get('miss_reasons', {}).get(identity),
+            'reported_reason': trace.get('miss_reasons', {}).get(identity), 'run_error_code': trace.get('error_code'),
             'path': {key: identity in ids for key, ids in stages.items()}})
     gains = {i: 2 ** c['value_grade'] - 1 if c['eligibility'] == 'PASS' else 0 for i, c in labels.items()}
     ideal = sorted(gains.values(), reverse=True)[:3]

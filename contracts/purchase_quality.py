@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .investigation import Contract, Requirement
-from .purchase_goals import GoalLimits
+from .purchase_goals import GoalLimits, GoalValuePriority
 
 
 Eligibility = Literal['PASS', 'FAIL', 'UNKNOWN']
@@ -39,6 +39,7 @@ class QualityCase(Contract):
     deadline_seconds: int = Field(gt=0, le=2592000)
     budget_scope: Literal['before_tax', 'all_in']
     requirements: list[Requirement] = Field(min_length=1, max_length=20)
+    value_priorities: list[GoalValuePriority] = Field(default_factory=list, max_length=4)
     limits: GoalLimits
     candidates: list[QualityCandidate] = Field(min_length=1, max_length=100)
     evidence_schedule: list[QualityEvidenceEvent] = Field(default_factory=list, max_length=500)
@@ -47,6 +48,8 @@ class QualityCase(Contract):
     def identities(self):
         if datetime.fromisoformat(self.collected_at.replace('Z', '+00:00')).utcoffset() is None:
             raise ValueError('quality_timestamp_requires_timezone')
+        if len({r.attribute for r in self.value_priorities}) != len(self.value_priorities):
+            raise ValueError('quality_duplicate_value_priority')
         ids = [c.candidate_id for c in self.candidates]
         if len(set(ids)) != len(ids):
             raise ValueError('quality_duplicate_candidate')
@@ -112,7 +115,7 @@ class QualityGold(Contract):
 
 class QualityTrace(Contract):
     case_id: str = Field(min_length=1, max_length=160)
-    model_mode: Literal['fixture', 'native', 'stored_response']
+    model_mode: Literal['fixture', 'native', 'stored_response', 'mixed']
     discovered: list[str] = Field(default_factory=list, max_length=100)
     detailed: list[str] = Field(default_factory=list, max_length=100)
     investigated: list[str] = Field(default_factory=list, max_length=100)

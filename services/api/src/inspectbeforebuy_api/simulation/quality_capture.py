@@ -78,5 +78,5 @@ def capture_case(root, spec, market):
         raise ValueError('capture_needs_at_least_twenty_candidates')
     case = QualityCase(case_id=case_id, category=spec['category'], split=spec['split'], source_mode='marketplace_snapshot',
         collected_at=result['fetched_at'], request=spec['request'], requirements=spec['requirements'], deadline_seconds=259200,
-        budget_scope=spec['budget_scope'], limits=spec.get('limits', {}), candidates=candidates).model_dump()
+        budget_scope=spec['budget_scope'], value_priorities=spec.get('value_priorities', []), limits=spec.get('limits', {}), candidates=candidates).model_dump()
     return case, {'detail_failures': failures, 'source': 'eBay Browse API', 'actual_unit_inspections': 0, 'real_model_requests': 0}

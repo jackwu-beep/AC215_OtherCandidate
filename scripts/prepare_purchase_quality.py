@@ -29,7 +29,7 @@ if __name__ == '__main__':
                 (args.output / (case['case_id'] + '-' + name + '.csv')).write_text(annotation_csv(case))
         cards = []
         for case in cases:
-            cards.extend([case['case_id'], case['request'], 'budget_scope: ' + case['budget_scope'], 'requirements: ' + json.dumps(case['requirements']), ''])
+            cards.extend([case['case_id'], case['request'], 'budget_scope: ' + case['budget_scope'], 'requirements: ' + json.dumps(case['requirements']), 'confirmed comparison order: ' + json.dumps(case['value_priorities']), ''])
             for row in case['candidates']:
                 snap = json.loads(artifact(args.pool, row['snapshot_file']).read_text())
                 item = snap.get('item', {})

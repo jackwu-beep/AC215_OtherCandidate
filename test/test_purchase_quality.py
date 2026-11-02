@@ -45,7 +45,7 @@ class QualityScorerTests(unittest.TestCase):
 
     def test_uninvestigated_positive_remains_in_denominator_and_keeps_budget_reason(self):
         case, gold, trace = scenario()
-        trace.update(investigated=['ordinary'], recommended=['ordinary'], miss_reasons={'good': 'budget_exhausted'})
+        trace.update(investigated=['ordinary'], recommended=['ordinary'], miss_reasons={'good': 'budget_exhausted'}, error_code='goal_investigation_budget_exhausted')
         score = score_case(case, gold, trace)
         self.assertEqual(score['recommendation_recall'], .5)
         self.assertEqual(score['misses'][0]['primary_reason'], 'not_allocated')
@@ -99,7 +99,7 @@ class QualityScorerTests(unittest.TestCase):
 
     def test_native_acceptance_cannot_be_obtained_by_fixture_or_saved_response(self):
         case, gold, trace = scenario()
-        for mode in ('fixture', 'stored_response'):
+        for mode in ('fixture', 'stored_response', 'mixed'):
             trace['model_mode'] = mode
             self.assertFalse(evaluate([case], [gold], [trace], require_native=True)['passed'])
 
