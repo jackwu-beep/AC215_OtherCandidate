@@ -30,8 +30,12 @@ see [monitoring and reproduction](docs/observability.md) and the
 
 The local runtime now adds immutable saved-state history, shared storage for
 repeated model inputs, hourly verified SQLite backups, bounded logs and an
-independent worker watchdog with an App warning. The latest checks are 721/722
+independent worker watchdog with an App warning. The latest checks are 839/840
 shared tests passing (only deferred photo4 skipped), API 6/6 and App 25/25.
+The [goal acceptance report](docs/evidence/purchase-goals-20261101.json) records
+30/30 offline positive opportunities and the five-request native campaign:
+initial selection passed; a later evidence-update review returned REVISE.
+Final packet clarifications have offline coverage and still need fresh native acceptance.
 See [storage, recovery and retention](docs/runtime-durability.md) and
 [durability evidence](docs/evidence/runtime-durability-20261101.json). The historical
 native crash cause is unconfirmed; automatic recovery and failure visibility

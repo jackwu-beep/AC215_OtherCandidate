@@ -205,7 +205,7 @@ class Investigator:
         state['decision_readiness'] = {'all_explicit_requirements_met': bool(record['intent']['requirements']) and not assessment['uncovered_requirement_ids']
             and all(c['requirement_status'] == 'MET' for c in assessment['findings'] if c.get('requirement_id')),
             'candidate_suitability': assessment['suitability'], 'final_review_slot': state['model_requests_remaining'] <= 2,
-            'covered_evidence_attributes': sorted({e['attribute'] for e in record['evidence'] if e['subject'] == record['product']['subject']
+            'provided_current_evidence_attributes': sorted({e['attribute'] for e in record['evidence'] if e['subject'] == record['product']['subject']
                 and e['time'] == 'current' and e['certainty'] == 'asserted' and e['kind'] != 'seller_statement'
                 and e['evidence_id'] not in superseded})}
         state['immutable_check_criteria'] = {identity: {key: row.get(key) for key in ('attribute', 'requirement_id', 'operator', 'target', 'expected_boolean')}
@@ -474,6 +474,10 @@ class Investigator:
         sources = [{'source_id': e['evidence_id'], **e} for e in record['evidence'] if e['kind'] == 'seller_statement' and e['subject'] in (record['product']['subject'], 'unassigned')]
         state = review(goals, sources, previous=record.get('goal_progress'),
             declined=record['context']['declined_attributes'], asked=record.get('goal_contacts', []))
+        for goal in state['goals']:
+            goal['source_ids_scope'] = 'seller_fulfillment_context_only'
+            goal['support_evidence_ids'] = findings.get(goal['requirement_id'], {}).get('evidence_ids', [])
+            goal['transition']['source_ids_scope'] = 'seller_fulfillment_context_only'
         record['goal_progress'] = state
         return state
 

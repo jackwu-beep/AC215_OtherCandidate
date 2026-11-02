@@ -10,6 +10,9 @@ RUN --mount=type=cache,target=/root/.cache/uv uv pip install --python /app/.venv
 ARG IBB_WITH_POSTGRES=0
 COPY --chmod=644 services/api/requirements-postgres.txt /tmp/requirements-postgres.txt
 RUN --mount=type=cache,target=/root/.cache/uv if [ "$IBB_WITH_POSTGRES" = "1" ]; then uv pip install --python /app/.venv/bin/python --no-deps -r /tmp/requirements-postgres.txt; fi
+ARG IBB_WITH_IAP=0
+COPY --chmod=644 services/api/requirements-iap.txt /tmp/requirements-iap.txt
+RUN --mount=type=cache,target=/root/.cache/uv if [ "$IBB_WITH_IAP" = "1" ]; then uv pip install --python /app/.venv/bin/python --no-deps -r /tmp/requirements-iap.txt; fi
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && mkdir -p /app/runtime /app/backups && chown app:app /app/runtime /app/backups
 COPY --chown=app:app services/api/src ./src
 COPY --chown=app:app contracts ./contracts

@@ -191,7 +191,7 @@ class GoalWorker:
                 candidate.update(status='INVESTIGATING', requirements_revision=goal['requirements_revision'])
                 db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
                     (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
-                self.repo.enqueue(db, goal, 'INVESTIGATE', [candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'])
+                self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'])
             if not ready and not current:
                 goal.update(phase='NO_MATCH_IN_SEARCHED_SCOPE')
                 self.repo.notice(db, goal, 'no_match', 'No qualifying candidate in the searched scope. You can change the requirements or add a listing.')

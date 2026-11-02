@@ -110,6 +110,13 @@ def workspace(identity):
             if candidate.get('case_id'):
                 detail = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])
                 investigation = detail['investigation']
+                review = (investigation.get('result') or {}).get('review') or {}
+                if review.get('decision') == 'REVISE':
+                    st.warning('The independent review requested changes. This candidate is not approved.')
+                    with st.expander('What the review needs'):
+                        st.write(review['reason'])
+                        for issue in review['issues']:
+                            st.write(issue['required_fix'])
                 for check in investigation['checks'].values():
                     if check.get('requirement_status') != 'MET':
                         st.write(check['question'], '·', check.get('requirement_status', 'UNKNOWN'))

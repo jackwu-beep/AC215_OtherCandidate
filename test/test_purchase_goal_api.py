@@ -159,6 +159,21 @@ class GoalAPITests(unittest.TestCase):
         self.assertIn(candidate, refreshed['recommendations'])
         self.assertEqual(refreshed['model_requests_used'], ready['model_requests_used'])
 
+    def test_pause_resume_requeues_completed_candidates_without_model_redispatch(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        ready = self.client.get('/v1/goals/' + identity).json()
+        for action in ('pause', 'resume'):
+            current = self.client.get('/v1/goals/' + identity).json()
+            response = self.client.post('/v1/goals/' + identity + '/actions', json={
+                'event_id': action, 'expected_revision': current['revision'], 'action': action})
+            self.assertEqual(response.status_code, 200)
+        self.drain()
+        resumed = self.client.get('/v1/goals/' + identity).json()
+        self.assertEqual(resumed['recommendations'], ready['recommendations'])
+        self.assertEqual(resumed['model_requests_used'], ready['model_requests_used'])
+
     def test_watchdog_refreshes_stale_reviewed_candidate_and_deduplicates(self):
         goal = self.create()
         self.drain()

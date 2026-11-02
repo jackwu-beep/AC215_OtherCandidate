@@ -22,8 +22,9 @@ TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'messaging_sessions', 'messaging_outbox', 'messaging_inbox', 'messaging_events', 'messaging_mock_provider',
     'research_cases', 'research_events', 'research_jobs', 'research_audit', 'research_checkpoints', 'research_requests',
     'research_message_sessions', 'research_outbox', 'research_inbox', 'research_simulated_provider',
-    'research_payloads', 'research_snapshots')
-CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions', 'research_jobs', 'research_message_sessions'))
+    'research_payloads', 'research_snapshots', 'purchase_goals', 'purchase_goal_events', 'purchase_goal_candidates',
+    'purchase_goal_jobs', 'purchase_goal_requests', 'purchase_goal_owners', 'purchase_goal_preferences', 'purchase_goal_notices', 'purchase_goal_audio')
+CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions', 'research_jobs', 'research_message_sessions', 'purchase_goal_jobs'))
 
 
 def canonical(rows, columns):
@@ -122,6 +123,10 @@ def compare(source_root, target):
 
 
 def migrate(source_root, target):
+    from .purchase_goal_store import GoalRepository
+    from .goal_speech import GoalSpeech
+    GoalRepository(target)
+    GoalSpeech(target)
     with snapshot(source_root) as source:
         migration_id = source['fingerprint']
         with target.connect() as db:
@@ -191,6 +196,7 @@ def migrate(source_root, target):
             db.execute('UPDATE messaging_sessions SET lease_until=0,owner=NULL,next_poll=0')
             db.execute('UPDATE research_message_sessions SET lease_until=0,owner=NULL,next_poll=0')
             db.execute("UPDATE research_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0 WHERE status='RUNNING'")
+            db.execute("UPDATE purchase_goal_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0 WHERE status='RUNNING'")
             for job_id, run_id, generation in db.execute("SELECT id,run_id,generation FROM agent_jobs WHERE status='RUNNING'").fetchall():
                 db.execute("UPDATE agent_jobs SET status='QUEUED',owner=NULL,generation=generation+1,lease_until=0,available_at=0 WHERE id=?", (job_id,))
                 db.execute("UPDATE agent_audit SET status='INTERRUPTED' WHERE execution_id=? AND status='STARTED'", (job_id,))

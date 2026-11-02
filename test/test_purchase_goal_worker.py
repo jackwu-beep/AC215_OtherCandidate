@@ -94,6 +94,31 @@ class GoalWorkerTests(unittest.TestCase):
         self.drain()
         self.assertEqual(self.repo.get('alice', goal['goal_id'])['recommendations'], [])
 
+    def test_review_packet_separates_seller_paths_from_observation_support(self):
+        from inspectbeforebuy_api.purchase_goal_service import GoalService
+        goal = self.goal(requirements=[
+            {'requirement_id': 'price', 'attribute': 'total_price_usd', 'operator': 'lte', 'target': 200, 'evidence_kind': 'seller_statement'},
+            {'requirement_id': 'battery', 'attribute': 'battery_health_pct', 'operator': 'gte', 'target': 90, 'evidence_kind': 'observation'}])
+        self.drain()
+        candidate = self.repo.candidates('alice', goal['goal_id'])[0]
+        current = self.repo.get('alice', goal['goal_id'])
+        GoalService(self.worker).evidence('alice', goal['goal_id'], candidate['candidate_id'], {
+            'event_id': 'proof', 'expected_revision': current['revision'], 'evidence': [
+                {'evidence_id': 'battery-observed', 'attribute': 'battery_health_pct', 'value': 93, 'kind': 'observation',
+                    'text': 'Same-unit Battery Health Maximum Capacity 93%.', 'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'},
+                {'evidence_id': 'battery-seller', 'attribute': 'battery_health_pct', 'value': 93, 'kind': 'seller_statement',
+                    'text': 'This unit battery health is 93%.', 'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'}]})
+        self.drain()
+        engine = self.worker.engine({})
+        record = engine.repo.get(candidate['case_id'])
+        engine.review_goals(record)
+        packet = json.loads(engine.review_messages(record)[-1]['content'])
+        battery = next(g for g in packet['goal_progress']['goals'] if g['attribute'] == 'battery_health_pct')
+        self.assertEqual(battery['source_ids'], ['battery-seller'])
+        self.assertEqual(battery['source_ids_scope'], 'seller_fulfillment_context_only')
+        self.assertEqual(battery['support_evidence_ids'], ['battery-observed'])
+        self.assertNotIn('covered_evidence_attributes', packet['decision_readiness'])
+
     def test_known_overbudget_rejected_without_investigation(self):
         self.worker.market = MarketFixture((250, 160))
         goal = self.goal()

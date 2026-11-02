@@ -1,0 +1,10 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -f, services/api/Dockerfile, --build-arg, IBB_WITH_POSTGRES=1, --build-arg, IBB_WITH_IAP=1, -t, '${_API_IMAGE}', .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, -t, '${_APP_IMAGE}', services/app]
+images:
+  - '${_API_IMAGE}'
+  - '${_APP_IMAGE}'
+options:
+  logging: CLOUD_LOGGING_ONLY

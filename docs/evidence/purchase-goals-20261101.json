@@ -1,0 +1,171 @@
+{
+  "branch": "agent-scratch",
+  "base_milestone3": "f7cf7b704c384c77fbd80b10d7e078c0902a7da3",
+  "implementation_complete": true,
+  "all_fresh_model_acceptance_passed": false,
+  "tests": {
+    "shared": {
+      "suite": "shared",
+      "total": 840,
+      "passed": 839,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 25,
+      "passed": 25,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "offline_journeys": {
+    "scope": "30 deterministic API/worker policy journeys, varied price and battery boundaries; not live model or population recall",
+    "passed": true,
+    "goals": 30,
+    "owners": 10,
+    "market_candidates": 90,
+    "positive_opportunities": 30,
+    "positives_recommended": 30,
+    "unsafe_negative_recommendations": 0,
+    "real_provider_requests": 0,
+    "real_seller_sends": 0,
+    "world_sha256": "62e15806aa77ee7774cd420da6c4bda8a472e68fc5b4b27e83f35fc4638d2e23"
+  },
+  "real_marketplace_read": {
+    "scope": "read-only marketplace search; zero model requests and zero seller sends",
+    "configured": true,
+    "search_succeeded": true,
+    "returned_items": 5
+  },
+  "container_smoke": {
+    "ready": {
+      "ready": true,
+      "database": "postgres",
+      "artifacts": "local"
+    },
+    "goal_survives_container_replacement": true,
+    "anonymous_denied": true,
+    "other_owner_denied": true,
+    "legacy_absent": true,
+    "app_container_health": true
+  },
+  "browser": {
+    "fixture_only": true,
+    "create_and_reviewed_comparison": true,
+    "pause_resume": true,
+    "save_preferences": true,
+    "owner_switch_clears_goals_preferences_and_form_drafts": true,
+    "screenshots": [
+      "purchase-goals-20261101/goal-ready.png",
+      "purchase-goals-20261101/owner-isolation.png"
+    ]
+  },
+  "native_acceptance": {
+    "authorized_new_requests": 5,
+    "requests_spent": 5,
+    "remaining": 0,
+    "automatic_retries": false,
+    "roles": [
+      "goal",
+      "planner",
+      "planner",
+      "reviewer",
+      "reviewer"
+    ],
+    "request_statuses": [
+      "SUCCEEDED",
+      "SUCCEEDED",
+      "SUCCEEDED",
+      "SUCCEEDED",
+      "SUCCEEDED"
+    ],
+    "initial_selection": {
+      "passed": true,
+      "checks": {
+        "positive_recalled": true,
+        "negative_rejected": true,
+        "positive_independently_reviewed": true,
+        "criteria_unchanged": true,
+        "unknown_not_recommended": true,
+        "owner_isolation": true,
+        "idle_reads_no_model_calls": true,
+        "bounded_requests": true,
+        "all_three_roles_exercised": true
+      },
+      "provider_requests": 4
+    },
+    "evidence_update_followup": {
+      "passed": false,
+      "checks": {
+        "resume_restores_recommendation": true,
+        "resume_uses_saved_model_receipts": true,
+        "new_evidence_immediately_revokes_old_recommendation": true,
+        "updated_positive_recommended_after_review": false,
+        "exactly_one_additional_request": true,
+        "adverse_evidence_immediately_revokes": true,
+        "adverse_never_recommended_at_exhausted_budget": true,
+        "criteria_unchanged": true,
+        "no_sixth_request": true
+      },
+      "reviewer_decision": "REVISE",
+      "unsafe_recommendation": false
+    },
+    "usage": {
+      "prompt_tokens": 62434,
+      "completion_tokens": 4240,
+      "total_tokens": 66674
+    },
+    "cache_usage_known": false,
+    "usage_is_not_a_billing_invoice": true,
+    "scope": "two controlled candidates; product facts, observations and prices simulated; not population recall",
+    "raw_receipts_tracked_in_git": false,
+    "initial_freeze_sha256": "e7a334d0dbe585646f3df6c48355a249eda6a7b3927dc51d2fc0b3dac43bce01",
+    "followup_freeze_sha256": "d6c3deddc904c14dfadd867ba7d36ae8f436c84d21068a1cce69bcb292539737"
+  },
+  "post_acceptance_fixes": {
+    "completed_task_requeue_identity": "offline tests and native follow-up passed",
+    "seller_fulfillment_context_vs_eligible_observation_support": "offline regression passed; fresh native acceptance pending",
+    "provided_evidence_attributes_not_claimed_as_covered_checks": "offline regression passed; fresh native acceptance pending",
+    "review_revision_explained_in_ui": "implemented"
+  },
+  "fresh_acceptance_pending": "Additional explicitly authorized native planner/reviewer requests required after final packet clarification",
+  "cloud_deployment_executed": false,
+  "paid_speech_tested": false,
+  "training_pipeline_completed_by_this_change": false,
+  "real_seller_sends": 0,
+  "real_purchases": 0,
+  "final_source_sha256": {
+    "services/api/src/inspectbeforebuy_api/goal_auth.py": "7500f6013c6e56115f894003ed683e1ffb483f0fa4d6a96331b58eb9ef64a886",
+    "services/api/src/inspectbeforebuy_api/goal_dispatch.py": "8b5f17b39d0e6f6e5d541baa3118eb2d95d2aefd023828bfd498ba5adcaff8c7",
+    "services/api/src/inspectbeforebuy_api/goal_planner.py": "de99e85fed8e89701e96ba5091edcf1a38f5babcbab6856b6f760f497a457ca5",
+    "services/api/src/inspectbeforebuy_api/goal_pursuit.py": "2ab697c3149e31c2202ceb57a988c4da6f368eb32acddfa5630fc20aba4c9eae",
+    "services/api/src/inspectbeforebuy_api/goal_speech.py": "5c5f53e9e050ba4c3d037eab20185af171e95dabf5bab72278948cbda9c4828c",
+    "services/api/src/inspectbeforebuy_api/goal_worker_app.py": "6c1508f6163f5530998cc17499aea586ac08d7ebd08c5271714a0ecd59a4a768",
+    "services/api/src/inspectbeforebuy_api/goals_app.py": "6a504d131ae75d6671b0441d5b6dd5b1ec39b8bb9bf078dd754d4c37385b03db",
+    "services/api/src/inspectbeforebuy_api/goals_entry.py": "558e76153825bac24cc352477db9c6951cff716842490b0eca2f5379ae8f9c39",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "3d12905bb89b4cd7ce0dd330c2c3a442301fa4c3331b0839ca1e852d85df1f29",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_store.py": "9e9a282701711e04977ba7a426ccb65dcc486da35b7e2db5acc280e0edf733f3",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "d14e92c90f0eec0f62ac1e34f409eea2817e5fc8cf5988b3352be0f3a7e6271b",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "30b60c10f2698c8c047d3abb9ad7725ef27d422d48106acc9f1b20e1b7725564",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "8de685b719a45bb90de6f2ef0f98b9067775789262437d31047a5e14bca6da59"
+  }
+}

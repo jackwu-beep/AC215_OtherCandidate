@@ -1,0 +1,68 @@
+name: ibb-goals
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: inspectbeforebuy
+      POSTGRES_USER: inspectbeforebuy
+      POSTGRES_PASSWORD: ${IBB_GOAL_DB_PASSWORD:?set a local database password}
+    volumes:
+      - goal_db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U inspectbeforebuy]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+      args:
+        IBB_WITH_POSTGRES: '1'
+        IBB_WITH_IAP: '1'
+    environment:
+      IBB_DATABASE_URL: postgresql://inspectbeforebuy:${IBB_GOAL_DB_PASSWORD}@db/inspectbeforebuy
+      IBB_GOAL_AUTH_MODE: token
+      IBB_GOAL_USER_TOKENS: ${IBB_GOAL_USER_TOKENS:?set distinct per-user access tokens}
+      IBB_GOAL_LOCAL_WORKERS: '2'
+      TRACKING_ROOT: /app/runtime
+      LLM_PROVIDER: ${LLM_PROVIDER:-offline}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_AUTH_MODE: ${LLM_AUTH_MODE:-api_key}
+      LLM_GOOGLE_PROJECT: ${LLM_GOOGLE_PROJECT:-}
+      LLM_GOOGLE_REGION: ${LLM_GOOGLE_REGION:-global}
+      LLM_MAX_OUTPUT_TOKENS: '4096'
+      LLM_TIMEOUT_SECONDS: '90'
+      EBAY_CLIENT_ID: ${EBAY_CLIENT_ID:-}
+      EBAY_CLIENT_SECRET: ${EBAY_CLIENT_SECRET:-}
+      EBAY_ENVIRONMENT: ${EBAY_ENVIRONMENT:-production}
+      EBAY_MARKETPLACE_ID: EBAY_US
+      RAG_URL: ${RAG_URL:-}
+    volumes:
+      - goal_files:/app/runtime
+    command: [uvicorn, inspectbeforebuy_api.goals_entry:app, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    ports:
+      - 127.0.0.1:18090:8000
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+  app:
+    build:
+      context: ../services/app
+    environment:
+      API_URL: http://api:8000
+      IBB_GOALS_UI: '1'
+    ports:
+      - 127.0.0.1:18590:8501
+    depends_on:
+      api:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+volumes:
+  goal_db:
+  goal_files:

@@ -1,0 +1,66 @@
+# Purchase goals prototype
+
+All implementation is on `agent-scratch`. The backwards-compatible local API remains unchanged at its existing entry point. The multi-user app uses a separate, authenticated API; it does not expose legacy tracker, inspection, messaging or investigation routes.
+
+## Local use
+
+Set `IBB_GOAL_DB_PASSWORD` and `IBB_GOAL_USER_TOKENS` in private environment configuration. The latter is a JSON object mapping a distinct user name to a distinct randomly generated token of at least 32 characters. Do not use the committed fixture tokens for private data. In token mode, entering a token selects only that token's server-derived owner; there is no client-selectable owner ID.
+
+```sh
+docker compose -f config/compose.goals.yaml up --build -d
+```
+
+Open http://127.0.0.1:18590. PostgreSQL and uploaded originals use named volumes. The API runs two reusable local workers. Models remain offline unless explicitly configured. The page shows this state rather than pretending an investigation completed.
+
+For a zero-provider demonstration, `scripts/run_goals_fixture.py --root test/output/my-goals-demo --port 18090` runs the actual HTTP API and two workers with explicitly simulated model/marketplace data. Set the per-user token environment first. Run the existing Streamlit entry with `IBB_GOALS_UI=1` and `API_URL=http://127.0.0.1:18090`. Fixture UI and receipts identify the simulated data. This is not marketplace or model quality evidence.
+
+## API
+
+The documented API is available at `/docs` and `/openapi.json`. User routes require an opaque per-user bearer token, or signed IAP identity when configured. Cloud IAM caller authentication and end-user identity are separate. The frontend forwards the user token in `X-IBB-User-Token` when its Authorization header is used for Cloud Run service identity.
+
+- `POST /v1/goals`: natural-language request, optional explicit requirements, category, budget scope, delivery location, deadline and bounded limits
+- `GET /v1/goals`, `GET /v1/goals/{id}`: owner-scoped goals and current candidate recommendations
+- `PUT /v1/goals/{id}`: replace the complete current request/explicit requirements using revision and event ID
+- `POST /v1/goals/{id}/actions`: pause/resume/cancel, search again, refresh a candidate or record an external purchase
+- `POST /v1/goals/{id}/candidates`: add an exact reviewed eBay variant URL
+- `GET /v1/goals/{id}/candidates/{candidate}`: underlying saved investigation, evidence and unsent questions
+- `POST /v1/goals/{id}/candidates/{candidate}/evidence`: add attributable actual-unit evidence or explicit corrections
+- `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo`: authenticated model prediction, separate from verified device evidence
+- `GET /v1/goals/{id}/trace`: private goal/model/task receipts
+- `GET/PUT /v1/preferences`: explicit category-scoped preferences and versions; empty text stops future reuse
+- `GET /v1/notifications`: durable, deduplicated updates
+- `POST /v1/transcribe`: optional Google Speech-to-Text adapter; disabled by default
+
+Goals keep preference snapshots from creation. Profile changes do not silently change existing goals. Purchases for another person do not inherit the owner's personal preferences. Current hard requirements always take priority. Source text never writes memory.
+
+Price and shipping use USD cents. `before_tax` explicitly excludes tax. `all_in` cannot be recommended against a hard budget using a tax-exclusive listing price. Unknowns remain unknown. Recommendations require a fresh marketplace snapshot (one-hour validity), unchanged requirements/evidence and accepted independent case review. Refreshing changed facts invalidates the old recommendation before reassessment. Expired refresh budgets require user attention.
+
+The initial prototype does not send seller messages, share a local buyer OAuth token, order or pay. Questions are unsent drafts, and users can supply replies and observations. Recording purchase only records an external decision. Vision is a provisional image signal and cannot automatically establish actual-unit identity, whole-device condition or a human observation.
+
+## Cloud deployment
+
+Target runtime: Cloud Run UI, private API and private worker; Cloud SQL PostgreSQL; GCS originals; Cloud Tasks; Cloud Scheduler. The same Python package supplies API and worker entry points. A task executes at most one new model request, persists its checkpoint and finishes its HTTP response. Waiting does not occupy a worker. Default admission is four global steps, two per user and two per goal. Queue delivery may repeat; database generation/lease/request receipts control execution.
+
+Cloud prerequisites must exist and be authorized before applying deployment:
+
+1. Enable the appropriate Cloud Run, Cloud Build, Artifact Registry, Cloud SQL, Tasks, Scheduler, Secret Manager, Storage and Vertex AI APIs.
+2. Provision an Artifact Registry repository, PostgreSQL database, private GCS bucket, and regional Tasks queue. The database secret contains a PostgreSQL DSN using the Cloud SQL socket path. Store distinct per-user tokens in a separate secret.
+3. Assign runtime identity only the required database, object, secret, queue-enqueue and configured model permissions. Task delivery identity needs worker invoker and the corresponding token-generation setup; the dispatcher needs permission to attach that identity. UI identity needs API invoker. Keep API and worker private.
+4. Deploy the teammate's prediction container and provide `VISION_URL`; if private, enable `IBB_GOAL_VISION_IAM=1` and grant its invoker role to the API identity. An unreachable Vision service produces unavailable, not a passing physical check.
+5. Set eBay application credentials through secrets for real search/import. Reading listings does not authorize buyer messaging. Optionally configure a real read-only RAG endpoint; blank `RAG_URL` advertises no local knowledge capability.
+
+Build both images with `gcloud builds submit --config config/cloudbuild.goals.yaml --substitutions _API_IMAGE=API_IMAGE,_APP_IMAGE=APP_IMAGE`.
+
+`scripts/deploy_purchase_goals.py` requires explicit project, image, SQL, bucket, secret and service-account arguments. Without `--apply` it prints the deployment actions and changes nothing. `--apply` deploys the services, grants the named invoker bindings and creates the scheduler job; it is an infrastructure change. It assumes the named resources/permissions already exist. The first frontend is a public sign-in form with authenticated private data access. IAP can instead protect the UI, using verified IAP JWTs and `IBB_GOAL_IAP_AUDIENCE` on the API; install the IAP add-on and verify the actual deployed audience.
+
+The scheduler calls `/internal/tick` once per minute. Jobs stored in PostgreSQL are the durable dispatch outbox, including expired leases. Named Cloud Tasks contain only a job ID. The worker is deployed with concurrency one and at most four instances. Internal IAM mode is only for an IAM-protected Cloud Run service; local internal endpoints require a distinct secret of at least 32 characters.
+
+Original files and database/budget state must not depend on the Cloud Run filesystem. PostgreSQL backups/PITR and bucket retention require deployment-level configuration. SQLite-to-PostgreSQL migration includes goal, preference, request and audio receipts and fences old job generations. Stop source execution before cutover and verify the copied state before starting the target.
+
+Voice accepts mono PCM WAV up to 55 seconds and four-megabyte screen photos. Google Speech requires `IBB_GOAL_SPEECH_ENABLED=1`, API access and workload identity; it has a separate ten-request daily user limit. Transcription requires user review before goal creation. Original audio is not retained by this adapter. Speech transport and IAP signatures are tested separately from fresh paid speech/cloud-IAP acceptance.
+
+## MS3 evidence boundary
+
+Cloud configuration is not evidence of an actual deployment. Preserve the hosted URL, image digest, owner-isolation/browser/worker results and accessible Cloud Logging queries after deployment. Monitoring emits goal/job/generation/role/error-type/latency metadata without private requests, evidence or tokens. Detailed traces remain authenticated.
+
+The course training deliverables remain a separate team workstream: a reproducible logged training run, an automated preprocessing/training/evaluation pipeline, the trained prediction artifact, a functioning hosted prediction API and the required screenshots. An agent runtime queue does not satisfy a Vertex AI ML pipeline requirement. No new training run or public cloud deployment is claimed by this prototype document.
