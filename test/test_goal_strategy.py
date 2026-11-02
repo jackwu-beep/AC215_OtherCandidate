@@ -60,3 +60,20 @@ class GoalStrategyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.service.action('alice', goal['goal_id'], {'event_id': 'replan', 'expected_revision': current['revision'], 'action': 'replan'})
         self.assertEqual(len(self.repo.requests('alice', goal['goal_id'])), 1)
+
+    def test_requirement_change_after_replan_does_not_restore_previous_intent(self):
+        goal = self.repo.create('alice', {'event_id': 'one', 'request': 'A phone at most USD 200 before tax', 'budget_scope': 'before_tax'})
+        self.drain()
+        current = self.repo.get('alice', goal['goal_id'])
+        self.service.action('alice', goal['goal_id'], {'event_id': 'strategy', 'expected_revision': current['revision'], 'action': 'replan'})
+        self.drain()
+        current = self.repo.get('alice', goal['goal_id'])
+        requirements = [{**r, 'target': 250 if r['attribute'] == 'total_price_usd' else r['target']} for r in current['intent']['requirements']]
+        changed = self.repo.change('alice', goal['goal_id'], 'budget', current['revision'], 'A phone at most USD 250 before tax', requirements)
+        self.assertIsNone(changed['intent'])
+        self.drain()
+        final = self.repo.get('alice', goal['goal_id'])
+        self.assertEqual(final['intent']['requirements'][0]['target'], 250)
+        self.assertEqual(final['requirements_revision'], 2)
+        self.assertEqual(final['strategy_revision'], 2)
+        self.assertEqual(len([c for c in self.repo.candidates('alice', goal['goal_id']) if c.get('admitted')]), 2)

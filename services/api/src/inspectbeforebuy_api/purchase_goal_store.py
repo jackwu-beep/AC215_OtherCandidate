@@ -134,7 +134,7 @@ class GoalRepository:
             if goal['lifecycle'] != 'OPEN':
                 raise Conflict('purchase_goal_closed')
             goal.update(previous_category=goal['category'], request=request, requirements=body['requirements'], requirements_revision=goal['requirements_revision'] + 1,
-                plan=None, recommendations=[], phase='PLANNING', last_error=None)
+                plan=None, intent=None, recommendations=[], phase='PLANNING', last_error=None)
             if changes:
                 goal.update(changes)
             db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))

@@ -213,6 +213,8 @@ class GoalWorker:
 
     def rank(self, job, goal):
         def apply(db, goal):
+            if not goal.get('intent'):
+                return
             if db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND requirements_revision=? AND kind IN ('SEARCH','DETAIL') AND status IN ('QUEUED','RUNNING')", (goal['goal_id'], goal['requirements_revision'])).fetchone():
                 return
             candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (goal['goal_id'],))]

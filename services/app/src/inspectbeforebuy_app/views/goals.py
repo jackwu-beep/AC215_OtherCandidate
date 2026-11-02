@@ -73,8 +73,11 @@ def workspace(identity):
     if goal.get('last_error'):
         st.warning('A step needs attention: ' + goal['last_error'] + '. Your saved evidence is retained.')
     supervision = goal.get('supervision', {})
-    if supervision:
+    if supervision and goal['lifecycle'] == 'OPEN':
         st.caption('Next step: ' + supervision['reason'].replace('_', ' '))
+    if goal['lifecycle'] == 'PURCHASED':
+        selected = next((c for c in goal['candidates'] if c['candidate_id'] == goal.get('selected_candidate_id')), {})
+        st.success('Recorded external purchase: ' + selected.get('title', 'selected candidate'))
     saved_summary = goal.get('final_summary') or goal.get('deadline_summary')
     if saved_summary:
         with st.expander('Saved decision summary', expanded=goal['lifecycle'] == 'EXPIRED'):
@@ -294,7 +297,9 @@ def page():
                     st.query_params['goal_id'] = result['goal_id']
                 st.rerun()
     for goal in goals:
-        if st.button(goal['request'][:100], key='open_' + goal['goal_id']):
+        created = datetime.fromisoformat(goal['created_at']).astimezone(ZoneInfo(st.context.timezone or 'America/New_York')).strftime('%b %d %H:%M')
+        person = goal.get('beneficiary_id') or ('myself' if goal['beneficiary'] == 'self' else 'someone else')
+        if st.button(goal['request'][:70] + ' · for ' + person + ' · ' + created, key='open_' + goal['goal_id']):
             st.query_params['goal_id'] = goal['goal_id']
             st.rerun()
     if st.query_params.get('goal_id'):
