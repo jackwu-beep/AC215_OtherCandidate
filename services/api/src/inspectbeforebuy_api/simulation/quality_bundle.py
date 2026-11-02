@@ -121,7 +121,8 @@ def freeze_bundle(pool_root, output, cases, golds, *, code_root):
     (output / 'public/inputs.json').write_text(json.dumps(cases, indent=2))
     (output / 'private/gold.json').write_text(json.dumps(golds, indent=2))
     files = {str(p.relative_to(output)): sha256(p.read_bytes()) for p in output.rglob('*') if p.is_file()}
-    code = [*sorted((code_root / 'contracts').glob('*.py')), *sorted((code_root / 'services/api/src').rglob('*.py'))]
+    code = [*sorted((code_root / 'contracts').glob('*.py')), *sorted((code_root / 'services/api/src').rglob('*.py')),
+        *sorted((code_root / 'services/app/src').rglob('*.py')), *sorted((code_root / 'scripts').glob('*.py'))]
     manifest = {'schema_version': 'purchase-quality-bundle-v1', 'files': files,
         'code_sha256': {str(p.relative_to(code_root)): sha256(p.read_bytes()) for p in code},
         'cases': len(cases), 'candidates': sum(len(c['candidates']) for c in cases),
