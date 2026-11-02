@@ -74,11 +74,31 @@ uvicorn.run(app,host='0.0.0.0',port=8000,access_log=False)
             time.sleep(.1)
         if not all(g['phase'] == 'WAITING' and len(g['candidates']) == 2 for g in saved.values()):
             raise ValueError('three_owner_goals_did_not_progress')
+        owner = 'one'
+        quality_goal = created[owner]['goal_id']
+        quality_candidates = saved[owner]['candidates']
+        positive, negative = [c['candidate_id'] for c in quality_candidates]
+        for candidate, battery in zip(quality_candidates, (93, 87)):
+            current = call(owner, 'GET', '/v1/goals/' + quality_goal)
+            evidence = [{'evidence_id': 'http-' + attribute, 'attribute': attribute, 'value': amount,
+                'text': text, 'kind': 'observation', 'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'}
+                for attribute, amount, text in [('battery_health_pct', battery, 'The same offered phone Battery Health screen shows Maximum Capacity ' + str(battery) + '%.'),
+                    ('storage_gb', 128, 'The same offered phone storage settings show 128 GB.')]]
+            call(owner, 'POST', '/v1/goals/' + quality_goal + '/candidates/' + candidate['candidate_id'] + '/evidence',
+                {'event_id': 'http-inspection-' + candidate['candidate_id'], 'expected_revision': current['revision'], 'evidence': evidence})
+        for _ in range(80):
+            saved = {owner: call(owner, 'GET', '/v1/goals/' + g['goal_id']) for owner, g in created.items()}
+            if saved['one']['recommendations'] == [positive] and all(c.get('result', {}).get('coverage_reviewed') for c in saved['one']['candidates']):
+                break
+            time.sleep(.1)
+        assert saved['one']['recommendations'] == [positive]
+        assert negative not in saved['one']['recommendations']
+        assert next(c for c in saved['one']['candidates'] if c['candidate_id'] == negative)['result']['suitability'] == 'UNSUITABLE'
         memories = {owner: call(owner, 'GET', '/v1/goals/' + g['goal_id'] + '/working-memory') for owner, g in created.items()}
         snapshots = {}
         for owner, g in created.items():
             trace = call(owner, 'GET', '/v1/goals/' + g['goal_id'] + '/trace')
-            assert {r['config']['role'] for r in trace['requests']} == {'goal', 'planner'}
+            assert {r['config']['role'] for r in trace['requests']} == ({'goal', 'planner', 'reviewer'} if owner == 'one' else {'goal', 'planner'})
             snapshots[owner] = [r['config']['working_memory_id'] for r in trace['requests']]
             assert all(json.loads(r['messages'][-1]['content'])['goal_working_memory']['goal_id'] == g['goal_id'] for r in trace['requests'])
         for owner in tokens:
@@ -104,6 +124,9 @@ uvicorn.run(app,host='0.0.0.0',port=8000,access_log=False)
         results.update(passed=True, scope='Local built-image HTTP runtime with real PostgreSQL and three fixture identities; not hosted account acceptance',
             real_provider_requests=0, fixture_owners=3, independent_goals=3, persisted_cases=6,
             shared_working_memory_survives_replacement=True, prompt_memory_receipts_verified=True,
+            controlled_recommendation_quality={'scope': 'One fixture HTTP goal with two labelled candidates, not real-market quality',
+                'positive_recalled': True, 'negative_withheld': True, 'recommendation_recall': 1.0, 'precision': 1.0,
+                'all_three_model_roles_observed': True},
             requests_before={owner: g['model_requests_used'] for owner, g in saved.items()},
             requests_after={owner: g['model_requests_used'] for owner, g in restored.items()},
             image_id=subprocess.check_output(['docker', 'image', 'inspect', image, '--format={{.Id}}'], text=True).strip())

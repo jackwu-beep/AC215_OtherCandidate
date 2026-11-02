@@ -42,7 +42,7 @@ Evidence updates and requirement rebases archive pending questions before replac
 | Closed goal | History remains readable, active next steps stop | Offline lifecycle test |
 | SQLite migration and PostgreSQL deployment | Contexts, source history, request counts and owner fences survive | Migration tests and actual local PostgreSQL |
 
-The built-image HTTP acceptance uses three fixture identities and real local PostgreSQL. It verifies unattended background progression and replacement recovery without a browser client. This is online service verification with simulated models, not native-model quality or deployed real-account acceptance.
+The built-image HTTP acceptance uses three fixture identities and real local PostgreSQL. It verifies unattended background progression and replacement recovery without a browser client. One goal receives two unit-specific inspections over HTTP: battery 93% must produce a reviewed recommendation, while 87% must fail the 90% requirement. All three model roles and their consumed memory snapshots are checked. Recommendations, exclusions, memory and counters survive container replacement. This is online service verification with simulated models, not native-model quality or deployed real-account acceptance.
 
 ## Native campaign boundary
 
