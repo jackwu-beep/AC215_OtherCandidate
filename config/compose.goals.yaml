@@ -56,6 +56,7 @@ services:
       context: ../services/app
     environment:
       API_URL: http://api:8000
+      GOALS_PUBLIC_API_URL: ${GOALS_PUBLIC_API_URL:-http://127.0.0.1:18090}
       IBB_GOALS_UI: '1'
     ports:
       - 127.0.0.1:18590:8501

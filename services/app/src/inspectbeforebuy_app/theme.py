@@ -1,7 +1,13 @@
+import os
+
 import streamlit as st
 
 
 def apply_theme():
+    if os.getenv('IBB_GOALS_UI') == '1':
+        from .goal_design import apply_theme as goal_theme
+        goal_theme()
+        return
     st.markdown('''<style>
       .block-container{max-width:1120px;padding:1.8rem 2rem 3rem}
       [data-testid="stAppViewContainer"]{background:light-dark(#f7f8fa,#10171d)}

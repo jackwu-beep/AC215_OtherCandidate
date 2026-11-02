@@ -46,6 +46,8 @@ class GoalWorkspace:
                     break
             requests = db.execute('SELECT COUNT(*) FROM purchase_goal_requests WHERE goal_id=?', (identity,)).fetchone()[0]
             deadline = timestamp(goal.get('deadline_at'))
+            visits = [{'candidate_id': r[0], 'kind': r[1], 'at': json.loads(r[2])['at']} for r in db.execute(
+                "SELECT candidate_id,kind,payload FROM purchase_goal_navigation_events WHERE owner_id=? AND goal_id=? AND kind IN ('OUTBOUND_CLICK','OUTBOUND_REPEAT') ORDER BY rowid DESC LIMIT 5", (owner, identity))]
             steps = []
             if goal['lifecycle'] == 'OPEN' and (deadline is None or deadline > clock):
                 for row in rows:
@@ -67,6 +69,7 @@ class GoalWorkspace:
                         'fetched_at': r.get('fetched_at'), 'result_count': len(r.get('items', []))} for r in goal.get('search_receipts', [])[-12:]]},
                 'candidates': rows, 'candidate_counts': counts, 'next_steps': steps, 'recent_user_changes': changes,
                 'review_rules': goal.get('review_rules', []), 'review_notes': goal.get('review_notes', []),
+                'marketplace_activity': {'recent_redirects': visits, 'purchase_outcome': 'UNKNOWN', 'is_device_evidence': False},
                 'candidate_feedback': [{'candidate_id': c['candidate_id'], **c['user_feedback']} for c in candidates if c.get('user_feedback')],
                 'allowances': {'limits': goal['limits'], 'model_requests_used': requests,
                     'search_requests_used': goal['search_count'], 'detail_requests_used': goal['detail_count'],

@@ -198,6 +198,7 @@ class GoalWorker:
                 candidate = {'candidate_id': identity, 'goal_id': goal['goal_id'], 'item_id': item_id,
                     'title': str(item.get('title', item_id))[:500], 'url': item.get('itemWebUrl', ''), 'version': 1,
                     'summary': item, 'case_id': None, 'status': 'DISCOVERED', 'result_invalidated': True,
+                    'source_mode': getattr(self.market, 'source_mode', 'synthetic' if goal['is_simulated'] else 'live_marketplace'),
                     'requirements_revision': goal['requirements_revision']}
                 db.execute('INSERT INTO purchase_goal_candidates VALUES(?,?,?,?,?)',
                     (identity, goal['goal_id'], None, goal['requirements_revision'], json.dumps(candidate)))
@@ -225,6 +226,8 @@ class GoalWorker:
                 and current['requirements_revision'] == goal['requirements_revision'])
             current.update(snapshot=snapshot, status='UNAVAILABLE' if snapshot['item'].get('unavailable_reason') else current['status'] if unchanged else 'DETAIL_READY',
                 result_invalidated=not reusable, version=current['version'] if unchanged else current['version'] + 1)
+            if snapshot.get('raw', {}).get('itemWebUrl'):
+                current['url'] = snapshot['raw']['itemWebUrl']
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(current), current['candidate_id']))
             if not unchanged or snapshot['item'].get('unavailable_reason'):
                 goal['recommendations'] = [c for c in goal['recommendations'] if c != current['candidate_id']]
@@ -270,9 +273,12 @@ class GoalWorker:
                 db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
                     (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
                 self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'])
-            if ready and not selected and slots == 0 and capacity:
+            actionable = bool(allocate(goal, ready, candidates, 1, capacity)) if capacity else False
+            if ready and not selected and slots == 0 and capacity and actionable:
                 self.repo.notice(db, goal, 'investigation_allowance', 'The candidate investigation allowance is exhausted. Promising uninvestigated candidates remain saved; expanding the allowance requires your explicit choice.')
                 goal.update(phase='NEEDS_ATTENTION', last_error='goal_investigation_budget_exhausted')
+            elif goal.get('last_error') == 'goal_investigation_budget_exhausted' and not actionable:
+                goal.update(phase='WAITING', last_error=None)
             viable = any(c['status'] not in ('REJECTED', 'UNAVAILABLE', 'OUT_OF_SCOPE')
                 and (c.get('result') or {}).get('suitability') != 'UNSUITABLE' for c in candidates)
             if not ready and not viable:

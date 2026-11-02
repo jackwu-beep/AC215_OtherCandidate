@@ -30,5 +30,6 @@ class GoalWorkingMemory(Contract):
     review_rules: list[dict] = Field(default_factory=list, max_length=20)
     review_notes: list[dict] = Field(default_factory=list, max_length=20)
     candidate_feedback: list[dict] = Field(default_factory=list, max_length=40)
+    marketplace_activity: dict = Field(default_factory=dict)
     device_evidence: Literal[False] = False
     grants_action_authority: Literal[False] = False

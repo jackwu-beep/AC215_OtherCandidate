@@ -1,0 +1,1056 @@
+{
+  "item": {
+    "item_id": "v1|960123040052|0",
+    "title": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+    "seller": "wikiwoo",
+    "description": "Description:\nMotorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)\nCondition:\nFront and/or rear glass will show noticeable scratches.  Edges may have noticeable scratching and/or nicks.\nFunctionality:\nTested and fully functional. Clean IMEI for use on any GSM Carrier. Unlocked\nWhat's Included:-Phone\nWhat's NOT Included:\n-Sim Card\n-Headphones\n-Manual\n-Charger\n-Box\nShipping\nWe are devoted to Fast shipping. All items will be shipped within 24 hours of receiving payment, with the exception of weekends and holidays. Auctions won on weekends or holidays will be shipped the following business day. We participate in Ebay's Global Shipping Program. All international orders are shipped through this program. Additional fees apply for ebay global shipping.\nWe only ship to ebay confirmed addresses. It is the buyer's responsibility to ensure that the address provided with the payment is the correct and current address. If they buyer fails to ensure information is correct and current, we cannot change the address and are forced to cancel the transaction. Any item that is returned to us as undeliverable will receive additional shipping charges.\nAny auctions that sell for $750 or more will require signature confirmation when delivered.\nReturns & Feedback\nAll of our items come with a 30 day guarantee that covers the full functionality of the product. If you have any issues with the performance of your item, please contact us through eBay messages and we will either issue a refund or provide you with a replacement of the same make and model. All refunds are processed within 7 days of receiving the item.\nUS Customers: All shipping costs will be covered by us. International Customer: We do not pay for return shipping and tarrifs. Any return shipping expensive will be paid by the buyer.\nPositive feedback and a high star rating are extremely important to us. Customer care is our top priority. If you have any issues, please contact us before leaving negative feedback. We will take care of any problems that may arise.\nContact Us\nIf you have any questions or concerns, please contact us through eBay messages. All customer care related questions and queries are handled through eBay messages. We typically respond within 1 business day. Our customer care hours are as follows,\nMonday-Friday 9:00am to 5:00pm EST\nMessages received on weekends or holidays will be responded to on the next business day.\n\nBrand: Motorola\nColor: Gray\nNetwork: Unlocked\nModel: Motorola edge\nStorage Capacity: 128 GB\nLock Status: Network Unlocked\nModel Number: XT2141-1\nContract: Without Contract\nSIM Card Slot: Dual SIM (SIM + eSIM)",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Motorola"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Gray"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Motorola edge"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "XT2141-1"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + eSIM)"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 7000,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/4/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/5~8AAeSwfEZqqZzl/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/v2IAAeSwSbhqqZzp/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "70.00",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "®",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-07T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|960123040052|0",
+    "sellerItemRevision": "2",
+    "title": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+    "shortDescription": "Motorola Edge 2022 - 128GB - Mineral Gray - XT2141-1 (Unlocked). Front and/or rear glass will show noticeable scratches. Edges may have noticeable scratching and/or nicks. We will take care of any problems that may arise.",
+    "price": {
+      "value": "70.00",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "itemLocation": {
+      "city": "Louisville",
+      "stateOrProvince": "Kentucky",
+      "postalCode": "402**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/5~8AAeSwfEZqqZzl/s-l1600.jpg",
+      "width": 1200,
+      "height": 1600
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/v2IAAeSwSbhqqZzp/s-l1600.jpg",
+        "width": 1200,
+        "height": 1600
+      }
+    ],
+    "color": "Gray",
+    "brand": "Motorola",
+    "itemCreationDate": "2026-10-27T16:19:53.000Z",
+    "seller": {
+      "username": "wikiwoo",
+      "feedbackPercentage": "99.3",
+      "feedbackScore": 54953
+    },
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 2,
+        "estimatedSoldQuantity": 1,
+        "estimatedRemainingQuantity": 2
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "®",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-07T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "Alaska/Hawaii",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AH"
+        },
+        {
+          "regionName": "US Protectorates",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_PR"
+        },
+        {
+          "regionName": "APO/FPO",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AP"
+        },
+        {
+          "regionName": "Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "ASIA"
+        },
+        {
+          "regionName": "Europe",
+          "regionType": "WORLD_REGION",
+          "regionId": "EUROPE"
+        },
+        {
+          "regionName": "Southeast Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTHEAST_ASIA"
+        },
+        {
+          "regionName": "South America",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTH_AMERICA"
+        },
+        {
+          "regionName": "Middle East",
+          "regionType": "WORLD_REGION",
+          "regionId": "MIDDLE_EAST"
+        },
+        {
+          "regionName": "Africa",
+          "regionType": "WORLD_REGION",
+          "regionId": "AFRICA"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Central America and Caribbean",
+          "regionType": "WORLD_REGION",
+          "regionId": "CENTRAL_AMERICA_AND_CARIBBEAN"
+        },
+        {
+          "regionName": "Greenland",
+          "regionType": "COUNTRY",
+          "regionId": "GL"
+        },
+        {
+          "regionName": "Canada",
+          "regionType": "COUNTRY",
+          "regionId": "CA"
+        },
+        {
+          "regionName": "Mexico",
+          "regionType": "COUNTRY",
+          "regionId": "MX"
+        },
+        {
+          "regionName": "Saint Pierre and Miquelon",
+          "regionType": "COUNTRY",
+          "regionId": "PM"
+        },
+        {
+          "regionName": "Bermuda",
+          "regionType": "COUNTRY",
+          "regionId": "BM"
+        },
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnShippingCostPayer": "SELLER",
+      "returnPeriod": {
+        "value": 30,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Motorola"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Gray"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Motorola edge"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "XT2141-1"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + eSIM)"
+      }
+    ],
+    "topRatedBuyingExperience": true,
+    "buyingOptions": [
+      "FIXED_PRICE"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/960123040052",
+    "description": "<div id=\"footer\"><div class=\"container\"><div id=\"content\"><div class=\"container\"><div id=\"sidebar1\"><h3 style=\"font-family: Arial; font-size: 14pt;\">Description:</h3><div id=\"description\"><div style=\"\"><font face=\"Arial\"><span style=\"font-size: 18.6667px;\">Motorola Edge 2022 - 128GB -&nbsp; Mineral Gray - XT2141-1 (Unlocked)</span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><strongr></strongr></div><h3 style=\"font-family: Arial; font-size: 14pt;\">Condition:</h3><div><p class=\"pf0\">Front and/or rear glass will show noticeable scratches.&nbsp; Edges may have noticeable scratching and/or nicks.</p><p class=\"pf0\"><b style=\"font-family: Arial; font-size: 14pt;\"><br></b></p><p class=\"pf0\"><b style=\"font-family: Arial; font-size: 14pt;\">Functionality:</b></p></div></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><b><strongr></strongr></b></div><div id=\"description\"><font face=\"Arial\" size=\"4\"><br></font></div><div id=\"description\"><font face=\"Arial\" size=\"4\">Tested and fully functional. Clean IMEI for use on any GSM Carrier. Unlocked</font></div><div id=\"description\"><font face=\"Arial\" size=\"4\"><br></font></div><div id=\"description\"><b><font face=\"Arial\" size=\"4\"><br></font></b></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><h3><b>What's Included:</b></h3><b>-Phone</b></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><b><br></b></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><div id=\"description\"><b><br></b></div></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><b><br></b></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><b><b>What's NOT Included:</b></b></div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\">-Sim Card</div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\">-Headphones</div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\">-Manual</div><div id=\"description\" style=\"font-family: Arial; font-size: 14pt;\"><div id=\"description\">-Charger</div><div id=\"description\">-Box</div></div></div><div id=\"mainContent\" style=\"font-family: Arial; font-size: 14pt;\"><b><b><br></b></b></div><div id=\"images\" style=\"font-family: Arial; font-size: 14pt;\"><div id=\"mainimage\"></div></div></div><div class=\"divide\" style=\"font-family: Arial; font-size: 14pt;\"></div></div></div></div><hr style=\"font-family: Arial; font-size: 18.6667px;\"><b><b><span style=\"font-family: Arial; font-size: 18.6667px;\"><a style=\"cursor: pointer;\"></a></span><div class=\"infoTitle\" style=\"font-family: Arial; font-size: 18.6667px;\">Shipping</div><p style=\"font-family: Arial; font-size: 18.6667px;\">We are devoted to Fast shipping. All items will be shipped within 24 hours of receiving payment, with the exception of weekends and holidays. Auctions won on weekends or holidays will be shipped the following business day. We participate in Ebay's Global Shipping Program. All international orders are shipped through this program. Additional fees apply for ebay global shipping.<br><br>We only ship to ebay confirmed addresses. It is the buyer's responsibility to ensure that the address provided with the payment is the correct and current address. If they buyer fails to ensure information is correct and current, we cannot change the address and are forced to cancel the transaction. Any item that is returned to us as undeliverable will receive additional shipping charges.<br><br>Any auctions that sell for $750 or more will require signature confirmation when delivered.</p><hr style=\"font-family: Arial; font-size: 18.6667px;\"><span style=\"font-family: Arial; font-size: 18.6667px;\"><a style=\"cursor: pointer;\"></a></span><div class=\"infoTitle\" style=\"font-family: Arial; font-size: 18.6667px;\">Returns &amp; Feedback</div><p style=\"font-family: Arial; font-size: 18.6667px;\"><br>All of our items come with a 30 day guarantee that covers the full functionality of the product. If you have any issues with the performance of your item, please contact us through eBay messages and we will either issue a refund or provide you with a replacement of the same make and model. All refunds are processed within 7 days of receiving the item.&nbsp;</p><p style=\"font-family: Arial; font-size: 18.6667px;\">US Customers: All shipping costs will be covered by us. International Customer: We do not pay for return shipping and tarrifs. Any return shipping expensive will be paid by the buyer.&nbsp;<br><br>Positive feedback and a high star rating are extremely important to us. Customer care is our top priority. If you have any issues, please contact us before leaving negative feedback. We will take care of any problems that may arise.</p><hr style=\"font-family: Arial; font-size: 18.6667px;\"><span style=\"font-family: Arial; font-size: 18.6667px;\"><a style=\"cursor: pointer;\"></a></span><div class=\"infoTitle\" style=\"font-family: Arial; font-size: 18.6667px;\">Contact Us</div><p style=\"font-family: Arial; font-size: 18.6667px;\">If you have any questions or concerns, please contact us through eBay messages. All customer care related questions and queries are handled through eBay messages. We typically respond within 1 business day. Our customer care hours are as follows,<br><br>Monday-Friday 9:00am to 5:00pm EST<br><br>Messages received on weekends or holidays will be responded to on the next business day.</p></b></b><div style=\"font-family: Arial; font-size: 14pt;\"><b style=\"font-family: &quot;Market Sans&quot;, Arial, sans-serif; font-size: medium;\"><b><br></b></b></div>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "960123040052",
+    "priorityListing": false,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T21:02:26.791872+00:00",
+  "sha256": "7f40fdb7b7aeaa5093483b180b4b3612f54d9a0cfcd1c344d24d1f2ab498144f"
+}

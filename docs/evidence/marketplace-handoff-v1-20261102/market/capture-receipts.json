@@ -1,0 +1,40 @@
+{
+  "http_limit": 6,
+  "requests": [
+    {
+      "number": 1,
+      "method": "POST",
+      "endpoint": "https://api.ebay.com/identity/v1/oauth2/token",
+      "status": "SUCCEEDED",
+      "at": "2026-11-02T21:02:25.824827+00:00"
+    },
+    {
+      "number": 2,
+      "method": "GET",
+      "endpoint": "https://api.ebay.com/buy/browse/v1/item/v1%7C206631747117%7C0",
+      "status": "SUCCEEDED",
+      "at": "2026-11-02T21:02:26.060042+00:00"
+    },
+    {
+      "number": 3,
+      "method": "GET",
+      "endpoint": "https://api.ebay.com/buy/browse/v1/item/v1%7C960123040052%7C0",
+      "status": "SUCCEEDED",
+      "at": "2026-11-02T21:02:26.419565+00:00"
+    },
+    {
+      "number": 4,
+      "method": "GET",
+      "endpoint": "https://api.ebay.com/buy/browse/v1/item/v1%7C318906244886%7C0",
+      "status": "SUCCEEDED",
+      "at": "2026-11-02T21:02:26.793579+00:00"
+    },
+    {
+      "number": 5,
+      "method": "GET",
+      "endpoint": "https://api.ebay.com/buy/browse/v1/item/v1%7C157364253903%7C0",
+      "status": "SUCCEEDED",
+      "at": "2026-11-02T21:02:27.144688+00:00"
+    }
+  ]
+}

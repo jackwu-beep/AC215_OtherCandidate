@@ -164,6 +164,18 @@ class GoalReviewTests(unittest.TestCase):
         self.drain()
         self.assertTrue(self.repo.candidate('alice',goal['goal_id'],risky['candidate_id']).get('case_id'))
 
+    def test_waiting_on_promising_evidence_does_not_report_fallback_allowance_exhaustion(self):
+        self.worker.market=MarketFixture((100,120,140,29))
+        snapshots=list(self.worker.market.items.values())
+        snapshots[-1]['item']['description']='One phone chosen at random'
+        goal=self.create(requirements=[{'requirement_id':'price','attribute':'total_price_usd','operator':'lte','target':200,'evidence_kind':'seller_statement'},
+            {'requirement_id':'storage','attribute':'storage_gb','operator':'gte','target':128,'evidence_kind':'observation'}])
+        self.drain()
+        view=self.service.view('alice',goal['goal_id'])
+        self.assertEqual(view['allowances']['investigations_used'],3)
+        self.assertEqual(view['phase'],'WAITING')
+        self.assertIsNone(view.get('last_error'))
+
     def test_followup_asks_for_threshold_exact_unit_and_screenshot(self):
         text=battery_question({'purchase_goal_id':'goal'},[{'attribute':'battery_health_pct','operator':'gte','target':90}],'Please confirm battery health.')
         self.assertIn('at least 90%',text)

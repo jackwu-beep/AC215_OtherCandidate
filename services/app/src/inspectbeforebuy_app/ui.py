@@ -72,7 +72,8 @@ def shell(current):
     apply_theme()
     st.session_state['current_page'] = current
     if os.getenv('IBB_GOALS_UI') == '1':
-        st.markdown('### InspectBeforeBuy')
+        with st.sidebar:
+            st.markdown('<div class="buy-brand">Inspect<span>BeforeBuy</span></div>', unsafe_allow_html=True)
         return
     with st.container(key='app_navigation'):
         brand, listings, add, settings = st.columns([4, 1.3, 1.3, 1])

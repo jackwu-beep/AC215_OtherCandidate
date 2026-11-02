@@ -1,0 +1,28 @@
+{
+  "source": "eBay Browse API",
+  "items": [
+    {
+      "item_id": "v1|206631747117|0",
+      "file": "6f7dcb681cf83c45afdac7e18c2083f40ffa09ff77b7cfec1c5711ab954d6163.json",
+      "refresh": "refreshed_from_ebay"
+    },
+    {
+      "item_id": "v1|960123040052|0",
+      "file": "e3e6d2f5d6160a30b8756543b58861d7fe95eb273a30fc232c097a6bea583cdb.json",
+      "refresh": "refreshed_from_ebay"
+    },
+    {
+      "item_id": "v1|318906244886|0",
+      "file": "f7865934c1a4b289a3410667f9ea43b499078a40cd94a32b6565c270449ac961.json",
+      "refresh": "refreshed_from_ebay"
+    },
+    {
+      "item_id": "v1|157364253903|0",
+      "file": "f4bc99404424f516f37000ca09051dce44fbb36b8a64540d50db3c6ccdef15ae.json",
+      "refresh": "refreshed_from_ebay"
+    }
+  ],
+  "real_model_calls": 0,
+  "http_limit": 6,
+  "http_requests": 5
+}

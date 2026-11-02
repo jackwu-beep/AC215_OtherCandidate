@@ -22,6 +22,8 @@ class GoalService:
         goal['experience_context'] = GoalMemory(self.repo).validate_context(owner, goal, goal.get('experience_context', []))
         candidates = self.repo.candidates(owner, identity)
         for candidate in candidates:
+            from .goal_handoff import listing_target
+            candidate['marketplace_url'] = listing_target(goal, candidate)
             from .goal_review import exclusion, signals
             candidate['decision_summary'] = {'risks': signals(candidate), 'exclusion': exclusion(goal, candidate)}
             from .goal_checkout import checked_quote

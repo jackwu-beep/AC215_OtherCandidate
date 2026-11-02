@@ -7,7 +7,7 @@ import base64
 import httpx
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CommitGoalInput, CreateGoal, GoalAction, GoalAllowanceChange, GoalEvidence, GoalInputRequest, GoalObservationInput, PreferenceChange
@@ -63,6 +63,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     speech = GoalSpeech(store)
     from .goal_messages import GoalMessages
     messaging = GoalMessages(service)
+    from .goal_handoff import GoalHandoffs
+    handoffs = GoalHandoffs(service)
     stop = threading.Event()
     threads = []
     @asynccontextmanager
@@ -111,6 +113,25 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.get('/health')
     def health():
         return {'service': 'purchase-goals', 'status': 'ok'}
+    @app.api_route('/outbound', methods=['GET', 'HEAD'])
+    def outbound(token: str, request: Request):
+        prefetch = 'prefetch' in (request.headers.get('purpose', '') + request.headers.get('sec-purpose', '')).lower()
+        navigation = request.headers.get('sec-fetch-mode') == 'navigate' and request.headers.get('sec-fetch-user') == '?1'
+        status, target = handoffs.open(token, method=request.method, prefetch=prefetch, browser_navigation=navigation)
+        headers = {'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow'}
+        if status == 204:
+            return Response(status_code=204, headers=headers)
+        return RedirectResponse(target, status_code=status, headers=headers) if target else Response('This listing link is unavailable or expired. Return to your purchase board and try again.', status_code=status, headers=headers)
+    from contracts.purchase_goals import GoalHandoffInput
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/handoff')
+    def prepare_handoff(identity: str, candidate_id: str, payload: GoalHandoffInput | None = None, user=Depends(owner)):
+        return handoffs.prepare(user, identity, candidate_id, payload.model_dump() if payload else None)
+    @app.get('/v1/goals/{identity}/navigation')
+    def navigation(identity: str, before: str | None = None, user=Depends(owner)):
+        return handoffs.history(user, identity, before=before)
+    @app.get('/v1/goals/{identity}/handoffs/{handoff_id}')
+    def handoff_receipt(identity: str, handoff_id: str, user=Depends(owner)):
+        return handoffs.receipt(user, identity, handoff_id)
     @app.get('/ready')
     def ready():
         with store.connect() as db:
@@ -120,7 +141,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     def me(user=Depends(owner)):
         return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
             'transcription_enabled': os.getenv('IBB_GOAL_SPEECH_ENABLED') == '1',
-            'seller_send_enabled': messaging.enabled(), 'experience_memory_enabled': True, 'purchase': 'user_records_external_outcome'}
+            'seller_send_enabled': messaging.enabled(), 'experience_memory_enabled': True,
+            'marketplace_source_mode': getattr(worker.market, 'source_mode', None), 'purchase': 'user_records_external_outcome'}
     @app.get('/v1/account')
     def account(user=Depends(owner)):
         return messaging.accounts.status(user)
@@ -288,7 +310,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         with store.connect() as db:
             jobs = [{'job_id': i, 'kind': k, 'status': s, 'generation': g, 'payload': json.loads(p)}
                 for i, k, s, g, p in db.execute('SELECT id,kind,status,generation,payload FROM purchase_goal_jobs WHERE goal_id=? ORDER BY rowid', (identity,))]
-        return {'goal_id': identity, 'requests': worker.repo.requests(user, identity), 'jobs': jobs, 'investigations': cases}
+        return {'goal_id': identity, 'requests': worker.repo.requests(user, identity), 'jobs': jobs, 'investigations': cases,
+            'marketplace_navigation': handoffs.history(user, identity)}
     @app.get('/v1/preferences')
     def preferences(user=Depends(owner)):
         return worker.repo.preferences(user)

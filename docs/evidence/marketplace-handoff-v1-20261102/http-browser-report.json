@@ -1,0 +1,343 @@
+{
+  "scope": "Real eBay source refresh and actual browser redirect; fixture investigation only, no physical inspection or native-model quality claim",
+  "checks": {
+    "exact_real_listing_target": true,
+    "display_binding_verified": true,
+    "browser_navigation_observed": true,
+    "request_correlation_saved": true,
+    "outcome_still_unknown": true,
+    "goal_still_open": true,
+    "no_fabricated_recommendation": true,
+    "goal_memory_contains_navigation": true,
+    "all_candidates_have_verified_urls": true,
+    "no_false_allowance_exhausted_warning": true,
+    "all_listing_sources_are_real_captures": true,
+    "no_capability_token_in_history": true
+  },
+  "goal_id": "pg_d34959c1031ac15677fddab9ee2d4144",
+  "lifecycle": "OPEN",
+  "model_provider_calls_this_increment": 0,
+  "browser_destination_observed": "https://www.ebay.com/itm/960123040052",
+  "navigation": {
+    "events": [
+      {
+        "event_id": "gn_8f2b8b94437e4e6b933730a195f45e71",
+        "candidate_id": "gc_eb26b280582ccf9f056dc367dee09066",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "0122e7b2d51b195ab9f49788b534f45c0e53841c02e60cd321015211fcebf606",
+        "at": "2026-11-02T21:24:20.356104+00:00",
+        "request": {
+          "request_id": "5077ed12212c49f3acba4d24948b42ea",
+          "origin_request_id": "5077ed12212c49f3acba4d24948b42ea",
+          "trace_id": null
+        },
+        "context_sha256": "2126ea8f8e744dcc3450ee748e6d4fd5bbd9304fb91ddd1766943f51b0b6da1e"
+      },
+      {
+        "event_id": "gn_b70035f2040743f6be63f786c9ca7ca8",
+        "candidate_id": "gc_7b0d3f0016329ba33d30a43f3852820a",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "2ea49554cea7caa4a98a1933235700dff968892919faaad69f9bcda1e9d66fba",
+        "at": "2026-11-02T21:24:20.344708+00:00",
+        "request": {
+          "request_id": "588c7b53b138431482ca7871e9ea50d0",
+          "origin_request_id": "588c7b53b138431482ca7871e9ea50d0",
+          "trace_id": null
+        },
+        "context_sha256": "cdd488a97e864c7320b14c0670a73d9ff90773d50270933639c3dbbf381395a5"
+      },
+      {
+        "event_id": "gn_f35894c89e614d5f95f54715f92b0a1f",
+        "candidate_id": "gc_039b28b3a4add3923b25daf774082e21",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "0f7222c8f972f01c5c9ba72e0bda1ac8b41e8432aea3ae24cfc4bfcadcee57fa",
+        "at": "2026-11-02T21:24:20.322123+00:00",
+        "request": {
+          "request_id": "47427fd0d96347f298d3991de83be53a",
+          "origin_request_id": "47427fd0d96347f298d3991de83be53a",
+          "trace_id": null
+        },
+        "context_sha256": "50d3ee63f3444feed0d4a28221dcc04846093da5b35497b476a9479985073962"
+      },
+      {
+        "event_id": "gn_71c828cc791b42618d008d084a291122",
+        "candidate_id": "gc_1709a4f652d6bffeb96c2793c86bfb89",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "ef9bf42c1441656c792666975a5caf54f9cbaee213f16d0853db6e6fbbe1987d",
+        "at": "2026-11-02T21:24:20.292843+00:00",
+        "request": {
+          "request_id": "ab5ec569fbeb430f9c2efff34dc2aad2",
+          "origin_request_id": "ab5ec569fbeb430f9c2efff34dc2aad2",
+          "trace_id": null
+        },
+        "context_sha256": "e5fb5c6d1ff7e2982758f3f2a83f8036854538a0aefe34d94fadd4f0a8cc80bd"
+      },
+      {
+        "event_id": "gn_f718df4adccf458d81a9c82713c35f2b",
+        "candidate_id": "gc_1709a4f652d6bffeb96c2793c86bfb89",
+        "kind": "OUTBOUND_CLICK",
+        "handoff_id": "e2a9615e869b64e3105af644ff8b863551953a2d493c49a6ed4b417113e1c43b",
+        "at": "2026-11-02T21:22:26.011455+00:00",
+        "request": {
+          "request_id": "e4534d8f636c409cb65cb9d7e4a0305d",
+          "origin_request_id": "e4534d8f636c409cb65cb9d7e4a0305d",
+          "trace_id": null
+        },
+        "browser_navigation": true,
+        "decision_changed_since_preparation": false,
+        "current_requirements_revision": 1,
+        "current_candidate_status": "WAITING",
+        "context_sha256": "e5fb5c6d1ff7e2982758f3f2a83f8036854538a0aefe34d94fadd4f0a8cc80bd",
+        "purchase_outcome": "UNKNOWN"
+      },
+      {
+        "event_id": "gn_c9d0006e30564b90b1342a8615310375",
+        "candidate_id": "gc_eb26b280582ccf9f056dc367dee09066",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "0ab3742806e15aa853193a21778c7a8edd9064de6a476619ea37f3dde34fb015",
+        "at": "2026-11-02T21:22:07.308990+00:00",
+        "request": {
+          "request_id": "d45ebe7e6b424350b3338680458827dc",
+          "origin_request_id": "d45ebe7e6b424350b3338680458827dc",
+          "trace_id": null
+        },
+        "context_sha256": "2126ea8f8e744dcc3450ee748e6d4fd5bbd9304fb91ddd1766943f51b0b6da1e"
+      },
+      {
+        "event_id": "gn_91c0816f938c45b791a65ecd300bbd61",
+        "candidate_id": "gc_7b0d3f0016329ba33d30a43f3852820a",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "ba38d05d718bb502374c755e93fe115fcc46926aa289932023c69b2f933904bd",
+        "at": "2026-11-02T21:22:07.298832+00:00",
+        "request": {
+          "request_id": "155cc4bd394e45439855854b2c292b79",
+          "origin_request_id": "155cc4bd394e45439855854b2c292b79",
+          "trace_id": null
+        },
+        "context_sha256": "cdd488a97e864c7320b14c0670a73d9ff90773d50270933639c3dbbf381395a5"
+      },
+      {
+        "event_id": "gn_e2fae295d3234f0dafeb383dc3831e23",
+        "candidate_id": "gc_039b28b3a4add3923b25daf774082e21",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "3f82006081c8ab38ed8d145317fd3d5d59707f8bd4396c8a94fee53748729ef2",
+        "at": "2026-11-02T21:22:07.270703+00:00",
+        "request": {
+          "request_id": "c256556b5e2e44599a501c54c98dff47",
+          "origin_request_id": "c256556b5e2e44599a501c54c98dff47",
+          "trace_id": null
+        },
+        "context_sha256": "50d3ee63f3444feed0d4a28221dcc04846093da5b35497b476a9479985073962"
+      },
+      {
+        "event_id": "gn_e953b447ea674f9480bbf497091ca656",
+        "candidate_id": "gc_1709a4f652d6bffeb96c2793c86bfb89",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "e2a9615e869b64e3105af644ff8b863551953a2d493c49a6ed4b417113e1c43b",
+        "at": "2026-11-02T21:22:07.240017+00:00",
+        "request": {
+          "request_id": "431fce3e9ab34f9d83fa5f04a706e7b3",
+          "origin_request_id": "431fce3e9ab34f9d83fa5f04a706e7b3",
+          "trace_id": null
+        },
+        "context_sha256": "e5fb5c6d1ff7e2982758f3f2a83f8036854538a0aefe34d94fadd4f0a8cc80bd"
+      },
+      {
+        "event_id": "gn_2661dbf21e6547de8762212ed43b6015",
+        "candidate_id": "gc_eb26b280582ccf9f056dc367dee09066",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "eedf8baecd4d5ecf8f68b36a39d63a08af8a9966fb78ade4621b454c5718e352",
+        "at": "2026-11-02T21:11:22.790171+00:00",
+        "context_sha256": "2126ea8f8e744dcc3450ee748e6d4fd5bbd9304fb91ddd1766943f51b0b6da1e"
+      },
+      {
+        "event_id": "gn_0d06ff1aaa5f406f8ff1bb6307b10f24",
+        "candidate_id": "gc_7b0d3f0016329ba33d30a43f3852820a",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "958825d7325fe66c60ef6297da91421afbe2e66ee4cb348983a67e06d2044d00",
+        "at": "2026-11-02T21:11:22.779609+00:00",
+        "context_sha256": "cdd488a97e864c7320b14c0670a73d9ff90773d50270933639c3dbbf381395a5"
+      },
+      {
+        "event_id": "gn_ab240786dd8448e1a6b3741236763b70",
+        "candidate_id": "gc_039b28b3a4add3923b25daf774082e21",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "baa4dfa052c1af30fab9297b687f243e60b8bcfe2e6f0f4f03e720ba5490c932",
+        "at": "2026-11-02T21:11:22.748733+00:00",
+        "context_sha256": "50d3ee63f3444feed0d4a28221dcc04846093da5b35497b476a9479985073962"
+      },
+      {
+        "event_id": "gn_228d1047c949442bb66e23865ea2daf9",
+        "candidate_id": "gc_1709a4f652d6bffeb96c2793c86bfb89",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "a9291e9af4d732da40a5e2d78e62fb38338409502eef326cdc5f57eaf6baf492",
+        "at": "2026-11-02T21:11:22.681713+00:00",
+        "context_sha256": "e5fb5c6d1ff7e2982758f3f2a83f8036854538a0aefe34d94fadd4f0a8cc80bd"
+      }
+    ],
+    "next_cursor": null,
+    "prepared_links": 12,
+    "opened_links": 1,
+    "redirect_requests": 1,
+    "purchase_outcome": "UNKNOWN"
+  },
+  "clicked_receipt": {
+    "id": "e2a9615e869b64e3105af644ff8b863551953a2d493c49a6ed4b417113e1c43b",
+    "owner_id": "user_2d70999ae1805e4bcef9b4ab3a4b827f",
+    "goal_id": "pg_d34959c1031ac15677fddab9ee2d4144",
+    "candidate_id": "gc_1709a4f652d6bffeb96c2793c86bfb89",
+    "target": "https://www.ebay.com/itm/960123040052",
+    "prepared_at": "2026-11-02T21:22:07.239761+00:00",
+    "expires_at": 1793655427.2397661,
+    "context": {
+      "requirements_revision": 1,
+      "budget_scope": "before_tax",
+      "requirements": [
+        {
+          "requirement_id": "price",
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 200,
+          "unit": "",
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "storage",
+          "attribute": "storage_gb",
+          "operator": "gte",
+          "target": 128,
+          "unit": "",
+          "evidence_kind": "observation"
+        },
+        {
+          "requirement_id": "battery",
+          "attribute": "battery_health_pct",
+          "operator": "gte",
+          "target": 90,
+          "unit": "",
+          "evidence_kind": "observation"
+        }
+      ],
+      "item_id": "v1|960123040052|0",
+      "title": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+      "seller": "wikiwoo",
+      "source_mode": "captured_marketplace",
+      "listing_snapshot_sha256": "7f40fdb7b7aeaa5093483b180b4b3612f54d9a0cfcd1c344d24d1f2ab498144f",
+      "listing_fetched_at": "2026-11-02T21:02:26.791872+00:00",
+      "listing_facts": {
+        "model": null,
+        "storage_gb": 128,
+        "item_price": {
+          "schema_version": "1.0",
+          "amount_minor": 7000,
+          "currency": "USD"
+        },
+        "shipping_price": {
+          "schema_version": "1.0",
+          "amount_minor": 0,
+          "currency": "USD"
+        },
+        "sale_type": "fixed_price"
+      },
+      "candidate_version": 2,
+      "case_id": "inv_5d2a19776a5d031f3aa357723b73150c",
+      "case_revision": 1,
+      "input_fingerprint": "e3e6033911fa957fcf595a6bf52f1916d7d7db5424329e4f1a1a72175a34a4d5",
+      "review_snapshot_id": null,
+      "recommended_at_preparation": false,
+      "findings": [
+        {
+          "check_id": "check_6ac06f6492018fc0f8d6649e",
+          "attribute": "total_price_usd",
+          "question": "Does the offered unit meet total_price_usd?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "price",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "expected_boolean": null,
+          "operator": "lte",
+          "target": 200,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "platform-price-7f40fdb7b7aeaa509348"
+          ],
+          "related_evidence_ids": [
+            "platform-price-7f40fdb7b7aeaa509348"
+          ]
+        },
+        {
+          "check_id": "check_a80a98be9ab2fd7a3a2544d8",
+          "attribute": "storage_gb",
+          "question": "Does the offered unit meet storage_gb?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "storage",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "observation",
+          "expected_boolean": null,
+          "operator": "gte",
+          "target": 128,
+          "buyer_quote": null,
+          "requirement_status": "UNKNOWN",
+          "evidence_status": "UNKNOWN",
+          "evidence_ids": [],
+          "related_evidence_ids": []
+        },
+        {
+          "check_id": "check_d98d8553655c62939f20ef16",
+          "attribute": "battery_health_pct",
+          "question": "Does the offered unit meet battery_health_pct?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "battery",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "observation",
+          "expected_boolean": null,
+          "operator": "gte",
+          "target": 90,
+          "buyer_quote": null,
+          "requirement_status": "UNKNOWN",
+          "evidence_status": "UNKNOWN",
+          "evidence_ids": [],
+          "related_evidence_ids": []
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "platform-price-7f40fdb7b7aeaa509348",
+          "attribute": "total_price_usd",
+          "value": 70.0,
+          "kind": "seller_statement",
+          "text": "Platform listed item price plus known shipping before tax: USD 70.0",
+          "subject": "v1|960123040052|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        }
+      ],
+      "result_fresh": true,
+      "user_feedback": null,
+      "purchase_outcome": "UNKNOWN",
+      "display_binding_verified": true
+    },
+    "context_sha256": "e5fb5c6d1ff7e2982758f3f2a83f8036854538a0aefe34d94fadd4f0a8cc80bd",
+    "redirect_requests": 1
+  },
+  "candidate_listing_urls": {
+    "v1|206631747117|0": "https://www.ebay.com/itm/206631747117",
+    "v1|960123040052|0": "https://www.ebay.com/itm/960123040052",
+    "v1|318906244886|0": "https://www.ebay.com/itm/318906244886",
+    "v1|157364253903|0": "https://www.ebay.com/itm/157364253903"
+  },
+  "seller_messages_sent": 0,
+  "purchases_placed": 0
+}

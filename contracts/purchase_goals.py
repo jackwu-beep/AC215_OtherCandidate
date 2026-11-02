@@ -188,3 +188,10 @@ class GoalCandidateFeedback(Contract):
     reason_code: Literal['wifi_only', 'missing_sim_tray', 'random_unit', 'custom', 'not_for_me'] = 'not_for_me'
     note: str = Field(default='', max_length=500)
     scope: Literal['listing', 'goal'] = 'listing'
+
+
+class GoalHandoffInput(Contract):
+    requirements_revision: int = Field(ge=1)
+    candidate_version: int = Field(ge=1)
+    case_revision: int | None = Field(default=None, ge=1)
+    listing_snapshot_sha256: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
