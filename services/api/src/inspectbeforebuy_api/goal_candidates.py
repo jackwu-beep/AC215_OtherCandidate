@@ -68,7 +68,9 @@ def priority(goal, candidate):
     else:
         reasons.append('Comparable listed item plus shipping: USD ' + format(total / 100, '.2f') + ' before tax.')
     reasons.append('Evidence completeness is not used as a value score.')
-    key = (int(over), mismatch, int(not model_match), -preferred, int(minimum is None), minimum or 0)
+    from .goal_value import comparison_key
+    value_key, value_details = comparison_key(goal, candidate)
+    key = (int(over), mismatch, int(not model_match), -preferred, *value_key, int(minimum is None), minimum or 0)
     return key, reasons, {'advertised_model': facts.get('model'), 'advertised_storage_gb': facts.get('storage_gb'),
         'item_plus_shipping_minor': total, 'checkout_total_minor': checkout['amount_minor'] if checkout else None,
-        'currency': 'USD', 'tax_included': bool(checkout), 'actual_unit_verified': False}
+        'currency': 'USD', 'tax_included': bool(checkout), 'actual_unit_verified': False, 'value_priorities': value_details}

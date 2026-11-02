@@ -22,8 +22,13 @@ class GoalService:
         for candidate in candidates:
             from .goal_checkout import checked_quote
             candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
+            from .goal_candidates import priority
+            key, reasons, comparison = priority(goal, candidate)
+            candidate.update(priority=list(key), priority_reasons=reasons, comparison=comparison)
             if candidate['requirements_revision'] != goal['requirements_revision'] or goal['lifecycle'] != 'OPEN':
                 candidate.update(result_fresh=False, result_invalidated=True)
+            if not self.worker.eligible(goal, candidate):
+                candidate.pop('value_comparison', None)
         goal['candidates'] = candidates
         indexed = {c['candidate_id']: c for c in candidates}
         goal['recommendations'] = [identity for identity in goal['recommendations'] if identity in indexed and self.worker.eligible(goal, indexed[identity])]
@@ -56,6 +61,28 @@ class GoalService:
                 or goal['lifecycle'] != 'OPEN'):
             record['result_fresh'] = False
         return {'candidate': candidate, 'investigation': record}
+
+    def value_priorities(self, owner, identity, payload):
+        from contracts.purchase_goals import GoalValueChange
+        data = GoalValueChange.model_validate(payload).model_dump()
+        def apply(db, goal):
+            if goal['lifecycle'] != 'OPEN':
+                raise Conflict('purchase_goal_closed')
+            if any(r['attribute'] == 'shutter_count' for r in data['priorities']) and goal['category'] != 'camera':
+                raise ValueError('shutter_priority_requires_camera_goal')
+            goal.update(value_priorities=data['priorities'], value_priority_source='explicit_user_selection',
+                value_priority_revision=goal.get('value_priority_revision', 0) + 1)
+            from .goal_value import reviewed_values
+            for row in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,)).fetchall():
+                candidate = json.loads(row[0])
+                if candidate.get('case_id') and self.worker.eligible(goal, candidate):
+                    record = self.cases.get(candidate['case_id'])
+                    if record['revision'] == candidate.get('case_revision'):
+                        candidate['reviewed_value_facts'] = reviewed_values(record, candidate['snapshot'])
+                        db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
+            self.worker.aggregate(db, goal)
+            self.repo.enqueue(db, goal, 'RANK', ['value-priorities', data['event_id']])
+        return self.repo.mutate(owner, identity, data['event_id'], data['expected_revision'], data, apply)
 
     def checkout(self, owner, identity, candidate_id, payload):
         from contracts.purchase_goals import GoalCheckoutInput

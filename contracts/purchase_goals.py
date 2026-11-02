@@ -155,3 +155,27 @@ class ManualGoalCandidate(Contract):
 
 
 SCHEMA_MODELS = (GoalPlan,)
+
+
+class GoalValuePriority(Contract):
+    attribute: Literal['total_price_usd', 'storage_gb', 'battery_health_pct', 'shutter_count']
+    direction: Literal['lower', 'higher']
+
+    @model_validator(mode='after')
+    def direction_matches(self):
+        if (self.attribute in ('total_price_usd', 'shutter_count')) != (self.direction == 'lower'):
+            raise ValueError('unsupported_value_direction')
+        return self
+
+
+class GoalValueChange(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    priorities: list[GoalValuePriority] = Field(max_length=4)
+    confirmed: Literal[True]
+
+    @model_validator(mode='after')
+    def unique(self):
+        if len({r.attribute for r in self.priorities}) != len(self.priorities):
+            raise ValueError('duplicate_value_priority')
+        return self

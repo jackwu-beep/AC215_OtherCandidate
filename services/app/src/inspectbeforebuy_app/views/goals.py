@@ -99,6 +99,21 @@ def workspace(identity):
             for preference in goal.get('preference_snapshot', []):
                 st.write('Saved preference:', preference['text'])
     if goal['lifecycle'] == 'OPEN':
+        with st.expander('How to compare qualified options'):
+            choices = {'Lower total price': {'attribute': 'total_price_usd', 'direction': 'lower'},
+                'More storage': {'attribute': 'storage_gb', 'direction': 'higher'},
+                'Higher battery health': {'attribute': 'battery_health_pct', 'direction': 'higher'}}
+            if goal['category'] == 'camera':
+                choices['Lower shutter count, when applicable'] = {'attribute': 'shutter_count', 'direction': 'lower'}
+            defaults = [name for rule in goal.get('value_priorities', []) for name, value in choices.items() if rule == value]
+            with st.form('goal_value_priorities_' + identity):
+                selected_priorities = st.multiselect('Priorities, most important first', list(choices), default=defaults)
+                st.caption('These guide comparison and investigation. Device facts need current unit evidence; unknown values stay unconfirmed.')
+                save_priorities = st.form_submit_button('Apply comparison priorities')
+            if save_priorities:
+                call('PUT', '/v1/goals/' + identity + '/value-priorities', {'event_id': uuid4().hex,
+                    'expected_revision': goal['revision'], 'priorities': [choices[name] for name in selected_priorities], 'confirmed': True})
+                st.rerun()
         with st.expander('Investigation allowance'):
             with st.form('goal_allowance_' + identity):
                 total = st.number_input('Total distinct candidates to investigate', min_value=int(goal['limits']['investigations']), max_value=8, value=int(goal['limits']['investigations']))
@@ -128,6 +143,9 @@ def workspace(identity):
                 st.success('Meets the reviewed requirements')
             else:
                 st.write(candidate['status'].replace('_', ' ').capitalize())
+            for value in candidate.get('value_comparison', []):
+                label = value['attribute'].replace('_', ' ')
+                st.caption(label + ': ' + ('unconfirmed' if value['unknown'] else str(value['value'])) + ' · ' + value['scope'].replace('_', ' '))
             if candidate.get('exclusion_reason'):
                 st.caption(candidate['exclusion_reason'])
             for reason in candidate.get('priority_reasons', [])[:3]:

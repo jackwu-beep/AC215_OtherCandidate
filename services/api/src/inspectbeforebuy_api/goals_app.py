@@ -168,6 +168,11 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.get('/v1/goals/{identity}')
     def goal(identity: str, user=Depends(owner)):
         return service.view(user, identity)
+    from contracts.purchase_goals import GoalValueChange
+    @app.put('/v1/goals/{identity}/value-priorities')
+    def value_priorities(identity: str, payload: GoalValueChange, user=Depends(owner)):
+        service.value_priorities(user, identity, payload.model_dump())
+        return service.view(user, identity)
     @app.put('/v1/goals/{identity}/allowances')
     def allowances(identity: str, payload: GoalAllowanceChange, user=Depends(owner)):
         worker.repo.expand(user, identity, payload.event_id, payload.expected_revision, payload.limits.model_dump())

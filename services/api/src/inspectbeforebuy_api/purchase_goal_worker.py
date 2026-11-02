@@ -243,9 +243,10 @@ class GoalWorker:
             slots = max(0, goal['limits']['investigations'] - len(self.repo.admitted(db, goal)))
             running = sum(c['status'] in ('INVESTIGATING', 'QUEUED', 'RESEARCHING', 'NEEDS_CONTINUATION') for c in candidates)
             capacity = max(0, goal['limits'].get('parallel_investigations', 2) - running)
-            selected = ([c for c in ready if c.get('admitted') or c.get('case_id')]
-                + [c for c in ready if not c.get('admitted') and not c.get('case_id')][:slots])[:capacity]
-            for candidate in selected:
+            from .goal_allocation import allocate
+            selected = allocate(goal, ready, candidates, slots, capacity)
+            for candidate, allocation_reason in selected:
+                candidate.setdefault('allocation_reason', allocation_reason)
                 self.repo.admit(db, goal, candidate)
                 candidate.update(status='INVESTIGATING', requirements_revision=goal['requirements_revision'])
                 db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
@@ -389,6 +390,8 @@ class GoalWorker:
         def apply(db, goal):
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
             value = json.loads(row[0])
+            from .goal_value import reviewed_values
+            value['reviewed_value_facts'] = reviewed_values(current, value['snapshot'])
             value.update(status=current['status'], result_invalidated=False, evidence_pending=False,
                 requirements_revision=goal['requirements_revision'], result=current.get('result'),
                 result_fresh=current['result_fresh'], case_revision=current['revision'])
@@ -409,7 +412,12 @@ class GoalWorker:
             result = c.get('result') or {}
             if self.eligible(goal, c):
                 suitable.append(c)
-        suitable.sort(key=lambda c: priority(goal, c)[0])
+        from .goal_value import comparison_key
+        for candidate in suitable:
+            _, details = comparison_key(goal, candidate, verified=True)
+            candidate['value_comparison'] = details
+            db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
+        suitable.sort(key=lambda c: (comparison_key(goal, c, verified=True)[0], priority(goal, c)[0]))
         previous = goal['recommendations']
         goal['recommendations'] = [c['candidate_id'] for c in suitable]
         if suitable:

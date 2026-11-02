@@ -256,3 +256,22 @@ class GoalAPITests(unittest.TestCase):
         self.assertEqual(self.client.post(route, json=payload).status_code, 200)
         self.drain()
         self.assertEqual(self.client.get('/v1/goals/' + goal['goal_id']).json()['model_requests_used'], final['model_requests_used'])
+
+    def test_value_priorities_are_owner_scoped_json_safe_and_do_not_create_hard_constraints(self):
+        goal = self.create()
+        self.drain()
+        ready = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        route = '/v1/goals/' + goal['goal_id'] + '/value-priorities'
+        payload = {'event_id': 'value', 'expected_revision': ready['revision'], 'confirmed': True,
+            'priorities': [{'attribute': 'storage_gb', 'direction': 'higher'}]}
+        self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
+        self.assertEqual(self.client.put(route, json=payload).status_code, 404)
+        self.client.headers['Authorization'] = 'Bearer ' + 'a' * 40
+        self.assertEqual(self.client.put(route, json={**payload, 'confirmed': False}).status_code, 422)
+        response = self.client.put(route, json=payload)
+        self.assertEqual(response.status_code, 200)
+        self.drain()
+        final = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        self.assertEqual(final['requirements'], ready['requirements'])
+        self.assertEqual(final['model_requests_used'], ready['model_requests_used'])
+        self.assertTrue(all(r['unknown'] for c in final['candidates'] for r in c.get('value_comparison', [])))
