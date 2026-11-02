@@ -243,13 +243,14 @@ class GoalWorker:
             for candidate in candidates:
                 if candidate['status'] != 'DETAIL_READY':
                     continue
-                total = snapshot_total(candidate['snapshot'])
-                item = candidate['snapshot']['item']['listing_facts'].get('item_price')
-                known_minimum = total if total is not None else item['amount_minor'] if item and item['currency'] == 'USD' else None
-                if ceiling is not None and known_minimum is not None and known_minimum > round(ceiling * 100):
-                    candidate.update(status='REJECTED', exclusion_reason='Known price exceeds explicit budget')
-                    db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
+                from .goal_review import exclusion
+                reason = exclusion(goal, candidate)
+                if reason:
+                    candidate.update(status='REJECTED', exclusion_reason=reason, requirements_revision=goal['requirements_revision'])
+                    db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
+                        (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
                     continue
+                candidate.pop('exclusion_reason', None)
                 ready.append(candidate)
             for candidate in ready:
                 key, reasons, comparison = priority(goal, candidate)
@@ -465,6 +466,9 @@ class GoalWorker:
 
     @staticmethod
     def eligible(goal, candidate):
+        from .goal_review import exclusion
+        if exclusion(goal, candidate):
+            return False
         result = candidate.get('result') or {}
         snapshot = candidate.get('snapshot') or {}
         if (goal['lifecycle'] != 'OPEN' or candidate.get('result_invalidated') or not candidate.get('result_fresh')

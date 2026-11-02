@@ -66,6 +66,8 @@ class GoalWorkspace:
                     'searches': [{'query': str(r.get('query', ''))[:300], 'source_sha256': r.get('sha256'),
                         'fetched_at': r.get('fetched_at'), 'result_count': len(r.get('items', []))} for r in goal.get('search_receipts', [])[-12:]]},
                 'candidates': rows, 'candidate_counts': counts, 'next_steps': steps, 'recent_user_changes': changes,
+                'review_rules': goal.get('review_rules', []), 'review_notes': goal.get('review_notes', []),
+                'candidate_feedback': [{'candidate_id': c['candidate_id'], **c['user_feedback']} for c in candidates if c.get('user_feedback')],
                 'allowances': {'limits': goal['limits'], 'model_requests_used': requests,
                     'search_requests_used': goal['search_count'], 'detail_requests_used': goal['detail_count'],
                     'investigations_used': sum(bool(c.get('admitted') or c.get('case_id')) for c in candidates)},
@@ -109,6 +111,10 @@ class GoalWorkspace:
         if state == 'REVIEW_CHECKOUT':
             from .purchase_goal_worker import GoalWorker
             state = 'RECOMMENDABLE' if GoalWorker.eligible(goal, candidate) else 'NEEDS_EVIDENCE'
+        from .goal_review import exclusion, policy_block, signals
+        if goal['lifecycle'] == 'OPEN' and (policy_block(goal, candidate) or candidate['status'] == 'REJECTED'
+                and candidate['requirements_revision'] == goal['requirements_revision'] and exclusion(goal, candidate)):
+            state = 'REJECTED'
         tasks = [*record.get('task_history', []), *record.get('pending_tasks', [])]
         from .investigation_questions import deliveries
         outgoing = deliveries(db, record)
@@ -129,6 +135,7 @@ class GoalWorkspace:
             'awaiting_reply': self.awaiting(record, tasks) or any(r['status'] == 'SENT' and not r['replied'] and r['awaiting_current'] for r in outgoing),
             'communications': outgoing[-3:], 'communications_total': len(outgoing),
             'unknown_send': any(r['status'] in ('DISPATCHING', 'UNKNOWN') for r in outgoing),
+            'disclosed_limitations': signals(candidate),
             'device_evidence': False}
 
     def awaiting(self, record, tasks):

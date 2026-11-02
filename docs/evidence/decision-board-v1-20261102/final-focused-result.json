@@ -1,0 +1,8 @@
+{
+  "total": 45,
+  "passed": 45,
+  "skipped": 0,
+  "successful": true,
+  "scope": "Final feedback/late-reply/revocation/storage-correction tests on SQLite and PostgreSQL, goal messaging/question memory and board presentation; mocks only",
+  "real_provider_requests": 0
+}

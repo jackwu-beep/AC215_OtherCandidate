@@ -332,6 +332,7 @@ class Investigator:
         if scoped_price:
             legacy_keys = []
         legacy_keys.append(digest(['research-reviewer-v4' if review else 'research-planner-v3', scope]))
+        legacy_keys.append(digest(['research-reviewer-v5' if review else 'research-planner-v5', scope]))
         if not review:
             legacy_keys.append(digest(['research-planner-v4', scope]))
         key = digest([version, scope])
@@ -692,7 +693,9 @@ class Investigator:
                 and t.get('memory_signature') == signature and t.get('prior_status', t['status']) == 'AWAITING_REPLY'), None)
             if prior:
                 return {'available': False, 'reason': 'already_awaiting_same_evidence', 'prior_task_id': prior['task_id']}
-            text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
+            from .goal_review import battery_question
+            question = battery_question(record, checks, params['question']) if kind == 'seller_contact' else params['question']
+            text = polish_seller_message(question, item_name=record['product']['model'] or None) if kind == 'seller_contact' else question
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
             matching = [t for t in record['pending_tasks'] if t['kind'] == kind

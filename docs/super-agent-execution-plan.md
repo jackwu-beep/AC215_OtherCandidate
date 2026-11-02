@@ -211,3 +211,8 @@ Chinese asynchronous review materials now contain actual outputs before asking f
 Cloud authentication succeeded, but read-only preflight found six missing services and resource access 403. No resource, IAM grant, real seller send or hosted account was created. Actual deployment, real identities, multi-day operation and hosted backup/recovery remain pending explicit resource/admin prerequisites. No additional model allowance is requested on the basis of this passed controlled run.
 
 Evidence: [latest audit](evidence/goal-working-memory-v2-20261102.json), [goal-memory verification](goal-working-memory.md), [Chinese review materials](evidence/goal-working-memory-v2-20261102/chinese-review/00_中文评审说明.html).
+
+
+## Decision board and goal-scoped human review
+
+The next prototype increment implements the visual shortlist, user rejection/custom reason, current-goal feedback memory, reversible rules, and progressive investigation routing described in [the decision workflow](decision-board-workflow.md). Seller battery drafts request the buyer threshold for the exact delivered unit and a matching screenshot; sending continues through the existing exact-message authorization and outbox. Invalid placeholder feedback does not become a preference. Known listing storage/battery failures are excluded before admission, with fresh reviewed unit evidence allowed to correct an advertised mismatch. The older native test evidence is retained as historical; this increment uses zero new native requests. Real-market positive recall, cloud operation and real seller acceptance remain separate open gates.

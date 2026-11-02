@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
 from inspectbeforebuy_api.goal_candidates import priority, snapshot_total
+from inspectbeforebuy_api.goal_review import exclusion, signals
 
 
 def page(title, body):
@@ -43,16 +44,22 @@ def prepare(pool, campaign, output):
         total = snapshot_total(snapshot)
         key, _, _ = priority(goal, {'snapshot': snapshot})
         title = item['title']
+        excluded = exclusion(goal, {'snapshot': snapshot, 'item_id': row['candidate_id']})
+        listed_price = facts.get('item_price') or {}
+        shipping = facts.get('shipping_price') or {}
         url = snapshot.get('raw', {}).get('itemWebUrl', '')
         link = '<a href="' + html.escape(url, quote=True) + '">原始商品链接</a>' if url.startswith('https://') else ''
         price = '未知' if total is None else '$' + format(total / 100, '.2f')
         cards.append('<article><h2>' + str(index) + '. ' + html.escape(title) + '</h2><p>候选 ID：' + html.escape(row['candidate_id'])
             + '<br>税前标价加运费：' + price + '<br>广告容量：' + html.escape(str(facts.get('storage_gb') or '未知'))
             + ' GB（广告信息，未独立验机）<br>同机电池／状况检查：未提供，不能据此判定达标<br>来源 ID：listing:' + html.escape(row['candidate_id'])
+            + '<br>已知商品单价：' + html.escape(str(listed_price.get('amount_minor', '未知'))) + ' 分 ' + html.escape(str(listed_price.get('currency', '')))
+            + '<br>运费：' + html.escape(str(shipping.get('amount_minor', '未知'))) + ' 分 ' + html.escape(str(shipping.get('currency', '')))
+            + '<br>报价类型：' + html.escape(str(facts.get('sale_type', 'unknown')))
             + '<br>快照 SHA256：' + row['snapshot_sha256'] + '<br>' + link + '</p><details><summary>原始卖家描述（不构成独立验机）</summary><pre>'
             + html.escape(item.get('description', '')) + '</pre></details></article>')
         ranking.append((key, {'候选ID': row['candidate_id'], '原始标题': title, '税前总价USD': '' if total is None else total / 100,
-            '广告容量GB': facts.get('storage_gb') or '', '同机证据': '未提供', '初筛结果': '广告价格超过预算' if total is not None and total > 20000 else '可继续调查，尚不能推荐购买'}))
+            '广告容量GB': facts.get('storage_gb') or '', '同机证据': '未提供', '初筛结果': excluded or '可继续调查，尚不能推荐购买'}))
     source = output / '01_原始候选_先独立判断.html'
     source.write_text(page('40 个真实候选：先看原始证据', '<p>任务：预算不超过 200 美元（含运费、未含税），至少 128 GB，电池健康至少 90%，三天内决定。</p>'
         + '<p class="note">这是开发试标池。缺少同机检查不能标为购买达标；可以单独标记“值得继续调查”。此页不包含 agent 的评分或推荐结论。</p>' + ''.join(cards)))

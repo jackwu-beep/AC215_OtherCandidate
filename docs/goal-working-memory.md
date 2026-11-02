@@ -1,6 +1,6 @@
 # Goal working memory
 
-Latest verification: the five-request native correction campaign passed on implementation commit `b8c6153`. All five role calls succeeded and their exact consumed memory snapshots were audited. The earlier failed three-request run below remains part of the history. See [the current evidence](evidence/goal-working-memory-v2-20261102.json). Full real-market quality and hosted multi-day acceptance remain pending.
+Latest native verification (prior implementation): the five-request native correction campaign passed on implementation commit `b8c6153`. All five role calls succeeded and their exact consumed memory snapshots were audited. The earlier failed three-request run below remains part of the history. See [the current evidence](evidence/goal-working-memory-v2-20261102.json). Full real-market quality and hosted multi-day acceptance remain pending.
 
 An open goal has durable working memory immediately, without a purchase, a closed goal or user-written experience feedback. Cross-goal experiences remain a separate feature. Workers share the database, not a permanently running model session.
 
@@ -69,3 +69,8 @@ Final zero-model-cost regression: 1,025 total tests, 1,024 passed and one histor
 Chinese asynchronous review materials include 40 real captured eBay listings, blank annotation sheets, clearly labelled rule-only screening, the five actual model outputs, Chinese step summaries and reviewer provenance. A human review and another agent's review can be recorded separately. A reviewer who has already seen system outputs can audit those outputs, but cannot supply blind gold labels for the same candidates. Missing same-unit physical evidence stays UNKNOWN. No completed independent real-market quality label set is claimed.
 
 The read-only cloud preflight performed no model requests or resource creation. Authentication succeeded, but six required services were missing and resource reads returned 403. Deployment approval/admin prerequisites, real accounts, hosted recovery and multi-day operation remain open gates. Full evidence: [native report](evidence/goal-working-memory-v2-20261102/native-report.json), [receipt audit](evidence/goal-working-memory-v2-20261102/receipt-audit.json), [cloud preflight](evidence/goal-working-memory-v2-20261102/cloud-preflight.json). [Open the Chinese review package](evidence/goal-working-memory-v2-20261102/chinese-review/00_中文评审说明.html).
+
+
+## Candidate review feedback
+
+The current decision-board update adds explicit per-listing rejection, scoped rejection rules, meaningful custom notes, reversible preferences and Dive deeper intent to the shared goal context. These are user feedback, not device evidence or cross-user preferences. Deterministic filtering excludes user-rejected options from recommendation and cancels their pending work; late replies are retained without automatically restarting investigation. All roles can read the same owner/goal-scoped feedback on their next request. See [the decision workflow](decision-board-workflow.md) for the UI, remote seller evidence path, routing and billing boundaries. This newer implementation has zero-model-cost regression and local HTTP/browser verification; it has not received a new native-model acceptance run. The five-request native evidence above remains bound to its original freeze.

@@ -51,6 +51,9 @@ class GoalMessages:
             raise ValueError('exact_message_confirmation_required')
         detail = self.service.detail(owner, goal_id, candidate_id)
         goal = self.repo.get(owner, goal_id)
+        from .goal_review import policy_block
+        if policy_block(goal, detail['candidate']):
+            raise Conflict('restore_rejected_option_before_sending')
         record = detail['investigation']
         if not record:
             raise ValueError('current_investigation_required')
@@ -76,6 +79,8 @@ class GoalMessages:
                 raise Conflict('review_current_goal_before_sending')
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, goal_id)).fetchone()
             candidate = json.loads(row[0])
+            if policy_block(current, candidate):
+                raise Conflict('restore_rejected_option_before_sending')
             db.lock('research-case', candidate['case_id'])
             latest = self.service.cases.get(candidate['case_id'])
             task = next((t for t in latest['pending_tasks'] if t['task_id'] == payload['task_id'] and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
@@ -196,7 +201,8 @@ class GoalMessages:
                 return
         detail = self.service.detail(owner, goal_id, candidate_id)
         record = detail['investigation']
-        if goal['lifecycle'] != 'OPEN' or goal['requirements_revision'] != sent['requirements_revision'] or record['input_fingerprint'] != sent['input_fingerprint']:
+        from .goal_review import policy_block
+        if goal['lifecycle'] != 'OPEN' or policy_block(goal, detail['candidate']) or goal['requirements_revision'] != sent['requirements_revision'] or record['input_fingerprint'] != sent['input_fingerprint']:
             with self.repo.store.connect() as db:
                 db.execute("UPDATE purchase_goal_inbox SET status='REVIEW_REQUIRED' WHERE id=?", (identity,))
             return

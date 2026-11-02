@@ -213,6 +213,10 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.get('/v1/goals/{identity}/candidates/{candidate_id}')
     def candidate(identity: str, candidate_id: str, user=Depends(owner)):
         return service.detail(user, identity, candidate_id)
+    from contracts.purchase_goals import GoalCandidateFeedback
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/feedback')
+    def candidate_feedback(identity: str, candidate_id: str, payload: GoalCandidateFeedback, user=Depends(owner)):
+        return service.feedback(user, identity, candidate_id, payload.model_dump())
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/evidence')
     def evidence(identity: str, candidate_id: str, payload: GoalEvidence, user=Depends(owner)):
         service.evidence(user, identity, candidate_id, payload.model_dump())

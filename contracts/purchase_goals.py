@@ -179,3 +179,12 @@ class GoalValueChange(Contract):
         if len({r.attribute for r in self.priorities}) != len(self.priorities):
             raise ValueError('duplicate_value_priority')
         return self
+
+
+class GoalCandidateFeedback(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    action: Literal['reject', 'deeper', 'restore', 'forget_rule']
+    reason_code: Literal['wifi_only', 'missing_sim_tray', 'random_unit', 'custom', 'not_for_me'] = 'not_for_me'
+    note: str = Field(default='', max_length=500)
+    scope: Literal['listing', 'goal'] = 'listing'

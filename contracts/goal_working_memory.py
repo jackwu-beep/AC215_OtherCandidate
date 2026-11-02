@@ -27,5 +27,8 @@ class GoalWorkingMemory(Contract):
     recent_user_changes: list[dict] = Field(max_length=8)
     allowances: dict
     retention: dict
+    review_rules: list[dict] = Field(default_factory=list, max_length=20)
+    review_notes: list[dict] = Field(default_factory=list, max_length=20)
+    candidate_feedback: list[dict] = Field(default_factory=list, max_length=40)
     device_evidence: Literal[False] = False
     grants_action_authority: Literal[False] = False

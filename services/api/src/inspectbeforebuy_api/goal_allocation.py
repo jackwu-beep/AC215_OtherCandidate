@@ -2,6 +2,9 @@ from .goal_candidates import advertised, priority, snapshot_total
 
 
 def uncertain_value(goal, candidate):
+    from .goal_review import risk_priority
+    if risk_priority(candidate):
+        return False
     key, _, _ = priority(goal, candidate)
     if key[0] or key[1]:
         return False
@@ -14,6 +17,14 @@ def uncertain_value(goal, candidate):
 
 
 def allocate(goal, ready, all_candidates, slots, capacity):
+    from .goal_review import risk_priority
+    promising = any((c.get('admitted') or c.get('case_id')) and not risk_priority(c)
+        and c.get('status') not in ('REJECTED', 'UNAVAILABLE', 'OUT_OF_SCOPE')
+        and (c.get('result') or {}).get('suitability') != 'UNSUITABLE'
+        and (c.get('user_feedback') or {}).get('decision') != 'reject' for c in all_candidates)
+    clean_ready = any(not risk_priority(c) for c in ready)
+    ready = [c for c in ready if not risk_priority(c) or not (promising or clean_ready) or (c.get('user_feedback') or {}).get('decision') == 'deeper']
+    ready = sorted(ready, key=lambda c: (not ((c.get('user_feedback') or {}).get('decision') == 'deeper'), tuple(c.get('priority') or priority(goal, c)[0])))
     existing = [c for c in ready if c.get('admitted') or c.get('case_id')]
     fresh = [c for c in ready if not c.get('admitted') and not c.get('case_id')]
     chosen = [(c, 'resume_existing_case') for c in existing[:capacity]]

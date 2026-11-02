@@ -1,0 +1,107 @@
+import re
+import unicodedata
+
+from .agent.tools import digest
+
+
+REASONS = {
+    'wifi_only': 'Wi-Fi only · no cellular service',
+    'missing_sim_tray': 'SIM tray missing',
+    'random_unit': 'The delivered device is not specified',
+    'custom': 'Other reason',
+    'not_for_me': 'Not for me · no reason given',
+}
+
+
+def clean_reason(text):
+    text = ' '.join(''.join(c for c in unicodedata.normalize('NFKC', text) if unicodedata.category(c) not in ('Cc', 'Cf')).split())
+    chars = ''.join(c.lower() for c in text if c.isalnum())
+    placeholders = {'na', 'none', 'idk', 'test', 'asdf', 'asdfgh', 'qwerty', '不知道', '随便', '没有', '无所谓', '哈哈', '呵呵'}
+    cjk = sum('\u3400' <= c <= '\u9fff' for c in chars)
+    meaningful = chars in {'贵', '重', '慢', '丑', '旧', '坏', '卡', 'hot', 'big', 'old'} or (
+        chars not in placeholders and len(set(chars)) >= 2 and not chars.isdigit() and (cjk >= 2 or len(chars) >= 4))
+    return text[:500] if meaningful else ''
+
+
+def signals(candidate):
+    item = (candidate.get('snapshot') or {}).get('item') or {}
+    text = item.get('title', candidate.get('title', '')) + '\n' + item.get('description', '')
+    patterns = {
+        'wifi_only': r'(?<!not )\bwi[\s-]?fi\s*only\b|will not connect with any network',
+        'missing_sim_tray': r'\bsim\s+(?:card\s+)?tray\s+(?:is\s+)?missing\b|\bmissing\s+(?:the\s+)?sim\s+(?:card\s+)?tray\b',
+        'random_unit': r'\bchosen at random\b|\brandom(?:ly)?\s+(?:selected|chosen|phone|device)\b|\byou may receive a model not pictured\b',
+    }
+    result = []
+    for code, pattern in patterns.items():
+        match = re.search(pattern, text, re.I)
+        if match:
+            result.append({'code': code, 'label': REASONS[code], 'quote': match.group(0),
+                'source_id': 'listing:' + candidate.get('item_id', candidate.get('candidate_id', 'unknown')), 'scope': 'seller_disclosure'})
+    return result
+
+
+def explicit_battery(candidate):
+    text = ((candidate.get('snapshot') or {}).get('item') or {}).get('description', '')
+    pattern = r'\bbattery\s+(?:is\s+at\s+|health(?:\s+level)?\s*[:=]\s*)(\d+(?:\.\d+)?)\s*%'
+    matches = list(re.finditer(pattern, text, re.I))
+    if any(re.match(r'\s*(?:\+|minimum|(?:or|to)\s+(?:\d|higher|above|more)|[-–/]\s*\d)', text[m.end():], re.I) for m in matches):
+        return None, ''
+    values = {float(m[1]) for m in matches}
+    return (next(iter(values)), matches[0].group(0)) if len(values) == 1 and all(0 <= v <= 100 for v in values) else (None, '')
+
+
+def policy_block(goal, candidate):
+    if (candidate.get('user_feedback') or {}).get('decision') == 'reject':
+        return 'You rejected this item'
+    present = {s['code'] for s in signals(candidate)}
+    for rule in goal.get('review_rules', []):
+        if rule['reason_code'] in present:
+            return 'Your purchase preference: ' + REASONS[rule['reason_code']]
+    return None
+
+
+def exclusion(goal, candidate):
+    blocked = policy_block(goal, candidate)
+    if blocked:
+        return blocked
+    from .goal_candidates import advertised, snapshot_total
+    facts = advertised(candidate)
+    total = snapshot_total(candidate.get('snapshot') or {})
+    price = facts.get('item_price') or {}
+    amount = total if total is not None else price.get('amount_minor') if price.get('currency') == 'USD' else None
+    battery, quote = explicit_battery(candidate)
+    storage = facts.get('storage_gb')
+    saved = candidate.get('reviewed_value_facts') or {}
+    trusted = (candidate.get('result_fresh') and not candidate.get('result_invalidated')
+        and saved.get('requirements_revision') == goal['requirements_revision']
+        and saved.get('snapshot') == digest((candidate.get('snapshot') or {}).get('item')))
+    if trusted and saved.get('facts', {}).get('battery_health_pct'):
+        battery = saved['facts']['battery_health_pct']['value']
+    if trusted and saved.get('facts', {}).get('storage_gb'):
+        storage = saved['facts']['storage_gb']['value']
+    requirements = (goal.get('intent') or {}).get('requirements') or goal.get('requirements', [])
+    for row in requirements:
+        attribute = row['attribute']
+        value = amount / 100 if attribute == 'total_price_usd' and amount is not None else storage if attribute == 'storage_gb' else battery if attribute == 'battery_health_pct' else None
+        if attribute == 'total_price_usd' and total is None and row['operator'] != 'lte':
+            continue
+        if value is None or type(row.get('target')) not in (int, float):
+            continue
+        operator, target = row['operator'], row['target']
+        failed = operator == 'gte' and value < target or operator == 'lte' and value > target or operator == 'eq' and value != target
+        if failed:
+            if attribute == 'total_price_usd':
+                return 'Known price exceeds explicit budget'
+            return 'Current listing discloses ' + attribute.replace('_', ' ') + ' ' + str(value) + '; your requirement is ' + operator + ' ' + str(target)
+    return None
+
+
+def risk_priority(candidate):
+    return sum(2 if s['code'] == 'random_unit' else 1 for s in signals(candidate))
+
+
+def battery_question(record, checks, question):
+    battery = next((c for c in checks if c['attribute'] == 'battery_health_pct' and c.get('operator') == 'gte' and c.get('target') is not None), None)
+    if not record.get('purchase_goal_id') or not battery:
+        return question
+    return question + '\nCan you guarantee battery health of at least ' + format(battery['target'], 'g') + '% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing?'
