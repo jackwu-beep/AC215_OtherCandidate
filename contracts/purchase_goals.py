@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field, field_validator, model_validator
 
 from .investigation import Contract, Evidence, Intent, Product, Requirement
+from .buyer_profiles import BuyerProfile
 
 
 class GoalLimits(Contract):
@@ -25,6 +26,8 @@ class CreateGoal(Contract):
     delivery_postal_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9 -]{2,12}$')
     budget_scope: Literal['all_in', 'before_tax'] = 'all_in'
     beneficiary: Literal['self', 'other'] = 'self'
+    beneficiary_id: str | None = Field(default=None, min_length=1, max_length=100)
+    soft_preferences: list[dict] = Field(default_factory=list, max_length=12)
     limits: GoalLimits = Field(default_factory=GoalLimits)
     is_simulated: bool = False
 
@@ -58,7 +61,7 @@ class ChangeGoal(Contract):
 class GoalAction(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
-    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan']
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan', 'apply_preferences']
     candidate_id: str | None = None
 
 
@@ -66,6 +69,13 @@ class GoalEvidence(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
     evidence: list[Evidence] = Field(min_length=1, max_length=20)
+
+
+class GoalObservationInput(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    text: str = Field(min_length=3, max_length=3000)
+    kind: Literal['observation', 'seller_statement', 'buyer_confirmation'] = 'observation'
 
 
 class AddGoalCandidate(Contract):
@@ -101,6 +111,35 @@ class PreferenceChange(Contract):
     expected_revision: int = Field(ge=0)
     category: str = Field(min_length=1, max_length=100, pattern=r'^[a-z][a-z0-9_-]*$')
     text: str = Field(max_length=2000)
+    beneficiary_id: str | None = Field(default=None, min_length=1, max_length=100)
+    source_quote: str | None = Field(default=None, max_length=3000)
+
+
+class GoalInputRequest(Contract):
+    request: str = Field(min_length=3, max_length=3000)
+    selected_goal_id: str | None = None
+    category: str = Field(default='unknown', max_length=100)
+    timezone: str = 'America/New_York'
+    source_kind: Literal['text', 'transcript'] = 'text'
+    transcript_reviewed: bool = False
+    budget_scope: Literal['all_in', 'before_tax'] = 'all_in'
+    beneficiary_id: str | None = Field(default=None, min_length=1, max_length=100)
+    beneficiary: Literal['self', 'other'] = 'self'
+    decision_days: int | None = Field(default=None, ge=1, le=30)
+    delivery_postal_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9 -]{2,12}$')
+    limits: GoalLimits = Field(default_factory=GoalLimits)
+
+
+class CommitGoalInput(Contract):
+    draft_id: str = Field(pattern=r'^gd_[0-9a-f]{32}$')
+    event_id: str = Field(min_length=1, max_length=160)
+
+
+class ImportGoalProfile(Contract):
+    profile: BuyerProfile
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=0)
+    beneficiary_id: str | None = Field(default=None, min_length=1, max_length=100)
 
 
 class ManualGoalCandidate(Contract):

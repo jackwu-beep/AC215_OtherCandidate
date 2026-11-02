@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CreateGoal, GoalAction, GoalAllowanceChange, GoalEvidence, PreferenceChange
+from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CommitGoalInput, CreateGoal, GoalAction, GoalAllowanceChange, GoalEvidence, GoalInputRequest, GoalObservationInput, PreferenceChange
 
 from .goal_auth import GoalAuth
 from .agent.tools import digest
@@ -42,6 +42,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     factory = worker_factory or (lambda: GoalWorker(store))
     worker = factory()
     service = GoalService(worker)
+    from .goal_input import GoalInputService
+    inputs = GoalInputService(service)
     from .goal_speech import GoalSpeech
     speech = GoalSpeech(store)
     stop = threading.Event()
@@ -107,6 +109,16 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
                 raise HTTPException(429, 'At most three active purchase goals per user')
         goal = worker.repo.create(user, payload.model_dump())
         return service.view(user, goal['goal_id'])
+    @app.post('/v1/input/preview')
+    def preview(payload: GoalInputRequest, user=Depends(owner)):
+        return inputs.preview(user, payload.model_dump())
+    @app.post('/v1/input/commit')
+    def commit(payload: CommitGoalInput, user=Depends(owner)):
+        return inputs.commit(user, payload.draft_id, payload.event_id)
+    from contracts.purchase_goals import ImportGoalProfile
+    @app.post('/v1/preferences/import-profile')
+    def import_profile(payload: ImportGoalProfile, user=Depends(owner)):
+        return inputs.import_profile(user, payload.model_dump())
     @app.get('/v1/goals')
     def goals(user=Depends(owner)):
         return [service.view(user, g['goal_id']) for g in worker.repo.list(user)]
@@ -135,6 +147,14 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/evidence')
     def evidence(identity: str, candidate_id: str, payload: GoalEvidence, user=Depends(owner)):
         service.evidence(user, identity, candidate_id, payload.model_dump())
+        return service.view(user, identity)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/observations')
+    def quick_evidence(identity: str, candidate_id: str, payload: GoalObservationInput, user=Depends(owner)):
+        from .goal_input import observations
+        detail = service.detail(user, identity, candidate_id)
+        allowed = {r['attribute'] for r in (detail['investigation'] or {}).get('checks', {}).values()}
+        entries = observations(payload.text, payload.kind, detail['candidate']['item_id'], payload.event_id, allowed)
+        service.evidence(user, identity, candidate_id, {'event_id': payload.event_id, 'expected_revision': payload.expected_revision, 'evidence': entries})
         return service.view(user, identity)
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/inspect-photo')
     def inspect_photo(identity: str, candidate_id: str, payload: GoalPhoto, user=Depends(owner)):
@@ -194,7 +214,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         return worker.repo.preferences(user)
     @app.put('/v1/preferences')
     def preference(payload: PreferenceChange, user=Depends(owner)):
-        return worker.repo.preference(user, payload.category, payload.expected_revision, payload.text, payload.event_id)
+        return worker.repo.preference(user, payload.category, payload.expected_revision, payload.text, payload.event_id,
+            beneficiary_id=payload.beneficiary_id, source_quote=payload.source_quote)
     @app.get('/v1/notifications')
     def notices(user=Depends(owner)):
         return worker.repo.notices(user)

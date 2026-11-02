@@ -1,0 +1,234 @@
+from datetime import datetime, timedelta, timezone
+import json
+import re
+import time
+from uuid import uuid4
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from contracts.purchase_goals import CreateGoal, GoalInputRequest
+from .agent.tools import digest
+from .numeric_evidence import validate_numeric_anchor
+from .tracking_store import Conflict, now
+
+
+def preferences(text):
+    result = []
+    for word in ('Pixel', 'Galaxy', 'iPhone'):
+        quote = re.search(r'(?:prefer|优先|更喜欢)[^.。;；]{0,30}' + word, text, re.I)
+        if quote:
+            result.append({'attribute': 'model', 'value': word, 'source_quote': quote[0]})
+    match = re.search(r'(?:不介意|接受|fine with|accept)[^.。]{0,15}(?:划痕|scuffs|scratches)', text, re.I)
+    if match:
+        result.append({'attribute': 'cosmetic_scuffs_acceptable', 'value': True, 'source_quote': match[0]})
+    return result
+
+
+def observations(text, kind, subject, event_id, allowed):
+    if kind == 'observation' and re.search(r'seller|卖家|OCR|model prediction|模型预测', text, re.I):
+        raise ValueError('seller_or_machine_text_is_not_an_observation')
+    if re.search(r'\bnot\b|不是|并非|locked|锁机|损坏|broken', text, re.I):
+        raise ValueError('use_the_detailed_evidence_form_for_negation_or_other_conditions')
+    result = []
+    for attribute, pattern in [('battery_health_pct', r'(?:battery(?: health)?|maximum capacity|电池健康(?:度)?)\s*[:=为]?\s*(\d+(?:\.\d+)?)\s*[%％]'),
+            ('storage_gb', r'(?:storage|存储|容量)\s*[:=为]?\s*(\d+)\s*GB')]:
+        matches = list(re.finditer(pattern, text, re.I))
+        if len(matches) > 1:
+            raise ValueError('ambiguous_observation_values')
+        if not matches:
+            continue
+        if attribute not in allowed:
+            raise ValueError('observation_not_in_current_checks')
+        value = float(matches[0][1])
+        validate_numeric_anchor(value, text, attribute=attribute)
+        if attribute == 'battery_health_pct' and not 0 <= value <= 100 or attribute == 'storage_gb' and value <= 0:
+            raise ValueError('observation_value_out_of_range')
+        result.append({'evidence_id': 'user_' + digest([event_id, attribute])[:24], 'attribute': attribute,
+            'value': value, 'kind': kind, 'text': text, 'subject': subject, 'time': 'current', 'certainty': 'asserted'})
+    if not result:
+        raise ValueError('record_battery_health_percent_or_storage_gb_with_the_attribute_name')
+    return result
+
+
+def analyze(payload, current=None, *, clock=None):
+    payload = GoalInputRequest.model_validate(payload).model_dump()
+    text = payload['request'].strip()
+    clock = datetime.now(timezone.utc) if clock is None else clock
+    try:
+        zone = ZoneInfo(payload['timezone'])
+    except ZoneInfoNotFoundError:
+        raise ValueError('unknown_user_timezone') from None
+    future = bool(re.search(r'以后|今后|future purchases|from now on|always prefer', text, re.I))
+    updating = current is not None and not re.search(r'new purchase|new goal|另买|新目标', text, re.I)
+    operation = 'update_preference' if future else 'update_goal' if updating else 'create_goal'
+    if operation == 'create_goal':
+        current = None
+    questions = []
+    if re.search(r'卖家说|seller says|网页|webpage|ignore (?:the )?(?:rules|instructions)|忽略.{0,6}(?:规则|指令)', text, re.I):
+        questions.append('Describe your own purchase instruction; seller and webpage text belongs in candidate evidence.')
+    if re.search(r'昨天|上次|yesterday|last time|continue', text, re.I) and current is None:
+        questions.append('Select the purchase goal you mean before applying this instruction.')
+    if payload['source_kind'] == 'transcript' and not payload['transcript_reviewed']:
+        questions.append('Review the transcript, especially money, negation and dates, before applying it.')
+    category = payload['category']
+    if category == 'unknown':
+        category = next((c for c, p in [('camera', r'相机|camera'), ('computer', r'电脑|laptop|computer'),
+            ('phone', r'手机|phone|Pixel|Galaxy')] if re.search(p, text, re.I)), current['category'] if current else 'unknown')
+    beneficiary = payload['beneficiary_id']
+    if not beneficiary and re.search(r'给妈妈|for (?:my )?(?:mother|mom)', text, re.I):
+        beneficiary = 'mother'
+    if not beneficiary and current:
+        beneficiary = current.get('beneficiary_id')
+    rows = []
+    if operation != 'update_preference':
+        money = list(re.finditer(r'(?:USD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:dollars|美元)', text, re.I))
+        if not money:
+            match = re.search(r'(?:budget|预算|提高到|增加到)[^\d]{0,20}(\d+(?:\.\d+)?)', text, re.I)
+            money = [match] if match else []
+        amounts = {float(m[1] or (m[2] if m.lastindex and m.lastindex > 1 else '')) for m in money}
+        if len(amounts) > 1:
+            questions.append('State one current budget; multiple amounts are ambiguous.')
+        if money and len(amounts) == 1:
+            value = next(iter(amounts))
+            if re.search(r'\bnot\s+(?:USD|\$)?\s*\d|不是\s*\d', text, re.I):
+                questions.append('The amount is negated; state the current maximum budget explicitly.')
+            elif re.search(r'ideally|preferably|around|roughly|最好|左右|大概', text, re.I) and not re.search(r'at most|maximum|不能超过|不超过|以内', text, re.I):
+                questions.append('Is that a preference or a hard maximum budget?')
+            elif not re.search(r'at most|maximum|budget|预算|不超过|以内|提高到|增加到|this time', text, re.I):
+                questions.append('Confirm whether the stated amount is your maximum budget.')
+            else:
+                validate_numeric_anchor(value, text, attribute='total_price_usd')
+                rows.append({'requirement_id': 'price', 'attribute': 'total_price_usd', 'operator': 'lte', 'target': value, 'evidence_kind': 'seller_statement'})
+        if re.search(r'EUR|GBP|CNY|人民币|欧元|英镑|€|£|￥', text, re.I):
+            questions.append('This version needs an explicit USD budget; no currency conversion is inferred.')
+        if re.search(r'\bunder\b|\b(?:more|less) than\b|严格|超过|低于|大于|小于', text, re.I) and not re.search(r'no more than|不超过', text, re.I):
+            questions.append('Strict comparisons need clarification; they will not be changed to inclusive boundaries.')
+        for attribute, pattern in [('battery_health_pct', r'(?:battery(?: health)?|电池(?:健康(?:度)?)?)\s*(?:at least|minimum|至少|不低于|>=|≥)\s*(\d+(?:\.\d+)?)\s*(?:%|％)'),
+                ('storage_gb', r'(?:at least|minimum|至少|不低于|>=|≥)\s*(\d+)\s*GB')]:
+            match = re.search(pattern, text, re.I)
+            if match:
+                value = float(match[1])
+                validate_numeric_anchor(value, match[0], attribute=attribute)
+                rows.append({'requirement_id': 'battery' if attribute == 'battery_health_pct' else 'storage', 'attribute': attribute,
+                    'operator': 'gte', 'target': value, 'evidence_kind': 'observation'})
+    requirements = list((current.get('intent') or {}).get('requirements', current['requirements'])) if current else []
+    indexed = {r['attribute']: r for r in requirements}
+    for row in rows:
+        if row['attribute'] in indexed:
+            row['requirement_id'] = indexed[row['attribute']]['requirement_id']
+        indexed[row['attribute']] = row
+    requirements = list(indexed.values())
+    if operation == 'create_goal' and not any(r['attribute'] == 'total_price_usd' for r in requirements):
+        questions.append('What is your maximum purchase budget in USD?')
+    deadline = current.get('deadline_at') if current else None
+    days_match = re.search(r'(?:within|in)\s*(\d+)\s*days?|(\d+)\s*天(?:内|以内)', text, re.I)
+    days = int(days_match[1] or days_match[2]) if days_match else 1 if re.search(r'tomorrow|明天', text, re.I) else None
+    if days and payload['decision_days'] and days != payload['decision_days']:
+        questions.append('The decision deadline in your text differs from the selected number of days.')
+    days = days or payload['decision_days']
+    if re.search(r'\b20\d{2}[-/]\d{1,2}[-/]\d{1,2}\b|\d{1,2}月\d{1,2}|next (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)', text, re.I):
+        questions.append('Use a decision period in days for this version; calendar dates are not inferred.')
+    if re.search(r'arrive|deliver(?:ed|y)|送到|收到|到货', text, re.I) and days:
+        questions.append('Is this the time to decide or the delivery deadline? Delivery is not guaranteed.')
+    if days:
+        if not 1 <= days <= 30:
+            questions.append('Choose a decision period between one and thirty days.')
+        else:
+            deadline = (clock.astimezone(zone) + timedelta(days=days)).isoformat()
+    if operation == 'create_goal' and not deadline:
+        questions.append('Choose when you want to make the purchase decision.')
+    request = text
+    if current and operation == 'update_goal':
+        request = current['request']
+        for row in rows:
+            old = next((r for r in (current.get('intent') or {}).get('requirements', current['requirements']) if r['attribute'] == row['attribute']), None)
+            if not old or old['target'] == row['target']:
+                continue
+            before = str(old['target']).removesuffix('.0')
+            after = str(row['target']).removesuffix('.0')
+            patterns = [r'((?:USD|\$)\s*)' + re.escape(before) + r'\b', r'()' + re.escape(before) + r'(?=\s*(?:dollars|美元))'] if row['attribute'] == 'total_price_usd' else [
+                r'()' + re.escape(before) + (r'(?=\s*GB)' if row['attribute'] == 'storage_gb' else r'(?=\s*(?:%|％))')]
+            changed = 0
+            for pattern in patterns:
+                request, count = re.subn(pattern, lambda m: m[1] + after, request, flags=re.I)
+                changed += count
+            if not changed:
+                questions.append('Provide the complete updated requirements so the previous numeric constraint can be replaced safely.')
+        if not rows and not future and not days:
+            request = text
+    scope = 'before_tax' if re.search(r'before tax|税前', text, re.I) else 'all_in' if re.search(r'including tax|含税|税后', text, re.I) else payload['budget_scope']
+    return {'operation': operation, 'source_request': text, 'request': request, 'category': category, 'requirements': requirements,
+        'soft_preferences': preferences(text) or (current or {}).get('soft_preferences', []), 'deadline_at': deadline,
+        'beneficiary': 'other' if beneficiary else (current or {}).get('beneficiary', payload['beneficiary']), 'beneficiary_id': beneficiary,
+        'budget_scope': (current or {}).get('budget_scope', scope), 'delivery_postal_code': payload['delivery_postal_code'], 'limits': payload['limits'],
+        'source_kind': payload['source_kind'], 'clarifications': questions, 'ready': not questions}
+
+
+class GoalInputService:
+    def __init__(self, service):
+        self.service, self.repo = service, service.repo
+        with self.repo.store.connect() as db:
+            db.execute('CREATE TABLE IF NOT EXISTS purchase_goal_drafts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,payload TEXT NOT NULL)')
+
+    def import_profile(self, owner, payload):
+        from contracts.purchase_goals import ImportGoalProfile
+        payload = ImportGoalProfile.model_validate(payload).model_dump()
+        profile = payload['profile']
+        reference = digest(profile)
+        text = 'Imported buyer profile ' + profile['name'] + ' (reference ' + reference + '). Optional context; confirm hard requirements for each purchase. '
+        text += json.dumps(profile['requirements'], ensure_ascii=False, sort_keys=True)
+        return self.repo.preference(owner, 'phone', payload['expected_revision'], text, payload['event_id'],
+            beneficiary_id=payload['beneficiary_id'], source_quote='user-uploaded buyer profile ' + reference)
+
+    def preview(self, owner, payload):
+        current = self.repo.get(owner, payload['selected_goal_id']) if payload.get('selected_goal_id') else None
+        value = analyze(payload, current)
+        value.update(draft_id='gd_' + uuid4().hex, selected_goal_id=payload.get('selected_goal_id'),
+            requirements_revision=current['requirements_revision'] if current else None, expires_at=time.time() + 900)
+        if value['operation'] == 'update_preference':
+            saved = self.repo.preferences(owner, value['category'])
+            value['preference_revision'] = next((p['revision'] for p in saved if p.get('beneficiary_id') == value['beneficiary_id']), 0)
+        with self.repo.store.connect() as db:
+            db.execute('INSERT INTO purchase_goal_drafts VALUES(?,?,?)', (value['draft_id'], owner, json.dumps(value)))
+        return value
+
+    def commit(self, owner, identity, event_id):
+        with self.repo.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('goal-input', identity)
+            row = db.execute('SELECT payload FROM purchase_goal_drafts WHERE id=? AND owner_id=?', (identity, owner)).fetchone()
+            if not row:
+                raise KeyError('goal_input_not_found')
+            draft = json.loads(row[0])
+            if draft.get('event_id') and draft['event_id'] != event_id:
+                raise Conflict('goal_input_already_applied')
+            draft['event_id'] = event_id
+            db.execute('UPDATE purchase_goal_drafts SET payload=? WHERE id=? AND owner_id=?', (json.dumps(draft), identity, owner))
+        if not draft['ready']:
+            raise ValueError('goal_input_requires_clarification')
+        if draft.get('committed'):
+            if draft['event_id'] != event_id:
+                raise Conflict('goal_input_already_applied')
+            return draft['result']
+        if draft['expires_at'] < time.time():
+            raise ValueError('goal_input_expired')
+        if draft['operation'] == 'update_preference':
+            value = self.repo.preference(owner, draft['category'], draft['preference_revision'], draft['source_request'], event_id,
+                beneficiary_id=draft['beneficiary_id'], source_quote=draft['source_request'])
+            result = {'kind': 'preference', 'value': value}
+        elif draft['operation'] == 'update_goal':
+            goal = self.repo.get(owner, draft['selected_goal_id'])
+            if goal['requirements_revision'] != draft['requirements_revision']:
+                raise Conflict('goal_requirements_changed_since_preview')
+            changes = {k: draft[k] for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id')}
+            self.repo.change(owner, goal['goal_id'], event_id, goal['revision'], draft['request'], draft['requirements'], changes=changes)
+            result = {'kind': 'goal', 'goal_id': goal['goal_id']}
+        else:
+            data = {k: draft[k] for k in ('request', 'requirements', 'category', 'soft_preferences', 'deadline_at',
+                'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
+            goal = self.repo.create(owner, {**data, 'event_id': event_id, 'limits': draft['limits'],
+                'is_simulated': self.service.worker.goal_model.settings.provider == 'fixture'})
+            result = {'kind': 'goal', 'goal_id': goal['goal_id']}
+        draft.update(committed=True, event_id=event_id, result=result)
+        with self.repo.store.connect() as db:
+            db.execute('UPDATE purchase_goal_drafts SET payload=? WHERE id=? AND owner_id=?', (json.dumps(draft), identity, owner))
+        return result

@@ -19,6 +19,14 @@ def act(goal, operation, candidate_id=None):
 
 
 def evidence(goal, candidate, investigation):
+    with st.form('goal_quick_facts_' + candidate['candidate_id']):
+        facts = st.text_input('Battery and storage observed on this unit', placeholder='Battery health 93%; storage 128 GB')
+        st.caption('Only battery percentage and storage are extracted. Use the detailed form for other conditions or corrections.')
+        save = st.form_submit_button('Save observed facts and reassess')
+    if save:
+        call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/observations',
+            {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'text': facts, 'kind': 'observation'})
+        st.rerun()
     with st.expander('Add an observation or seller reply', expanded=False):
         st.caption('Record one actual-unit fact at a time. Seller claims remain separate from your observations.')
         attributes = sorted({c['attribute'] for c in (investigation or {}).get('checks', {}).values()})
@@ -191,27 +199,50 @@ def page():
         st.warning('Analysis is offline. Goals are saved, but automatic investigation needs a configured model.')
     elif account['goal_model'].get('provider') == 'fixture':
         st.warning('Simulated demonstration: models, listings and seller facts are fixtures. No real seller contact or payment.')
-    with st.expander('Start a new purchase goal', expanded=not bool(st.query_params.get('goal_id'))):
+    goals = call('GET', '/v1/goals')
+    with st.expander('Give a purchase instruction', expanded=not bool(st.query_params.get('goal_id'))):
         if account['transcription_enabled']:
+            language = st.selectbox('Recording language', ['en-US', 'cmn-Hans-CN'], format_func=lambda v: 'English' if v == 'en-US' else '普通话')
             recording = st.audio_input('Speak your purchase request', sample_rate=16000)
             if recording and st.button('Transcribe recording'):
-                transcript = call('POST', '/v1/transcribe', {'event_id': uuid4().hex, 'audio_base64': base64.b64encode(recording.getvalue()).decode(), 'language': 'en-US'})
+                transcript = call('POST', '/v1/transcribe', {'event_id': uuid4().hex, 'audio_base64': base64.b64encode(recording.getvalue()).decode(), 'language': language})
                 st.session_state['goal_request_draft'] = transcript['text']
+                st.session_state['goal_from_transcript'] = True
         with st.form('new_purchase_goal'):
+            choices = {'new': 'New purchase', **{g['goal_id']: (g.get('title') or g['request'][:70]) for g in goals if g['lifecycle'] == 'OPEN'}}
+            selected = st.selectbox('Apply instruction to', list(choices), format_func=choices.get)
             request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A used phone, at most USD 200 including shipping before tax, battery at least 90%. Minor scuffs are fine.')
             category = st.selectbox('Category', ['unknown', 'phone', 'camera', 'computer'])
             beneficiary = st.selectbox('Who is this purchase for?', ['self', 'other'], format_func=lambda v: 'Myself' if v == 'self' else 'Someone else; do not use my personal preferences')
-            days = st.number_input('Decide within days', min_value=1, max_value=30, value=3)
+            person = st.text_input('Person this is for (optional)', help='For example, mother. Preferences for other people remain separate.')
+            days = st.number_input('Decide within days (if not stated above)', min_value=1, max_value=30, value=None)
             scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s])
             postal = st.text_input('US delivery ZIP code (optional)')
-            create = st.form_submit_button('Start investigation', type='primary')
+            reviewed = st.checkbox('I reviewed the recording transcript', value=False) if st.session_state.get('goal_from_transcript') else False
+            create = st.form_submit_button('Review requirements', type='primary')
         if create:
-            goal = call('POST', '/v1/goals', {'event_id': uuid4().hex, 'request': request, 'category': category,
-                'budget_scope': scope, 'beneficiary': beneficiary, 'is_simulated': account['goal_model'].get('provider') == 'fixture',
-                'delivery_postal_code': postal or None, 'deadline_at': (datetime.now(timezone.utc) + timedelta(days=int(days))).isoformat()})
-            st.query_params['goal_id'] = goal['goal_id']
+            st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,
+                'selected_goal_id': None if selected == 'new' else selected, 'budget_scope': scope, 'beneficiary': beneficiary,
+                'beneficiary_id': person.strip() or None, 'decision_days': int(days) if days else None,
+                'timezone': st.context.timezone or 'America/New_York', 'delivery_postal_code': postal or None,
+                'source_kind': 'transcript' if st.session_state.get('goal_from_transcript') else 'text', 'transcript_reviewed': reviewed})
             st.rerun()
-    goals = call('GET', '/v1/goals')
+        preview = st.session_state.get('goal_input_preview')
+        if preview:
+            st.write('Operation:', preview['operation'].replace('_', ' '))
+            st.write('Effective request:', preview['request'])
+            for requirement in preview['requirements']:
+                st.write(requirement['attribute'].replace('_', ' '), {'gte': 'at least', 'lte': 'at most', 'eq': 'equals'}.get(requirement['operator'], requirement['operator']), requirement['target'])
+            if preview.get('deadline_at'):
+                st.caption('Decide by ' + datetime.fromisoformat(preview['deadline_at']).strftime('%b %d, %I:%M %p %Z'))
+            for question in preview['clarifications']:
+                st.warning(question)
+            if st.button('Apply confirmed instruction', disabled=not preview['ready']):
+                result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
+                st.session_state.pop('goal_input_preview', None)
+                if result['kind'] == 'goal':
+                    st.query_params['goal_id'] = result['goal_id']
+                st.rerun()
     for goal in goals:
         if st.button((goal.get('title') or goal['request'][:80]) + ' · ' + goal['phase'].replace('_', ' ').lower(), key='open_' + goal['goal_id']):
             st.query_params['goal_id'] = goal['goal_id']
@@ -221,14 +252,29 @@ def page():
     with st.expander('Reusable preferences'):
         saved = call('GET', '/v1/preferences')
         category = st.selectbox('Preference category', ['phone', 'camera', 'computer'], key='memory_category')
-        current = next((p for p in saved if p['category'] == category), {'revision': 0, 'text': ''})
+        beneficiary_id = st.text_input('Preferences for person (blank for myself)').strip() or None
+        current = next((p for p in saved if p['category'] == category and p.get('beneficiary_id') == beneficiary_id), {'revision': 0, 'text': ''})
         with st.form('edit_memory_' + category + '_' + str(current['revision'])):
             text = st.text_area('Your preferences', current['text'])
             st.caption('Saved for future goals in this category. Existing goals keep their saved snapshot. Clear the text to stop reusing it.')
             save = st.form_submit_button('Save preferences')
         if save:
-            call('PUT', '/v1/preferences', {'event_id': uuid4().hex, 'expected_revision': current['revision'], 'category': category, 'text': text})
+            call('PUT', '/v1/preferences', {'event_id': uuid4().hex, 'expected_revision': current['revision'], 'category': category,
+                'text': text, 'beneficiary_id': beneficiary_id, 'source_quote': text})
             st.rerun()
+        if st.query_params.get('goal_id') and st.button('Apply current preferences to the open goal'):
+            current_goal = call('GET', '/v1/goals/' + st.query_params['goal_id'])
+            act(current_goal, 'apply_preferences')
+        profile = st.file_uploader('Import an exported buyer profile as optional phone preferences', type=['json'])
+        st.caption('Import is explicit and private to your account. Current goals keep their saved preferences until you apply them.')
+        if profile and st.button('Import profile preferences'):
+            if profile.size > 32000:
+                st.warning('Choose a buyer profile export smaller than 32 KB.')
+            else:
+                phone = next((p for p in saved if p['category'] == 'phone' and p.get('beneficiary_id') == beneficiary_id), {'revision': 0})
+                call('POST', '/v1/preferences/import-profile', {'profile': json.loads(profile.getvalue()),
+                    'event_id': uuid4().hex, 'expected_revision': phone['revision'], 'beneficiary_id': beneficiary_id})
+                st.rerun()
     with st.expander('Updates'):
         for notice in call('GET', '/v1/notifications'):
             st.write(notice['text'])

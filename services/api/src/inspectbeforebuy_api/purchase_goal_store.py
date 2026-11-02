@@ -31,6 +31,9 @@ class GoalRepository:
                     revision INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,category));
                 CREATE TABLE IF NOT EXISTS purchase_goal_notices(id TEXT PRIMARY KEY,goal_id TEXT NOT NULL,
                     owner_id TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_preference_events(owner_id TEXT,category TEXT,event_id TEXT,
+                    digest TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,category,event_id));
+                CREATE TABLE IF NOT EXISTS purchase_goal_drafts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,payload TEXT NOT NULL);
             ''')
 
     def get(self, owner, identity, db=None):
@@ -95,10 +98,7 @@ class GoalRepository:
                 'plan': None, 'next_due': 0, 'last_progress_at': now(), 'search_count': 0, 'detail_count': 0,
                 'last_error': None, 'recommendations': [], 'is_simulated': data['is_simulated']}
             goal.update(strategy_revision=1, strategy_history=[], plan_strategy_revision=0)
-            preferences = db.execute('SELECT category,revision,payload FROM purchase_goal_preferences WHERE owner_id=?', (owner,)).fetchall()
-            goal['preference_context'] = [{'category': category, 'revision': revision, 'text': json.loads(payload)['text'], 'source': 'explicit_user_edit'}
-                for category, revision, payload in preferences if data['beneficiary'] == 'self' and json.loads(payload)['text'].strip()
-                and (data['category'] == 'unknown' or category == data['category'])]
+            goal['preference_context'] = self.preference_context(db, owner, data)
             db.execute('INSERT INTO purchase_goals VALUES(?,?,?,?,?,?,?,?)',
                 (identity, owner, 1, 1, 'OPEN', 0, 0, json.dumps(goal)))
             db.execute('INSERT INTO purchase_goal_owners VALUES(?,?) ON CONFLICT(owner_id) DO NOTHING', (owner, 0))
@@ -120,15 +120,21 @@ class GoalRepository:
             self.write(db, goal)
         return goal
 
-    def change(self, owner, identity, event_id, revision, request, requirements):
+    def change(self, owner, identity, event_id, revision, request, requirements, *, changes=None):
         from contracts.investigation import Intent
         intent = Intent(use=request[:1500], requirements=requirements)
         body = {'request': request, 'requirements': intent.model_dump()['requirements']}
+        if changes:
+            if not set(changes) <= {'soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id'}:
+                raise ValueError('unsupported_goal_input_change')
+            body['changes'] = changes
         def transform(db, goal):
             if goal['lifecycle'] != 'OPEN':
                 raise Conflict('purchase_goal_closed')
             goal.update(previous_category=goal['category'], request=request, requirements=body['requirements'], requirements_revision=goal['requirements_revision'] + 1,
                 plan=None, recommendations=[], phase='PLANNING', last_error=None)
+            if changes:
+                goal.update(changes)
             db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
             self.enqueue(db, goal, 'PLAN', event_id)
         return self.mutate(owner, identity, event_id, revision, body, transform)
@@ -327,14 +333,34 @@ class GoalRepository:
 
     def preferences(self, owner, category=None):
         with self.store.connect() as db:
-            rows = db.execute('SELECT category,revision,payload FROM purchase_goal_preferences WHERE owner_id=?' + (' AND category=?' if category else ''), (owner, category) if category else (owner,)).fetchall()
-        return [{'category': c, 'revision': v, **json.loads(p)} for c, v, p in rows]
+            rows = db.execute('SELECT category,revision,payload FROM purchase_goal_preferences WHERE owner_id=?', (owner,)).fetchall()
+        values = [{'category': c, 'revision': v, **json.loads(p)} for c, v, p in rows]
+        return [v for v in values if category is None or v['category'] == category]
 
-    def preference(self, owner, category, revision, text, event_id):
+    def preference_context(self, db, owner, goal):
+        values = []
+        for key, revision, payload in db.execute('SELECT category,revision,payload FROM purchase_goal_preferences WHERE owner_id=?', (owner,)):
+            value = json.loads(payload)
+            category = value.get('category', key)
+            person = value.get('beneficiary_id')
+            scope = goal['beneficiary'] == 'self' and person is None or goal['beneficiary'] == 'other' and goal.get('beneficiary_id') and person == goal['beneficiary_id']
+            if scope and value['text'].strip() and goal['category'] in ('unknown', category):
+                values.append({'category': category, 'revision': revision, 'text': value['text'], 'beneficiary_id': person,
+                    'source_quote': value.get('source_quote'), 'source': 'explicit_user_edit'})
+        return values
+
+    def preference(self, owner, category, revision, text, event_id, *, beneficiary_id=None, source_quote=None):
+        key = category + '__' + digest(beneficiary_id)[:16] if beneficiary_id else category
+        signature = digest([text, beneficiary_id, source_quote])
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            db.lock('goal-preference', digest([owner, category]))
-            row = db.execute('SELECT revision,payload FROM purchase_goal_preferences WHERE owner_id=? AND category=?', (owner, category)).fetchone()
+            db.lock('goal-preference', digest([owner, key]))
+            event = db.execute('SELECT digest,payload FROM purchase_goal_preference_events WHERE owner_id=? AND category=? AND event_id=?', (owner, key, event_id)).fetchone()
+            if event:
+                if event[0] != signature:
+                    raise Conflict('preference_event_content_changed')
+                return json.loads(event[1])
+            row = db.execute('SELECT revision,payload FROM purchase_goal_preferences WHERE owner_id=? AND category=?', (owner, key)).fetchone()
             old = json.loads(row[1]) if row else {}
             if old.get('event_id') == event_id:
                 if old['text'] != text:
@@ -343,10 +369,13 @@ class GoalRepository:
             if (row[0] if row else 0) != revision:
                 raise Conflict('preference_changed')
             value = {'text': text, 'event_id': event_id, 'updated_at': now(), 'source': 'explicit_user_edit',
+                'category': category, 'beneficiary_id': beneficiary_id, 'source_quote': source_quote,
                 'history': [*old.get('history', []), {'revision': row[0], 'text': old['text']}] if row else []}
             db.execute('INSERT INTO purchase_goal_preferences VALUES(?,?,?,?) ON CONFLICT(owner_id,category) DO UPDATE SET revision=excluded.revision,payload=excluded.payload',
-                (owner, category, revision + 1, json.dumps(value)))
-        return {'category': category, 'revision': revision + 1, **value}
+                (owner, key, revision + 1, json.dumps(value)))
+            result = {'category': category, 'revision': revision + 1, **value}
+            db.execute('INSERT INTO purchase_goal_preference_events VALUES(?,?,?,?,?)', (owner, key, event_id, signature, json.dumps(result)))
+        return result
 
     def notices(self, owner):
         with self.store.connect() as db:

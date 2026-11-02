@@ -110,6 +110,13 @@ class GoalService:
             if action == 'replan':
                 self.repo.replan(db, goal, 'user_requested_strategy_change', payload['event_id'])
                 return
+            if action == 'apply_preferences':
+                from .goal_input import preferences
+                context = self.repo.preference_context(db, owner, goal)
+                goal.update(preference_context=context, preference_snapshot=context)
+                goal['soft_preferences'] = preferences(goal['request']) + [p for memory in context for p in preferences(memory['text'])]
+                self.repo.enqueue(db, goal, 'RANK', ['preferences', payload['event_id']])
+                return
             if action == 'refresh_candidate':
                 row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (payload.get('candidate_id'), identity)).fetchone()
                 if not row:
