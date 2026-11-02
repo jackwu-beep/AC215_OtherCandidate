@@ -1,0 +1,15 @@
+# Real-quality follow-up receipts
+
+This delivery adds local implementation and zero-new-provider-request checks. It does not establish independent real-market recommendation quality or hosted acceptance. The machine-readable release report is [purchase-quality-v3-20261102.json](../purchase-quality-v3-20261102.json).
+
+The scorer retains every qualified candidate in the recall denominator, including candidates the agent did not investigate. It reports supported precision, unknown recommendations, missed-positive stages, nDCG@3 and value regret. Synthetic policy comparisons and the 30-goal frozen regression are mechanism checks; they are not independent phone/camera quality results.
+
+Two separate reviewer packages are available locally at `test/output/purchase-quality-v3/real-pilot/reviewer-a.zip` and `reviewer-b.zip`. Give each reviewer only their own package. They should work without agent results or the other reviewer's labels, follow `START_HERE.txt`, and return their own completed `labels.csv` with a reviewer alias and independence attestation. Disagreements require a third adjudicator. The pilot contains 40 real listing snapshots from one development case. Physical facts without same-unit evidence remain UNKNOWN; reviewers can separately mark an item as worth investigating. The pilot is not the full 30-phone/15-camera acceptance dataset.
+
+Local PostgreSQL and built-container checks cover duplicate delivery, lease recovery, replay fences, owner isolation, saved request reuse and instance replacement. The cloud preflight still lacks six required services and returns 403 on resource reads. Real accounts, a hosted queue, actual 72-hour operation, backup/restore and seller messaging remain separate pending gates. No cloud resources or seller messages were created.
+
+Experience memory uses user-confirmed feedback, explicit reuse, bounded scope, source links, versions, expiry and revocation. The two browser screenshots show reuse and immediate removal from the current goal after stopping reuse. Both purchases and all observed browser evidence are simulated. No real usability improvement percentage is claimed.
+
+The first final shared regression exposed a timestamp precision mismatch in the accelerated deadline test. A forced fractional-clock reproduction produced a negative age of approximately 0.24 microseconds. The test clock now matches serialized timestamp precision; the production future-evidence check was preserved. The failed run is retained in `shared-before-clock-fix.json`. The corrected deadline journey passed ten consecutive repetitions before the final shared run.
+
+The immutable model allowance remains 28 used out of 30, with two reserved requests left. Before a paid campaign, the remaining steps are independent labels and unit evidence, disjoint complete datasets, frozen code/data, the frozen-bundle native execution bridge with offline verification, and an exact campaign bound presented for approval. Phone 480 and camera 240 are planning ceilings, not granted allowances. The current native preflight correctly blocks dispatch.

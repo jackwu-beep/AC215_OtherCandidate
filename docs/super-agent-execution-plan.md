@@ -187,3 +187,6 @@ Browser verification exposed early listing-read exhaustion during long waits. Ne
 
 
 Optional comparison facts are now accepted through the compact observation path only for attributes explicitly selected by the user. Current-unit observations can inform ordering after the investigation has a fresh accepted review, even when that optional attribute is not a hard requirement. Numeric quote anchoring, unit/subject/time binding, supersession and conflicting-source checks remain required. Extra comparison facts do not add hard requirements.
+
+
+The final local release also verifies optional numeric comparison observations without adding hard requirements, memory reuse and immediate revocation through the browser, and three fixture owners surviving PostgreSQL container replacement. The accelerated deadline test clock was aligned to serialized timestamp precision after a reproducible sub-microsecond future-timestamp failure; the original failure result is retained. Runtime evidence rules were not relaxed. Final section-by-section receipts: `docs/evidence/purchase-quality-v3-20261102.json`. Full native frozen-bundle execution and the real-quality/hosted gates remain pending; no new paid-model request has been made.
