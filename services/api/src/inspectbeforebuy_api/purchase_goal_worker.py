@@ -44,6 +44,7 @@ class GoalWorker:
             reviewer_model=GoalModel(self.reviewer_model, self.repo, job, 'reviewer'), sources=self.sources)
 
     def run_once(self, job_id=None):
+        self.pulse(job_id)
         if (self.repo.store.root / 'RECOVERY_HOLD').exists():
             return False
         job = self.repo.claim(self.owner, job_id=job_id)
@@ -55,6 +56,7 @@ class GoalWorker:
         done = threading.Event()
         def renew():
             while not done.wait(20):
+                self.pulse(job['job_id'])
                 if not self.repo.heartbeat(job):
                     break
         thread = threading.Thread(target=renew, daemon=True)
@@ -81,6 +83,11 @@ class GoalWorker:
                 if not self.repo.is_live(job):
                     self.repo.abandon(job)
         return True
+
+    def pulse(self, job_id=None):
+        with self.repo.store.connect() as db:
+            db.execute('INSERT INTO purchase_goal_workers VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen,payload=excluded.payload',
+                (self.owner, db.clock(), json.dumps({'job_id': job_id})))
 
     def plan(self, job, goal):
         if self.goal_model.settings.provider == 'offline' or not self.goal_model.settings.configured:
@@ -361,7 +368,7 @@ class GoalWorker:
         if suitable:
             goal['phase'] = 'DECISION_READY'
             if previous != goal['recommendations']:
-                self.repo.notice(db, goal, 'recommendation', 'Reviewed candidates are ready to compare. Prices are snapshots; checkout remains your decision.')
+                self.repo.notice(db, goal, 'recommendation:' + digest(goal['recommendations']), 'Reviewed candidates are ready to compare. Prices are snapshots; checkout remains your decision.')
         elif goal['phase'] not in ('NEEDS_ATTENTION', 'NEEDS_INPUT', 'PLANNING', 'DISCOVERING', 'NO_MATCH_IN_SEARCHED_SCOPE'):
             active = db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND id<>? AND status IN ('QUEUED','RUNNING')", (goal['goal_id'], exclude_job)).fetchone()
             goal['phase'] = 'INVESTIGATING' if active else 'WAITING'

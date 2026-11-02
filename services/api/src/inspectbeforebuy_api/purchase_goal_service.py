@@ -189,15 +189,18 @@ class GoalService:
                 before = digest(goal)
                 deadline = datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() if goal.get('deadline_at') else None
                 if deadline is not None and deadline <= clock:
+                    from .goal_supervision import summary
+                    self.worker.aggregate(db, goal)
+                    candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,))]
+                    goal['final_summary'] = summary(goal, candidates, clock, 'final')
                     goal.update(lifecycle='EXPIRED', phase='CLOSED', recommendations=[])
                     db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
                     self.repo.notice(db, goal, 'deadline', 'The decision deadline has arrived. Review the saved candidates or create a new goal; requirements were not relaxed.')
                 else:
                     self.worker.aggregate(db, goal)
                     active = db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,)).fetchone()
-                    elapsed = clock - datetime.fromisoformat(goal['last_progress_at']).timestamp()
-                    if not active and elapsed >= 3600 and goal['phase'] not in ('DECISION_READY', 'NEEDS_INPUT', 'NO_MATCH_IN_SEARCHED_SCOPE'):
-                        self.repo.notice(db, goal, 'stalled', 'No effective progress. Add evidence, revise requirements, or continue searching within the remaining budget.')
+                    from .goal_supervision import supervise
+                    supervise(self.repo, db, goal, clock, deadline)
                     if goal['next_due'] and goal['next_due'] <= clock and goal.get('plan'):
                         goal['next_due'] = clock + 21600
                         if goal['search_count'] < goal['limits']['search_requests'] and goal['phase'] not in ('NEEDS_INPUT', 'NEEDS_ATTENTION'):

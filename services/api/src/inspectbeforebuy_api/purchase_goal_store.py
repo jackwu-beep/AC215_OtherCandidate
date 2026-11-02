@@ -34,6 +34,7 @@ class GoalRepository:
                 CREATE TABLE IF NOT EXISTS purchase_goal_preference_events(owner_id TEXT,category TEXT,event_id TEXT,
                     digest TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,category,event_id));
                 CREATE TABLE IF NOT EXISTS purchase_goal_drafts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_workers(id TEXT PRIMARY KEY,seen REAL NOT NULL,payload TEXT NOT NULL);
             ''')
 
     def get(self, owner, identity, db=None):
@@ -65,6 +66,7 @@ class GoalRepository:
     def enqueue(self, db, goal, kind, key, *, candidate_id=None, payload=None):
         identity = 'gj_' + digest([goal['goal_id'], goal['requirements_revision'], kind, key])[:32]
         payload = dict(payload or {})
+        payload.setdefault('_queued_at', db.clock())
         if kind in ('PLAN', 'SEARCH'):
             payload['_strategy_revision'] = goal.get('strategy_revision', 1)
         db.execute('INSERT INTO purchase_goal_jobs VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
@@ -207,6 +209,9 @@ class GoalRepository:
             for identity, goal_id, candidate_id, kind, generation, version, raw, owner in rows:
                 goal = self.get(owner, goal_id, db)
                 if goal.get('deadline_at') and datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() <= clock:
+                    from .goal_supervision import summary
+                    candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (goal_id,))]
+                    goal['final_summary'] = summary(goal, candidates, clock, 'final')
                     goal.update(lifecycle='EXPIRED', phase='CLOSED', recommendations=[], revision=goal['revision'] + 1)
                     self.write(db, goal)
                     db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (goal_id,))

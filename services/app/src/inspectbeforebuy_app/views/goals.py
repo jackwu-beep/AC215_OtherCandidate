@@ -72,6 +72,19 @@ def workspace(identity):
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
     if goal.get('last_error'):
         st.warning('A step needs attention: ' + goal['last_error'] + '. Your saved evidence is retained.')
+    supervision = goal.get('supervision', {})
+    if supervision:
+        st.caption('Next step: ' + supervision['reason'].replace('_', ' '))
+    saved_summary = goal.get('final_summary') or goal.get('deadline_summary')
+    if saved_summary:
+        with st.expander('Saved decision summary', expanded=goal['lifecycle'] == 'EXPIRED'):
+            st.caption('Saved at ' + saved_summary['at'] + '. Current listing availability still needs checking.')
+            st.write(str(len(saved_summary['recommendations'])) + ' reviewed options; ' + str(len(saved_summary['alternatives'])) + ' alternatives with unresolved checks')
+            for gap in saved_summary['missing_evidence']:
+                candidate = next((c for c in goal['candidates'] if c['candidate_id'] == gap['candidate_id']), {})
+                st.write(candidate.get('title', 'Candidate'), '·', gap.get('reason') or gap['status'].replace('_', ' ').lower())
+            for tradeoff in saved_summary['tradeoffs']:
+                st.caption(tradeoff)
     if (goal.get('plan') or {}).get('clarifications'):
         for question in goal['plan']['clarifications']:
             st.info(question)

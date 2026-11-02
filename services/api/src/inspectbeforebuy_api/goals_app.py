@@ -52,8 +52,12 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     async def lifespan(app):
         def serve(instance):
             while not stop.is_set():
-                if not instance.run_once():
-                    stop.wait(.5)
+                try:
+                    if not instance.run_once():
+                        stop.wait(.5)
+                except Exception as error:
+                    emit('goal.worker_loop_failed', severity='ERROR', exception_type=type(error).__name__)
+                    stop.wait(2)
         for _ in range(min(4, background_workers)):
             thread = threading.Thread(target=serve, args=(factory(),), daemon=True)
             thread.start()
