@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "single_digit_one_authenticates": true,
+    "two_sessions_resolve_same_owner": true,
+    "existing_owner_preserved": true,
+    "existing_goals_preserved": true,
+    "existing_candidate_ids_preserved": true,
+    "wrong_token_rejected": true,
+    "old_credential_rotated": true
+  },
+  "goal_count": 2,
+  "scope": "Local shared test identity on API 18094; no cloud deployment or provider request",
+  "provider_calls": 0
+}

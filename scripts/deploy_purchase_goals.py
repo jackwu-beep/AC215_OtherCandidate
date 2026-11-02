@@ -18,6 +18,7 @@ def deploy(args):
     if secrets:
         common[-1] += ',' + ','.join(secrets)
     environment = {'TRACKING_ROOT': '/tmp/ibb-goals', 'IBB_GOAL_AUTH_MODE': 'token', 'IBB_GCS_BUCKET': args.bucket,
+        'IBB_GOAL_ALLOW_SHORT_TEST_TOKENS': '1' if getattr(args, 'allow_short_test_tokens', False) else '0',
         'LLM_PROVIDER': 'vertex', 'LLM_MODEL': args.model, 'LLM_GOOGLE_PROJECT': args.project,
         'LLM_GOOGLE_REGION': 'global', 'LLM_AUTH_MODE': 'metadata', 'LLM_TIMEOUT_SECONDS': '90',
         'LLM_PLANNER_TIMEOUT_SECONDS': '180',
@@ -80,5 +81,6 @@ if __name__ == '__main__':
     parser.add_argument('--ebay-client-secret-name')
     parser.add_argument('--ebay-key-secret-name')
     parser.add_argument('--account-key-secret')
+    parser.add_argument('--allow-short-test-tokens', action='store_true')
     parser.add_argument('--apply', action='store_true')
     deploy(parser.parse_args())

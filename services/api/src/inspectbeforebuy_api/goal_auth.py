@@ -13,11 +13,12 @@ class GoalAuth:
     def __init__(self):
         self.mode = os.getenv('IBB_GOAL_AUTH_MODE', 'token')
         self.tokens = json.loads(os.getenv('IBB_GOAL_USER_TOKENS', '{}'))
+        minimum = 1 if os.getenv('IBB_GOAL_ALLOW_SHORT_TEST_TOKENS') == '1' else 32
         self.audience = os.getenv('IBB_GOAL_IAP_AUDIENCE', '')
         if self.mode not in ('token', 'iap'):
             raise ValueError('unsupported_goal_auth_mode')
         if self.mode == 'token' and (not isinstance(self.tokens, dict) or not self.tokens
-                or any(not isinstance(t, str) or len(t) < 32 for t in self.tokens.values())
+                or any(not isinstance(t, str) or not t.strip() or len(t) < minimum for t in self.tokens.values())
                 or len(set(self.tokens.values())) != len(self.tokens)):
             raise ValueError('goal_user_tokens_must_be_configured')
         if self.mode == 'iap' and not self.audience:

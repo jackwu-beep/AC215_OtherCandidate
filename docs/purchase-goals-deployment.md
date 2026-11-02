@@ -6,6 +6,10 @@ All implementation is on `agent-scratch`. The backwards-compatible local API rem
 
 Set `IBB_GOAL_DB_PASSWORD` and `IBB_GOAL_USER_TOKENS` in private environment configuration. The latter is a JSON object mapping a distinct user name to a distinct randomly generated token of at least 32 characters. Do not use the committed fixture tokens for private data. In token mode, entering a token selects only that token's server-derived owner; there is no client-selectable owner ID.
 
+For the explicitly requested shared team-test workspace, token `1` is enabled only with `IBB_GOAL_ALLOW_SHORT_TEST_TOKENS=1` and `IBB_GOAL_USER_TOKENS='{"reviewer":"1"}'`. Keeping the `reviewer` identity preserves the existing owner and records while changing the login token. The current local team-test service is `http://127.0.0.1:18594` (API 18094). Sessions using `1` share that service's goals, evidence and updates; this is one shared identity, not attribution to individual teammates. Other local environments retain their own authentication configuration.
+
+Private local configuration is in `.env.collab-test`; the users-secret payload for a future test deployment is `secrets/collab-test-users.json`. Both are ignored by Git. For a cloud test deployment, store that payload as the configured users secret and pass `--allow-short-test-tokens` to `scripts/deploy_purchase_goals.py`. The flag reaches both API and worker; strict minimum length remains the default. All teammates must use the same deployed application/backend/database. A token does not copy or merge databases; carrying the local records to cloud still requires the documented migration. No cloud deployment is performed by preparing this configuration.
+
 ```sh
 docker compose -f config/compose.goals.yaml up --build -d
 ```

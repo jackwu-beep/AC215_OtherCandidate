@@ -24,6 +24,7 @@ services:
       IBB_DATABASE_URL: postgresql://inspectbeforebuy:${IBB_GOAL_DB_PASSWORD}@db/inspectbeforebuy
       IBB_GOAL_AUTH_MODE: token
       IBB_GOAL_USER_TOKENS: ${IBB_GOAL_USER_TOKENS:?set distinct per-user access tokens}
+      IBB_GOAL_ALLOW_SHORT_TEST_TOKENS: ${IBB_GOAL_ALLOW_SHORT_TEST_TOKENS:-0}
       IBB_GOAL_LOCAL_WORKERS: '2'
       TRACKING_ROOT: /app/runtime
       LLM_PROVIDER: ${LLM_PROVIDER:-offline}
