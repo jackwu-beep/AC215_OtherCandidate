@@ -34,6 +34,21 @@ class GoalPhoto(BaseModel):
     view_type: str = Field(default='front_screen', pattern=r'^(front_screen|back|other)$')
 
 
+class GoalMessageApproval(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    task_id: str = Field(min_length=1, max_length=160)
+    text: str = Field(min_length=1, max_length=2000)
+    confirmed: bool
+
+
+class OwnerOAuthCallback(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    code: str = Field(min_length=1, max_length=4000)
+    state: str = Field(min_length=1, max_length=300)
+
+
 def create_goal_app(store=None, *, authenticate=None, worker_factory=None, background_workers=0):
     configure()
     if store is None:
@@ -46,6 +61,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     inputs = GoalInputService(service)
     from .goal_speech import GoalSpeech
     speech = GoalSpeech(store)
+    from .goal_messages import GoalMessages
+    messaging = GoalMessages(service)
     stop = threading.Event()
     threads = []
     @asynccontextmanager
@@ -66,6 +83,7 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
             while not stop.wait(5):
                 try:
                     service.tick()
+                    messaging.poll_due()
                 except Exception as error:
                     emit('goal.watchdog_failed', severity='ERROR', exception_type=type(error).__name__)
         if background_workers:
@@ -102,7 +120,28 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     def me(user=Depends(owner)):
         return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
             'transcription_enabled': os.getenv('IBB_GOAL_SPEECH_ENABLED') == '1',
-            'seller_send_enabled': False, 'purchase': 'user_records_external_outcome'}
+            'seller_send_enabled': messaging.enabled(), 'purchase': 'user_records_external_outcome'}
+    @app.get('/v1/account')
+    def account(user=Depends(owner)):
+        return messaging.accounts.status(user)
+    @app.post('/v1/account/connect')
+    def connect_account(user=Depends(owner)):
+        return messaging.accounts.begin(user)
+    @app.post('/v1/account/callback')
+    def complete_account(payload: OwnerOAuthCallback, user=Depends(owner)):
+        return messaging.accounts.complete(user, payload.code, payload.state)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/verify-account')
+    def verify_account(identity: str, candidate_id: str, user=Depends(owner)):
+        return messaging.accounts.verify(user, messaging.source(user, identity, candidate_id))
+    @app.get('/v1/goals/{identity}/candidates/{candidate_id}/messages')
+    def goal_messages(identity: str, candidate_id: str, user=Depends(owner)):
+        return messaging.list(user, identity, candidate_id)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/messages')
+    def send_message(identity: str, candidate_id: str, payload: GoalMessageApproval, user=Depends(owner)):
+        return messaging.send(user, identity, candidate_id, payload.model_dump())
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/messages/poll')
+    def poll_messages(identity: str, candidate_id: str, user=Depends(owner)):
+        return messaging.poll(user, identity, candidate_id)
     @app.post('/v1/goals', status_code=201)
     def create(payload: CreateGoal, user=Depends(owner)):
         if sum(g['lifecycle'] in ('OPEN', 'PAUSED') for g in worker.repo.list(user)) >= 3:

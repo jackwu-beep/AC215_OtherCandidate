@@ -78,8 +78,14 @@ def analyze(payload, current=None, *, clock=None):
         beneficiary = 'mother'
     if not beneficiary and current:
         beneficiary = current.get('beneficiary_id')
+    if current and category not in ('unknown', current['category']):
+        questions.append('Choose New purchase for a different product category so existing checks and preferences stay separate.')
+    if current and (beneficiary != current.get('beneficiary_id') or payload['beneficiary'] == 'other' and current['beneficiary'] == 'self'):
+        questions.append('Choose New purchase for another person so their requirements and preferences stay separate.')
     rows = []
     if operation != 'update_preference':
+        if re.search(r"(?:don't|do not|not|不是|不需要|无需)[^.;。；]{0,35}(?:battery|storage|电池|存储|\d+\s*GB)", text, re.I):
+            questions.append('Restate the desired battery or storage condition without negation before applying it.')
         money = list(re.finditer(r'(?:USD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:dollars|美元)', text, re.I))
         if not money:
             match = re.search(r'(?:budget|预算|提高到|增加到)[^\d]{0,20}(\d+(?:\.\d+)?)', text, re.I)
@@ -159,7 +165,8 @@ def analyze(payload, current=None, *, clock=None):
     return {'operation': operation, 'source_request': text, 'request': request, 'category': category, 'requirements': requirements,
         'soft_preferences': preferences(text) or (current or {}).get('soft_preferences', []), 'deadline_at': deadline,
         'beneficiary': 'other' if beneficiary else (current or {}).get('beneficiary', payload['beneficiary']), 'beneficiary_id': beneficiary,
-        'budget_scope': (current or {}).get('budget_scope', scope), 'delivery_postal_code': payload['delivery_postal_code'], 'limits': payload['limits'],
+        'budget_scope': scope if re.search(r'before tax|税前|including tax|含税|税后', text, re.I) else (current or {}).get('budget_scope', scope),
+        'delivery_postal_code': payload['delivery_postal_code'] or (current or {}).get('delivery_postal_code'), 'limits': payload['limits'],
         'source_kind': payload['source_kind'], 'clarifications': questions, 'ready': not questions}
 
 
@@ -219,7 +226,7 @@ class GoalInputService:
             goal = self.repo.get(owner, draft['selected_goal_id'])
             if goal['requirements_revision'] != draft['requirements_revision']:
                 raise Conflict('goal_requirements_changed_since_preview')
-            changes = {k: draft[k] for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id')}
+            changes = {k: draft[k] for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
             self.repo.change(owner, goal['goal_id'], event_id, goal['revision'], draft['request'], draft['requirements'], changes=changes)
             result = {'kind': 'goal', 'goal_id': goal['goal_id']}
         else:

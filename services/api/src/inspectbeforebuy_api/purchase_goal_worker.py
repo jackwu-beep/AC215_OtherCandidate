@@ -1,6 +1,7 @@
 import copy
 from datetime import datetime, timezone
 import json
+import os
 import re
 import threading
 import time
@@ -35,7 +36,9 @@ class GoalWorker:
         self.goal_model = goal_model or JsonModel(ModelSettings.from_env('goal'))
         self.planner_model = planner_model or JsonModel(ModelSettings.from_env('planner'))
         self.reviewer_model = reviewer_model or JsonModel(ModelSettings.from_env('reviewer'))
-        self.market, self.sources = market or EbayClient(), sources
+        from .research_sources import SourceBackend
+        self.market = market or EbayClient()
+        self.sources = sources if sources is not None else SourceBackend(rag_url=os.getenv('RAG_URL', ''))
         self.owner = 'goal_worker_' + uuid4().hex
 
     def engine(self, job):
@@ -246,9 +249,13 @@ class GoalWorker:
             if ready and not selected and slots == 0 and capacity:
                 self.repo.notice(db, goal, 'investigation_allowance', 'The candidate investigation allowance is exhausted. Promising uninvestigated candidates remain saved; expanding the allowance requires your explicit choice.')
                 goal.update(phase='NEEDS_ATTENTION', last_error='goal_investigation_budget_exhausted')
-            if not ready and not current:
+            viable = any(c['status'] not in ('REJECTED', 'UNAVAILABLE', 'OUT_OF_SCOPE')
+                and (c.get('result') or {}).get('suitability') != 'UNSUITABLE' for c in candidates)
+            if not ready and not viable:
                 goal.update(phase='NO_MATCH_IN_SEARCHED_SCOPE')
                 self.repo.notice(db, goal, 'no_match', 'No qualifying candidate in the searched scope. You can change the requirements or add a listing.')
+            elif viable and goal['phase'] == 'NO_MATCH_IN_SEARCHED_SCOPE':
+                goal['phase'] = 'INVESTIGATING'
             self.aggregate(db, goal, exclude_job=job['job_id'])
         self.repo.finish(job, apply)
 

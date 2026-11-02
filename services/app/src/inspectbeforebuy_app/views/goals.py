@@ -106,13 +106,7 @@ def workspace(identity):
                 call('PUT', '/v1/goals/' + identity + '/allowances', {'event_id': uuid4().hex, 'expected_revision': goal['revision'],
                     'limits': {**goal['limits'], 'investigations': int(total), 'model_requests': int(requests)}})
                 st.rerun()
-        with st.expander('Change this purchase goal'):
-            with st.form('edit_goal_' + identity):
-                request = st.text_area('Current complete requirements', goal['request'])
-                submit = st.form_submit_button('Update requirements')
-            if submit:
-                call('PUT', '/v1/goals/' + identity, {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'request': request, 'requirements': []})
-                st.rerun()
+        st.caption('To change requirements, open Give a purchase instruction and select this purchase. Review the updated requirements before applying.')
         with st.expander('Add a specific listing'):
             with st.form('add_goal_listing_' + identity):
                 url = st.text_input('eBay listing URL')
@@ -162,7 +156,25 @@ def workspace(identity):
                 for task in investigation['pending_tasks']:
                     st.info(task['text'])
                     if task['kind'] == 'seller_contact':
-                        st.caption('Unsent draft. Copy it to the seller; automatic messaging is not enabled in this prototype.')
+                        st.caption('Unsent draft. Copy it to the seller, or explicitly authorize this exact message when your account is connected.')
+                        if st.session_state.get('goal_seller_send_enabled') and goal['lifecycle'] == 'OPEN':
+                            confirmed = st.checkbox('Send this exact question to this listing’s seller', key='approve_message_' + task['task_id'])
+                            if st.button('Send approved question', disabled=not confirmed, key='send_message_' + task['task_id']):
+                                call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages', {
+                                    'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'task_id': task['task_id'], 'text': task['text'], 'confirmed': True})
+                                st.rerun()
+                if st.session_state.get('goal_seller_send_enabled'):
+                    with st.expander('Seller conversation'):
+                        if st.button('Verify buyer account for this listing', key='verify_account_' + candidate['candidate_id']):
+                            call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/verify-account', {})
+                            st.rerun()
+                        status = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages')
+                        for outgoing in status['outgoing']:
+                            st.write(outgoing['status'].replace('_', ' ').capitalize(), '·', outgoing['text'])
+                        for incoming in status['incoming']:
+                            st.write('Seller reply:', incoming['reply']['messageBody'])
+                            if incoming['status'] == 'REVIEW_REQUIRED':
+                                st.caption('The goal changed since this question. Review and transfer relevant evidence manually.')
                 with st.expander('Inspect a screen photo'):
                     image = st.file_uploader('Photo of the offered unit', type=['png', 'jpg', 'jpeg'], key='goal_photo_' + candidate['candidate_id'])
                     if image and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
@@ -207,6 +219,23 @@ def page():
         st.session_state['goal_owner'] = account['owner_id']
         st.rerun()
     st.session_state['goal_owner'] = account['owner_id']
+    st.session_state['goal_seller_send_enabled'] = account['seller_send_enabled']
+    if account['seller_send_enabled']:
+        with st.expander('Connect your own buyer account'):
+            connection = call('GET', '/v1/account')
+            st.write('Account:', connection.get('buyer') or connection['state'].replace('_', ' ').lower())
+            if st.button('Start eBay authorization'):
+                st.session_state['goal_oauth_url'] = call('POST', '/v1/account/connect', {})['url']
+            if st.session_state.get('goal_oauth_url'):
+                st.link_button('Authorize on eBay', st.session_state['goal_oauth_url'])
+            with st.form('owner_oauth_callback'):
+                code = st.text_input('Authorization code', type='password')
+                state = st.text_input('Returned authorization state', type='password')
+                complete = st.form_submit_button('Finish account connection')
+            if complete:
+                call('POST', '/v1/account/callback', {'code': code, 'state': state})
+                st.session_state.pop('goal_oauth_url', None)
+                st.rerun()
     st.caption('Signed in · Your purchase goals and preferences are private')
     if account['goal_model'].get('provider') == 'offline':
         st.warning('Analysis is offline. Goals are saved, but automatic investigation needs a configured model.')
@@ -221,7 +250,7 @@ def page():
                 transcript = call('POST', '/v1/transcribe', {'event_id': uuid4().hex, 'audio_base64': base64.b64encode(recording.getvalue()).decode(), 'language': language})
                 st.session_state['goal_request_draft'] = transcript['text']
                 st.session_state['goal_from_transcript'] = True
-        with st.form('new_purchase_goal'):
+        with st.container():
             choices = {'new': 'New purchase', **{g['goal_id']: (g.get('title') or g['request'][:70]) for g in goals if g['lifecycle'] == 'OPEN'}}
             selected = st.selectbox('Apply instruction to', list(choices), format_func=choices.get)
             request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A used phone, at most USD 200 including shipping before tax, battery at least 90%. Minor scuffs are fine.')
@@ -232,18 +261,26 @@ def page():
             scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s])
             postal = st.text_input('US delivery ZIP code (optional)')
             reviewed = st.checkbox('I reviewed the recording transcript', value=False) if st.session_state.get('goal_from_transcript') else False
-            create = st.form_submit_button('Review requirements', type='primary')
+            create = st.button('Review requirements', type='primary')
+        signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed]
+        if st.session_state.get('goal_input_signature') != signature:
+            st.session_state.pop('goal_input_preview', None)
         if create:
             st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,
                 'selected_goal_id': None if selected == 'new' else selected, 'budget_scope': scope, 'beneficiary': beneficiary,
                 'beneficiary_id': person.strip() or None, 'decision_days': int(days) if days else None,
                 'timezone': st.context.timezone or 'America/New_York', 'delivery_postal_code': postal or None,
                 'source_kind': 'transcript' if st.session_state.get('goal_from_transcript') else 'text', 'transcript_reviewed': reviewed})
+            st.session_state['goal_input_signature'] = signature
             st.rerun()
         preview = st.session_state.get('goal_input_preview')
         if preview:
             st.write('Operation:', preview['operation'].replace('_', ' '))
             st.write('Effective request:', preview['request'])
+            st.caption('Budget: ' + ('item and shipping before tax' if preview['budget_scope'] == 'before_tax' else 'item, shipping and tax')
+                + ' · For: ' + (preview.get('beneficiary_id') or ('myself' if preview['beneficiary'] == 'self' else 'someone else')))
+            for preference in preview.get('soft_preferences', []):
+                st.write('Preference:', preference['source_quote'])
             for requirement in preview['requirements']:
                 st.write(requirement['attribute'].replace('_', ' '), {'gte': 'at least', 'lte': 'at most', 'eq': 'equals'}.get(requirement['operator'], requirement['operator']), requirement['target'])
             if preview.get('deadline_at'):
@@ -257,7 +294,7 @@ def page():
                     st.query_params['goal_id'] = result['goal_id']
                 st.rerun()
     for goal in goals:
-        if st.button((goal.get('title') or goal['request'][:80]) + ' · ' + goal['phase'].replace('_', ' ').lower(), key='open_' + goal['goal_id']):
+        if st.button(goal['request'][:100], key='open_' + goal['goal_id']):
             st.query_params['goal_id'] = goal['goal_id']
             st.rerun()
     if st.query_params.get('goal_id'):

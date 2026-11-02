@@ -57,3 +57,17 @@ class SupervisionTests(InputServiceTests):
         self.service.tick()
         self.assertEqual(self.repo.get('alice', goal['goal_id'])['strategy_revision'], 2)
         self.assertEqual(self.repo.requests('alice', goal['goal_id']), [])
+
+    def test_queued_investigations_are_not_reported_as_no_match(self):
+        goal = self.repo.create('alice', {'event_id': 'waiting', 'request': 'A phone at most USD 200, battery at least 90%',
+            'budget_scope': 'before_tax', 'requirements': [{'requirement_id': 'price', 'attribute': 'total_price_usd', 'operator': 'lte', 'target': 200, 'evidence_kind': 'seller_statement'},
+                {'requirement_id': 'battery', 'attribute': 'battery_health_pct',
+                'operator': 'gte', 'target': 90, 'evidence_kind': 'observation'}]})
+        for _ in range(100):
+            if not self.service.worker.run_once():
+                break
+        self.service.tick()
+        current = self.repo.get('alice', goal['goal_id'])
+        self.assertEqual(current['phase'], 'WAITING')
+        self.assertEqual(current['supervision']['reason'], 'waiting_for_evidence')
+        self.assertFalse(any(n['reason'] == 'no_match' for n in self.repo.notices('alice')))

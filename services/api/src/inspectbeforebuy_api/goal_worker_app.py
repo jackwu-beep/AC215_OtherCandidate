@@ -18,6 +18,8 @@ class StepInput(BaseModel):
 def create_worker_app(worker):
     app = FastAPI(title='InspectBeforeBuy private goal worker')
     service = GoalService(worker)
+    from .goal_messages import GoalMessages
+    messaging = GoalMessages(service)
     def authorized(request: Request):
         mode = os.getenv('IBB_GOAL_INTERNAL_AUTH', 'secret')
         if mode == 'iam' and os.getenv('K_SERVICE'):
@@ -39,7 +41,7 @@ def create_worker_app(worker):
         return {'processed': done, **GoalDispatcher(worker.repo).dispatch()}
     @app.post('/internal/tick', dependencies=[Depends(authorized)])
     def tick():
-        return {**service.tick(), **GoalDispatcher(worker.repo).dispatch()}
+        return {**service.tick(), **messaging.poll_due(), **GoalDispatcher(worker.repo).dispatch()}
     return app
 
 

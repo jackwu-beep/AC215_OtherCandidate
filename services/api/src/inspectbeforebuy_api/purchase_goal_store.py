@@ -127,7 +127,7 @@ class GoalRepository:
         intent = Intent(use=request[:1500], requirements=requirements)
         body = {'request': request, 'requirements': intent.model_dump()['requirements']}
         if changes:
-            if not set(changes) <= {'soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id'}:
+            if not set(changes) <= {'soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code'}:
                 raise ValueError('unsupported_goal_input_change')
             body['changes'] = changes
         def transform(db, goal):
