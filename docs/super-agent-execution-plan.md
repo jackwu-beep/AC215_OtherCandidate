@@ -167,3 +167,15 @@ Tax-inclusive budgets now have an explicit buyer checkout-confirmation path, bou
 
 
 Final offline regression: 925 total, 924 passed, one historical original-photo test skipped because its source asset is unavailable. Local browser confirmation completed the all-in USD 173 positive journey; screenshot: `docs/evidence/super-agent-v2-20261102/checkout-reviewed.png`. No seller message, checkout transaction, cloud provisioning or IAM change was performed.
+
+
+## Real-quality follow-up execution
+
+The next authorized work is zero-model-cost implementation and verification of the quality, allocation, hosted-readiness and episodic-memory plan. The existing global model ledger remains 28/30; its two remaining requests are reserved. No new model allowance, cloud resource or seller send is inferred from this development authorization.
+
+- Section 1: strict finite-pool evaluation contracts and an independent scorer implemented. It preserves missed positives, unknown labels, missing executions, capacity limits and early failure attribution; reports recommendation recall/precision, nDCG@3, value regret and per-category gates. Empty predictions are never perfect precision. Native-only acceptance rejects fixture and stored-response runs. Focused offline contract/scorer tests passed.
+- Section 2: real snapshot capture, independent annotation and immutable evaluation bundles pending
+- Section 3: value-aware ordering and bounded investigation allocation pending
+- Section 4: hosted execution/communication readiness and zero-cost fault-injection verification pending; actual hosting and seller sends are external gates
+- Section 5: source-bound episodic memory and explicit reuse pending
+- Section 6: category-specific and native blind acceptance pending independent labels and explicit request allowance
