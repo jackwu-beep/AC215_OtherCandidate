@@ -102,6 +102,8 @@ class GoalWorker:
             self.repo.finish(job, unavailable)
             return
         preferences = goal.get('preference_context', [])
+        from .goal_memory import GoalMemory
+        goal = {**goal, 'experience_context': GoalMemory(self.repo).validate_context(goal['owner_id'], goal, goal.get('experience_context', []))}
         if goal.get('plan') and goal.get('intent') and goal.get('plan_strategy_revision', 1) == goal.get('strategy_revision', 1):
             plan, intent = goal['plan'], goal['intent']
         else:
@@ -120,6 +122,9 @@ class GoalWorker:
                 plan_strategy_revision=goal.get('strategy_revision', 1),
                 preference_snapshot=[p for p in preferences if p['category'] == plan['category']], recommendations=[], last_error=None,
                 phase='NEEDS_INPUT' if plan['clarifications'] or not plan['queries'] else 'DISCOVERING')
+            if not goal.get('experience_context_initialized') and previous_category == 'unknown' and goal['category'] != 'unknown':
+                goal['experience_context'] = GoalMemory(self.repo).context(goal['owner_id'], goal, db=db)
+                goal['experience_context_initialized'] = True
             if plan['clarifications'] or not plan['queries']:
                 self.repo.notice(db, goal, 'clarification', '\n'.join(plan['clarifications']) or 'Add enough detail to begin searching.')
                 return

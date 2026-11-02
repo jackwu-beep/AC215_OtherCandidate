@@ -55,6 +55,46 @@ def evidence(goal, candidate, investigation):
             st.rerun()
 
 
+def experience_panel(goal):
+    saved = call('GET', '/v1/experiences')
+    current = next((r for r in saved if r['source_goal_id'] == goal['goal_id']), None)
+    if goal['lifecycle'] in ('PURCHASED', 'CANCELLED', 'EXPIRED'):
+        with st.expander('Save what you learned from this purchase'):
+            options = ['satisfied', 'problem', 'returned'] if goal['lifecycle'] == 'PURCHASED' else ['decided_against', 'cancelled']
+            with st.form('goal_experience_' + goal['goal_id']):
+                outcome = st.selectbox('Your outcome', options, index=options.index(current['outcome']) if current and current['outcome'] in options else 0, format_func=lambda v: v.replace('_', ' ').capitalize())
+                lesson = st.text_area('What would you like to remember?', value=(current or {}).get('lesson', ''), max_chars=600)
+                topics = st.multiselect('Relevant topics', ['general', 'price', 'storage', 'battery', 'condition', 'portability', 'compatibility', 'seller'], default=(current or {}).get('topics', []), max_selections=3)
+                reuse = st.checkbox('Show this lesson for my future purchases in this category', value=(current or {}).get('status') == 'ACTIVE')
+                confirmed = st.checkbox('This is my own experience and the outcome is correct')
+                st.caption('Past lessons can guide future questions. Prices and device condition must be checked again for each item.')
+                save = st.form_submit_button('Save experience')
+            if save:
+                if not confirmed or not topics or len(lesson.strip()) < 3:
+                    st.warning('Confirm your outcome, add a lesson and choose a topic.')
+                else:
+                    call('POST', '/v1/goals/' + goal['goal_id'] + '/experience', {'event_id': uuid4().hex,
+                        'expected_revision': goal['revision'], 'expected_memory_revision': (current or {}).get('revision', 0),
+                        'outcome': outcome, 'lesson': lesson, 'topics': topics, 'reuse_for_future': reuse, 'confirmed': True})
+                    st.rerun()
+    if goal.get('experience_context'):
+        with st.expander('Relevant past experiences'):
+            for row in goal['experience_context']:
+                st.write(row['lesson_excerpt'])
+                st.caption('Your reported ' + row['outcome'].replace('_', ' ') + ' outcome from an earlier purchase')
+                st.link_button('Open source purchase', '?goal_id=' + row['source_goal_id'])
+    if goal['lifecycle'] == 'OPEN' and st.button('Refresh relevant past experiences', key='refresh_experiences_' + goal['goal_id']):
+        act(goal, 'apply_experiences')
+    with st.expander('Manage saved experiences'):
+        for row in saved:
+            st.write(row['lesson'])
+            who = 'myself' if row['person'] == 'self' else row['person'].removeprefix('other:')
+            st.caption(row['category'] + ' · for ' + who + ' · ' + row['status'].replace('_', ' ').lower())
+            if row['status'] == 'ACTIVE' and st.button('Stop reusing this lesson', key='forget_' + row['experience_id']):
+                call('POST', '/v1/experiences/' + row['experience_id'] + '/forget', {'event_id': uuid4().hex, 'expected_revision': row['revision']})
+                st.rerun()
+
+
 @st.fragment(run_every='5s')
 @guarded
 def workspace(identity):
@@ -242,6 +282,8 @@ def workspace(identity):
             act(goal, 'replan')
     elif goal['lifecycle'] == 'PAUSED' and st.button('Resume goal', key='resume_' + identity):
         act(goal, 'resume')
+    if st.session_state.get('goal_experience_memory_enabled'):
+        experience_panel(goal)
     with st.expander('Saved execution details'):
         if st.button('Load trace', key='trace_' + identity):
             st.json(call('GET', '/v1/goals/' + identity + '/trace'))
@@ -265,6 +307,7 @@ def page():
         st.rerun()
     st.session_state['goal_owner'] = account['owner_id']
     st.session_state['goal_seller_send_enabled'] = account['seller_send_enabled']
+    st.session_state['goal_experience_memory_enabled'] = account.get('experience_memory_enabled', False)
     if account['seller_send_enabled']:
         with st.expander('Connect your own buyer account'):
             connection = call('GET', '/v1/account')

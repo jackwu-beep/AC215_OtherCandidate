@@ -18,6 +18,8 @@ class GoalService:
 
     def view(self, owner, identity):
         goal = self.repo.get(owner, identity)
+        from .goal_memory import GoalMemory
+        goal['experience_context'] = GoalMemory(self.repo).validate_context(owner, goal, goal.get('experience_context', []))
         candidates = self.repo.candidates(owner, identity)
         for candidate in candidates:
             from .goal_checkout import checked_quote
@@ -159,6 +161,10 @@ class GoalService:
                 raise Conflict('purchase_goal_closed')
             if action == 'replan':
                 self.repo.replan(db, goal, 'user_requested_strategy_change', payload['event_id'])
+                return
+            if action == 'apply_experiences':
+                from .goal_memory import GoalMemory
+                goal['experience_context'] = GoalMemory(self.repo).context(owner, goal, db=db)
                 return
             if action == 'apply_preferences':
                 from .goal_input import preferences

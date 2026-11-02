@@ -120,7 +120,7 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     def me(user=Depends(owner)):
         return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
             'transcription_enabled': os.getenv('IBB_GOAL_SPEECH_ENABLED') == '1',
-            'seller_send_enabled': messaging.enabled(), 'purchase': 'user_records_external_outcome'}
+            'seller_send_enabled': messaging.enabled(), 'experience_memory_enabled': True, 'purchase': 'user_records_external_outcome'}
     @app.get('/v1/account')
     def account(user=Depends(owner)):
         return messaging.accounts.status(user)
@@ -162,6 +162,19 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.post('/v1/preferences/import-profile')
     def import_profile(payload: ImportGoalProfile, user=Depends(owner)):
         return inputs.import_profile(user, payload.model_dump())
+    from contracts.goal_memory import ForgetGoalExperience, GoalExperienceInput
+    from .goal_memory import GoalMemory
+    memory = GoalMemory(worker.repo)
+    @app.get('/v1/experiences')
+    def experiences(user=Depends(owner)):
+        return memory.list(user)
+    @app.post('/v1/goals/{identity}/experience')
+    def record_experience(identity: str, payload: GoalExperienceInput, user=Depends(owner)):
+        return memory.record(user, identity, payload.model_dump())
+    @app.post('/v1/experiences/{experience_id}/forget')
+    def forget_experience(experience_id: str, payload: ForgetGoalExperience, user=Depends(owner)):
+        memory.forget(user, experience_id, payload.model_dump())
+        return {'forgotten': True}
     @app.get('/v1/goals')
     def goals(user=Depends(owner)):
         return [service.view(user, g['goal_id']) for g in worker.repo.list(user)]

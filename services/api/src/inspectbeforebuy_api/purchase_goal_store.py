@@ -36,6 +36,8 @@ class GoalRepository:
                 CREATE TABLE IF NOT EXISTS purchase_goal_drafts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_workers(id TEXT PRIMARY KEY,seen REAL NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_provider_backoff(id TEXT PRIMARY KEY,until_at REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_experiences(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,goal_id TEXT NOT NULL,version INTEGER NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_experience_events(owner_id TEXT NOT NULL,event_id TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,event_id));
             ''')
 
     def get(self, owner, identity, db=None):
@@ -102,6 +104,9 @@ class GoalRepository:
                 'last_error': None, 'recommendations': [], 'is_simulated': data['is_simulated']}
             goal.update(strategy_revision=1, strategy_history=[], plan_strategy_revision=0)
             goal['preference_context'] = self.preference_context(db, owner, data)
+            from .goal_memory import GoalMemory
+            goal['experience_context'] = GoalMemory(self).context(owner, goal, db=db)
+            goal['experience_context_initialized'] = goal['category'] != 'unknown'
             db.execute('INSERT INTO purchase_goals VALUES(?,?,?,?,?,?,?,?)',
                 (identity, owner, 1, 1, 'OPEN', 0, 0, json.dumps(goal)))
             db.execute('INSERT INTO purchase_goal_owners VALUES(?,?) ON CONFLICT(owner_id) DO NOTHING', (owner, 0))

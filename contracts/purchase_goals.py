@@ -61,7 +61,7 @@ class ChangeGoal(Contract):
 class GoalAction(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
-    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan', 'apply_preferences', 'continue_candidate']
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan', 'apply_preferences', 'apply_experiences', 'continue_candidate']
     candidate_id: str | None = None
 
 
