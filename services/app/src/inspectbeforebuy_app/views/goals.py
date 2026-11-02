@@ -56,6 +56,10 @@ def workspace(identity):
     st.caption(goal['phase'].replace('_', ' ').capitalize() + ' · ' + goal['lifecycle'].lower())
     deadline = datetime.fromisoformat(goal['deadline_at']).astimezone(ZoneInfo(st.context.timezone or 'America/New_York')).strftime('%b %d, %I:%M %p %Z') if goal.get('deadline_at') else 'not set'
     st.caption(str(goal['model_requests_remaining']) + ' analysis requests remaining · Decide by ' + deadline)
+    allowance = goal.get('allowances', {})
+    st.caption('Candidate investigations: ' + str(allowance.get('investigations_used', 0)) + '/' + str(goal['limits']['investigations'])
+        + ' used · ' + str(allowance.get('active_investigations', 0)) + ' active · '
+        + str(allowance.get('search_remaining', 0)) + ' searches and ' + str(allowance.get('detail_remaining', 0)) + ' listing reads remaining')
     if goal['budget_scope'] == 'all_in':
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
     if goal.get('last_error'):
@@ -71,6 +75,16 @@ def workspace(identity):
             for preference in goal.get('preference_snapshot', []):
                 st.write('Saved preference:', preference['text'])
     if goal['lifecycle'] == 'OPEN':
+        with st.expander('Investigation allowance'):
+            with st.form('goal_allowance_' + identity):
+                total = st.number_input('Total distinct candidates to investigate', min_value=int(goal['limits']['investigations']), max_value=8, value=int(goal['limits']['investigations']))
+                requests = st.number_input('Total analysis requests', min_value=int(goal['limits']['model_requests']), max_value=60, value=int(goal['limits']['model_requests']))
+                st.caption('Completed investigations still count. Expanding these limits is your explicit choice; existing usage is retained.')
+                expand = st.form_submit_button('Apply allowance')
+            if expand:
+                call('PUT', '/v1/goals/' + identity + '/allowances', {'event_id': uuid4().hex, 'expected_revision': goal['revision'],
+                    'limits': {**goal['limits'], 'investigations': int(total), 'model_requests': int(requests)}})
+                st.rerun()
         with st.expander('Change this purchase goal'):
             with st.form('edit_goal_' + identity):
                 request = st.text_area('Current complete requirements', goal['request'])

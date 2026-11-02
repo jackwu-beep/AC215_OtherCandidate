@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CreateGoal, GoalAction, GoalEvidence, PreferenceChange
+from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CreateGoal, GoalAction, GoalAllowanceChange, GoalEvidence, PreferenceChange
 
 from .goal_auth import GoalAuth
 from .agent.tools import digest
@@ -112,6 +112,10 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         return [service.view(user, g['goal_id']) for g in worker.repo.list(user)]
     @app.get('/v1/goals/{identity}')
     def goal(identity: str, user=Depends(owner)):
+        return service.view(user, identity)
+    @app.put('/v1/goals/{identity}/allowances')
+    def allowances(identity: str, payload: GoalAllowanceChange, user=Depends(owner)):
+        worker.repo.expand(user, identity, payload.event_id, payload.expected_revision, payload.limits.model_dump())
         return service.view(user, identity)
     @app.put('/v1/goals/{identity}')
     def edit(identity: str, payload: ChangeGoal, user=Depends(owner)):

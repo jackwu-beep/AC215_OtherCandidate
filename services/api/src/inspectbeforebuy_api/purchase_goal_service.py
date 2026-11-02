@@ -30,6 +30,12 @@ class GoalService:
         requests = self.repo.requests(owner, identity)
         goal['model_requests_used'] = len(requests)
         goal['model_requests_remaining'] = max(0, goal['limits']['model_requests'] - len(requests))
+        goal['allowances'] = {'investigations_used': sum(bool(c.get('admitted') or c.get('case_id')) for c in candidates),
+            'investigations_limit': goal['limits']['investigations'],
+            'active_investigations': sum(c['status'] in ('INVESTIGATING', 'QUEUED', 'RESEARCHING', 'NEEDS_CONTINUATION') for c in candidates),
+            'parallel_limit': goal['limits'].get('parallel_investigations', 2),
+            'search_remaining': max(0, goal['limits']['search_requests'] - goal['search_count']),
+            'detail_remaining': max(0, goal['limits']['candidate_details'] - goal['detail_count'])}
         goal['usage'] = {k: sum((r.get('output', {}).get('usage') or {}).get(k, 0) or 0 for r in requests)
             for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')}
         goal['usage_complete'] = all(bool(r.get('output', {}).get('usage')) for r in requests) if requests else None
@@ -74,6 +80,7 @@ class GoalService:
                 candidate['evidence_pending'] = True
                 work = {'case_revision': record['revision'], 'evidence': entries, 'event_id': event_id}
             else:
+                self.repo.admit(db, goal, candidate)
                 indexed = {e['evidence_id']: e for e in candidate.get('seed_evidence', [])}
                 for entry in entries:
                     if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:

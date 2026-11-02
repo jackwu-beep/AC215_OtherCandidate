@@ -185,13 +185,20 @@ class GoalWorker:
                 ready.append(candidate)
             ready.sort(key=lambda c: (snapshot_total(c['snapshot']) is None, snapshot_total(c['snapshot']) or 0))
             current = [c for c in candidates if c.get('case_id') and c['requirements_revision'] == goal['requirements_revision']]
-            slots = max(0, goal['limits']['investigations'] - len(current))
-            selected = [c for c in ready if c.get('case_id')] + [c for c in ready if not c.get('case_id')][:slots]
+            slots = max(0, goal['limits']['investigations'] - len(self.repo.admitted(db, goal)))
+            running = sum(c['status'] in ('INVESTIGATING', 'QUEUED', 'RESEARCHING', 'NEEDS_CONTINUATION') for c in candidates)
+            capacity = max(0, goal['limits'].get('parallel_investigations', 2) - running)
+            selected = ([c for c in ready if c.get('admitted') or c.get('case_id')]
+                + [c for c in ready if not c.get('admitted') and not c.get('case_id')][:slots])[:capacity]
             for candidate in selected:
+                self.repo.admit(db, goal, candidate)
                 candidate.update(status='INVESTIGATING', requirements_revision=goal['requirements_revision'])
                 db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
                     (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
                 self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'])
+            if ready and not selected and slots == 0 and capacity:
+                self.repo.notice(db, goal, 'investigation_allowance', 'The candidate investigation allowance is exhausted. Promising uninvestigated candidates remain saved; expanding the allowance requires your explicit choice.')
+                goal.update(phase='NEEDS_ATTENTION', last_error='goal_investigation_budget_exhausted')
             if not ready and not current:
                 goal.update(phase='NO_MATCH_IN_SEARCHED_SCOPE')
                 self.repo.notice(db, goal, 'no_match', 'No qualifying candidate in the searched scope. You can change the requirements or add a listing.')
@@ -229,6 +236,15 @@ class GoalWorker:
                     engine.repo._queue(db, record, 'goal-rebase:' + str(goal['requirements_revision']))
             return engine, record
         snapshot = candidate['snapshot']
+        with self.repo.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('purchase-goal', goal['goal_id'])
+            if not self.repo.live(db, job):
+                raise ValueError('stale_goal_job')
+            row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
+            candidate = json.loads(row[0])
+            self.repo.admit(db, goal, candidate)
+            db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
         item = snapshot['item']
         total = snapshot_total(snapshot)
         price_text = '\nPlatform listed item price plus known shipping before tax: USD ' + str(total / 100) if total is not None else '\nDelivered price is unknown.'
@@ -289,6 +305,7 @@ class GoalWorker:
                 goal.update(phase='NEEDS_ATTENTION')
                 self.repo.notice(db, goal, 'candidate_attention:' + value['candidate_id'], 'A candidate needs attention; saved evidence is retained.')
             self.aggregate(db, goal, exclude_job=job['job_id'])
+            self.repo.enqueue(db, goal, 'RANK', ['after-investigation', job['job_id']])
         self.repo.finish(job, apply)
 
     def aggregate(self, db, goal, *, exclude_job=''):

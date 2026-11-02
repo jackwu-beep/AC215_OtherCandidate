@@ -11,6 +11,8 @@ class GoalLimits(Contract):
     search_requests: int = Field(default=12, ge=1, le=48)
     candidate_details: int = Field(default=12, ge=1, le=40)
     investigations: int = Field(default=3, ge=1, le=8)
+    parallel_investigations: int = Field(default=2, ge=1, le=2)
+    strategy_changes: int = Field(default=2, ge=0, le=4)
 
 
 class CreateGoal(Contract):
@@ -70,6 +72,12 @@ class AddGoalCandidate(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
     url: str = Field(min_length=8, max_length=2000)
+
+
+class GoalAllowanceChange(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    limits: GoalLimits
 
 
 class GoalRequirement(Requirement):
