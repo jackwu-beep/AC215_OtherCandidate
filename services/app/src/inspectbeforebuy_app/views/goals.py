@@ -1,0 +1,210 @@
+import base64
+from datetime import datetime, timedelta, timezone
+import json
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+from uuid import uuid4
+
+import httpx
+import streamlit as st
+
+from inspectbeforebuy_app.goal_client import call
+from inspectbeforebuy_app.ui import guarded
+
+
+def act(goal, operation, candidate_id=None):
+    call('POST', '/v1/goals/' + goal['goal_id'] + '/actions', {'event_id': uuid4().hex,
+        'expected_revision': goal['revision'], 'action': operation, 'candidate_id': candidate_id})
+    st.rerun()
+
+
+def evidence(goal, candidate, investigation):
+    with st.expander('Add an observation or seller reply', expanded=False):
+        st.caption('Record one actual-unit fact at a time. Seller claims remain separate from your observations.')
+        attributes = sorted({c['attribute'] for c in (investigation or {}).get('checks', {}).values()})
+        with st.form('goal_evidence_' + candidate['candidate_id']):
+            attribute = st.selectbox('Attribute', attributes or ['battery_health_pct', 'carrier_unlocked', 'total_price_usd'])
+            value = st.text_input('Value', help='A number, true/false, or text')
+            kind = st.selectbox('Source', ['observation', 'seller_statement', 'buyer_confirmation'])
+            text = st.text_area('What did you observe or receive?')
+            correction = st.multiselect('This corrects earlier evidence', [(e['evidence_id']) for e in (investigation or {}).get('evidence', []) if e['attribute'] == attribute and e['kind'] == kind])
+            submit = st.form_submit_button('Save evidence and reassess')
+        if submit:
+            if not text.strip() or not value.strip():
+                st.warning('Add a value and the supporting observation or reply.')
+                return
+            try:
+                parsed = json.loads(value)
+            except ValueError:
+                parsed = value
+            if isinstance(parsed, (list, dict)):
+                st.warning('Use a single value.')
+                return
+            call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/evidence', {
+                'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'evidence': [{'evidence_id': 'user_' + uuid4().hex,
+                    'attribute': attribute, 'value': parsed, 'kind': kind, 'text': text, 'subject': candidate['item_id'],
+                    'time': 'current', 'certainty': 'asserted', 'supersedes': correction}]})
+            st.rerun()
+
+
+@st.fragment(run_every='5s')
+@guarded
+def workspace(identity):
+    goal = call('GET', '/v1/goals/' + identity)
+    st.subheader(goal.get('title') or goal['request'])
+    st.write(goal['request'])
+    st.caption(goal['phase'].replace('_', ' ').capitalize() + ' · ' + goal['lifecycle'].lower())
+    deadline = datetime.fromisoformat(goal['deadline_at']).astimezone(ZoneInfo(st.context.timezone or 'America/New_York')).strftime('%b %d, %I:%M %p %Z') if goal.get('deadline_at') else 'not set'
+    st.caption(str(goal['model_requests_remaining']) + ' analysis requests remaining · Decide by ' + deadline)
+    if goal['budget_scope'] == 'all_in':
+        st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
+    if goal.get('last_error'):
+        st.warning('A step needs attention: ' + goal['last_error'] + '. Your saved evidence is retained.')
+    if (goal.get('plan') or {}).get('clarifications'):
+        for question in goal['plan']['clarifications']:
+            st.info(question)
+    if goal.get('plan'):
+        with st.expander('Search plan and saved preferences'):
+            st.write(goal['plan']['rationale'])
+            st.write('Model options:', ', '.join(goal['plan']['model_options']))
+            st.write('Searches:', goal['plan']['queries'])
+            for preference in goal.get('preference_snapshot', []):
+                st.write('Saved preference:', preference['text'])
+    if goal['lifecycle'] == 'OPEN':
+        with st.expander('Change this purchase goal'):
+            with st.form('edit_goal_' + identity):
+                request = st.text_area('Current complete requirements', goal['request'])
+                submit = st.form_submit_button('Update requirements')
+            if submit:
+                call('PUT', '/v1/goals/' + identity, {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'request': request, 'requirements': []})
+                st.rerun()
+        with st.expander('Add a specific listing'):
+            with st.form('add_goal_listing_' + identity):
+                url = st.text_input('eBay listing URL')
+                add = st.form_submit_button('Add candidate')
+            if add:
+                call('POST', '/v1/goals/' + identity + '/candidates', {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'url': url})
+                st.rerun()
+    ordered = sorted(goal['candidates'], key=lambda c: (c['candidate_id'] not in goal['recommendations'], c['title']))
+    for candidate in ordered:
+        with st.container(border=True):
+            st.markdown('**' + candidate['title'] + '**')
+            recommended = candidate['candidate_id'] in goal['recommendations']
+            if recommended:
+                st.success('Meets the reviewed requirements')
+            else:
+                st.write(candidate['status'].replace('_', ' ').capitalize())
+            if candidate.get('exclusion_reason'):
+                st.caption(candidate['exclusion_reason'])
+            snapshot = candidate.get('snapshot')
+            if snapshot:
+                facts = snapshot['item']['listing_facts']
+                price, shipping = facts.get('item_price'), facts.get('shipping_price')
+                label = 'USD ' + format(Decimal(price['amount_minor']) / 100, ',.2f') if price else 'Price unconfirmed'
+                delivery = 'shipping included' if shipping and shipping['amount_minor'] == 0 else 'shipping USD ' + format(Decimal(shipping['amount_minor']) / 100, ',.2f') if shipping else 'shipping unconfirmed'
+                st.caption(label + ' · ' + delivery + ' · before tax')
+            if candidate.get('url'):
+                st.link_button('View listing', candidate['url'])
+            if goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id']):
+                act(goal, 'refresh_candidate', candidate['candidate_id'])
+            if candidate.get('case_id'):
+                detail = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])
+                investigation = detail['investigation']
+                for check in investigation['checks'].values():
+                    if check.get('requirement_status') != 'MET':
+                        st.write(check['question'], '·', check.get('requirement_status', 'UNKNOWN'))
+                for task in investigation['pending_tasks']:
+                    st.info(task['text'])
+                    if task['kind'] == 'seller_contact':
+                        st.caption('Unsent draft. Copy it to the seller; automatic messaging is not enabled in this prototype.')
+                with st.expander('Inspect a screen photo'):
+                    image = st.file_uploader('Photo of the offered unit', type=['png', 'jpg', 'jpeg'], key='goal_photo_' + candidate['candidate_id'])
+                    if image and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
+                        prediction = call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/inspect-photo',
+                            {'data_base64': base64.b64encode(image.getvalue()).decode(), 'view_type': 'front_screen'})
+                        st.write('Model finding:', prediction.get('finding', 'unavailable'))
+                        st.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
+                if goal['lifecycle'] == 'OPEN':
+                    evidence(goal, candidate, investigation)
+            if recommended:
+                checked = st.checkbox('I bought this item outside this app', key='record_purchase_' + candidate['candidate_id'])
+                if st.button('Record purchase', disabled=not checked, key='buy_' + candidate['candidate_id']):
+                    act(goal, 'purchased', candidate['candidate_id'])
+    if goal['lifecycle'] == 'OPEN':
+        a, b, c = st.columns(3)
+        if a.button('Pause goal', key='pause_' + identity): act(goal, 'pause')
+        if b.button('Search again', key='search_' + identity, disabled=not bool(goal.get('plan'))): act(goal, 'search_again')
+        if c.button('Cancel goal', key='cancel_' + identity): act(goal, 'cancel')
+    elif goal['lifecycle'] == 'PAUSED' and st.button('Resume goal', key='resume_' + identity):
+        act(goal, 'resume')
+    with st.expander('Saved execution details'):
+        if st.button('Load trace', key='trace_' + identity):
+            st.json(call('GET', '/v1/goals/' + identity + '/trace'))
+
+
+@guarded
+def page():
+    st.header('Investigate a purchase')
+    if not st.context.headers.get('X-Goog-Iap-Jwt-Assertion'):
+        token = st.text_input('Private access token', type='password', key='goal_access_token')
+        if not token:
+            st.caption('Use your own trial access token. Goals and preferences are private to your account.')
+            return
+    account = call('GET', '/v1/me')
+    if st.session_state.get('goal_owner') not in (None, account['owner_id']):
+        for key in list(st.session_state):
+            if key != 'goal_access_token':
+                del st.session_state[key]
+        st.query_params.clear()
+        st.session_state['goal_owner'] = account['owner_id']
+        st.rerun()
+    st.session_state['goal_owner'] = account['owner_id']
+    st.caption('Signed in · Your purchase goals and preferences are private')
+    if account['goal_model'].get('provider') == 'offline':
+        st.warning('Analysis is offline. Goals are saved, but automatic investigation needs a configured model.')
+    elif account['goal_model'].get('provider') == 'fixture':
+        st.warning('Simulated demonstration: models, listings and seller facts are fixtures. No real seller contact or payment.')
+    with st.expander('Start a new purchase goal', expanded=not bool(st.query_params.get('goal_id'))):
+        if account['transcription_enabled']:
+            recording = st.audio_input('Speak your purchase request', sample_rate=16000)
+            if recording and st.button('Transcribe recording'):
+                transcript = call('POST', '/v1/transcribe', {'event_id': uuid4().hex, 'audio_base64': base64.b64encode(recording.getvalue()).decode(), 'language': 'en-US'})
+                st.session_state['goal_request_draft'] = transcript['text']
+        with st.form('new_purchase_goal'):
+            request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A used phone, at most USD 200 including shipping before tax, battery at least 90%. Minor scuffs are fine.')
+            category = st.selectbox('Category', ['unknown', 'phone', 'camera', 'computer'])
+            beneficiary = st.selectbox('Who is this purchase for?', ['self', 'other'], format_func=lambda v: 'Myself' if v == 'self' else 'Someone else; do not use my personal preferences')
+            days = st.number_input('Decide within days', min_value=1, max_value=30, value=3)
+            scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s])
+            postal = st.text_input('US delivery ZIP code (optional)')
+            create = st.form_submit_button('Start investigation', type='primary')
+        if create:
+            goal = call('POST', '/v1/goals', {'event_id': uuid4().hex, 'request': request, 'category': category,
+                'budget_scope': scope, 'beneficiary': beneficiary, 'is_simulated': account['goal_model'].get('provider') == 'fixture',
+                'delivery_postal_code': postal or None, 'deadline_at': (datetime.now(timezone.utc) + timedelta(days=int(days))).isoformat()})
+            st.query_params['goal_id'] = goal['goal_id']
+            st.rerun()
+    goals = call('GET', '/v1/goals')
+    for goal in goals:
+        if st.button((goal.get('title') or goal['request'][:80]) + ' · ' + goal['phase'].replace('_', ' ').lower(), key='open_' + goal['goal_id']):
+            st.query_params['goal_id'] = goal['goal_id']
+            st.rerun()
+    if st.query_params.get('goal_id'):
+        workspace(st.query_params['goal_id'])
+    with st.expander('Reusable preferences'):
+        saved = call('GET', '/v1/preferences')
+        category = st.selectbox('Preference category', ['phone', 'camera', 'computer'], key='memory_category')
+        current = next((p for p in saved if p['category'] == category), {'revision': 0, 'text': ''})
+        with st.form('edit_memory_' + category + '_' + str(current['revision'])):
+            text = st.text_area('Your preferences', current['text'])
+            st.caption('Saved for future goals in this category. Existing goals keep their saved snapshot. Clear the text to stop reusing it.')
+            save = st.form_submit_button('Save preferences')
+        if save:
+            call('PUT', '/v1/preferences', {'event_id': uuid4().hex, 'expected_revision': current['revision'], 'category': category, 'text': text})
+            st.rerun()
+    with st.expander('Updates'):
+        for notice in call('GET', '/v1/notifications'):
+            st.write(notice['text'])
+
+
+page()

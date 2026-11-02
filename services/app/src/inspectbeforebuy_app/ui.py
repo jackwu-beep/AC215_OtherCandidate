@@ -19,6 +19,8 @@ PAGES = {'listings':('views/listings.py','Tracked listings'), 'add':('views/add.
          'progress':('views/progress.py','Inspection progress'), 'review':('views/review.py','Review listing'),
          'workspace':('views/workspace.py','Listing workspace'), 'preferences':('views/preferences.py','Buyer preferences'),
          'investigate':('views/investigate.py','Product investigation')}
+if os.getenv('IBB_GOALS_UI') == '1':
+    PAGES = {'goals': ('views/goals.py', 'Investigate')}
 
 
 def call(method, path, body=None):
@@ -48,12 +50,12 @@ def action(record, **values):
 
 def guarded(fn):
     @wraps(fn)
-    def run():
+    def run(*args, **kwargs):
         try:
             if st.session_state.get('notice') and st.session_state.get('notice_page',st.session_state.get('current_page'))==st.session_state.get('current_page'):
                 st.success(st.session_state.pop('notice'))
                 st.session_state.pop('notice_page',None)
-            fn()
+            fn(*args, **kwargs)
         except httpx.HTTPStatusError as e:
             try: detail = e.response.json().get('detail', 'Request rejected')
             except ValueError: detail = 'Request rejected'
@@ -69,6 +71,9 @@ def shell(current):
     from .theme import apply_theme
     apply_theme()
     st.session_state['current_page'] = current
+    if os.getenv('IBB_GOALS_UI') == '1':
+        st.markdown('### InspectBeforeBuy')
+        return
     with st.container(key='app_navigation'):
         brand, listings, add, settings = st.columns([4, 1.3, 1.3, 1])
         brand.markdown('### InspectBeforeBuy')

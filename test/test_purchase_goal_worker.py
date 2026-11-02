@@ -19,8 +19,13 @@ class GoalFixture:
     settings = StagingModel.settings
 
     def complete(self, messages):
+        state = json.loads(messages[-1]['content']) if messages else {}
+        requirements = []
+        if not state.get('requirements') and 'at most USD 200' in state.get('request', ''):
+            requirements = [{'requirement_id': 'price', 'attribute': 'total_price_usd', 'operator': 'lte', 'target': 200,
+                'evidence_kind': 'seller_statement', 'buyer_quote': 'at most USD 200'}]
         return Completion({'schema_version': 'purchase-goal-plan-v1', 'title': 'A phone', 'category': 'phone',
-            'queries': ['used phone'], 'requirements': [], 'model_options': ['phone'], 'clarifications': [],
+            'queries': ['used phone'], 'requirements': requirements, 'model_options': ['phone'], 'clarifications': [],
             'rationale': 'Deterministic test fixture, not model quality evidence'}, 'fixture', 'goal-fixture')
 
 
@@ -148,9 +153,35 @@ class GoalWorkerTests(unittest.TestCase):
             validate_plan({**plan, 'requirements': [{**row, 'buyer_quote': goal['request']}]}, goal)
 
     def test_sources_cannot_become_user_preferences(self):
-        goal = self.goal(category='phone')
         self.repo.preference('alice', 'phone', 0, 'Prefer small phones', 'preference')
+        goal = self.goal(category='phone')
         self.drain()
         current = self.repo.get('alice', goal['goal_id'])
         self.assertEqual(current['preference_snapshot'][0]['text'], 'Prefer small phones')
         self.assertEqual(len(self.repo.preferences('alice')), 1)
+
+    def test_known_goal_receipt_recovers_child_crash_without_provider_redispatch(self):
+        goal = self.goal()
+        while True:
+            with self.store.connect() as db:
+                row = db.execute("SELECT id FROM purchase_goal_jobs WHERE status='QUEUED' AND kind<>'INVESTIGATE' ORDER BY rowid LIMIT 1").fetchone()
+            if not row:
+                break
+            self.worker.run_once(row[0])
+        original_engine = self.worker.engine
+        def crashing_engine(job):
+            engine = original_engine(job)
+            engine.repo.receipt = lambda *args, **kwargs: (_ for _ in ()).throw(KeyboardInterrupt('simulated process crash'))
+            return engine
+        with patch.object(self.worker.planner_model, 'complete', wraps=self.worker.planner_model.complete) as planner:
+            self.worker.engine = crashing_engine
+            with self.assertRaises(KeyboardInterrupt):
+                self.worker.run_once()
+            self.worker.engine = original_engine
+            with self.store.connect() as db:
+                db.execute("UPDATE purchase_goal_jobs SET lease_until=0 WHERE status='RUNNING'")
+                db.execute("UPDATE research_jobs SET lease_until=0 WHERE status='RUNNING'")
+            self.drain()
+            self.assertEqual(planner.call_count, 2)
+        self.assertEqual(len(self.repo.requests('alice', goal['goal_id'])), 5)
+        self.assertEqual(len(self.repo.get('alice', goal['goal_id'])['recommendations']), 2)

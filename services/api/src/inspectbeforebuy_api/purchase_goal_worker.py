@@ -1,6 +1,7 @@
 import copy
 from datetime import datetime, timezone
 import json
+import re
 import threading
 import time
 from uuid import uuid4
@@ -47,6 +48,9 @@ class GoalWorker:
         job = self.repo.claim(self.owner, job_id=job_id)
         if not job:
             return False
+        if not self.repo.is_live(job):
+            self.repo.abandon(job)
+            return True
         done = threading.Event()
         def renew():
             while not done.wait(20):
@@ -62,9 +66,10 @@ class GoalWorker:
                 getattr(self, job['kind'].lower())(job, goal)
                 emit('goal.step_finished', tool=job['kind'], duration_ms=round((time.monotonic() - started) * 1000, 3))
             except Exception as error:
-                emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=type(error).__name__)
+                code = getattr(error, 'code', None) or (str(error) if re.fullmatch(r'[a-z][a-z0-9_]{1,100}', str(error)) else type(error).__name__)
+                emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=type(error).__name__, error_code=code)
                 def failed(db, goal):
-                    goal.update(phase='NEEDS_ATTENTION', last_error=type(error).__name__)
+                    goal.update(phase='NEEDS_ATTENTION', last_error=code)
                     self.repo.notice(db, goal, 'step_failed:' + job['job_id'], 'A saved step needs attention. Your evidence is retained; no automatic model retry was made.')
                     db.execute('UPDATE purchase_goal_jobs SET payload=? WHERE id=?',
                         (json.dumps({**job['payload'], 'exception_type': type(error).__name__}), job['job_id']))
@@ -82,16 +87,20 @@ class GoalWorker:
                 goal.update(phase='NEEDS_ATTENTION', last_error='goal_model_unavailable')
             self.repo.finish(job, unavailable)
             return
-        preferences = self.repo.preferences(goal['owner_id'], None if goal['category'] == 'unknown' else goal['category']) if goal['beneficiary'] == 'self' else []
-        packet = messages(goal, preferences)
-        output = GoalModel(self.goal_model, self.repo, job, 'goal').complete(packet)
-        plan, intent = validate_plan(output.data, goal)
+        preferences = goal.get('preference_context', [])
+        if goal.get('plan') and goal.get('intent'):
+            plan, intent = goal['plan'], goal['intent']
+        else:
+            packet = messages(goal, preferences)
+            output = GoalModel(self.goal_model, self.repo, job, 'goal').complete(packet)
+            plan, intent = validate_plan(output.data, goal)
         def apply(db, goal):
+            previous_category = goal.pop('previous_category', goal['category'])
             goal.update(plan=plan, intent=intent, title=plan['title'], category=plan['category'],
                 preference_snapshot=[p for p in preferences if p['category'] == plan['category']], recommendations=[], last_error=None,
                 phase='NEEDS_INPUT' if plan['clarifications'] or not plan['queries'] else 'DISCOVERING')
-            if plan['clarifications']:
-                self.repo.notice(db, goal, 'clarification', '\n'.join(plan['clarifications']))
+            if plan['clarifications'] or not plan['queries']:
+                self.repo.notice(db, goal, 'clarification', '\n'.join(plan['clarifications']) or 'Add enough detail to begin searching.')
                 return
             for query in plan['queries']:
                 if not isinstance(query, str) or not 2 <= len(query.strip()) <= 300:
@@ -102,6 +111,10 @@ class GoalWorker:
                 self.repo.enqueue(db, goal, 'SEARCH', [job['job_id'], query], payload={'query': query})
             for row in db.execute('SELECT id,payload FROM purchase_goal_candidates WHERE goal_id=?', (goal['goal_id'],)).fetchall():
                 candidate = json.loads(row[1])
+                if previous_category not in (None, 'unknown', plan['category']):
+                    candidate.update(status='OUT_OF_SCOPE', result_invalidated=True)
+                    db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), row[0]))
+                    continue
                 if candidate.get('snapshot'):
                     candidate.update(status='DETAIL_READY', result_invalidated=True)
                     db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), row[0]))
@@ -142,8 +155,10 @@ class GoalWorker:
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
             current = json.loads(row[0])
             unchanged = digest(current.get('snapshot', {}).get('item')) == digest(snapshot['item'])
+            reusable = (unchanged and current.get('result_fresh') and not current.get('evidence_pending')
+                and current['requirements_revision'] == goal['requirements_revision'])
             current.update(snapshot=snapshot, status='UNAVAILABLE' if snapshot['item'].get('unavailable_reason') else current['status'] if unchanged else 'DETAIL_READY',
-                result_invalidated=current.get('result_invalidated', True) if unchanged else True, version=current['version'] + 1)
+                result_invalidated=not reusable, version=current['version'] if unchanged else current['version'] + 1)
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(current), current['candidate_id']))
             if not unchanged or snapshot['item'].get('unavailable_reason'):
                 goal['recommendations'] = [c for c in goal['recommendations'] if c != current['candidate_id']]
@@ -180,6 +195,7 @@ class GoalWorker:
             if not ready and not current:
                 goal.update(phase='NO_MATCH_IN_SEARCHED_SCOPE')
                 self.repo.notice(db, goal, 'no_match', 'No qualifying candidate in the searched scope. You can change the requirements or add a listing.')
+            self.aggregate(db, goal, exclude_job=job['job_id'])
         self.repo.finish(job, apply)
 
     def case(self, job, goal, candidate):

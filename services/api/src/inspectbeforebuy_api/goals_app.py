@@ -1,0 +1,202 @@
+from contextlib import asynccontextmanager
+import json
+import os
+import threading
+import base64
+
+import httpx
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, ConfigDict, Field
+
+from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CreateGoal, GoalAction, GoalEvidence, PreferenceChange
+
+from .goal_auth import GoalAuth
+from .agent.tools import digest
+from .observability import RequestLogging, configure
+from .observability import emit
+from .purchase_goal_service import GoalService
+from .purchase_goal_worker import GoalWorker
+from .tracking_store import Conflict, Store
+
+
+class SpeechInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    event_id: str = Field(min_length=1, max_length=160)
+    audio_base64: str = Field(min_length=1, max_length=2800000)
+    language: str = 'en-US'
+
+
+class GoalPhoto(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    data_base64: str = Field(min_length=1, max_length=5600000)
+    view_type: str = Field(default='front_screen', pattern=r'^(front_screen|back|other)$')
+
+
+def create_goal_app(store=None, *, authenticate=None, worker_factory=None, background_workers=0):
+    configure()
+    if store is None:
+        store = Store(os.getenv('TRACKING_ROOT', '/tmp/ibb-goals'))
+    auth = authenticate or GoalAuth()
+    factory = worker_factory or (lambda: GoalWorker(store))
+    worker = factory()
+    service = GoalService(worker)
+    from .goal_speech import GoalSpeech
+    speech = GoalSpeech(store)
+    stop = threading.Event()
+    threads = []
+    @asynccontextmanager
+    async def lifespan(app):
+        def serve(instance):
+            while not stop.is_set():
+                if not instance.run_once():
+                    stop.wait(.5)
+        for _ in range(min(4, background_workers)):
+            thread = threading.Thread(target=serve, args=(factory(),), daemon=True)
+            thread.start()
+            threads.append(thread)
+        def monitor():
+            while not stop.wait(5):
+                try:
+                    service.tick()
+                except Exception as error:
+                    emit('goal.watchdog_failed', severity='ERROR', exception_type=type(error).__name__)
+        if background_workers:
+            thread = threading.Thread(target=monitor, daemon=True)
+            thread.start()
+            threads.append(thread)
+        yield
+        stop.set()
+        for thread in threads:
+            thread.join(timeout=2)
+    app = FastAPI(title='InspectBeforeBuy purchase goals', version='1.0.0', lifespan=lifespan)
+    app.add_middleware(RequestLogging)
+    app.state.goal_worker, app.state.goal_service = worker, service
+    def owner(request: Request):
+        return auth(request)
+    @app.exception_handler(KeyError)
+    async def missing(request, error):
+        return JSONResponse(status_code=404, content={'detail': 'Goal or candidate not found'})
+    @app.exception_handler(Conflict)
+    async def changed(request, error):
+        return JSONResponse(status_code=409, content={'detail': str(error)})
+    @app.exception_handler(ValueError)
+    async def invalid(request, error):
+        return JSONResponse(status_code=422, content={'detail': str(error) if type(error) is ValueError else 'Invalid goal operation'})
+    @app.get('/health')
+    def health():
+        return {'service': 'purchase-goals', 'status': 'ok'}
+    @app.get('/ready')
+    def ready():
+        with store.connect() as db:
+            db.execute('SELECT 1').fetchone()
+        return {'ready': True, 'database': store.dialect, 'artifacts': store.artifacts.objects.backend}
+    @app.get('/v1/me')
+    def me(user=Depends(owner)):
+        return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
+            'transcription_enabled': os.getenv('IBB_GOAL_SPEECH_ENABLED') == '1',
+            'seller_send_enabled': False, 'purchase': 'user_records_external_outcome'}
+    @app.post('/v1/goals', status_code=201)
+    def create(payload: CreateGoal, user=Depends(owner)):
+        if sum(g['lifecycle'] in ('OPEN', 'PAUSED') for g in worker.repo.list(user)) >= 3:
+            replay_id = 'pg_' + digest([user, payload.event_id])[:32]
+            try:
+                worker.repo.get(user, replay_id)
+            except KeyError:
+                raise HTTPException(429, 'At most three active purchase goals per user')
+        goal = worker.repo.create(user, payload.model_dump())
+        return service.view(user, goal['goal_id'])
+    @app.get('/v1/goals')
+    def goals(user=Depends(owner)):
+        return [service.view(user, g['goal_id']) for g in worker.repo.list(user)]
+    @app.get('/v1/goals/{identity}')
+    def goal(identity: str, user=Depends(owner)):
+        return service.view(user, identity)
+    @app.put('/v1/goals/{identity}')
+    def edit(identity: str, payload: ChangeGoal, user=Depends(owner)):
+        worker.repo.change(user, identity, payload.event_id, payload.expected_revision, payload.request,
+            [r.model_dump() for r in payload.requirements])
+        return service.view(user, identity)
+    @app.post('/v1/goals/{identity}/actions')
+    def action(identity: str, payload: GoalAction, user=Depends(owner)):
+        service.action(user, identity, payload.model_dump())
+        return service.view(user, identity)
+    @app.post('/v1/goals/{identity}/candidates', status_code=201)
+    def listing(identity: str, payload: AddGoalCandidate, user=Depends(owner)):
+        return service.add_listing(user, identity, payload.model_dump(), worker.market)
+    @app.get('/v1/goals/{identity}/candidates/{candidate_id}')
+    def candidate(identity: str, candidate_id: str, user=Depends(owner)):
+        return service.detail(user, identity, candidate_id)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/evidence')
+    def evidence(identity: str, candidate_id: str, payload: GoalEvidence, user=Depends(owner)):
+        service.evidence(user, identity, candidate_id, payload.model_dump())
+        return service.view(user, identity)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/inspect-photo')
+    def inspect_photo(identity: str, candidate_id: str, payload: GoalPhoto, user=Depends(owner)):
+        worker.repo.candidate(user, identity, candidate_id)
+        raw = base64.b64decode(payload.data_base64, validate=True)
+        if len(raw) > 4 * 1024 * 1024:
+            raise ValueError('photo_exceeds_four_megabytes')
+        from io import BytesIO
+        from PIL import Image
+        try:
+            with Image.open(BytesIO(raw)) as image:
+                if image.format not in ('PNG', 'JPEG') or image.width * image.height > 20000000:
+                    raise ValueError('unsupported_photo')
+                image.verify()
+        except Exception:
+            raise ValueError('invalid_photo') from None
+        reference = store.artifacts.put(raw)
+        with store.connect() as db:
+            store.artifacts.bind(db, 'goal_photo', identity + ':' + candidate_id, reference['sha256'])
+        target = os.getenv('VISION_URL', 'http://vision:8002').rstrip('/')
+        headers = {}
+        if os.getenv('IBB_GOAL_VISION_IAM') == '1':
+            token = httpx.get('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity',
+                params={'audience': target}, headers={'Metadata-Flavor': 'Google'}, timeout=5, trust_env=False)
+            token.raise_for_status()
+            headers['Authorization'] = 'Bearer ' + token.text
+        try:
+            with httpx.Client(timeout=30, trust_env=False) as client:
+                response = client.post(target + '/predict', json={**payload.model_dump(), 'image_id': 'goal_' + digest([identity, candidate_id, payload.data_base64])[:24]}, headers=headers)
+                response.raise_for_status()
+                return {**response.json(), 'artifact_sha256': reference['sha256'], 'evidence_scope': 'provisional_image_signal'}
+        except (httpx.HTTPError, ValueError):
+            raise HTTPException(503, 'Photo model is unavailable. No purchase evidence was changed.') from None
+    @app.get('/v1/goals/{identity}/candidates/{candidate_id}/photos/{sha}')
+    def photo(identity: str, candidate_id: str, sha: str, user=Depends(owner)):
+        worker.repo.candidate(user, identity, candidate_id)
+        with store.connect() as db:
+            row = db.execute('SELECT 1 FROM artifact_references WHERE owner_kind=? AND owner_id=? AND artifact_id=?',
+                ('goal_photo', identity + ':' + candidate_id, sha)).fetchone()
+        if not row:
+            raise KeyError('goal_photo_not_found')
+        raw = store.artifacts.read(sha)
+        return Response(raw, media_type='image/png' if raw.startswith(b'\x89PNG') else 'image/jpeg', headers={'Cache-Control': 'private, no-store'})
+    @app.get('/v1/goals/{identity}/trace')
+    def trace(identity: str, user=Depends(owner)):
+        worker.repo.get(user, identity)
+        cases = {}
+        for c in worker.repo.candidates(user, identity):
+            if c.get('case_id'):
+                cases[c['candidate_id']] = service.cases.trace(c['case_id'])
+        with store.connect() as db:
+            jobs = [{'job_id': i, 'kind': k, 'status': s, 'generation': g, 'payload': json.loads(p)}
+                for i, k, s, g, p in db.execute('SELECT id,kind,status,generation,payload FROM purchase_goal_jobs WHERE goal_id=? ORDER BY rowid', (identity,))]
+        return {'goal_id': identity, 'requests': worker.repo.requests(user, identity), 'jobs': jobs, 'investigations': cases}
+    @app.get('/v1/preferences')
+    def preferences(user=Depends(owner)):
+        return worker.repo.preferences(user)
+    @app.put('/v1/preferences')
+    def preference(payload: PreferenceChange, user=Depends(owner)):
+        return worker.repo.preference(user, payload.category, payload.expected_revision, payload.text, payload.event_id)
+    @app.get('/v1/notifications')
+    def notices(user=Depends(owner)):
+        return worker.repo.notices(user)
+    @app.post('/v1/transcribe')
+    def transcribe(payload: SpeechInput, user=Depends(owner)):
+        if os.getenv('IBB_GOAL_SPEECH_ENABLED') != '1':
+            raise HTTPException(503, 'Voice transcription is not connected')
+        return speech.transcribe(user, payload.event_id, payload.audio_base64, payload.language)
+    return app

@@ -1,0 +1,152 @@
+{
+  "$defs": {
+    "GoalRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "maxLength": 100,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "buyer_quote": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Buyer Quote",
+          "type": "string"
+        },
+        "evidence_kind": {
+          "default": "observation",
+          "enum": [
+            "observation",
+            "seller_statement",
+            "manufacturer_spec",
+            "platform_policy",
+            "buyer_confirmation"
+          ],
+          "title": "Evidence Kind",
+          "type": "string"
+        },
+        "operator": {
+          "default": "known",
+          "enum": [
+            "eq",
+            "gte",
+            "lte",
+            "known"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "requirement_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "unit": {
+          "default": "",
+          "maxLength": 40,
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "attribute",
+        "buyer_quote"
+      ],
+      "title": "GoalRequirement",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+    },
+    "clarifications": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Clarifications",
+      "type": "array"
+    },
+    "model_options": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Model Options",
+      "type": "array"
+    },
+    "queries": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Queries",
+      "type": "array"
+    },
+    "rationale": {
+      "maxLength": 1600,
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/GoalRequirement"
+      },
+      "maxItems": 20,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "purchase-goal-plan-v1",
+      "default": "purchase-goal-plan-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "category",
+    "rationale"
+  ],
+  "title": "GoalPlan",
+  "type": "object"
+}

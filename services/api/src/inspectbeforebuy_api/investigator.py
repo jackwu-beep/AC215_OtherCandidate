@@ -313,6 +313,18 @@ class Investigator:
         parse = parse_review if review else parse_plan
         if not created:
             key = old['request_key']
+            if old['status'] == 'STARTED' and hasattr(model, 'recover'):
+                recovered = model.recover(old['messages'])
+                if recovered is not None:
+                    output = {'data': recovered.data, 'usage': recovered.usage, 'provider_request_id': recovered.request_id,
+                        'provider': recovered.provider, 'model': recovered.model, 'origin': 'stored_response', 'dispatched': False}
+                    try:
+                        parse(recovered.data, record)
+                    except Exception:
+                        self.repo.receipt(job, key, 'REJECTED', output)
+                        raise
+                    self.repo.receipt(job, key, 'SUCCEEDED', output)
+                    old = {**old, 'status': 'SUCCEEDED', 'output': output}
             if old['status'] not in ('SUCCEEDED', 'REJECTED') or not old.get('output', {}).get('data'):
                 raise UnknownOutcome('research_prior_model_outcome_unknown')
             if old['config'].get('role') not in (None, role):

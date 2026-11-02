@@ -97,3 +97,6 @@ class PreferenceChange(Contract):
 class ManualGoalCandidate(Contract):
     product: Product
     evidence: list[Evidence] = Field(default_factory=list, max_length=40)
+
+
+SCHEMA_MODELS = (GoalPlan,)

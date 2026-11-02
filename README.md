@@ -6,6 +6,13 @@ retrieved guidance and a stateful purchasing Agent. Phones, cameras and computer
 share one investigation loop: identify missing checks, retrieve sources, request
 evidence and reassess when new information arrives.
 
+The opt-in [purchase-goal prototype](docs/purchase-goals-prototype.md) adds one
+Investigate entry, independent durable goals, a shared asynchronous worker pool,
+explicit category-scoped memory and a zero-model-call watchdog. Its authenticated
+API isolates users and retains task/model receipts across worker restarts. See
+[local use and cloud deployment](docs/purchase-goals-deployment.md) for the separate
+runtime, bounded budgets and the remaining deployment/course evidence requirements.
+
 The current delivery is a [single-workspace local Docker trial](docs/trial-v1.md).
 Real eBay Production item reads, buyer OAuth, one authorized message send and a
 received seller reply have evidence. Later messages still require individual

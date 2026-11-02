@@ -1,0 +1,222 @@
+from datetime import datetime, timezone
+import json
+import base64
+from io import BytesIO
+import os
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+import httpx
+
+from inspectbeforebuy_api.goals_app import create_goal_app
+from inspectbeforebuy_api.purchase_goal_worker import GoalWorker
+from inspectbeforebuy_api.research_sources import FixtureSources
+from inspectbeforebuy_api.staging import StagingModel
+from inspectbeforebuy_api.tracking_store import Store
+from test.test_purchase_goal_worker import GoalFixture, MarketFixture
+
+
+class GoalAPITests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = Store(self.temp.name)
+        self.market = MarketFixture()
+        self.factory = lambda: GoalWorker(self.store, goal_model=GoalFixture(), planner_model=StagingModel(),
+            reviewer_model=StagingModel(), market=self.market, sources=FixtureSources([]))
+        with patch.dict(os.environ, {'IBB_GOAL_AUTH_MODE': 'token', 'IBB_GOAL_USER_TOKENS': json.dumps({'alice': 'a' * 40, 'bob': 'b' * 40})}):
+            self.app = create_goal_app(self.store, worker_factory=self.factory)
+        self.client = TestClient(self.app)
+        self.client.headers['Authorization'] = 'Bearer ' + 'a' * 40
+        self.worker, self.service = self.app.state.goal_worker, self.app.state.goal_service
+
+    def tearDown(self):
+        self.client.close()
+        self.temp.cleanup()
+
+    def create(self, event='one', **values):
+        response = self.client.post('/v1/goals', json={'event_id': event, 'request': 'A phone at most USD 200 before tax',
+            'budget_scope': 'before_tax', 'is_simulated': True, 'requirements': [{'requirement_id': 'price', 'attribute': 'total_price_usd',
+                'operator': 'lte', 'target': 200, 'evidence_kind': 'seller_statement'}], **values})
+        response.raise_for_status()
+        return response.json()
+
+    def drain(self):
+        for _ in range(80):
+            if not self.worker.run_once():
+                return
+        self.fail('worker did not idle')
+
+    def test_authentication_is_mandatory_and_legacy_routes_absent(self):
+        self.assertEqual(self.client.get('/v1/goals', headers={'Authorization': 'Bearer invalid'}).status_code, 401)
+        self.assertEqual(self.client.get('/trackers').status_code, 404)
+        self.assertEqual(self.client.get('/investigations').status_code, 404)
+        self.assertEqual(self.client.post('/v1/goals', json={'event_id': 'one', 'request': 'A phone', 'owner_id': 'bob'}).status_code, 422)
+
+    def test_other_owner_cannot_read_edit_trace_or_attach_evidence(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        a = self.client.get('/v1/goals/' + identity).json()
+        candidate = a['candidates'][0]['candidate_id']
+        self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
+        self.assertEqual(self.client.get('/v1/goals').json(), [])
+        for route in ['/v1/goals/' + identity, '/v1/goals/' + identity + '/trace', '/v1/goals/' + identity + '/candidates/' + candidate]:
+            self.assertEqual(self.client.get(route).status_code, 404)
+        self.assertEqual(self.client.put('/v1/goals/' + identity, json={'event_id': 'edit', 'expected_revision': a['revision'],
+            'request': 'A different phone', 'requirements': []}).status_code, 404)
+        self.assertEqual(self.client.post('/v1/goals/' + identity + '/actions', json={'event_id': 'cancel', 'expected_revision': a['revision'], 'action': 'cancel'}).status_code, 404)
+
+    def test_get_and_watchdog_are_zero_model_calls(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        before = len(self.client.get('/v1/goals/' + identity + '/trace').json()['requests'])
+        for _ in range(3):
+            self.client.get('/v1/goals/' + identity)
+            self.service.tick()
+        self.assertEqual(len(self.client.get('/v1/goals/' + identity + '/trace').json()['requests']), before)
+
+    def test_adverse_evidence_immediately_revokes_purchase_and_reassesses(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        ready = self.client.get('/v1/goals/' + identity).json()
+        candidate = next(c for c in ready['candidates'] if c['candidate_id'] == ready['recommendations'][0])
+        response = self.client.post('/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/evidence', json={
+            'event_id': 'price-correction', 'expected_revision': ready['revision'], 'evidence': [{'evidence_id': 'price-followup',
+                'attribute': 'total_price_usd', 'value': 250, 'kind': 'seller_statement', 'text': 'The offered price is USD 250 including shipping before tax.',
+                'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'}]})
+        self.assertEqual(response.status_code, 200)
+        revoked = response.json()
+        self.assertNotIn(candidate['candidate_id'], revoked['recommendations'])
+        purchase = self.client.post('/v1/goals/' + identity + '/actions', json={'event_id': 'buy', 'expected_revision': revoked['revision'],
+            'action': 'purchased', 'candidate_id': candidate['candidate_id']})
+        self.assertEqual(purchase.status_code, 422)
+        self.drain()
+        updated = self.client.get('/v1/goals/' + identity).json()
+        self.assertNotIn(candidate['candidate_id'], updated['recommendations'])
+        detail = self.client.get('/v1/goals/' + identity + '/candidates/' + candidate['candidate_id']).json()
+        self.assertEqual(detail['investigation']['result']['suitability'], 'UNSUITABLE')
+
+    def test_closed_goal_does_not_run_or_inherit_new_preferences(self):
+        goal = self.create()
+        response = self.client.post('/v1/goals/' + goal['goal_id'] + '/actions', json={
+            'event_id': 'cancel', 'expected_revision': goal['revision'], 'action': 'cancel'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.worker.run_once())
+        self.assertEqual(response.json()['lifecycle'], 'CANCELLED')
+
+    def test_expired_goal_stops_before_model_execution(self):
+        goal = self.create(deadline_at='2020-01-01T00:00:00+00:00')
+        self.service.tick()
+        self.assertFalse(self.worker.run_once())
+        current = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        self.assertEqual(current['lifecycle'], 'EXPIRED')
+        self.assertEqual(current['model_requests_used'], 0)
+
+    def test_forget_preference_does_not_retroactively_change_goal(self):
+        value = {'event_id': 'pref', 'expected_revision': 0, 'category': 'phone', 'text': 'Prefer small phones'}
+        self.assertEqual(self.client.put('/v1/preferences', json=value).status_code, 200)
+        goal = self.create(category='phone')
+        self.drain()
+        self.client.put('/v1/preferences', json={**value, 'event_id': 'forget', 'expected_revision': 1, 'text': ''})
+        current = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        self.assertEqual(current['preference_snapshot'][0]['text'], 'Prefer small phones')
+        self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
+        self.assertEqual(self.client.get('/v1/preferences').json(), [])
+
+    def test_stale_market_snapshot_cannot_be_purchased(self):
+        goal = self.create()
+        self.drain()
+        ready = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        with patch('inspectbeforebuy_api.purchase_goal_worker.time.time', return_value=time.time() + 7200):
+            current = self.client.get('/v1/goals/' + goal['goal_id']).json()
+            self.assertEqual(current['recommendations'], [])
+            self.assertEqual(self.client.post('/v1/goals/' + goal['goal_id'] + '/actions', json={
+                'event_id': 'buy', 'expected_revision': current['revision'], 'action': 'purchased', 'candidate_id': ready['recommendations'][0]}).status_code, 422)
+
+    def test_three_goal_limit_does_not_block_idempotent_replay(self):
+        for n in range(3):
+            self.create(str(n))
+        self.create('0')
+        self.assertEqual(self.client.post('/v1/goals', json={'event_id': 'four', 'request': 'Another camera'}).status_code, 429)
+
+    def test_unchanged_refresh_reuses_verdict_without_new_model_request(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        ready = self.client.get('/v1/goals/' + identity).json()
+        candidate = ready['recommendations'][0]
+        response = self.client.post('/v1/goals/' + identity + '/actions', json={
+            'event_id': 'refresh', 'expected_revision': ready['revision'], 'action': 'refresh_candidate', 'candidate_id': candidate})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(candidate, response.json()['recommendations'])
+        self.drain()
+        refreshed = self.client.get('/v1/goals/' + identity).json()
+        self.assertIn(candidate, refreshed['recommendations'])
+        self.assertEqual(refreshed['model_requests_used'], ready['model_requests_used'])
+
+    def test_watchdog_refreshes_stale_reviewed_candidate_and_deduplicates(self):
+        goal = self.create()
+        self.drain()
+        identity = goal['goal_id']
+        with self.store.connect() as db:
+            for row in db.execute('SELECT id,payload FROM purchase_goal_candidates').fetchall():
+                candidate = json.loads(row[1])
+                candidate['snapshot']['fetched_at'] = datetime.fromtimestamp(time.time() - 7200, timezone.utc).isoformat()
+                db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), row[0]))
+        self.service.tick()
+        self.service.tick()
+        with self.store.connect() as db:
+            count = db.execute("SELECT COUNT(*) FROM purchase_goal_jobs WHERE kind='DETAIL' AND status='QUEUED'").fetchone()[0]
+        self.assertEqual(count, 2)
+        self.drain()
+        current = self.client.get('/v1/goals/' + identity).json()
+        self.assertEqual(len(current['recommendations']), 2)
+        self.assertEqual(current['model_requests_used'], 5)
+
+    def test_adverse_evidence_arriving_during_review_fences_old_verdict(self):
+        goal = self.create()
+        original = self.worker.reviewer_model.complete
+        sent = []
+        def review(messages):
+            if not sent:
+                ready = self.client.get('/v1/goals/' + goal['goal_id']).json()
+                candidate = next(c for c in ready['candidates'] if c.get('case_id') and c['status'] == 'NEEDS_CONTINUATION')
+                response = self.client.post('/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/evidence', json={
+                    'event_id': 'during-review', 'expected_revision': ready['revision'], 'evidence': [{'evidence_id': 'late-price',
+                        'attribute': 'total_price_usd', 'value': 250, 'kind': 'seller_statement', 'text': 'The price is USD 250 including shipping before tax.',
+                        'subject': candidate['item_id'], 'time': 'current', 'certainty': 'asserted'}]})
+                self.assertEqual(response.status_code, 200)
+                sent.append(candidate['candidate_id'])
+            return original(messages)
+        self.worker.reviewer_model.complete = review
+        self.drain()
+        self.assertEqual(len(sent), 1)
+        final = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        self.assertNotIn(sent[0], final['recommendations'])
+        detail = self.client.get('/v1/goals/' + goal['goal_id'] + '/candidates/' + sent[0]).json()
+        self.assertEqual(detail['investigation']['result']['suitability'], 'UNSUITABLE')
+
+    def test_screen_prediction_preserves_original_and_does_not_fabricate_observation(self):
+        from PIL import Image
+        goal = self.create()
+        self.drain()
+        ready = self.client.get('/v1/goals/' + goal['goal_id']).json()
+        candidate = ready['candidates'][0]['candidate_id']
+        path = '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate
+        image = BytesIO()
+        Image.new('RGB', (12, 12), 'white').save(image, format='PNG')
+        with patch('inspectbeforebuy_api.goals_app.httpx.Client') as factory:
+            factory.return_value.__enter__.return_value.post.return_value = httpx.Response(200, json={'finding': 'abstain'}, request=httpx.Request('POST', 'http://vision/predict'))
+            response = self.client.post(path + '/inspect-photo', json={'data_base64': base64.b64encode(image.getvalue()).decode()})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['evidence_scope'], 'provisional_image_signal')
+        sha = response.json()['artifact_sha256']
+        self.assertEqual(self.client.get(path + '/photos/' + sha).content, image.getvalue())
+        self.assertEqual(self.client.get('/v1/goals/' + goal['goal_id']).json()['recommendations'], ready['recommendations'])
+        self.client.headers['Authorization'] = 'Bearer ' + 'b' * 40
+        self.assertEqual(self.client.get(path + '/photos/' + sha).status_code, 404)

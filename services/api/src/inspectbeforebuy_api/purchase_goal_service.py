@@ -1,0 +1,213 @@
+from datetime import datetime, timezone
+import json
+import time
+
+from contracts.investigation import Evidence, validate_corrections
+
+from .agent.tools import digest
+from .purchase_goal_store import GoalRepository
+from .purchase_goal_worker import GoalWorker
+from .tracking_store import Conflict, now
+
+
+class GoalService:
+    def __init__(self, worker):
+        self.worker, self.repo = worker, worker.repo
+        from .investigation_store import InvestigationRepository
+        self.cases = InvestigationRepository(self.repo.store)
+
+    def view(self, owner, identity):
+        goal = self.repo.get(owner, identity)
+        candidates = self.repo.candidates(owner, identity)
+        for candidate in candidates:
+            if candidate['requirements_revision'] != goal['requirements_revision'] or goal['lifecycle'] != 'OPEN':
+                candidate.update(result_fresh=False, result_invalidated=True)
+        goal['candidates'] = candidates
+        goal['recommendations'] = [c['candidate_id'] for c in candidates if c['candidate_id'] in goal['recommendations']
+            and self.worker.eligible(goal, c)]
+        if goal['phase'] == 'DECISION_READY' and not goal['recommendations']:
+            goal['phase'] = 'NEEDS_ATTENTION'
+        requests = self.repo.requests(owner, identity)
+        goal['model_requests_used'] = len(requests)
+        goal['model_requests_remaining'] = max(0, goal['limits']['model_requests'] - len(requests))
+        goal['usage'] = {k: sum((r.get('output', {}).get('usage') or {}).get(k, 0) or 0 for r in requests)
+            for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')}
+        goal['usage_complete'] = all(bool(r.get('output', {}).get('usage')) for r in requests) if requests else None
+        goal.pop('creation_digest', None)
+        return goal
+
+    def detail(self, owner, goal_id, candidate_id):
+        goal = self.repo.get(owner, goal_id)
+        candidate = self.repo.candidate(owner, goal_id, candidate_id)
+        if not candidate.get('case_id'):
+            return {'candidate': candidate, 'investigation': None}
+        record = self.cases.get(candidate['case_id'])
+        if record.get('purchase_goal_id') != goal_id or record.get('purchase_goal_owner') != owner:
+            raise KeyError('goal_candidate_not_found')
+        if (candidate.get('result_invalidated') or record.get('purchase_goal_requirements_revision') != goal['requirements_revision']
+                or goal['lifecycle'] != 'OPEN'):
+            record['result_fresh'] = False
+        return {'candidate': candidate, 'investigation': record}
+
+    def evidence(self, owner, identity, candidate_id, payload):
+        entries = [Evidence.model_validate(e).model_dump() for e in payload['evidence']]
+        event_id = payload['event_id']
+        def apply(db, goal):
+            if goal['lifecycle'] != 'OPEN':
+                raise Conflict('purchase_goal_closed')
+            row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, identity)).fetchone()
+            if not row:
+                raise KeyError('goal_candidate_not_found')
+            candidate = json.loads(row[0])
+            if any(e['subject'] != candidate['item_id'] for e in entries):
+                raise ValueError('goal_evidence_subject_mismatch')
+            if candidate.get('evidence_pending'):
+                raise Conflict('candidate_evidence_is_processing')
+            if candidate.get('case_id'):
+                record = self.cases.get(candidate['case_id'])
+                indexed = {e['evidence_id']: e for e in record['evidence']}
+                for entry in entries:
+                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
+                        raise Conflict('evidence_identity_changed')
+                    indexed[entry['evidence_id']] = entry
+                validate_corrections(list(indexed.values()))
+                candidate['evidence_pending'] = True
+                work = {'case_revision': record['revision'], 'evidence': entries, 'event_id': event_id}
+            else:
+                indexed = {e['evidence_id']: e for e in candidate.get('seed_evidence', [])}
+                for entry in entries:
+                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
+                        raise Conflict('evidence_identity_changed')
+                    indexed[entry['evidence_id']] = entry
+                validate_corrections(list(indexed.values()))
+                candidate['seed_evidence'] = list(indexed.values())
+                work = {}
+            candidate.update(version=candidate['version'] + 1, result_invalidated=True)
+            db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
+            goal['recommendations'] = [c for c in goal['recommendations'] if c != candidate_id]
+            goal['phase'] = 'INVESTIGATING'
+            self.repo.enqueue(db, goal, 'INVESTIGATE', ['evidence', event_id], candidate_id=candidate_id, payload=work)
+        return self.repo.mutate(owner, identity, event_id, payload['expected_revision'], payload, apply)
+
+    def action(self, owner, identity, payload):
+        action = payload['action']
+        def apply(db, goal):
+            if action == 'resume':
+                if goal['lifecycle'] != 'PAUSED':
+                    raise Conflict('goal_is_not_paused')
+                goal.update(lifecycle='OPEN', phase='PLANNING', recommendations=[])
+                self.repo.enqueue(db, goal, 'PLAN', payload['event_id'])
+                return
+            if goal['lifecycle'] != 'OPEN':
+                raise Conflict('purchase_goal_closed')
+            if action == 'refresh_candidate':
+                row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (payload.get('candidate_id'), identity)).fetchone()
+                if not row:
+                    raise KeyError('goal_candidate_not_found')
+                if goal['detail_count'] >= goal['limits']['candidate_details']:
+                    raise ValueError('goal_detail_budget_exhausted')
+                candidate = json.loads(row[0])
+                candidate.update(result_invalidated=True, version=candidate['version'] + 1)
+                db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
+                goal['recommendations'] = [c for c in goal['recommendations'] if c != candidate['candidate_id']]
+                goal['detail_count'] += 1
+                self.repo.enqueue(db, goal, 'DETAIL', payload['event_id'], candidate_id=candidate['candidate_id'])
+                return
+            if action == 'search_again':
+                if not goal.get('plan') or goal['search_count'] >= goal['limits']['search_requests']:
+                    raise ValueError('goal_search_budget_exhausted')
+                for query in goal['plan']['queries']:
+                    if goal['search_count'] >= goal['limits']['search_requests']:
+                        break
+                    goal['search_count'] += 1
+                    self.repo.enqueue(db, goal, 'SEARCH', [payload['event_id'], query], payload={'query': query})
+                goal['phase'] = 'DISCOVERING'
+                return
+            if action == 'purchased':
+                row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?',
+                    (payload.get('candidate_id'), identity)).fetchone()
+                if not row or payload['candidate_id'] not in goal['recommendations'] or not self.worker.eligible(goal, json.loads(row[0])):
+                    raise ValueError('purchase_requires_current_reviewed_candidate')
+                goal['selected_candidate_id'] = payload['candidate_id']
+            goal.update(lifecycle={'pause': 'PAUSED', 'cancel': 'CANCELLED', 'purchased': 'PURCHASED'}[action], phase='CLOSED', recommendations=[])
+            db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
+        return self.repo.mutate(owner, identity, payload['event_id'], payload['expected_revision'], payload, apply)
+
+    def add_listing(self, owner, identity, payload, market):
+        goal = self.repo.get(owner, identity)
+        if goal['lifecycle'] != 'OPEN':
+            raise Conflict('purchase_goal_closed')
+        preview = market.fetch(payload['url'])
+        if preview['requires_variant_selection']:
+            raise ValueError('select_specific_listing_variant')
+        item = preview['items'][0]
+        candidate_id = 'gc_' + digest([identity, item['item_id']])[:32]
+        def apply(db, goal):
+            if goal['lifecycle'] != 'OPEN':
+                raise Conflict('purchase_goal_closed')
+            snapshot = {'item': item, 'raw': preview['raw'], 'fetched_at': preview['fetched_at'], 'sha256': preview['sha256']}
+            candidate = {'candidate_id': candidate_id, 'goal_id': identity, 'item_id': item['item_id'], 'title': item['title'],
+                'url': preview['canonical_url'], 'version': 1, 'status': 'DETAIL_READY', 'case_id': None, 'snapshot': snapshot,
+                'requirements_revision': goal['requirements_revision'], 'result_invalidated': True}
+            db.execute('INSERT INTO purchase_goal_candidates VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
+                (candidate_id, identity, None, goal['requirements_revision'], json.dumps(candidate)))
+            if goal.get('intent'):
+                self.repo.enqueue(db, goal, 'RANK', payload['event_id'])
+        self.repo.mutate(owner, identity, payload['event_id'], payload['expected_revision'], payload, apply)
+        return self.repo.candidate(owner, identity, candidate_id)
+
+    def tick(self, clock=None):
+        clock = time.time() if clock is None else clock
+        count = 0
+        with self.repo.store.connect() as db:
+            rows = db.execute("SELECT id,owner_id FROM purchase_goals WHERE status='OPEN' ORDER BY rowid").fetchall()
+        for identity, owner in rows:
+            with self.repo.store.connect() as db:
+                db.execute('BEGIN IMMEDIATE')
+                if not db.lock('purchase-goal', identity, wait=False):
+                    continue
+                goal = self.repo.get(owner, identity, db)
+                if goal['lifecycle'] != 'OPEN':
+                    continue
+                before = digest(goal)
+                deadline = datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() if goal.get('deadline_at') else None
+                if deadline is not None and deadline <= clock:
+                    goal.update(lifecycle='EXPIRED', phase='CLOSED', recommendations=[])
+                    db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
+                    self.repo.notice(db, goal, 'deadline', 'The decision deadline has arrived. Review the saved candidates or create a new goal; requirements were not relaxed.')
+                else:
+                    self.worker.aggregate(db, goal)
+                    active = db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,)).fetchone()
+                    elapsed = clock - datetime.fromisoformat(goal['last_progress_at']).timestamp()
+                    if not active and elapsed >= 3600 and goal['phase'] not in ('DECISION_READY', 'NEEDS_INPUT', 'NO_MATCH_IN_SEARCHED_SCOPE'):
+                        self.repo.notice(db, goal, 'stalled', 'No effective progress. Add evidence, revise requirements, or continue searching within the remaining budget.')
+                    if goal['next_due'] and goal['next_due'] <= clock and goal.get('plan'):
+                        goal['next_due'] = clock + 21600
+                        if goal['search_count'] < goal['limits']['search_requests'] and goal['phase'] not in ('NEEDS_INPUT', 'NEEDS_ATTENTION'):
+                            query = goal['plan']['queries'][0] if goal['plan']['queries'] else None
+                            if query:
+                                goal['search_count'] += 1
+                                self.repo.enqueue(db, goal, 'SEARCH', ['scheduled', int(clock // 21600)], payload={'query': query})
+                    for row in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,)).fetchall():
+                        candidate = json.loads(row[0])
+                        snapshot = candidate.get('snapshot') or {}
+                        try:
+                            age = clock - datetime.fromisoformat(snapshot['fetched_at'].replace('Z', '+00:00')).timestamp()
+                        except (KeyError, ValueError):
+                            continue
+                        if (age < 3000 or not candidate.get('result_fresh') or candidate.get('result_invalidated')
+                                or (candidate.get('result') or {}).get('suitability') != 'SUITABLE'
+                                or candidate['requirements_revision'] != goal['requirements_revision']):
+                            continue
+                        if db.execute("SELECT 1 FROM purchase_goal_jobs WHERE candidate_id=? AND status IN ('QUEUED','RUNNING')", (candidate['candidate_id'],)).fetchone():
+                            continue
+                        if goal['detail_count'] >= goal['limits']['candidate_details']:
+                            self.repo.notice(db, goal, 'refresh_budget', 'Listing refresh allowance is exhausted. Stale prices cannot be selected as current recommendations.')
+                            continue
+                        goal['detail_count'] += 1
+                        self.repo.enqueue(db, goal, 'DETAIL', ['refresh', candidate['candidate_id'], snapshot['fetched_at']], candidate_id=candidate['candidate_id'])
+                if digest(goal) != before:
+                    goal['revision'] += 1
+                count += 1
+                self.repo.write(db, goal)
+        return {'goals_checked': count, 'model_calls': 0}

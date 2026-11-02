@@ -38,8 +38,10 @@ def validate_plan(value, goal):
     requirements = {r['requirement_id']: r for r in goal['requirements']}
     attributes = {r['attribute']: r for r in goal['requirements']}
     for row in plan.requirements:
-        if row.buyer_quote not in goal['request']:
+        if goal['request'].count(row.buyer_quote) != 1:
             raise ValueError('goal_requirement_quote_missing')
+        if row.attribute == 'total_price_usd' and re.search(r'EUR|GBP|CNY|RMB|人民币|欧元|英镑|€|£|¥|￥', row.buyer_quote, re.I):
+            raise ValueError('goal_currency_conversion_requires_clarification')
         if re.search(r'\b(?:prefer|ideally|around|roughly)\b|最好|优先|左右|尽量', row.buyer_quote, re.I):
             raise ValueError('goal_preference_cannot_be_requirement')
         if re.search(r'\b(?:over|under|more than|less than)\b|超过|低于|大于|小于', row.buyer_quote, re.I):
@@ -58,6 +60,9 @@ def validate_plan(value, goal):
             raise ValueError('goal_requirement_identity_collision')
         requirements[row.requirement_id] = item
         attributes[row.attribute] = item
+    if not plan.clarifications and re.search(r'\$\s*\d|USD\s*\d|\d\s*(?:dollars|美元)|(?:budget|预算)[^.!?。]{0,30}\d', goal['request'], re.I):
+        if not any(r['attribute'] == 'total_price_usd' and r['operator'] == 'lte' for r in requirements.values()):
+            raise ValueError('goal_explicit_budget_not_preserved')
     intent = Intent(use=goal['request'][:1500], requirements=list(requirements.values()))
     return plan.model_dump(), intent.model_dump()
 
@@ -72,9 +77,27 @@ class GoalModel:
         self.native, self.repo, self.job, self.role = native, repo, job, role
         self.settings = native.settings
 
+    def recover(self, packet):
+        identity = 'gr_' + digest([self.job['goal_id'], self.slot(packet)])
+        with self.repo.store.connect() as db:
+            row = db.execute('SELECT status,payload FROM purchase_goal_requests WHERE id=? AND goal_id=?', (identity, self.job['goal_id'])).fetchone()
+        if not row or row[0] != 'SUCCEEDED':
+            return None
+        output = json.loads(row[1])['output']
+        return Completion(output['data'], output['provider'], output['model'], output['usage'], output['request_id'],
+            {'origin': 'stored_response', 'dispatched': False})
+
+    def slot(self, packet):
+        return digest([self.job['requirements_revision'], self.role] if self.role == 'goal'
+            else [self.job['requirements_revision'], self.role, packet])
+
     def complete(self, packet):
-        config = {**self.settings.execution_config(), 'role': self.role}
-        slot = digest([self.job['requirements_revision'], self.role, packet])
+        from .investigation_prompts import PLANNER_PROMPT_VERSION, REVIEWER_PROMPT_VERSION
+        config = {**self.settings.execution_config(), 'role': self.role, 'candidate_id': self.job.get('candidate_id'),
+            'requirements_revision': self.job['requirements_revision'], 'snapshot_id': digest(packet),
+            'contract_version': {'goal': 'purchase-goal-plan-v1', 'planner': 'investigation-plan-v1', 'reviewer': 'investigation-review-v1'}[self.role],
+            'prompt_version': {'goal': GOAL_PROMPT_VERSION, 'planner': PLANNER_PROMPT_VERSION, 'reviewer': REVIEWER_PROMPT_VERSION}[self.role]}
+        slot = self.slot(packet)
         identity, old = self.repo.reserve_request(self.job, slot, packet, config)
         if old:
             if old['status'] != 'SUCCEEDED':
