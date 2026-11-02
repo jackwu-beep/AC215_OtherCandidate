@@ -12,7 +12,7 @@ from uuid import uuid4
 
 
 _context = ContextVar('ibb_observability', default={})
-FIELDS = frozenset(('request_id', 'origin_request_id', 'case_id', 'revision', 'job_id', 'generation',
+FIELDS = frozenset(('request_id', 'origin_request_id', 'case_id', 'goal_id', 'revision', 'job_id', 'generation',
     'model_role', 'model_call_id', 'provider_request_id', 'provider', 'model', 'origin', 'status',
     'error_code', 'exception_type', 'tool', 'attempt', 'duration_ms', 'queue_ms', 'route', 'method',
     'http_status', 'dispatched', 'usage_known', 'prompt_tokens', 'completion_tokens', 'total_tokens',

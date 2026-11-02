@@ -93,6 +93,29 @@ class EbayClient:
         return httpx.Client(timeout=httpx.Timeout(20, connect=5), trust_env=False,
                             follow_redirects=False, transport=self.transport)
 
+    def search(self, query, *, country='US', postal_code=None, limit=20):
+        if not isinstance(query, str) or not 2 <= len(query.strip()) <= 300:
+            raise ValueError('invalid_marketplace_query')
+        if not re.fullmatch(r'[A-Z]{2}', country) or not 1 <= limit <= 50:
+            raise ValueError('invalid_marketplace_search')
+        filters = 'buyingOptions:{FIXED_PRICE},deliveryCountry:' + country
+        if postal_code:
+            if not re.fullmatch(r'[A-Za-z0-9 -]{2,12}', postal_code):
+                raise ValueError('invalid_delivery_postal_code')
+            filters += ',deliveryPostalCode:' + postal_code
+        raw = self.get('item_summary/search', {'q': query, 'limit': str(limit), 'filter': filters})
+        return {'query': query, 'fetched_at': now(), 'marketplace': self.settings.marketplace,
+            'items': (raw.get('itemSummaries') or [])[:limit], 'raw': raw, 'sha256': content_hash(raw)}
+
+    def detail(self, item_id):
+        from urllib.parse import quote
+        if not isinstance(item_id, str) or not re.fullmatch(r'v1\|\d+\|\d+', item_id):
+            raise ValueError('invalid_marketplace_item_id')
+        raw = self.get('item/' + quote(item_id, safe=''))
+        if raw.get('itemId') != item_id:
+            raise EbayError(502, 'ebay_item_mismatch', 'eBay returned an unexpected item identity.')
+        return {'item': normalize_item(raw), 'raw': raw, 'fetched_at': now(), 'sha256': content_hash(raw)}
+
     def _json(self, method, url, **kwargs):
         try:
             with self._client() as client, client.stream(method, url, **kwargs) as response:

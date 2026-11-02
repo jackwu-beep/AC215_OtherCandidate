@@ -74,7 +74,7 @@ class GoalStoreTests(unittest.TestCase):
         self.assertEqual(sum(j is not None for j in jobs), 1)
 
     def test_worker_pool_limits_and_owner_fairness(self):
-        for n in range(4):
+        for n in range(3):
             self.create(event=str(n))
         bob = self.create('bob')
         first = self.repo.claim('w1')

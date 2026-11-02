@@ -54,7 +54,7 @@ class ModelSettings:
     @classmethod
     def from_env(cls, role=None):
         env = runtime_env()
-        if role not in (None, 'planner', 'reviewer'):
+        if role not in (None, 'planner', 'reviewer', 'goal'):
             raise ModelError('unsupported_model_role')
         if role and env.get('LLM_PROVIDER', 'offline').lower() != 'offline':
             prefix = 'LLM_' + role.upper() + '_'

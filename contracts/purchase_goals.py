@@ -21,6 +21,8 @@ class CreateGoal(Contract):
     deadline_at: str | None = None
     delivery_country: str = Field(default='US', pattern=r'^[A-Z]{2}$')
     delivery_postal_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9 -]{2,12}$')
+    budget_scope: Literal['all_in', 'before_tax'] = 'all_in'
+    beneficiary: Literal['self', 'other'] = 'self'
     limits: GoalLimits = Field(default_factory=GoalLimits)
     is_simulated: bool = False
 
@@ -54,7 +56,7 @@ class ChangeGoal(Contract):
 class GoalAction(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
-    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again']
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate']
     candidate_id: str | None = None
 
 

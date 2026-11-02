@@ -197,12 +197,14 @@ class InvestigationRepository:
                 self._queue(db, record, 'unpause:' + str(record['revision']))
         return record
 
-    def claim(self, owner, lease_seconds=120):
+    def claim(self, owner, lease_seconds=120, *, only_case=None):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             clock = db.clock()
             rows = db.execute("SELECT id,case_id,payload FROM research_jobs WHERE status='QUEUED' OR (status='RUNNING' AND lease_until<=?) ORDER BY rowid", (clock,)).fetchall()
             for identity, case_id, payload in rows:
+                if only_case is not None and case_id != only_case:
+                    continue
                 if not db.lock('research-case', case_id, wait=False):
                     continue
                 record = self.get(case_id)

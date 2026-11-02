@@ -638,7 +638,7 @@ class Investigator:
             return task
         return {name: (lambda record, params, name=name: execute(name, record, params)) for name in RESEARCH_TOOLS}
 
-    def execute(self, job):
+    def execute(self, job, *, request_limit=3, can_continue=None):
         record = self.repo.get(job['run_id'])
         record['source_backend_fingerprint'] = digest(self.sources.capabilities())
         unsupported = [t for t in record['pending_tasks'] if t['kind'] == 'seller_contact'
@@ -673,7 +673,9 @@ class Investigator:
             if record.get('initial_retrieval') and not record.get('initial_retrieval_done'):
                 self.prepare_sources(job, record, runtime)
             while record['turn'] < record['limits']['turns']:
-                if len(self.repo.trace(job['run_id'])['model_requests']) - start_requests >= 3:
+                if can_continue is not None and not can_continue():
+                    raise Conflict('purchase_goal_changed')
+                if len(self.repo.trace(job['run_id'])['model_requests']) - start_requests >= request_limit:
                     record.update(status='NEEDS_CONTINUATION', result_fresh=False, last_error='research_round_request_limit')
                     break
                 self.review_goals(record)
@@ -707,7 +709,7 @@ class Investigator:
                     decision = empty_decision('Model response unavailable; bounded controller goal review')
                     record['model_response_error'] = str(error)
                     record['decision_origin'] = 'controller_fallback'
-                if not self.repo.workflow_live(job, record['revision']):
+                if not self.repo.workflow_live(job, record['revision']) or can_continue is not None and not can_continue():
                     raise Conflict('stale_investigation')
                 if review:
                     if record['model_request_state'] != self.state_fingerprint(record):
