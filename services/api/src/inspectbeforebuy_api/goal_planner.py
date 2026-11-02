@@ -22,6 +22,7 @@ def messages(goal, preferences):
         'Use the original request as the authority. Category is data, not a reason to assume Apple or iPhone. '
         'Only extract explicit hard requirements; copy each exact buyer_quote from the request. Do not turn preferences '
         'or inferred product quality into mandatory requirements. Preserve supplied requirements unchanged. '
+        'A budget is optional. When no maximum is stated, search without a price ceiling and help the buyer learn prices; do not invent a cap or require a budget to start. '
         'Numeric targets must be literal values from that quote, with no unit conversion. Use total_price_usd for a '
         'dollar budget; its evidence_kind is seller_statement because platform price is not a physical observation. '
         'Use observation for physical unit conditions. No guaranteed future reliability or indefinite checks. '
@@ -77,7 +78,7 @@ def validate_plan(value, goal):
             raise ValueError('goal_requirement_identity_collision')
         requirements[row.requirement_id] = item
         attributes[row.attribute] = item
-    if not plan.clarifications and re.search(r'\$\s*\d|USD\s*\d|\d\s*(?:dollars|美元)|(?:budget|预算)[^.!?。]{0,30}\d', goal['request'], re.I):
+    if not plan.clarifications and re.search(r'\$\s*\d|USD\s*\d|\d\s*(?:dollars|美元)|(?:budget|预算)\s*(?:is|of|为|是|:|：)?\s*\d', goal['request'], re.I):
         if not any(r['attribute'] == 'total_price_usd' and r['operator'] == 'lte' for r in requirements.values()):
             raise ValueError('goal_explicit_budget_not_preserved')
     intent = Intent(use=goal['request'][:1500], requirements=list(requirements.values()))

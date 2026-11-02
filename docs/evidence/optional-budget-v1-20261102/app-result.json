@@ -1,0 +1,9 @@
+{
+  "suite": "app",
+  "total": 30,
+  "passed": 30,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "successful": true
+}

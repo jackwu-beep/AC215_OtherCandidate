@@ -1,0 +1,10 @@
+{
+  "budgetAmountFieldVisible": true,
+  "budgetUnsetPreview": true,
+  "forcedBudgetQuestionAbsent": true,
+  "canApplyWithoutBudget": true,
+  "budget1500WasAccepted": true,
+  "draftRestored": true,
+  "existingBudgetEditVisible": true,
+  "goalNotSubmitted": true
+}

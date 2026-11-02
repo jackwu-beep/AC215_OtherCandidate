@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from contracts.purchase_goals import CreateGoal, GoalInputRequest
 from .agent.tools import digest
-from .numeric_evidence import validate_numeric_anchor
+from .numeric_evidence import NUMBER, validate_numeric_anchor
 from .tracking_store import Conflict, now
 
 
@@ -21,6 +21,22 @@ def preferences(text):
     if match:
         result.append({'attribute': 'cosmetic_scuffs_acceptable', 'value': True, 'source_quote': match[0]})
     return result
+
+
+def rewrite_budget(text, previous, value):
+    number = '(?:' + NUMBER + ')'
+    prefix = r'(?:(?:at most|maximum(?: budget)?|budget(?: is| of)?|预算(?:是|为)?|不超过|最多)\s*[:：]?\s*)?'
+    pattern = prefix + r'(?:(?:USD|\$)\s*(?P<currency>' + number + r')|(?P<suffix>' + number + r')\s*(?:dollars|美元)|(?:budget|预算)\s*[:：]?\s*(?P<plain>' + number + '))'
+    count = 0
+    def replace(match):
+        nonlocal count
+        amount = next(v for v in match.groupdict().values() if v is not None)
+        if float(amount.replace(',', '')) != previous:
+            return match[0]
+        count += 1
+        return '' if value is None else 'maximum budget USD ' + format(value, 'g')
+    updated = re.sub(pattern, replace, text, flags=re.I)
+    return re.sub(r'\s+', ' ', updated).strip(), count
 
 
 def observations(text, kind, subject, event_id, allowed):
@@ -88,11 +104,11 @@ def analyze(payload, current=None, *, clock=None):
     if operation != 'update_preference':
         if re.search(r"(?:don't|do not|not|不是|不需要|无需)[^.;。；]{0,35}(?:battery|storage|电池|存储|\d+\s*GB)", text, re.I):
             questions.append('Restate the desired battery or storage condition without negation before applying it.')
-        money = list(re.finditer(r'(?:USD|\$)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:dollars|美元)', text, re.I))
+        money = list(re.finditer(r'(?:USD|\$)\s*(' + NUMBER + ')|(' + NUMBER + r')\s*(?:dollars|美元)', text, re.I))
         if not money:
-            match = re.search(r'(?:budget|预算|提高到|增加到)[^\d]{0,20}(\d+(?:\.\d+)?)', text, re.I)
+            match = re.search(r'(?:budget|预算|提高到|增加到)\s*(?:is|of|为|是|:|：)?\s*(' + NUMBER + ')', text, re.I)
             money = [match] if match else []
-        amounts = {float(m[1] or (m[2] if m.lastindex and m.lastindex > 1 else '')) for m in money}
+        amounts = {float((m[1] or (m[2] if m.lastindex and m.lastindex > 1 else '')).replace(',', '')) for m in money}
         if len(amounts) > 1:
             questions.append('State one current budget; multiple amounts are ambiguous.')
         if money and len(amounts) == 1:
@@ -104,10 +120,19 @@ def analyze(payload, current=None, *, clock=None):
             elif not re.search(r'at most|maximum|budget|预算|不超过|以内|提高到|增加到|this time', text, re.I):
                 questions.append('Confirm whether the stated amount is your maximum budget.')
             else:
-                validate_numeric_anchor(value, text, attribute='total_price_usd')
+                validate_numeric_anchor(value, money[0][0], money[0][1] or money[0][2], attribute='total_price_usd')
                 rows.append({'requirement_id': 'price', 'attribute': 'total_price_usd', 'operator': 'lte', 'target': value, 'evidence_kind': 'seller_statement'})
+        if payload['budget_usd'] is not None:
+            if amounts and amounts != {payload['budget_usd']}:
+                questions.append('The budget field and request specify different amounts. Choose one current maximum.')
+            rows = [row for row in rows if row['attribute'] != 'total_price_usd'] + [{'requirement_id':'price','attribute':'total_price_usd',
+                'operator':'lte','target':payload['budget_usd'],'evidence_kind':'seller_statement'}]
+            if amounts == {payload['budget_usd']}:
+                questions = [question for question in questions if question not in ('Is that a preference or a hard maximum budget?', 'Confirm whether the stated amount is your maximum budget.')]
+        if payload['clear_budget'] and money:
+            questions.append('Remove the amount from this instruction before choosing no budget.')
         if re.search(r'EUR|GBP|CNY|人民币|欧元|英镑|€|£|￥', text, re.I):
-            questions.append('This version needs an explicit USD budget; no currency conversion is inferred.')
+            questions.append('Currency conversion is not inferred. Leave the budget unset or enter a maximum in USD.')
         if re.search(r'\bunder\b|\b(?:more|less) than\b|严格|超过|低于|大于|小于', text, re.I) and not re.search(r'no more than|不超过', text, re.I):
             questions.append('Strict comparisons need clarification; they will not be changed to inclusive boundaries.')
         for attribute, pattern in [('battery_health_pct', r'(?:battery(?: health)?|电池(?:健康(?:度)?)?)\s*(?:at least|minimum|至少|不低于|>=|≥)\s*(\d+(?:\.\d+)?)\s*(?:%|％)'),
@@ -125,8 +150,8 @@ def analyze(payload, current=None, *, clock=None):
             row['requirement_id'] = indexed[row['attribute']]['requirement_id']
         indexed[row['attribute']] = row
     requirements = list(indexed.values())
-    if operation == 'create_goal' and not any(r['attribute'] == 'total_price_usd' for r in requirements):
-        questions.append('What is your maximum purchase budget in USD?')
+    if payload['clear_budget']:
+        requirements = [row for row in requirements if row['attribute'] != 'total_price_usd']
     deadline = current.get('deadline_at') if current else None
     days_match = re.search(r'(?:within|in)\s*(\d+)\s*days?|(\d+)\s*天(?:内|以内)', text, re.I)
     days = int(days_match[1] or days_match[2]) if days_match else 1 if re.search(r'tomorrow|明天', text, re.I) else None
@@ -153,6 +178,11 @@ def analyze(payload, current=None, *, clock=None):
                 continue
             before = str(old['target']).removesuffix('.0')
             after = str(row['target']).removesuffix('.0')
+            if row['attribute'] == 'total_price_usd':
+                request, changed = rewrite_budget(request, old['target'], row['target'])
+                if not changed:
+                    questions.append('Provide the complete updated requirements so the previous budget can be replaced safely.')
+                continue
             patterns = [r'((?:USD|\$)\s*)' + re.escape(before) + r'\b', r'()' + re.escape(before) + r'(?=\s*(?:dollars|美元))'] if row['attribute'] == 'total_price_usd' else [
                 r'()' + re.escape(before) + (r'(?=\s*GB)' if row['attribute'] == 'storage_gb' else r'(?=\s*(?:%|％))')]
             changed = 0
@@ -161,8 +191,17 @@ def analyze(payload, current=None, *, clock=None):
                 changed += count
             if not changed:
                 questions.append('Provide the complete updated requirements so the previous numeric constraint can be replaced safely.')
-        if not rows and not future and not days:
+        if payload['clear_budget']:
+            old = next((r for r in (current.get('intent') or {}).get('requirements',current['requirements']) if r['attribute']=='total_price_usd'),None)
+            if old:
+                request, changed = rewrite_budget(request,old['target'],None)
+                if not changed:
+                    questions.append('Provide the full request without its previous budget so it can be removed safely.')
+        if not rows and not future and not days and not payload['clear_budget']:
             request = text
+    added_price = next((row for row in rows if row['attribute']=='total_price_usd'),None)
+    if added_price and (current and not any(r['attribute']=='total_price_usd' for r in (current.get('intent') or {}).get('requirements',current['requirements'])) or not current and payload['budget_usd'] is not None and not money):
+        request += ' Maximum budget USD ' + format(added_price['target'],'g') + '.'
     scope = 'before_tax' if re.search(r'before tax|税前', text, re.I) else 'all_in' if re.search(r'including tax|含税|税后', text, re.I) else payload['budget_scope']
     scope = scope if re.search(r'before tax|税前|including tax|含税|税后', text, re.I) else (current or {}).get('budget_scope', scope)
     if scope == 'all_in':
@@ -252,7 +291,7 @@ class GoalInputService:
             data = {k: draft[k] for k in ('request', 'requirements', 'category', 'soft_preferences', 'deadline_at',
                 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
             goal = self.repo.create(owner, {**data, 'event_id': event_id, 'limits': draft['limits'],
-                'is_simulated': self.service.worker.goal_model.settings.provider == 'fixture'})
+                'is_simulated': self.service.worker.goal_model.settings.public()['provider'] == 'fixture'})
             result = {'kind': 'goal', 'goal_id': goal['goal_id']}
         draft.update(committed=True, event_id=event_id, result=result)
         with self.repo.store.connect() as db:

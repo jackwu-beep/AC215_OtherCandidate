@@ -130,11 +130,19 @@ class GoalInputRequest(Contract):
     source_kind: Literal['text', 'transcript'] = 'text'
     transcript_reviewed: bool = False
     budget_scope: Literal['all_in', 'before_tax'] = 'all_in'
+    budget_usd: float | None = Field(default=None, gt=0)
+    clear_budget: bool = False
     beneficiary_id: str | None = Field(default=None, min_length=1, max_length=100)
     beneficiary: Literal['self', 'other'] = 'self'
     decision_days: int | None = Field(default=None, ge=1, le=30)
     delivery_postal_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9 -]{2,12}$')
     limits: GoalLimits = Field(default_factory=GoalLimits)
+
+    @model_validator(mode='after')
+    def budget_choice(self):
+        if self.clear_budget and self.budget_usd is not None:
+            raise ValueError('cannot_set_and_clear_budget_together')
+        return self
 
 
 class CommitGoalInput(Contract):

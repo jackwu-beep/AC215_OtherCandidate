@@ -55,6 +55,23 @@ class GoalAPITests(unittest.TestCase):
         self.assertEqual(self.client.get('/investigations').status_code, 404)
         self.assertEqual(self.client.post('/v1/goals', json={'event_id': 'one', 'request': 'A phone', 'owner_id': 'bob'}).status_code, 422)
 
+    def test_optional_budget_preview_commit_and_later_budget_control(self):
+        preview=self.client.post('/v1/input/preview',json={'request':'sony a7c2','category':'camera','decision_days':10})
+        self.assertEqual(preview.status_code,200,preview.text)
+        self.assertTrue(preview.json()['ready'])
+        self.assertEqual(preview.json()['requirements'],[])
+        created=self.client.post('/v1/input/commit',json={'draft_id':preview.json()['draft_id'],'event_id':'no-budget-camera'}).json()
+        goal=self.client.get('/v1/goals/'+created['goal_id']).json()
+        self.assertFalse(any(r['attribute']=='total_price_usd' for r in goal['requirements']))
+        for event,amount,clear in [('set',1500.0,False),('remove',None,True)]:
+            draft=self.client.post('/v1/input/preview',json={'request':'Update my purchase budget.','selected_goal_id':goal['goal_id'],'budget_usd':amount,'clear_budget':clear})
+            self.assertEqual(draft.status_code,200,draft.text)
+            self.assertTrue(draft.json()['ready'],draft.text)
+            applied=self.client.post('/v1/input/commit',json={'draft_id':draft.json()['draft_id'],'event_id':event})
+            self.assertEqual(applied.status_code,200,applied.text)
+        bad=self.client.post('/v1/input/preview',json={'request':'A camera','decision_days':3,'budget_usd':-1})
+        self.assertEqual(bad.status_code,422)
+
     def test_other_owner_cannot_read_edit_trace_or_attach_evidence(self):
         goal = self.create()
         self.drain()

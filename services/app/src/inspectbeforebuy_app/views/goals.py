@@ -32,6 +32,35 @@ def stop_search(goal):
         act(goal, 'cancel')
 
 
+@st.dialog('Budget (optional)')
+@guarded
+def edit_budget(goal):
+    requirements=(goal.get('intent') or {}).get('requirements',goal.get('requirements',[]))
+    current=next((r['target'] for r in requirements if r['attribute']=='total_price_usd' and r['operator']=='lte'),None)
+    st.caption('You can explore models and prices without a budget. Set or change it whenever you are ready.')
+    state_key=goal['goal_id'] + '_' + str(goal['requirements_revision'])
+    choice=st.radio('Budget preference',['No budget yet','Set a maximum'],index=0 if current is None else 1,key='budget_choice_' + state_key)
+    amount=st.number_input('Maximum budget in USD',min_value=0.01,value=float(current) if current is not None else None,format='%.2f',disabled=choice=='No budget yet',key='budget_amount_' + state_key)
+    st.caption('Includes item, shipping and tax.' if goal['budget_scope']=='all_in' else 'Includes item and shipping, before tax.')
+    if st.button('Save budget',type='primary'):
+        if choice=='Set a maximum' and amount is None:
+            st.warning('Enter a maximum, or choose No budget yet.')
+            return
+        selected=amount if choice=='Set a maximum' else None
+        if selected==current:
+            st.rerun()
+        draft=call('POST','/v1/input/preview',{'request':'Update my purchase budget.','selected_goal_id':goal['goal_id'],
+            'budget_usd':selected,'clear_budget':selected is None,'budget_scope':goal['budget_scope'],
+            'timezone':st.context.timezone or 'America/New_York'})
+        if not draft['ready']:
+            for question in draft['clarifications']:
+                st.warning(question)
+            return
+        call('POST','/v1/input/commit',{'draft_id':draft['draft_id'],'event_id':draft['draft_id']})
+        st.session_state['goal_notice']=(goal['goal_id'],'Budget removed. Exploring without a price ceiling.' if selected is None else 'Budget updated. Candidates are being reassessed.')
+        st.rerun()
+
+
 
 def review_feedback(goal, candidate, action, **values):
     call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/feedback', {
@@ -232,7 +261,8 @@ def candidate_details(goal, candidate, record):
         st.caption('Source snapshot: ' + str((snapshot or {}).get('sha256','not captured'))[:20])
         with st.expander('Original seller description'):
             st.text(item.get('description','No description captured.'))
-    if goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
+    has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
+    if has_budget and goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
         with st.expander('Confirm the checkout total'):
             st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
             with st.form('checkout_total_' + candidate['candidate_id']):
@@ -350,6 +380,12 @@ def activity(goal):
 def workspace(identity):
     goal = call('GET', '/v1/goals/' + identity)
     goal_design.header(goal)
+    has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
+    if goal['lifecycle']=='OPEN':
+        if not has_budget:
+            st.caption('No budget set · explore prices first, then add a limit when you are ready.')
+        if st.button('Edit budget' if has_budget else 'Add budget (optional)',key='edit_budget_' + identity):
+            edit_budget(goal)
     notice=st.session_state.get('goal_notice')
     if notice and notice[0] == identity:
         st.toast(notice[1])
@@ -358,7 +394,7 @@ def workspace(identity):
         st.caption('DEMO · simulated unit evidence, for walkthrough only')
     elif goal.get('is_simulated'):
         st.caption('Preview mode · investigation uses simulated models')
-    if goal['budget_scope'] == 'all_in':
+    if has_budget and goal['budget_scope'] == 'all_in':
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
     if goal.get('last_error'):
         st.warning('This search needs attention. Your saved options and evidence are retained.')
@@ -545,20 +581,24 @@ def page():
             with st.container():
                 choices = {'new': 'New purchase', **{g['goal_id']: (g.get('title') or g['request'][:70]) for g in goals if g['lifecycle'] == 'OPEN'}}
                 selected = st.selectbox('Apply instruction to', list(choices), format_func=choices.get)
-                request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A used phone, at most USD 200 including shipping before tax, battery at least 90%. Minor scuffs are fine.')
+                request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
+                selected_goal=next((g for g in goals if g['goal_id']==selected),None)
+                existing_budget=next((r['target'] for r in ((selected_goal or {}).get('intent') or {}).get('requirements',(selected_goal or {}).get('requirements',[])) if r['attribute']=='total_price_usd'),None)
+                budget=st.number_input('Maximum budget (USD, optional)',min_value=0.01,value=float(existing_budget) if existing_budget is not None else None,format='%.2f',
+                    key='request_budget_' + selected,help='Leave blank to explore prices first. You can add or change a budget from the purchase page later.')
                 category = st.selectbox('Category', ['unknown', 'phone', 'camera', 'computer'])
                 beneficiary = st.selectbox('Who is this purchase for?', ['self', 'other'], format_func=lambda v: 'Myself' if v == 'self' else 'Someone else; do not use my personal preferences')
                 person = st.text_input('Person this is for (optional)', help='For example, mother. Preferences for other people remain separate.')
                 days = st.number_input('Decide within days (if not stated above)', min_value=1, max_value=30, value=None)
-                scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s])
+                scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s]) if budget is not None or any(word in request.lower() for word in ('usd','$','美元')) else 'all_in'
                 postal = st.text_input('US delivery ZIP code (optional)')
                 reviewed = st.checkbox('I reviewed the recording transcript', value=False) if st.session_state.get('goal_from_transcript') else False
                 create = st.button('Review requirements', type='primary')
-            signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed]
+            signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed, budget]
             if st.session_state.get('goal_input_signature') != signature:
                 st.session_state.pop('goal_input_preview', None)
             if create:
-                st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,
+                st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,'budget_usd':budget,
                     'selected_goal_id': None if selected == 'new' else selected, 'budget_scope': scope, 'beneficiary': beneficiary,
                     'beneficiary_id': person.strip() or None, 'decision_days': int(days) if days else None,
                     'timezone': st.context.timezone or 'America/New_York', 'delivery_postal_code': postal or None,
@@ -569,7 +609,8 @@ def page():
             if preview:
                 st.write('Operation:', preview['operation'].replace('_', ' '))
                 st.write('Effective request:', preview['request'])
-                st.caption('Budget: ' + ('item and shipping before tax' if preview['budget_scope'] == 'before_tax' else 'item, shipping and tax')
+                preview_budget=next((r['target'] for r in preview['requirements'] if r['attribute']=='total_price_usd'),None)
+                st.caption(('Budget not set · explore prices first' if preview_budget is None else 'Budget: USD ' + format(preview_budget,'g') + ' maximum, ' + ('item and shipping before tax' if preview['budget_scope'] == 'before_tax' else 'item, shipping and tax'))
                     + ' · For: ' + (preview.get('beneficiary_id') or ('myself' if preview['beneficiary'] == 'self' else 'someone else')))
                 for preference in preview.get('soft_preferences', []):
                     st.write('Preference:', preference['source_quote'])

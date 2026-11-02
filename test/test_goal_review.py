@@ -43,6 +43,29 @@ class GoalReviewTests(unittest.TestCase):
             'event_id': values.pop('event_id', action), 'expected_revision': self.repo.get('alice', goal['goal_id'])['revision'],
             'action': action, **values})
 
+    def test_unset_budget_explores_without_price_rejection_and_can_be_added_or_removed(self):
+        from inspectbeforebuy_api.goal_input import GoalInputService
+        inputs=GoalInputService(self.service)
+        for scope in ['before_tax','all_in']:
+            draft=inputs.preview('alice',{'request':'A phone, at least 128 GB, within 3 days','budget_scope':scope})
+            self.assertTrue(draft['ready'],draft['clarifications'])
+            identity=inputs.commit('alice',draft['draft_id'],'open-'+scope)['goal_id']
+            self.drain()
+            for candidate in self.repo.candidates('alice',identity):
+                self.service.evidence('alice',identity,candidate['candidate_id'],{'event_id':'storage-'+candidate['candidate_id'],
+                    'expected_revision':self.repo.get('alice',identity)['revision'],'evidence':[{'evidence_id':'unit-storage','attribute':'storage_gb',
+                    'value':128,'kind':'observation','text':'This exact unit shows Storage 128 GB.','subject':candidate['item_id'],'time':'current','certainty':'asserted'}]})
+                self.drain()
+            self.assertEqual(len(self.service.view('alice',identity)['recommendations']),2)
+            if scope=='all_in':
+                continue
+            for event,value,clear,count in [('cap',180.0,False,1),('uncap',None,True,2)]:
+                update=inputs.preview('alice',{'request':'Update my purchase budget.','selected_goal_id':identity,'budget_usd':value,'clear_budget':clear})
+                self.assertTrue(update['ready'],update['clarifications'])
+                inputs.commit('alice',update['draft_id'],event)
+                self.drain()
+                self.assertEqual(len(self.service.view('alice',identity)['recommendations']),count)
+
     def test_meaningless_feedback_does_not_become_a_preference(self):
         for text in ['', '   ', '...', '哈哈哈哈', 'aaaaa', '123456', 'asdf', 'n/a', 'test', '\u200b']:
             self.assertEqual(clean_reason(text), '', text)
