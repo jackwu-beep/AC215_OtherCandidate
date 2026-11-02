@@ -39,6 +39,8 @@ def messages(goal, preferences):
 
 
 def validate_plan(value, goal):
+    if isinstance(value, dict) and isinstance(value.get('rationale'), str) and len(value['rationale']) > 1600:
+        value = {**value, 'rationale': value['rationale'][:1587] + '… [shortened]'}
     plan = GoalPlan.model_validate(value)
     if not set(plan.model_basis_source_ids) <= {r['source_id'] for r in goal.get('model_guidance', [])}:
         raise ValueError('goal_model_source_unknown')

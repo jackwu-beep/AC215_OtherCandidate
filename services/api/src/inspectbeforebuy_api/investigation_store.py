@@ -161,7 +161,7 @@ class InvestigationRepository:
             self._queue(db, record, event_id)
         return record
 
-    def resume(self, identity, revision, event_id):
+    def resume(self, identity, revision, event_id, *, retry_not_dispatched=False):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', identity)
@@ -171,7 +171,11 @@ class InvestigationRepository:
             key = 'research_' + digest([record['case_id'], 'resume:' + event_id])[:32]
             if db.execute('SELECT 1 FROM research_jobs WHERE id=?', (key,)).fetchone():
                 return record
-            if record['status'] == 'RESPONSE_INCOMPLETE':
+            if retry_not_dispatched:
+                safe = ('goal_model_budget_exhausted', 'goal_review_request_reserved', 'daily_goal_model_budget_exhausted', 'model_provider_backoff', 'architecture_provider_budget_exhausted')
+                if record.get('last_error') not in safe or db.execute("SELECT 1 FROM research_requests WHERE run_id=? AND status IN ('STARTED','UNKNOWN','LATE_RESULT')", (identity,)).fetchone():
+                    raise Conflict('prior_model_outcome_requires_reconciliation')
+            if record['status'] == 'RESPONSE_INCOMPLETE' or retry_not_dispatched:
                 count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
                 required = 1 if record.get('review_pending') else 2
                 if count + required > record['limits']['model_requests']:

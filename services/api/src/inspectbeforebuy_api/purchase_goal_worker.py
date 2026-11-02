@@ -334,8 +334,10 @@ class GoalWorker:
         engine, record = self.case(job, goal, candidate)
         if job['payload'].get('evidence'):
             record = engine.repo.evidence(record['case_id'], job['payload']['case_revision'], job['payload']['event_id'], job['payload']['evidence'])
-        if record['status'] == 'NEEDS_CONTINUATION':
-            record = engine.repo.resume(record['case_id'], record['revision'], job['job_id'])
+        if record['status'] == 'NEEDS_CONTINUATION' or job['payload'].get('resume_case'):
+            not_dispatched = job['payload'].get('resume_case') and record.get('last_error') in (
+                'goal_model_budget_exhausted', 'goal_review_request_reserved', 'daily_goal_model_budget_exhausted', 'model_provider_backoff', 'architecture_provider_budget_exhausted')
+            record = engine.repo.resume(record['case_id'], record['revision'], job['job_id'], retry_not_dispatched=bool(not_dispatched))
         child = engine.repo.claim(self.owner, only_case=record['case_id'])
         if child:
             stopped = threading.Event()

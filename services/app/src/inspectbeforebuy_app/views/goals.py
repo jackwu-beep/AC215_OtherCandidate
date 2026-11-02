@@ -166,6 +166,10 @@ def workspace(identity):
                                 call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages', {
                                     'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'task_id': task['task_id'], 'text': task['text'], 'confirmed': True})
                                 st.rerun()
+                if goal['lifecycle'] == 'OPEN' and candidate['status'] in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED'):
+                    st.caption('The saved investigation can continue within its remaining allowance. Unknown prior provider outcomes require reconciliation first.')
+                    if st.button('Continue saved investigation', key='continue_case_' + candidate['candidate_id']):
+                        act(goal, 'continue_candidate', candidate['candidate_id'])
                 if st.session_state.get('goal_seller_send_enabled'):
                     with st.expander('Seller conversation'):
                         if st.button('Verify buyer account for this listing', key='verify_account_' + candidate['candidate_id']):

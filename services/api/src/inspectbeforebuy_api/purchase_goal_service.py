@@ -117,6 +117,24 @@ class GoalService:
                 goal['soft_preferences'] = preferences(goal['request']) + [p for memory in context for p in preferences(memory['text'])]
                 self.repo.enqueue(db, goal, 'RANK', ['preferences', payload['event_id']])
                 return
+            if action == 'continue_candidate':
+                row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (payload.get('candidate_id'), identity)).fetchone()
+                if not row:
+                    raise KeyError('goal_candidate_not_found')
+                candidate = json.loads(row[0])
+                if (not candidate.get('case_id') or candidate['requirements_revision'] != goal['requirements_revision']
+                        or candidate['status'] not in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED')):
+                    raise Conflict('candidate_not_ready_to_continue')
+                for status, raw in db.execute('SELECT status,payload FROM purchase_goal_requests WHERE goal_id=?', (identity,)):
+                    if json.loads(raw)['config'].get('candidate_id') == candidate['candidate_id'] and status in ('STARTED', 'UNKNOWN'):
+                        raise Conflict('prior_candidate_provider_outcome_unknown')
+                if db.execute("SELECT 1 FROM purchase_goal_jobs WHERE candidate_id=? AND kind='INVESTIGATE' AND status IN ('QUEUED','RUNNING')", (candidate['candidate_id'],)).fetchone():
+                    raise Conflict('candidate_work_already_queued')
+                candidate.update(version=candidate['version'] + 1, result_invalidated=True)
+                db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
+                goal.update(phase='INVESTIGATING', last_error=None, recommendations=[c for c in goal['recommendations'] if c != candidate['candidate_id']])
+                self.repo.enqueue(db, goal, 'INVESTIGATE', ['continue', payload['event_id']], candidate_id=candidate['candidate_id'], payload={'resume_case': True})
+                return
             if action == 'refresh_candidate':
                 row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (payload.get('candidate_id'), identity)).fetchone()
                 if not row:
