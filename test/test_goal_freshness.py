@@ -29,7 +29,7 @@ class DeadlineFreshnessTests(unittest.TestCase):
         initial = self.service.view('alice', goal['goal_id'])
         self.assertEqual(len(initial['recommendations']), 2)
         used = initial['model_requests_used']
-        started = time.time()
+        started = datetime.now(timezone.utc).timestamp()
         original = self.worker.market.detail
         simulated = [started]
         def detail(identity):
