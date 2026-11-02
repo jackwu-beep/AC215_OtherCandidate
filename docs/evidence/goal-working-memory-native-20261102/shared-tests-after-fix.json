@@ -1,0 +1,14 @@
+{
+  "suite": "shared",
+  "total": 988,
+  "passed": 987,
+  "failures": [],
+  "errors": [],
+  "skipped": [
+    {
+      "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+      "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+    }
+  ],
+  "successful": true
+}
