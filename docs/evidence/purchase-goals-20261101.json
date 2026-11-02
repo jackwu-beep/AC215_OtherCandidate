@@ -6,8 +6,8 @@
   "tests": {
     "shared": {
       "suite": "shared",
-      "total": 840,
-      "passed": 839,
+      "total": 842,
+      "passed": 841,
       "failures": [],
       "errors": [],
       "skipped": [
@@ -139,15 +139,51 @@
     "scope": "two controlled candidates; product facts, observations and prices simulated; not population recall",
     "raw_receipts_tracked_in_git": false,
     "initial_freeze_sha256": "e7a334d0dbe585646f3df6c48355a249eda6a7b3927dc51d2fc0b3dac43bce01",
-    "followup_freeze_sha256": "d6c3deddc904c14dfadd867ba7d36ae8f436c84d21068a1cce69bcb292539737"
+    "followup_freeze_sha256": "d6c3deddc904c14dfadd867ba7d36ae8f436c84d21068a1cce69bcb292539737",
+    "additional_authorized_pair": {
+      "authorized_requests": 2,
+      "provider_requests": 2,
+      "remaining": 0,
+      "roles": [
+        "planner",
+        "reviewer"
+      ],
+      "provider_statuses": [
+        "SUCCEEDED",
+        "SUCCEEDED"
+      ],
+      "reviewer_decision": "APPROVE",
+      "raw_end_to_end_passed": false,
+      "raw_checks": {
+        "no_premature_recommendation": true,
+        "positive_recommended": false,
+        "suitable": false,
+        "fresh_independent_review": false,
+        "superseded_inspection_not_current_support": true,
+        "criteria_unchanged": true,
+        "idle_no_model_calls": true,
+        "two_request_cap": true,
+        "planner_and_reviewer_exercised": true
+      },
+      "controller_blocker": "Malformed redundant assertion number_quote: 93 percent was absent from original 93% quotation",
+      "freeze_sha256": "f7b131f5abccb3e15668d8225651c1d7847acb52187284f2acc9b84097a4301e"
+    },
+    "total_authorized_requests": 7,
+    "total_provider_requests": 7,
+    "total_remaining": 0,
+    "total_usage": {
+      "prompt_tokens": 93060,
+      "completion_tokens": 5838,
+      "total_tokens": 98898
+    }
   },
   "post_acceptance_fixes": {
     "completed_task_requeue_identity": "offline tests and native follow-up passed",
-    "seller_fulfillment_context_vs_eligible_observation_support": "offline regression passed; fresh native acceptance pending",
-    "provided_evidence_attributes_not_claimed_as_covered_checks": "offline regression passed; fresh native acceptance pending",
-    "review_revision_explained_in_ui": "implemented"
+    "seller_fulfillment_context_vs_eligible_observation_support": "offline regression passed; additionally authorized native reviewer explicitly APPROVED this distinction",
+    "provided_evidence_attributes_not_claimed_as_covered_checks": "offline regression and native reviewer passed; original raw end-to-end remained blocked by a separate redundant assertion",
+    "review_revision_explained_in_ui": "implemented",
+    "malformed_redundant_numeric_assertion": "Malformed duplicate is discarded without writing an assertion only when independent current typed evidence and a valid original numeric quote already prove the exact same value; edge cases and original-response replay passed"
   },
-  "fresh_acceptance_pending": "Additional explicitly authorized native planner/reviewer requests required after final packet clarification",
   "cloud_deployment_executed": false,
   "paid_speech_tested": false,
   "training_pipeline_completed_by_this_change": false,
@@ -166,6 +202,31 @@
     "services/api/src/inspectbeforebuy_api/purchase_goal_store.py": "9e9a282701711e04977ba7a426ccb65dcc486da35b7e2db5acc280e0edf733f3",
     "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "d14e92c90f0eec0f62ac1e34f409eea2817e5fc8cf5988b3352be0f3a7e6271b",
     "services/api/src/inspectbeforebuy_api/investigator.py": "30b60c10f2698c8c047d3abb9ad7725ef27d422d48106acc9f1b20e1b7725564",
-    "services/app/src/inspectbeforebuy_app/views/goals.py": "8de685b719a45bb90de6f2ef0f98b9067775789262437d31047a5e14bca6da59"
-  }
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "8de685b719a45bb90de6f2ef0f98b9067775789262437d31047a5e14bca6da59",
+    "services/api/src/inspectbeforebuy_api/investigation_reconciliation.py": "5870a1e365aced441e501d63030fb2237236b6de1dcf4e15f8383fa9e26c23a2",
+    "scripts/check_purchase_goal_review_live.py": "13686f52a98121b55ad7689e262b97aa2d491368e790de22cff45ab1235d85ba",
+    "scripts/replay_purchase_goal_review.py": "3db82d7118cdff36c6853a0d3607a81b2aea80dc4ee64d85e15604e93d116101"
+  },
+  "captured_response_replay": {
+    "passed": true,
+    "checks": {
+      "no_premature_recommendation": true,
+      "positive_recommended": true,
+      "suitable": true,
+      "fresh_independent_review": true,
+      "superseded_inspection_not_current_support": true,
+      "criteria_unchanged": true,
+      "idle_no_model_calls": true,
+      "two_request_cap": true,
+      "planner_and_reviewer_exercised": true
+    },
+    "origin": "captured_native_response_replay",
+    "same_frozen_world": true,
+    "additional_provider_requests": 0,
+    "fresh_model_acceptance": false,
+    "original_report_sha256": "93d1ebcf4572f68ebabee300a40ae918598c3ef71c98e684759dfdb620e06d13",
+    "replay_manifest_sha256": "447e6570e1bd094d759c7c00fd00613b58ad2332fcc33257dd6b54a3df24dc2e"
+  },
+  "final_functional_acceptance_passed": true,
+  "validation_boundary": "No fresh provider request followed the last deterministic controller fix; the same frozen world and exact native planner/reviewer responses were replayed with zero additional inference"
 }

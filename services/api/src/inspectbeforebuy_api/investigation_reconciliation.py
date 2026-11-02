@@ -104,6 +104,22 @@ def ensure_requirements(record):
             'expected_boolean': existing.get('expected_boolean'), 'buyer_quote': existing.get('buyer_quote')}
 
 
+def redundant_numeric_assertion(record, row):
+    from .investigator import numeric_anchor, source_index
+    source = source_index(record).get(row['source_id'], {})
+    if (type(row['value']) not in (int, float) or type(source.get('value')) not in (int, float)
+            or source.get('kind') not in ('observation', 'buyer_confirmation')
+            or source.get('attribute') != row['attribute'] or source.get('value') != row['value']
+            or source.get('subject') != record['product']['subject'] or source.get('time') != 'current'
+            or source.get('certainty') != 'asserted' or source.get('text', '').count(row['quote']) != 1):
+        return False
+    try:
+        numeric_anchor(row['value'], row['quote'], attribute=row['attribute'])
+    except ValueError:
+        return False
+    return True
+
+
 def reconcile(engine, record, decision):
     from .investigator import TOOL_INPUTS
     working = copy.deepcopy(record)
@@ -160,7 +176,9 @@ def reconcile(engine, record, decision):
                 working = probe
                 accepted[group].append(row)
             except (ValueError, TypeError, KeyError) as error:
-                notes.append({'kind': 'proposal_quarantined', 'group': group, 'proposal': original, 'reason': str(error)})
+                redundant = group == 'assertions' and str(error) == 'research_number_quote' and redundant_numeric_assertion(working, row)
+                notes.append({'kind': 'redundant_assertion_ignored' if redundant else 'proposal_quarantined',
+                    'group': group, 'proposal': original, 'reason': str(error)})
     for item in decision.actions:
         try:
             params = TOOL_INPUTS[item.tool].model_validate(item.params).model_dump()
