@@ -111,6 +111,8 @@ class GoalWorker:
                 goal = {**goal, 'requirements': goal['intent']['requirements']}
             self.prepare_catalog(job, goal)
             goal = {**goal, 'model_guidance': self.repo.get(goal['owner_id'], goal['goal_id']).get('model_guidance', [])}
+            from .goal_working_memory import GoalWorkspace
+            goal['goal_working_memory'] = GoalWorkspace(self.repo).read(goal['owner_id'], goal['goal_id'], role='goal', persist=True)
             packet = messages(goal, preferences)
             output = GoalModel(self.goal_model, self.repo, job, 'goal').complete(packet)
             plan, intent = validate_plan(output.data, goal)
@@ -289,6 +291,8 @@ class GoalWorker:
                     prior_revision = record['revision']
                     if job['payload'].get('evidence') and job['payload']['case_revision'] != prior_revision:
                         raise ValueError('candidate_input_changed_before_rebase')
+                    from .investigation_questions import archive_questions
+                    archive_questions(record)
                     record.update(intent=intent, revision=record['revision'] + 1, turn=0, checks={}, assertions=[],
                         assumptions={}, pending_tasks=[], result_fresh=False, review_pending=False, status='QUEUED',
                         purchase_goal_requirements_revision=goal['requirements_revision'], purchase_goal_budget_scope=goal['budget_scope'],

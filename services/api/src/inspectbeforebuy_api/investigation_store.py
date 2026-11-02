@@ -134,6 +134,8 @@ class InvestigationRepository:
                 and e['attribute'] in {c['attribute'] for c in record['checks'].values()} for e in entries)
             prior_scope = {'base_input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
                 'source_backend_fingerprint': record.get('source_backend_fingerprint')}
+            from .investigation_questions import archive_questions
+            archive_questions(record)
             indexed = {e['evidence_id']: e for e in record['evidence']}
             for entry in entries:
                 if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:

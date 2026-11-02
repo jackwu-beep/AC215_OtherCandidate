@@ -286,6 +286,21 @@ def workspace(identity):
         act(goal, 'resume')
     if st.session_state.get('goal_experience_memory_enabled'):
         experience_panel(goal)
+    with st.expander('What this purchase remembers'):
+        if st.button('Show current progress and questions', key='working_memory_' + identity):
+            st.session_state['show_working_memory_' + identity] = True
+        if st.session_state.get('show_working_memory_' + identity):
+            memory = call('GET', '/v1/goals/' + identity + '/working-memory')
+            st.write(memory['request'])
+            st.caption('Saved for this purchase while it is in progress. Earlier outcomes remain history; current facts are checked again when needed.')
+            for candidate in memory['candidates']:
+                st.write(candidate['title_excerpt'] + ' · ' + candidate['state'].replace('_', ' ').lower())
+                for blocker in candidate['blockers']:
+                    st.caption(blocker['attribute'].replace('_', ' ') + ': ' + blocker['status'].lower())
+                for question in candidate['questions']:
+                    st.caption(question['status'].replace('_', ' ').lower() + ' · ' + question['text_excerpt'])
+            if not memory['candidates']:
+                st.caption('Your requirements and search progress are saved; no candidates have been discovered yet.')
     with st.expander('Saved execution details'):
         if st.button('Load trace', key='trace_' + identity):
             st.json(call('GET', '/v1/goals/' + identity + '/trace'))

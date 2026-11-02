@@ -74,10 +74,19 @@ uvicorn.run(app,host='0.0.0.0',port=8000,access_log=False)
             time.sleep(.1)
         if not all(g['phase'] == 'WAITING' and len(g['candidates']) == 2 for g in saved.values()):
             raise ValueError('three_owner_goals_did_not_progress')
+        memories = {owner: call(owner, 'GET', '/v1/goals/' + g['goal_id'] + '/working-memory') for owner, g in created.items()}
+        snapshots = {}
+        for owner, g in created.items():
+            trace = call(owner, 'GET', '/v1/goals/' + g['goal_id'] + '/trace')
+            assert {r['config']['role'] for r in trace['requests']} == {'goal', 'planner'}
+            snapshots[owner] = [r['config']['working_memory_id'] for r in trace['requests']]
+            assert all(json.loads(r['messages'][-1]['content'])['goal_working_memory']['goal_id'] == g['goal_id'] for r in trace['requests'])
         for owner in tokens:
             assert len(call(owner, 'GET', '/v1/goals')) == 1
             foreign = next(g for other, g in created.items() if owner != other)
             response = httpx.get('http://127.0.0.1:18191/v1/goals/' + foreign['goal_id'], headers={'Authorization': 'Bearer ' + tokens[owner]}, trust_env=False)
+            assert response.status_code == 404
+            response = httpx.get('http://127.0.0.1:18191/v1/goals/' + foreign['goal_id'] + '/working-memory', headers={'Authorization': 'Bearer ' + tokens[owner]}, trust_env=False)
             assert response.status_code == 404
         stop()
         subprocess.run(command, check=True, capture_output=True)
@@ -86,8 +95,15 @@ uvicorn.run(app,host='0.0.0.0',port=8000,access_log=False)
         for owner in saved:
             assert restored[owner]['model_requests_used'] == saved[owner]['model_requests_used']
             assert [c['case_id'] for c in restored[owner]['candidates']] == [c['case_id'] for c in saved[owner]['candidates']]
+            current_memory = call(owner, 'GET', '/v1/goals/' + created[owner]['goal_id'] + '/working-memory')
+            assert current_memory['candidates'] == memories[owner]['candidates']
+            assert current_memory['allowances'] == memories[owner]['allowances']
+            for context_id in snapshots[owner]:
+                historical = call(owner, 'GET', '/v1/goals/' + created[owner]['goal_id'] + '/working-memory/' + context_id)
+                assert historical['historical_snapshot'] and historical['memory']['context_id'] == context_id
         results.update(passed=True, scope='Local built-image HTTP runtime with real PostgreSQL and three fixture identities; not hosted account acceptance',
             real_provider_requests=0, fixture_owners=3, independent_goals=3, persisted_cases=6,
+            shared_working_memory_survives_replacement=True, prompt_memory_receipts_verified=True,
             requests_before={owner: g['model_requests_used'] for owner, g in saved.items()},
             requests_after={owner: g['model_requests_used'] for owner, g in restored.items()},
             image_id=subprocess.check_output(['docker', 'image', 'inspect', image, '--format={{.Id}}'], text=True).strip())

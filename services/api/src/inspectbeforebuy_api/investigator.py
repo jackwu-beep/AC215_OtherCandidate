@@ -203,7 +203,7 @@ class Investigator:
             state['active_checkout_evidence_id'] = record.get('active_checkout_evidence_id')
         return digest(state)
 
-    def state(self, record):
+    def state(self, record, *, role='planner'):
         state = copy.deepcopy({k: record[k] for k in ('product', 'intent', 'context', 'evidence', 'checks', 'sources',
             'assertions', 'assumptions', 'pending_tasks', 'limits', 'counters')})
         reserved = len(self.repo.trace(record['case_id'])['model_requests'])
@@ -228,6 +228,16 @@ class Investigator:
         for key in ('goal_progress', 'web_retrieval', 'review_feedback'):
             state[key] = copy.deepcopy(record.get(key))
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
+        if record.get('purchase_goal_id'):
+            from .purchase_goal_store import GoalRepository
+            from .goal_working_memory import GoalWorkspace
+            repo = GoalRepository(self.repo.store)
+            candidates = repo.candidates(record['purchase_goal_owner'], record['purchase_goal_id'])
+            candidate = next((c for c in candidates if c.get('case_id') == record['case_id']), None)
+            if not candidate:
+                raise ValueError('goal_working_memory_candidate_missing')
+            state['goal_working_memory'] = GoalWorkspace(repo).read(record['purchase_goal_owner'], record['purchase_goal_id'],
+                role=role, candidate_id=candidate['candidate_id'], persist=True)
         return state
 
     def reuse_evidence_scope(self, job, record):
@@ -255,7 +265,7 @@ class Investigator:
         return planner_messages(state, tools)
 
     def review_messages(self, record):
-        state = self.state(record)
+        state = self.state(record, role='reviewer')
         for key in ('last_effective_decision', 'decision_reconciliation', 'action_feedback', 'reconciliation_blockers'):
             state[key] = copy.deepcopy(record.get(key))
         calls = [c for c in self.repo.trace(record['case_id'])['calls'] if c['tool'] in RESEARCH_TOOLS or c['tool'] == 'decision_reconciled']
@@ -321,11 +331,15 @@ class Investigator:
             legacy_keys.append(digest(legacy))
         if scoped_price:
             legacy_keys = []
+        legacy_keys.append(digest(['research-reviewer-v4' if review else 'research-planner-v3', scope]))
         key = digest([version, scope])
         messages = self.review_messages(record) if review else self.planner_messages(record)
         config = {**model.settings.execution_config(), 'role': role, 'slot': digest(scope), 'prompt_version': version,
             'contract_version': contract, 'input_revision': record['revision'], 'turn': record['turn'],
             'snapshot_id': digest(messages), 'state_fingerprint': self.state_fingerprint(record), 'state_hash_version': 2}
+        memory = json.loads(messages[-1]['content']).get('goal_working_memory')
+        if memory:
+            config['working_memory_id'] = memory['context_id']
         created, old = self.repo.reserve(job, key, messages, config, legacy_keys=legacy_keys)
         record['model_receipt_reused'] = not created
         record['model_request_snapshot'] = old['config'].get('snapshot_id', digest(old['messages']))
@@ -657,6 +671,25 @@ class Investigator:
             if name == 'request_human_check' and any(c['attribute'] in record['context'].get('declined_human_attributes', []) for c in checks):
                 return {'available': False, 'reason': 'human_unable_to_judge'}
             kind = 'seller_contact' if name == 'prepare_seller_question' else 'human_check'
+            findings = {c['check_id']: c for c in assess(copy.deepcopy(record))['findings']}
+            if record.get('purchase_goal_id') and all(findings[c['check_id']]['requirement_status'] in ('MET', 'UNMET')
+                    and findings[c['check_id']]['evidence_status'] == 'SUPPORTED' for c in checks):
+                return {'available': False, 'reason': 'requested_fact_already_supported'}
+            from .investigation_questions import question_signature
+            signature = question_signature(record, kind, params['check_ids'])
+            if kind == 'seller_contact' and record.get('purchase_goal_id'):
+                from .investigation_questions import deliveries
+                with self.repo.store.connect() as db:
+                    sent = deliveries(db, record)
+                blocked = next((r for r in sent if r['status'] in ('DISPATCHING', 'UNKNOWN')
+                    or r['status'] == 'SENT' and not r['replied'] and signature and r['memory_signature'] == signature), None)
+                if blocked:
+                    return {'available': False, 'reason': 'prior_send_outcome_unknown' if blocked['status'] != 'SENT' else 'already_awaiting_same_evidence',
+                        'delivery_id': blocked['delivery_id']}
+            prior = next((t for t in reversed(record.get('task_history', [])) if signature
+                and t.get('memory_signature') == signature and t.get('prior_status', t['status']) == 'AWAITING_REPLY'), None)
+            if prior:
+                return {'available': False, 'reason': 'already_awaiting_same_evidence', 'prior_task_id': prior['task_id']}
             text = polish_seller_message(params['question'], item_name=record['product']['model'] or None) if kind == 'seller_contact' else params['question']
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
@@ -677,6 +710,7 @@ class Investigator:
                 raise ToolError('research_action_limit')
             task = {'task_id': identity, 'kind': kind, 'check_ids': params['check_ids'], 'text': text,
                 'status': 'PENDING', 'input_fingerprint': record['input_fingerprint'],
+                'memory_signature': signature,
                 'requires_explicit_send_approval': kind == 'seller_contact', 'choices': params.get('choices', [])}
             if kind == 'human_check' and 'cannot_judge' not in task['choices']:
                 task['choices'].append('cannot_judge')

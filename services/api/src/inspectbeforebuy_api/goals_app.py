@@ -181,6 +181,14 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.get('/v1/goals/{identity}')
     def goal(identity: str, user=Depends(owner)):
         return service.view(user, identity)
+    from .goal_working_memory import GoalWorkspace
+    workspace = GoalWorkspace(worker.repo)
+    @app.get('/v1/goals/{identity}/working-memory')
+    def working_memory(identity: str, user=Depends(owner)):
+        return workspace.read(user, identity)
+    @app.get('/v1/goals/{identity}/working-memory/{context_id}')
+    def working_memory_snapshot(identity: str, context_id: str, user=Depends(owner)):
+        return workspace.snapshot(user, identity, context_id)
     from contracts.purchase_goals import GoalValueChange
     @app.put('/v1/goals/{identity}/value-priorities')
     def value_priorities(identity: str, payload: GoalValueChange, user=Depends(owner)):

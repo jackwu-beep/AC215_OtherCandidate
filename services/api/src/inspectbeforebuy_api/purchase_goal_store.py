@@ -38,6 +38,7 @@ class GoalRepository:
                 CREATE TABLE IF NOT EXISTS purchase_goal_provider_backoff(id TEXT PRIMARY KEY,until_at REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_experiences(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,goal_id TEXT NOT NULL,version INTEGER NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_experience_events(owner_id TEXT NOT NULL,event_id TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,event_id));
+                CREATE TABLE IF NOT EXISTS purchase_goal_contexts(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,goal_id TEXT NOT NULL,created_at TEXT NOT NULL,payload TEXT NOT NULL);
             ''')
 
     def get(self, owner, identity, db=None):

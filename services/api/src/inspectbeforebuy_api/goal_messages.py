@@ -86,6 +86,9 @@ class GoalMessages:
             saved = {'candidate_id': candidate_id, 'source': source, 'buyer': account['buyer'], 'account_version': account['version'],
                 'text': payload['text'], 'task_id': payload['task_id'], 'case_revision': latest['revision'], 'input_fingerprint': latest['input_fingerprint'],
                 'requirements_revision': current['requirements_revision'], 'authorized_at': now(), 'event_id': payload['event_id']}
+            from .investigation_questions import question_signature
+            saved['memory_signature'] = question_signature(latest, 'seller_contact', task['check_ids'])
+            saved['check_ids'] = task['check_ids']
             db.execute('INSERT INTO purchase_goal_outbox VALUES(?,?,?,?,?,?)', (identity, owner, goal_id, candidate_id, 'DISPATCHING', json.dumps(saved)))
         try:
             if self.accounts.status(owner)['version'] != account['version']:
@@ -184,7 +187,7 @@ class GoalMessages:
                 if row[1] == 'APPLIED':
                     return
             else:
-                saved = {'candidate_id': candidate_id, 'sha256': checksum, 'conversation_id': conversation_id, 'reply': reply}
+                saved = {'candidate_id': candidate_id, 'sha256': checksum, 'conversation_id': conversation_id, 'reply': reply, 'outbox_id': sent['id']}
                 db.execute('INSERT INTO purchase_goal_inbox VALUES(?,?,?,?,?)', (identity, owner, goal_id, 'RECEIVED', json.dumps(saved)))
         goal = self.repo.get(owner, goal_id)
         with self.repo.store.connect() as db:
