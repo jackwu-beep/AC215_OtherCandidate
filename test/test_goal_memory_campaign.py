@@ -42,3 +42,32 @@ class GoalMemoryCampaignTests(unittest.TestCase):
             with self.assertRaisesRegex(ModelError, 'role_cap'):
                 model.complete(packet)
             self.assertEqual(run.used['goal'], 1)
+
+    def test_unknown_planner_cannot_pass_even_when_a_reviewer_succeeded(self):
+        requests = [{'request_id': role, 'status': 'UNKNOWN' if role == 'planner' else 'SUCCEEDED',
+            'config': {'role': role, 'requirements_revision': 2},
+            'output': {'telemetry': {'origin': 'live_provider', 'dispatched': True}}}
+            for role in ('goal', 'planner', 'reviewer')]
+        checks = campaign.completion_checks(requests, revision=2, fixture=False)
+        self.assertFalse(checks['all_three_roles_succeeded'])
+        self.assertFalse(checks['no_unresolved_provider_outcomes'])
+        self.assertFalse(checks['native_origin_confirmed'])
+
+    def test_planner_timeout_stops_before_review_and_never_recommends(self):
+        original = campaign.Campaign.model
+        def model(run, role):
+            wrapped = original(run, role)
+            if role == 'planner':
+                complete = wrapped.complete
+                def timeout(packet):
+                    complete(packet)
+                    raise ModelError('model_timeout')
+                wrapped.complete = timeout
+            return wrapped
+        with tempfile.TemporaryDirectory() as folder, patch.object(campaign.Campaign, 'model', model):
+            report = campaign.run(Path(folder), fixture=True)
+        self.assertFalse(report['passed'])
+        self.assertFalse(report['checks']['positive_recalled'])
+        self.assertFalse(report['checks']['all_three_roles_succeeded'])
+        self.assertEqual(report['role_calls'], {'goal': 1, 'planner': 1, 'reviewer': 0})
+        self.assertEqual([r['status'] for r in report['role_receipts'] if r['role'] == 'planner'], ['UNKNOWN'])

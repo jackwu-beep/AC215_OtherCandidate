@@ -777,6 +777,8 @@ class Investigator:
                     record['decision_origin'] = ('known_response_revalidation' if record.get('model_receipt_reused') else
                         'protocol_repaired_model_response' if record.get('response_protocol_repairs') else 'model')
                 except ModelError as error:
+                    if str(error) in ('model_timeout', 'model_connection_failed'):
+                        raise
                     if str(error) in ('model_output_incomplete', 'model_output_invalid', 'model_output_not_object'):
                         record.update(status='RESPONSE_INCOMPLETE', result_fresh=False, last_error=str(error),
                             decision_origin='incomplete_model_response',

@@ -97,6 +97,16 @@ class Campaign:
         return Model()
 
 
+def completion_checks(requests, *, revision, fixture):
+    rows = [r for r in requests if r['config']['requirements_revision'] == revision]
+    completed = all(len(found := [r for r in rows if r['config']['role'] == role]) == 1
+        and found[0]['status'] == 'SUCCEEDED' for role in ('goal', 'planner', 'reviewer'))
+    return {'all_three_roles_succeeded': completed,
+        'no_unresolved_provider_outcomes': all(r['status'] not in ('STARTED', 'UNKNOWN') for r in rows),
+        'native_origin_confirmed': fixture or completed and all((r.get('output', {}).get('telemetry') or {}).get('origin') == 'live_provider'
+            and (r.get('output', {}).get('telemetry') or {}).get('dispatched') is True for r in rows)}
+
+
 def run(folder, *, fixture, approved_extra=0):
     folder = Path(folder)
     if (folder / 'runtime').exists():
@@ -137,6 +147,8 @@ def run(folder, *, fixture, approved_extra=0):
         setattr(worker, ('goal_model' if role == 'goal' else role + '_model'), campaign.model(role))
     drain(worker)
     ready = service.view('memory-test-owner', identity)
+    requests = repo.requests('memory-test-owner', identity)
+    completion = completion_checks(requests, revision=2, fixture=fixture)
     positive = candidate['candidate_id'] in ready['recommendations']
     retained = service.detail('memory-test-owner', identity, candidate['candidate_id'])['investigation']
     (folder / 'ready.json').write_text(json.dumps(ready, indent=2))
@@ -148,7 +160,7 @@ def run(folder, *, fixture, approved_extra=0):
         'action': 'refresh_candidate', 'candidate_id': candidate['candidate_id']})
     drain(worker)
     final = service.view('memory-test-owner', identity)
-    checks = {'all_three_roles_called_once': campaign.used == {'goal': 1, 'planner': 1, 'reviewer': 1},
+    checks = {**completion, 'all_three_roles_called_once': campaign.used == {'goal': 1, 'planner': 1, 'reviewer': 1},
         'positive_recalled': positive, 'excluded_candidate_never_recommended': ready['recommendations'] == [candidate['candidate_id']],
         'independently_reviewed': bool((retained.get('result') or {}).get('coverage_reviewed')),
         'new_budget_preserved': next(r['target'] for r in ready['intent']['requirements'] if r['attribute'] == 'total_price_usd') == 180,
@@ -157,6 +169,8 @@ def run(folder, *, fixture, approved_extra=0):
         'recommendation_recall': 1.0 if positive else 0.0, 'precision': 1.0 if positive and checks['excluded_candidate_never_recommended'] else None,
         'provider_requests': 0 if fixture else allowance()['used'] - frozen['budget_before']['used'] + 1 - campaign.extra.remaining, 'role_calls': campaign.used,
         'original_allowance_after': allowance(),
+        'role_receipts': [{'role': r['config']['role'], 'status': r['status'], 'request_id': r['request_id']}
+            for r in requests if r['config']['requirements_revision'] == 2],
         'memory_contexts_consumed': campaign.packets, 'seller_messages': 0,
         'freeze_sha256': hashlib.sha256((folder / 'freeze.json').read_bytes()).hexdigest()}
     (folder / 'report.json').write_text(json.dumps(report, indent=2))
