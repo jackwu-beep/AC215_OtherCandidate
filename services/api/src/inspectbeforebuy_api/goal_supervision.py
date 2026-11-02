@@ -55,6 +55,10 @@ def supervise(repo, db, goal, clock, deadline):
         reason = 'work_in_progress'
     elif goal['recommendations']:
         reason = 'ready_to_decide'
+    elif ((goal.get('freshness_policy') or {}).get('mode') == 'decision_window'
+            and clock < goal['freshness_policy']['refresh_at']
+            and any(c.get('result_fresh') and not c.get('result_invalidated') and (c.get('result') or {}).get('suitability') == 'SUITABLE' for c in candidates)):
+        reason = 'waiting_for_decision_refresh'
     elif any(c['status'] in ('WAITING', 'COMPLETE', 'NEEDS_INPUT') and (c.get('result') or {}).get('suitability') != 'UNSUITABLE' for c in candidates):
         reason = 'waiting_for_evidence'
     elif goal['phase'] == 'NEEDS_INPUT':
@@ -74,7 +78,12 @@ def supervise(repo, db, goal, clock, deadline):
         if deadline - clock <= 86400 and goal.get('deadline_summary', {}).get('requirements_revision') != goal['requirements_revision']:
             goal['deadline_summary'] = summary(goal, candidates, clock, 'pre_deadline')
             repo.notice(db, goal, 'pre_deadline', 'Your decision deadline is approaching. A saved comparison lists current recommendations, alternatives and missing evidence.')
+    policy = goal.get('freshness_policy') or {}
+    if policy.get('mode') == 'decision_window' and clock < policy['refresh_at']:
+        due.append(policy['refresh_at'])
     for candidate in candidates:
+        if policy.get('mode') == 'decision_window' and clock < policy['refresh_at']:
+            break
         if candidate.get('result_fresh') and not candidate.get('result_invalidated'):
             try:
                 due.append(max(clock + 60, stamp(candidate['snapshot']['fetched_at']) + 3000))

@@ -191,7 +191,8 @@ class GoalWorker:
                 db.execute('INSERT INTO purchase_goal_candidates VALUES(?,?,?,?,?)',
                     (identity, goal['goal_id'], None, goal['requirements_revision'], json.dumps(candidate)))
                 existing += 1
-                if goal['detail_count'] < goal['limits']['candidate_details']:
+                from .goal_freshness import discovery_limit
+                if goal['detail_count'] < discovery_limit(goal):
                     goal['detail_count'] += 1
                     self.repo.enqueue(db, goal, 'DETAIL', [identity, job['job_id']], candidate_id=identity)
             if result.get('next_offset') is not None and existing < 40 and goal['search_count'] < goal['limits']['search_requests']:

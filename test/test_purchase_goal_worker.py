@@ -47,7 +47,9 @@ class MarketFixture:
             'fetched_at': '2026-11-01T12:00:00+00:00', 'sha256': digest(query), 'raw': {'fixture': True}}
 
     def detail(self, item_id):
-        return copy.deepcopy(self.items[item_id])
+        result = copy.deepcopy(self.items[item_id])
+        result['fetched_at'] = now()
+        return result
 
 
 class GoalWorkerTests(unittest.TestCase):

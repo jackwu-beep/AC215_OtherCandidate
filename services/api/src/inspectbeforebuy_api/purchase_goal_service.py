@@ -44,7 +44,8 @@ class GoalService:
             'active_investigations': sum(c['status'] in ('INVESTIGATING', 'QUEUED', 'RESEARCHING', 'NEEDS_CONTINUATION') for c in candidates),
             'parallel_limit': goal['limits'].get('parallel_investigations', 2),
             'search_remaining': max(0, goal['limits']['search_requests'] - goal['search_count']),
-            'detail_remaining': max(0, goal['limits']['candidate_details'] - goal['detail_count'])}
+            'detail_remaining': max(0, goal['limits']['candidate_details'] - goal['detail_count']),
+            'detail_freshness_reserved': min(max(0, goal['limits']['candidate_details'] - goal['detail_count']), (goal.get('freshness_policy') or {}).get('reserved_reads', 0))}
         goal['usage'] = {k: sum((r.get('output', {}).get('usage') or {}).get(k, 0) or 0 for r in requests)
             for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')}
         goal['usage_complete'] = all(bool(r.get('output', {}).get('usage')) for r in requests) if requests else None
@@ -279,15 +280,22 @@ class GoalService:
                     if until > clock:
                         goal['provider_retry_after'] = until
                     supervise(self.repo, db, goal, clock, deadline)
-                    if goal['next_due'] and goal['next_due'] <= clock and goal.get('plan'):
+                    from .goal_freshness import refresh_due, reviewed_option
+                    existing_candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,))]
+                    waiting_to_decide = (goal.get('freshness_policy') or {}).get('mode') == 'decision_window' and any(reviewed_option(goal, c) for c in existing_candidates)
+                    if not waiting_to_decide and goal['next_due'] and goal['next_due'] <= clock and goal.get('plan'):
                         goal['next_due'] = clock + 21600
                         if goal['search_count'] < goal['limits']['search_requests'] and goal['phase'] not in ('NEEDS_INPUT', 'NEEDS_ATTENTION'):
                             query = goal['plan']['queries'][0] if goal['plan']['queries'] else None
                             if query:
                                 goal['search_count'] += 1
                                 self.repo.enqueue(db, goal, 'SEARCH', ['scheduled', int(clock // 21600)], payload={'query': query})
-                    for row in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,)).fetchall():
-                        candidate = json.loads(row[0])
+                    from .goal_value import comparison_key
+                    from .goal_candidates import priority
+                    existing_candidates.sort(key=lambda c: (comparison_key(goal, c, verified=True)[0], priority(goal, c)[0]))
+                    for candidate in existing_candidates:
+                        if not refresh_due(goal, clock):
+                            continue
                         snapshot = candidate.get('snapshot') or {}
                         try:
                             age = clock - datetime.fromisoformat(snapshot['fetched_at'].replace('Z', '+00:00')).timestamp()

@@ -108,6 +108,8 @@ def workspace(identity):
     st.caption('Candidate investigations: ' + str(allowance.get('investigations_used', 0)) + '/' + str(goal['limits']['investigations'])
         + ' used · ' + str(allowance.get('active_investigations', 0)) + ' active · '
         + str(allowance.get('search_remaining', 0)) + ' searches and ' + str(allowance.get('detail_remaining', 0)) + ' listing reads remaining')
+    if allowance.get('detail_freshness_reserved'):
+        st.caption(str(allowance['detail_freshness_reserved']) + ' listing reads are reserved for checks near your decision deadline. You can refresh earlier when ready to decide.')
     if goal['budget_scope'] == 'all_in':
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
     if goal.get('last_error'):
@@ -219,7 +221,7 @@ def workspace(identity):
                     st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax.')
                     if not candidate.get('checkout_current'):
                         st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
-            if goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id']):
+            if goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id'], disabled=goal['detail_count'] >= goal['limits']['candidate_details']):
                 act(goal, 'refresh_candidate', candidate['candidate_id'])
             if candidate.get('case_id'):
                 detail = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])

@@ -102,6 +102,8 @@ class GoalRepository:
                 'creation_digest': digest(data), 'created_at': now(), 'lifecycle': 'OPEN', 'phase': 'PLANNING',
                 'plan': None, 'next_due': 0, 'last_progress_at': now(), 'search_count': 0, 'detail_count': 0,
                 'last_error': None, 'recommendations': [], 'is_simulated': data['is_simulated']}
+            from .goal_freshness import deadline_policy
+            goal['freshness_policy'] = deadline_policy(goal, db.clock())
             goal.update(strategy_revision=1, strategy_history=[], plan_strategy_revision=0)
             goal['preference_context'] = self.preference_context(db, owner, data)
             from .goal_memory import GoalMemory
@@ -143,6 +145,9 @@ class GoalRepository:
                 plan=None, intent=None, recommendations=[], phase='PLANNING', last_error=None)
             if changes:
                 goal.update(changes)
+                if 'deadline_at' in changes:
+                    from .goal_freshness import deadline_policy
+                    goal['freshness_policy'] = deadline_policy(goal, db.clock())
             db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
             self.enqueue(db, goal, 'PLAN', event_id)
         return self.mutate(owner, identity, event_id, revision, body, transform)
