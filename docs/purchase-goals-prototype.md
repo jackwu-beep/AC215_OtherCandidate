@@ -1,0 +1,34 @@
+# Purchase goals prototype
+
+Development branch: `agent-scratch`, based on `f7cf7b7`.
+
+## Delivery checkpoints
+
+1. Persist owner-scoped goals, events, candidate links, independent requirement revisions, bounded jobs and shared request reservations. Test replay, updates, closure, concurrency and recovery without providers.
+2. Add a bounded goal planner and eBay discovery adapter. Preserve explicit requirements and unknown candidates. Reuse the existing Investigator with one-request execution checkpoints. Test discovery, candidate identity, positive recall and stale-result fencing.
+3. Expose an isolated authenticated goal API and a unified Investigate workspace. Do not expose unscoped legacy routes through the multi-user service. Test every read/write with two owners, including candidate evidence and trace.
+4. Add scoped preference memory, explicit changes, durable notifications and a code-driven watchdog. Test overrides, revision invalidation, deadlines, repeated events, quiet waiting and closure.
+5. Package local concurrent workers and a Cloud Run task handler, scheduler dispatcher, PostgreSQL/GCS configuration and deployment instructions. Verify local HTTP/worker/browser journeys and real PostgreSQL where available. Deployment configuration is not a completed cloud deployment or a completed MS3 training pipeline.
+6. Freeze the final code and live-test scenario before spending the five newly authorized provider requests. Keep one persistent hard-cap ledger, no automatic model retries, and unchanged raw receipts. Report before starting the paid checks. Never treat fixture responses, marketplace snapshots or typed observations as live seller/device validation.
+
+## Runtime boundaries
+
+One Investigate entry creates a durable goal. Category is input data, not a separate agent implementation. Goals own candidates and bounded work; workers claim short steps from a shared pool. A goal may outlive many worker instances.
+
+Requirements have their own revision. Progress does not invalidate unrelated candidate work. A requirement update immediately invalidates goal recommendations before child investigations are rebased. Case/goal/lease versions are checked before publishing and before external actions. Unknown prior provider outcomes block redispatch.
+
+The initial public prototype is read/research only. Seller contact stays an unsent draft unless a separately owner-scoped connection and exact authorization are present. Never inherit a local shared buyer token. Payment is outside this prototype.
+
+Private data is owner scoped. Authentication is server verified; request bodies cannot choose an owner. The secure goal app has separate routes from the backwards-compatible single-workspace API. Public product source caches may be shared, private evidence and recommendations may not.
+
+## Acceptance
+
+- Two owners and multiple goals share workers without data leakage or budget inflation
+- Duplicate/reordered events and stale workers cannot publish current recommendations
+- High-potential candidates remain investigable when evidence is missing
+- Positive evidence can yield a reviewed recommendation; adverse evidence revokes it immediately
+- Waiting/GET/watchdog scans do not call a model without a new actionable event
+- Deadline, cancellation and exhausted budgets stop automatic work
+- Traces keep role, version, usage and request identity; logs exclude private text and credentials
+- Five real requests are reserved for final acceptance, not debugging
+- Course training, pipeline, hosted API and cloud log evidence are reported independently

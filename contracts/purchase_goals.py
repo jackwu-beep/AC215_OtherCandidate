@@ -1,0 +1,97 @@
+from datetime import datetime
+from typing import Literal
+
+from pydantic import Field, field_validator, model_validator
+
+from .investigation import Contract, Evidence, Intent, Product, Requirement
+
+
+class GoalLimits(Contract):
+    model_requests: int = Field(default=24, ge=2, le=60)
+    search_requests: int = Field(default=12, ge=1, le=48)
+    candidate_details: int = Field(default=12, ge=1, le=40)
+    investigations: int = Field(default=3, ge=1, le=8)
+
+
+class CreateGoal(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    request: str = Field(min_length=3, max_length=3000)
+    requirements: list[Requirement] = Field(default_factory=list, max_length=20)
+    category: str = Field(default='unknown', min_length=1, max_length=100)
+    deadline_at: str | None = None
+    delivery_country: str = Field(default='US', pattern=r'^[A-Z]{2}$')
+    delivery_postal_code: str | None = Field(default=None, pattern=r'^[A-Za-z0-9 -]{2,12}$')
+    limits: GoalLimits = Field(default_factory=GoalLimits)
+    is_simulated: bool = False
+
+    @field_validator('request')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('goal_request_required')
+        return value.strip()
+
+    @field_validator('deadline_at')
+    @classmethod
+    def timestamp(cls, value):
+        if value is not None and datetime.fromisoformat(value.replace('Z', '+00:00')).utcoffset() is None:
+            raise ValueError('goal_deadline_requires_timezone')
+        return value
+
+    @model_validator(mode='after')
+    def intent(self):
+        Intent(use=self.request[:1500], requirements=self.requirements)
+        return self
+
+
+class ChangeGoal(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    request: str = Field(min_length=3, max_length=3000)
+    requirements: list[Requirement] = Field(default_factory=list, max_length=20)
+
+
+class GoalAction(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again']
+    candidate_id: str | None = None
+
+
+class GoalEvidence(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    evidence: list[Evidence] = Field(min_length=1, max_length=20)
+
+
+class AddGoalCandidate(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    url: str = Field(min_length=8, max_length=2000)
+
+
+class GoalRequirement(Requirement):
+    buyer_quote: str = Field(min_length=1, max_length=1000)
+
+
+class GoalPlan(Contract):
+    schema_version: Literal['purchase-goal-plan-v1'] = 'purchase-goal-plan-v1'
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=100)
+    requirements: list[GoalRequirement] = Field(default_factory=list, max_length=20)
+    queries: list[str] = Field(default_factory=list, max_length=3)
+    model_options: list[str] = Field(default_factory=list, max_length=5)
+    clarifications: list[str] = Field(default_factory=list, max_length=3)
+    rationale: str = Field(min_length=1, max_length=1600)
+
+
+class PreferenceChange(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=0)
+    category: str = Field(min_length=1, max_length=100, pattern=r'^[a-z][a-z0-9_-]*$')
+    text: str = Field(max_length=2000)
+
+
+class ManualGoalCandidate(Contract):
+    product: Product
+    evidence: list[Evidence] = Field(default_factory=list, max_length=40)

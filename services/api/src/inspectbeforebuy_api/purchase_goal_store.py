@@ -1,0 +1,249 @@
+import json
+
+from contracts.purchase_goals import CreateGoal
+
+from .agent.tools import digest
+from .tracking_store import Conflict, now
+
+
+class GoalRepository:
+    def __init__(self, store):
+        self.store = store
+        with store.connect() as db:
+            db.lock('schema', 'purchase-goals-v1')
+            db.executescript('''
+                CREATE TABLE IF NOT EXISTS purchase_goals(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,
+                    revision INTEGER NOT NULL,requirements_revision INTEGER NOT NULL,status TEXT NOT NULL,
+                    next_due REAL NOT NULL,last_dispatched REAL NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_events(goal_id TEXT,event_id TEXT,digest TEXT NOT NULL,
+                    payload TEXT NOT NULL,PRIMARY KEY(goal_id,event_id));
+                CREATE TABLE IF NOT EXISTS purchase_goal_candidates(id TEXT PRIMARY KEY,goal_id TEXT NOT NULL,
+                    case_id TEXT,requirements_revision INTEGER NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_jobs(id TEXT PRIMARY KEY,goal_id TEXT NOT NULL,
+                    candidate_id TEXT,kind TEXT NOT NULL,status TEXT NOT NULL,generation INTEGER NOT NULL,
+                    owner TEXT,lease_until REAL NOT NULL,requirements_revision INTEGER NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_requests(id TEXT PRIMARY KEY,goal_id TEXT NOT NULL,
+                    status TEXT NOT NULL,payload TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_owners(owner_id TEXT PRIMARY KEY,last_dispatched REAL NOT NULL);
+                CREATE TABLE IF NOT EXISTS purchase_goal_preferences(owner_id TEXT,category TEXT,
+                    revision INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(owner_id,category));
+                CREATE TABLE IF NOT EXISTS purchase_goal_notices(id TEXT PRIMARY KEY,goal_id TEXT NOT NULL,
+                    owner_id TEXT NOT NULL,payload TEXT NOT NULL);
+            ''')
+
+    def get(self, owner, identity, db=None):
+        if db is None:
+            with self.store.connect() as conn:
+                return self.get(owner, identity, conn)
+        row = db.execute('SELECT payload FROM purchase_goals WHERE id=? AND owner_id=?', (identity, owner)).fetchone()
+        if row is None:
+            raise KeyError('purchase_goal_not_found')
+        return json.loads(row[0])
+
+    def list(self, owner):
+        with self.store.connect() as db:
+            return [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goals WHERE owner_id=? ORDER BY rowid DESC', (owner,))]
+
+    def write(self, db, goal):
+        db.execute('UPDATE purchase_goals SET revision=?,requirements_revision=?,status=?,next_due=?,payload=? WHERE id=? AND owner_id=?',
+            (goal['revision'], goal['requirements_revision'], goal['lifecycle'], goal['next_due'], json.dumps(goal), goal['goal_id'], goal['owner_id']))
+
+    def event(self, db, goal, event_id, body):
+        old = db.execute('SELECT digest FROM purchase_goal_events WHERE goal_id=? AND event_id=?', (goal['goal_id'], event_id)).fetchone()
+        if old:
+            if old[0] != digest(body):
+                raise Conflict('goal_event_content_changed')
+            return False
+        db.execute('INSERT INTO purchase_goal_events VALUES(?,?,?,?)', (goal['goal_id'], event_id, digest(body), json.dumps({'at': now(), 'body': body})))
+        return True
+
+    def enqueue(self, db, goal, kind, key, *, candidate_id=None, payload=None):
+        identity = 'gj_' + digest([goal['goal_id'], goal['requirements_revision'], kind, key])[:32]
+        db.execute('INSERT INTO purchase_goal_jobs VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
+            (identity, goal['goal_id'], candidate_id, kind, 'QUEUED', 0, None, 0, goal['requirements_revision'], json.dumps(payload or {})))
+        return identity
+
+    def notice(self, db, goal, reason, text):
+        identity = digest([goal['goal_id'], goal['requirements_revision'], reason, text])
+        db.execute('INSERT INTO purchase_goal_notices VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING',
+            (identity, goal['goal_id'], goal['owner_id'], json.dumps({'reason': reason, 'text': text, 'at': now()})))
+
+    def create(self, owner, data):
+        data = CreateGoal.model_validate(data).model_dump()
+        identity = 'pg_' + digest([owner, data['event_id']])[:32]
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('purchase-goal', identity)
+            old = db.execute('SELECT payload FROM purchase_goals WHERE id=?', (identity,)).fetchone()
+            if old:
+                goal = json.loads(old[0])
+                if goal['creation_digest'] != digest(data):
+                    raise Conflict('goal_event_content_changed')
+                return goal
+            goal = {**data, 'goal_id': identity, 'owner_id': owner, 'revision': 1, 'requirements_revision': 1,
+                'creation_digest': digest(data), 'created_at': now(), 'lifecycle': 'OPEN', 'phase': 'PLANNING',
+                'plan': None, 'next_due': 0, 'last_progress_at': now(), 'search_count': 0, 'detail_count': 0,
+                'last_error': None, 'recommendations': [], 'is_simulated': data['is_simulated']}
+            db.execute('INSERT INTO purchase_goals VALUES(?,?,?,?,?,?,?,?)',
+                (identity, owner, 1, 1, 'OPEN', 0, 0, json.dumps(goal)))
+            db.execute('INSERT INTO purchase_goal_owners VALUES(?,?) ON CONFLICT(owner_id) DO NOTHING', (owner, 0))
+            self.event(db, goal, data['event_id'], data)
+            self.enqueue(db, goal, 'PLAN', 'initial')
+        return goal
+
+    def mutate(self, owner, identity, event_id, revision, body, transform):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('purchase-goal', identity)
+            goal = self.get(owner, identity, db)
+            if not self.event(db, goal, event_id, body):
+                return goal
+            if goal['revision'] != revision:
+                raise Conflict('purchase_goal_changed')
+            transform(db, goal)
+            goal['revision'] += 1
+            self.write(db, goal)
+        return goal
+
+    def change(self, owner, identity, event_id, revision, request, requirements):
+        from contracts.investigation import Intent
+        intent = Intent(use=request[:1500], requirements=requirements)
+        body = {'request': request, 'requirements': intent.model_dump()['requirements']}
+        def transform(db, goal):
+            if goal['lifecycle'] != 'OPEN':
+                raise Conflict('purchase_goal_closed')
+            goal.update(request=request, requirements=body['requirements'], requirements_revision=goal['requirements_revision'] + 1,
+                plan=None, recommendations=[], phase='PLANNING', last_error=None)
+            db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
+            self.enqueue(db, goal, 'PLAN', event_id)
+        return self.mutate(owner, identity, event_id, revision, body, transform)
+
+    def candidates(self, owner, identity):
+        self.get(owner, identity)
+        with self.store.connect() as db:
+            return [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=? ORDER BY rowid', (identity,))]
+
+    def candidate(self, owner, identity, candidate_id):
+        self.get(owner, identity)
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, identity)).fetchone()
+        if not row:
+            raise KeyError('goal_candidate_not_found')
+        return json.loads(row[0])
+
+    def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('goal-admission', 'global')
+            clock = db.clock()
+            active = db.execute("SELECT j.goal_id,g.owner_id,j.candidate_id FROM purchase_goal_jobs j JOIN purchase_goals g ON j.goal_id=g.id WHERE j.status='RUNNING' AND j.lease_until>?", (clock,)).fetchall()
+            if len(active) >= max_active:
+                return None
+            rows = db.execute("SELECT j.id,j.goal_id,j.candidate_id,j.kind,j.generation,j.requirements_revision,j.payload,g.owner_id FROM purchase_goal_jobs j JOIN purchase_goals g ON j.goal_id=g.id JOIN purchase_goal_owners o ON o.owner_id=g.owner_id WHERE (j.status='QUEUED' OR (j.status='RUNNING' AND j.lease_until<=?)) AND g.status='OPEN' "
+                + ('AND j.id=? ' if job_id else '') + 'ORDER BY o.last_dispatched,g.last_dispatched,j.rowid', (clock, job_id) if job_id else (clock,)).fetchall()
+            for identity, goal_id, candidate_id, kind, generation, version, raw, owner in rows:
+                goal = self.get(owner, goal_id, db)
+                if goal['requirements_revision'] != version:
+                    db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED' WHERE id=?", (identity,))
+                    continue
+                if sum(a[1] == owner for a in active) >= per_owner or sum(a[0] == goal_id for a in active) >= 2:
+                    continue
+                if candidate_id and any(a[2] == candidate_id for a in active):
+                    continue
+                db.execute("UPDATE purchase_goal_jobs SET status='RUNNING',owner=?,generation=?,lease_until=? WHERE id=?",
+                    (worker, generation + 1, clock + lease_seconds, identity))
+                db.execute('UPDATE purchase_goal_owners SET last_dispatched=? WHERE owner_id=?', (clock, owner))
+                db.execute('UPDATE purchase_goals SET last_dispatched=? WHERE id=?', (clock, goal_id))
+                return {'job_id': identity, 'goal_id': goal_id, 'candidate_id': candidate_id, 'kind': kind, 'owner': worker,
+                    'owner_id': owner, 'generation': generation + 1, 'requirements_revision': version, 'payload': json.loads(raw)}
+        return None
+
+    def live(self, db, job):
+        return bool(db.execute("SELECT 1 FROM purchase_goal_jobs j JOIN purchase_goals g ON g.id=j.goal_id WHERE j.id=? AND j.owner=? AND j.generation=? AND j.status='RUNNING' AND j.lease_until>? AND g.status='OPEN' AND g.requirements_revision=?",
+            (job['job_id'], job['owner'], job['generation'], db.clock(), job['requirements_revision'])).fetchone())
+
+    def is_live(self, job):
+        with self.store.connect() as db:
+            return self.live(db, job)
+
+    def heartbeat(self, job):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if not self.live(db, job):
+                return False
+            db.execute('UPDATE purchase_goal_jobs SET lease_until=? WHERE id=?', (db.clock() + 120, job['job_id']))
+            return True
+
+    def finish(self, job, transform=None):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('purchase-goal', job['goal_id'])
+            if not self.live(db, job):
+                return False
+            goal = self.get(job['owner_id'], job['goal_id'], db)
+            if transform:
+                transform(db, goal)
+            goal['revision'] += 1
+            goal['last_progress_at'] = now()
+            self.write(db, goal)
+            db.execute("UPDATE purchase_goal_jobs SET status='SUCCEEDED',lease_until=0 WHERE id=?", (job['job_id'],))
+        return True
+
+    def reserve_request(self, job, slot, messages, config):
+        identity = 'gr_' + digest([job['goal_id'], slot])
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('purchase-goal', job['goal_id'])
+            if not self.live(db, job):
+                raise Conflict('stale_goal_job')
+            old = db.execute('SELECT status,payload FROM purchase_goal_requests WHERE id=?', (identity,)).fetchone()
+            if old:
+                return identity, {'status': old[0], **json.loads(old[1])}
+            goal = self.get(job['owner_id'], job['goal_id'], db)
+            count = db.execute('SELECT COUNT(*) FROM purchase_goal_requests WHERE goal_id=?', (job['goal_id'],)).fetchone()[0]
+            if count >= goal['limits']['model_requests']:
+                raise ValueError('goal_model_budget_exhausted')
+            db.execute('INSERT INTO purchase_goal_requests VALUES(?,?,?,?)',
+                (identity, job['goal_id'], 'STARTED', json.dumps({'messages': messages, 'config': config, 'reserved_at': now()})))
+        return identity, None
+
+    def receipt(self, identity, status, value):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('goal-request', identity)
+            row = db.execute('SELECT status,payload FROM purchase_goal_requests WHERE id=?', (identity,)).fetchone()
+            if row and row[0] == 'STARTED':
+                payload = {**json.loads(row[1]), 'output': value, 'finished_at': now()}
+                db.execute('UPDATE purchase_goal_requests SET status=?,payload=? WHERE id=?', (status, json.dumps(payload), identity))
+
+    def requests(self, owner, identity):
+        self.get(owner, identity)
+        with self.store.connect() as db:
+            return [{'request_id': r[0], 'status': r[1], **json.loads(r[2])} for r in db.execute('SELECT id,status,payload FROM purchase_goal_requests WHERE goal_id=? ORDER BY rowid', (identity,))]
+
+    def preferences(self, owner, category=None):
+        with self.store.connect() as db:
+            rows = db.execute('SELECT category,revision,payload FROM purchase_goal_preferences WHERE owner_id=?' + (' AND category=?' if category else ''), (owner, category) if category else (owner,)).fetchall()
+        return [{'category': c, 'revision': v, **json.loads(p)} for c, v, p in rows]
+
+    def preference(self, owner, category, revision, text, event_id):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('goal-preference', digest([owner, category]))
+            row = db.execute('SELECT revision,payload FROM purchase_goal_preferences WHERE owner_id=? AND category=?', (owner, category)).fetchone()
+            old = json.loads(row[1]) if row else {}
+            if old.get('event_id') == event_id:
+                if old['text'] != text:
+                    raise Conflict('preference_event_content_changed')
+                return {'category': category, 'revision': row[0], **old}
+            if (row[0] if row else 0) != revision:
+                raise Conflict('preference_changed')
+            value = {'text': text, 'event_id': event_id, 'updated_at': now(), 'source': 'explicit_user_edit',
+                'history': [*old.get('history', []), {'revision': row[0], 'text': old['text']}] if row else []}
+            db.execute('INSERT INTO purchase_goal_preferences VALUES(?,?,?,?) ON CONFLICT(owner_id,category) DO UPDATE SET revision=excluded.revision,payload=excluded.payload',
+                (owner, category, revision + 1, json.dumps(value)))
+        return {'category': category, 'revision': revision + 1, **value}
+
+    def notices(self, owner):
+        with self.store.connect() as db:
+            return [{'id': i, 'goal_id': g, **json.loads(p)} for i, g, p in db.execute('SELECT id,goal_id,payload FROM purchase_goal_notices WHERE owner_id=? ORDER BY rowid DESC', (owner,))]
