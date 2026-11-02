@@ -158,7 +158,7 @@ def workspace(identity):
                                 'includes_item_shipping_and_tax': True})
                             st.rerun()
                 if candidate.get('checkout_total'):
-                    st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax; current review is still required.')
+                    st.caption('Your confirmed checkout total: USD ' + format(Decimal(candidate['checkout_total']['amount_minor']) / 100, ',.2f') + ' including shipping and tax.')
                     if not candidate.get('checkout_current'):
                         st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
             if goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id']):
