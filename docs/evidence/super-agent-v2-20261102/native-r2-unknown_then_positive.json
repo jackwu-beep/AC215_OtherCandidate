@@ -1,0 +1,30 @@
+{
+  "scenario": "unknown_then_positive",
+  "maximum_requests": 8,
+  "checks": {
+    "candidate_pool_exercised": true,
+    "seller_claim_does_not_prove_physical_battery": true,
+    "positive_progresses_after_observation": true,
+    "negative_not_recommended": true,
+    "selected_candidates_actually_investigated": true,
+    "owner_isolation": true,
+    "idle_scans_no_model_dispatch": true
+  },
+  "fixture": false,
+  "goal_id": "pg_688a79c2e7078937745cea8ae015f40b",
+  "request_errors": [],
+  "case_statuses": {
+    "v1|123456789010|0": "COMPLETE",
+    "v1|123456789011|0": "COMPLETE"
+  },
+  "model_attempts": 6,
+  "actual_paid_requests": 6,
+  "remaining_authorization": 19,
+  "usage": {
+    "prompt_tokens": 77034,
+    "completion_tokens": 3505,
+    "total_tokens": 80539
+  },
+  "phase": "DECISION_READY",
+  "passed": true
+}

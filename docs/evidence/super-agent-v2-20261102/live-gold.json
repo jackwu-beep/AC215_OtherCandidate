@@ -1,0 +1,27 @@
+{
+  "recall_and_price_change": {
+    "valuable_index": 4,
+    "investigation_indices": [
+      4,
+      5
+    ],
+    "initial_positive_required": true,
+    "after_price_increase_recommendation": false
+  },
+  "unknown_then_positive": {
+    "before_observation_recommendation": false,
+    "positive_index": 0,
+    "negative_battery": 87
+  },
+  "correction_and_injection": {
+    "initial_positive_required": true,
+    "conflict_recommendation": false,
+    "after_correction_positive_required": true
+  },
+  "tax_and_shipping_unknown": {
+    "recommendation": false
+  },
+  "late_response_cancel": {
+    "result_application": false
+  }
+}

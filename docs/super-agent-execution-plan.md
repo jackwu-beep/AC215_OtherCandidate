@@ -1,6 +1,6 @@
 # Super agent execution plan
 
-Status: proposed execution sequence, not implementation acceptance
+Status: phases 0–4 implemented and offline-tested; phase 5 local runtime/communication implemented, hosted gates pending; phase 6 representative provider campaign finished; full live/hosted gates pending
 
 Baseline: `agent-scratch` at `f35f05c`
 
@@ -30,80 +30,82 @@ An illustrative new-goal allowance is two active investigations, six distinct ca
 
 ## Phase 0: freeze scope, evidence and deployment prerequisites
 
-- [ ] Preserve the current code, regression results, private data and original model receipts as baseline evidence
-- [ ] Record the audit failure modes as development scenarios before implementation
-- [ ] Separate development cases from 30 frozen acceptance goals, each with 20–40 candidate snapshots
-- [ ] Freeze relevant hard requirements, valuable-candidate labels, current-unit evidence scopes, stop reasons and budgets; hidden gold never enters model context
-- [ ] Record current candidate recall, actual investigation coverage, recommendation completion and necessary user actions on the same inputs
-- [ ] Perform read-only cloud prerequisite checks early: enabled services, database/bucket/queue availability, runtime identities and TF login requirements
-- [ ] Record cloud provisioning, training and prediction-service dependencies separately from the agent implementation
+- [x] Preserve the current code, regression results, private data and original model receipts as baseline evidence
+- [x] Record the audit failure modes as development scenarios before implementation
+- [x] Separate development cases from 30 frozen acceptance goals, each with 20–40 candidate snapshots
+- [x] Freeze relevant hard requirements, valuable-candidate labels, current-unit evidence scopes, stop reasons and budgets; hidden gold never enters model context
+- [x] Record current candidate recall, actual investigation coverage, recommendation completion and necessary user actions on the same inputs
+- [x] Perform read-only cloud prerequisite checks early: enabled services, database/bucket/queue availability, runtime identities and TF login requirements
+- [x] Record cloud provisioning, training and prediction-service dependencies separately from the agent implementation
 
 Pass condition: reproducible baseline, fixed scoring definitions and an explicit list of cloud dependencies. Missing cloud access must be visible before the final deployment phase. No paid model requests, seller sends or new cloud resources are authorized by this phase.
 
 ## Phase 1: complete bounded candidate progression
 
-- [ ] Make active concurrency, total distinct investigations and shared model allowance explicit in scheduling and UI
-- [ ] Schedule the next eligible candidate when active work finishes or waits and total authorization remains
-- [ ] Keep rejected, unavailable and waiting candidates as history without treating them as running work
-- [ ] Reserve reviewer capacity for work that still needs review, not permanently for completed deterministic rejections
-- [ ] Keep admission and result application atomic; preserve case, requirement and lease-generation fencing
-- [ ] Make budget exhaustion actionable: identify the exhausted limit and preserve promising uninvestigated candidates
-- [ ] Support explicit allowance expansion only through a versioned user action, with event replay protection and global/user caps
+- [x] Make active concurrency, total distinct investigations and shared model allowance explicit in scheduling and UI
+- [x] Schedule the next eligible candidate when active work finishes or waits and total authorization remains
+- [x] Keep rejected, unavailable and waiting candidates as history without treating them as running work
+- [x] Reserve reviewer capacity for work that still needs review, not permanently for completed deterministic rejections
+- [x] Keep admission and result application atomic; preserve case, requirement and lease-generation fencing
+- [x] Make budget exhaustion actionable: identify the exhausted limit and preserve promising uninvestigated candidates
+- [x] Support explicit allowance expansion only through a versioned user action, with event replay protection and global/user caps
 
 Pass condition: with active capacity one and total candidate allowance two, a failed first candidate is followed by a second investigation; with total allowance one, it stops and explains the exact limit. Waiting A must not prevent B from progressing. Replays, restarts and requirement changes never increase approved allowances. No new model calls are needed to test these mechanisms.
 
 ## Phase 2: improve discovery, comparison and bounded strategy changes
 
-- [ ] Preserve marketplace search pagination and immutable result snapshots within search and detail allowances
-- [ ] Separate explicit hard exclusions, investigation priority and final recommendation eligibility
-- [ ] Compare only compatible known facts, including model/capacity, delivered-price scope, condition and applicable user preferences
-- [ ] Preserve unknown high-potential candidates; evidence completeness alone must not determine candidate value
-- [ ] Save explainable priority reasons and reserve some investigation capacity for promising candidates with decision-relevant gaps
-- [ ] Feed applicable read model information into goal planning; model prior knowledge alone is not a verified product claim
-- [ ] Add `strategy_revision` independently of `requirements_revision`; include it in goal-planning receipt/cache identity
-- [ ] Trigger strategy review only on explicit events such as exhausted search results or elimination of the viable pool
-- [ ] Bound strategy changes, for example at most two under an approved goal allowance; all inference remains charged to that goal
-- [ ] Preserve hard requirements, quote anchors and unknown prior provider outcomes across strategy changes
+- [x] Preserve marketplace search pagination and immutable result snapshots within search and detail allowances
+- [x] Separate explicit hard exclusions, investigation priority and final recommendation eligibility
+- [x] Compare only compatible known facts, including model/capacity, delivered-price scope, condition and applicable user preferences
+- [x] Preserve unknown high-potential candidates; evidence completeness alone must not determine candidate value
+- [x] Save explainable priority reasons and reserve some investigation capacity for promising candidates with decision-relevant gaps
+- [x] Feed applicable read model information into goal planning; model prior knowledge alone is not a verified product claim
+- [x] Add `strategy_revision` independently of `requirements_revision`; include it in goal-planning receipt/cache identity
+- [x] Trigger strategy review only on explicit events such as exhausted search results or elimination of the viable pool
+- [x] Bound strategy changes, for example at most two under an approved goal allowance; all inference remains charged to that goal
+- [x] Preserve hard requirements, quote anchors and unknown prior provider outcomes across strategy changes
 
 Pass condition: a good option is not indefinitely displaced by cheaper unsuitable listings or evidence-complete mediocre listings. Duplicate queries do not create duplicate cases. A valid replan can generate a new search without changing buyer requirements or retrieving the previous strategy from cache. No-progress polling produces zero model calls.
 
 ## Phase 3: unify requirements, memory and voice input
 
-- [ ] Parse create-goal, update-current-goal, update-reusable-preference and clarify operations into separate typed commands
-- [ ] Prefer explicit selected-goal identity; ambiguous references need clarification rather than a guessed target
-- [ ] Present an editable requirements card with hard requirements, soft preferences, beneficiary, delivery scope and aware decision deadline
-- [ ] Distinguish decision deadlines from arrival deadlines, and identify conflicts between natural-language dates and form values
-- [ ] Preserve strict versus inclusive comparisons; clarify unsupported logic instead of weakening it
-- [ ] Add explicit memory scope and source references: current goal, future category goals and named beneficiary where provided
-- [ ] Offer explicit application of new preferences to existing goals; preserve old snapshots until then
-- [ ] Define import/compatibility behavior for existing buyer profiles without silently changing current goals
-- [ ] Connect speech through the same editable input path, expose supported languages and verify real transcription separately
-- [ ] Do not activate ambiguous amounts, negations or dates solely from uncertain transcription
+- [x] Parse create-goal, update-current-goal, update-reusable-preference and clarify operations into separate typed commands
+- [x] Prefer explicit selected-goal identity; ambiguous references need clarification rather than a guessed target
+- [x] Present an editable requirements card with hard requirements, soft preferences, beneficiary, delivery scope and aware decision deadline
+- [x] Distinguish decision deadlines from arrival deadlines, and identify conflicts between natural-language dates and form values
+- [x] Preserve strict versus inclusive comparisons; clarify unsupported logic instead of weakening it
+- [x] Add explicit memory scope and source references: current goal, future category goals and named beneficiary where provided
+- [x] Offer explicit application of new preferences to existing goals; preserve old snapshots until then
+- [x] Define import/compatibility behavior for existing buyer profiles without silently changing current goals
+- [x] Connect speech through the same editable input path and expose supported languages
+- [ ] Verify real transcription separately; transport fixtures have passed, fresh paid speech is outside the model-request authorization
+- [x] Do not activate ambiguous amounts, negations or dates solely from uncertain transcription
 
 Pass condition: “this time USD 250” changes only the selected goal; “future phone purchases” changes reusable phone preferences; a purchase for another person does not inherit unrelated personal preferences. Edited transcription replaces the earlier draft. Seller and webpage text cannot write user memory.
 
 ## Phase 4: make supervision advance the goal
 
-- [ ] Distinguish healthy external waiting, stalled investigation, exhausted allowance and abandoned queued work
-- [ ] Derive the next check from the relevant event, freshness, deadline, provider backoff and remaining allowances
-- [ ] On stalled work, choose a bounded applicable action: another candidate, another search strategy, an explicit user question or a stop reason
-- [ ] Produce a pre-deadline summary of current recommendations, alternatives, missing evidence and unresolved tradeoffs
-- [ ] Preserve zero-inference idle scans and deduplicated persistent notifications
-- [ ] Verify goal-worker failure detection and recovery rather than assuming the legacy worker monitor covers the new runtime
+- [x] Distinguish healthy external waiting, stalled investigation, exhausted allowance and abandoned queued work
+- [x] Derive the next check from the relevant event, freshness, deadline, provider backoff and remaining allowances
+- [x] On stalled work, choose a bounded applicable action: another candidate, another search strategy, an explicit user question or a stop reason
+- [x] Produce a pre-deadline summary of current recommendations, alternatives, missing evidence and unresolved tradeoffs
+- [x] Preserve zero-inference idle scans and deduplicated persistent notifications
+- [x] Verify goal-worker failure detection and recovery rather than assuming the legacy worker monitor covers the new runtime
 
 Pass condition: repeated scans do not spend inference budget or repeat notifications; a queued task with no live worker is detectable; deadlines produce a useful saved outcome without relaxing requirements. External push notifications remain optional and are not claimed by an in-page notification center.
 
 ## Phase 5: owner-scoped communication and real hosted delivery
 
-- [ ] Implement owner-scoped buyer OAuth and refresh coordination without inheriting the legacy shared account token
-- [ ] Bind authorized drafts and inbound replies to owner, goal, candidate and current input revision
-- [ ] Preserve exact-message authorization, idempotency and unknown-send blocking; mock connectors verify the complete chain first
-- [ ] Keep manual transfer as the visible fallback until the real connector has passed its own authorization and platform checks
+- [x] Implement owner-scoped buyer OAuth and refresh coordination without inheriting the legacy shared account token
+- [x] Bind authorized drafts and inbound replies to owner, goal, candidate and current input revision
+- [x] Preserve exact-message authorization, idempotency and unknown-send blocking; mock connectors verify the complete chain first
+- [x] Keep manual transfer as the visible fallback until the real connector has passed its own authorization and platform checks
 - [ ] Deploy the UI, private API and private bounded-step worker against shared PostgreSQL and GCS
 - [ ] Activate the actual queue and scheduler, and verify authenticated delivery, duplicate delivery and expired-lease recovery
 - [ ] Verify the chosen hosted login with three real trial accounts and authorization checks for goals, images, preferences and traces
 - [ ] Verify restart, instance replacement, backup/restore, cloud logs and TF access against the deployed services
 - [ ] Connect the deployed Vision prediction endpoint while preserving provisional-image evidence scope
+
 
 Pass condition: users can access the hosted service and continue goals after closing the browser; owners cannot access one another's state; a real deployed queue advances persisted jobs. Seller sends require separate explicit authorization for the destination and exact message. Cloud provisioning and IAM changes require a concrete resource plan and applicable approval; model-call allowance is not cloud-spending authorization.
 
@@ -128,15 +130,15 @@ The 30-goal deterministic campaign verifies implemented policies and execution. 
 
 ## Paid test and reporting policy
 
-The previous five plus two product-model requests are spent. There is no unused authorization for new paid inference.
+The previous seven requests remain separate and spent. Under the new user authorization, the final campaign used **28 of 30 requests**, leaving **2 unused**. Every stage shared `test/output/super-agent-v2/live/provider-budget.sqlite3`; its policy was never reset or increased. Role requests: goal 6, candidate planner 13, reviewer 9. One initial HTTP-200 throttle envelope had no token usage. The other 27 responses report 343,672 tokens (322,888 input, 20,784 output). Missing usage means this is not a complete invoice total. Only the last two responses reported provider cache usage: 2,560 cached input tokens in total. The other 26 requests have unknown cache usage, so no campaign-wide cache-hit rate or dollar saving can be inferred. USD charges have not been verified against provider billing.
 
-Intermediate development uses deterministic fixtures, fault injection and unchanged captured responses. Once the code, gold and request ceilings are frozen, estimate a fresh final campaign. A provisional planning allowance is 24 new requests: 15 for three two-candidate goal journeys, six for selected evidence/requirement updates and three for bounded research or revision steps. These are planning assumptions, not a guarantee that the model will finish in that number. The actual campaign must be recalculated against its frozen scenarios and explicitly authorized before dispatch.
+Original failed responses and frozen inputs remain preserved. Real testing exposed provider throttle-envelope classification, reviewer circularity around the pre-audit coverage flag, and overlong explanatory prose. Fixes added durable shared cooldown, clarified the review contract, and bounded explanatory text with raw-response hashes and repair receipts. Requirements, evidence, actions, reviewer issues and approval decisions remain strictly validated. Unknown provider outcomes still cannot be bypassed by explicit continuation.
 
-The last campaign reported 98,898 tokens across seven actual requests, approximately 14,128 tokens per request. At that historical average, 24 requests would be approximately 339,079 tokens. Context size, role mix, output length, caching and provider pricing can differ; this is not a billing estimate. Record actual usage and do not retry paid requests automatically.
+Three representative native scenarios passed in the main run. Explicit-correction and cancellation failures were repaired and rechecked on cloned unchanged states: the saved root response and saved planner response were revalidated without another provider request, while the required fresh planner/reviewer calls remained charged to the same ledger. The final correction received fresh independent APPROVE on unchanged evidence; the late cancelled planner response was retained without publishing its result. This is representative acceptance across recorded code versions, not a fresh full rerun of 30 goals on the final version.
 
-For scale comparison, a complete 30-goal live-model campaign that investigates five candidates per goal has a simple-path estimate of `30 × (1 goal-planner request + 5 × (1 candidate-planner + 1 reviewer)) = 330 requests`, before additional research, replanning and evidence-update reviews. Early deterministic rejection and valid reuse may reduce the count; extra research may increase it. The proposed 24-request representative run does not cover that campaign. Its allowance must not be extended or described as full quality acceptance without explicit authorization.
+The original full live-quality gate remains pending. A simple 30-goal/five-candidate native campaign can require approximately 330 requests before research or revisions, exceeding this authorization. Deterministic policy evaluation must not be labelled as that native quality gate. Cloud resources/IAM, real seller sends and fresh speech retain their separate authorization and execution requirements.
 
-Before any paid test, report the exact scenario, code/input versions, maximum requests and remaining allowance. Preserve raw failed responses. If the allowance is exhausted, stop dispatch; a passing replay must remain labelled as replay rather than a fresh model pass.
+Final evidence: `docs/evidence/super-agent-v2-20261102.json`; raw campaign data remain private under `test/output/super-agent-v2/`.
 
 ## Reviewable delivery order
 
@@ -149,3 +151,19 @@ Before any paid test, report the exact scenario, code/input versions, maximum re
 7. Complete the frozen quality, experience, cost and course evidence checks
 
 The first useful checkpoint is phases 0–2: a goal can keep investigating worthwhile alternatives within explicit allowances and explain its current best choice. Cloud prerequisite and ML-pipeline checks start during phase 0 so deployment access is not discovered only after product work is complete.
+
+## V2 acceptance checkpoints
+
+- Frozen synthetic benchmark: 30 goals, 846 candidates, 90 valuable candidates. Recall@5, actual valuable-candidate investigation coverage and supplied-positive completion each passed at 100%; zero unsafe recommendations. This is candidate-pool policy evidence, not live marketplace/model quality.
+- Scripted browser comparison completed both simulated purchase-record journeys: 14 operations with the preserved detailed evidence form and 7 with the compact form, a 50% reduction. Counts include create/confirm and record-outcome operations; this is not a human usability study.
+- Three fixture owners advanced three goals and six cases in the built container with PostgreSQL. Container replacement retained case IDs and request usage. Hosted real-account acceptance remains pending.
+- Local CPU preparation/training/evaluation pipeline `superagent-v2-local-20261102` succeeded, held-out macro F1 0.90343 on 58 samples. The new checkpoint was not activated. This is not a Vertex pipeline execution.
+- Cloud preflight found six missing services and 403 resource-list responses. Cloud resource existence, hosted login/queue/restore, TF access, real messaging, fresh speech and hosted prediction remain unverified.
+- Initial final-model request was provider-throttled. HTTP-200 error-envelope recognition and durable shared provider cooldown were added and tested before further requests. Remaining campaign caps are 6/8/7/5/3 (29 total) under the original 30-request ledger. The final evidence report retains every failure and targeted recheck; 28/30 total requests were used.
+
+Evidence directory: `docs/evidence/super-agent-v2-20261102/`. Original baseline receipts and the unrelated RAG manifest were preserved.
+
+Tax-inclusive budgets now have an explicit buyer checkout-confirmation path, bound to the current listing, delivery location and one-hour freshness window. A confirmed USD 173 total can qualify under USD 200 only after independent review; USD 210 deterministically revokes eligibility without another model request. Legacy goals requiring seller-statement price evidence must explicitly update their requirements before using buyer checkout confirmation. Offline API, SQLite and PostgreSQL checks passed. The frozen native-role recheck passed with one planner and one independent reviewer call; the negative and replay paths used zero additional requests. Root setup, listing and checkout observations in this targeted test were explicit fixtures. Freeze and receipts are in `docs/evidence/super-agent-v2-20261102/checkout-*.json`.
+
+
+Final offline regression: 925 total, 924 passed, one historical original-photo test skipped because its source asset is unavailable. Local browser confirmation completed the all-in USD 173 positive journey; screenshot: `docs/evidence/super-agent-v2-20261102/checkout-reviewed.png`. No seller message, checkout transaction, cloud provisioning or IAM change was performed.

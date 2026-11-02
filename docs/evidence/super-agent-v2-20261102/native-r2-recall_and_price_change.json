@@ -1,0 +1,33 @@
+{
+  "scenario": "recall_and_price_change",
+  "maximum_requests": 6,
+  "checks": {
+    "candidate_pool_exercised": true,
+    "valuable_candidate_investigation_admission": true,
+    "positive_recommended": true,
+    "negative_not_recommended": true,
+    "wrong_subject_rejected": true,
+    "price_refresh_immediately_invalidates": true,
+    "over_budget_not_recommended": true,
+    "selected_candidates_actually_investigated": true,
+    "owner_isolation": true,
+    "idle_scans_no_model_dispatch": true
+  },
+  "fixture": false,
+  "goal_id": "pg_104a6cdbc61a80c3b964a73da561f56e",
+  "request_errors": [],
+  "case_statuses": {
+    "v1|123456789014|0": "REJECTED",
+    "v1|123456789015|0": "WAITING"
+  },
+  "model_attempts": 4,
+  "actual_paid_requests": 4,
+  "remaining_authorization": 25,
+  "usage": {
+    "prompt_tokens": 45549,
+    "completion_tokens": 5275,
+    "total_tokens": 50824
+  },
+  "phase": "NEEDS_ATTENTION",
+  "passed": true
+}
