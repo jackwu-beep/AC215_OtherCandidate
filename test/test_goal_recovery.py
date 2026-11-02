@@ -86,3 +86,22 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(raw, saved)
         with self.assertRaises(ValueError):
             validate_plan({**raw, 'queries': ['a', 'b', 'c', 'd']}, goal)
+
+    def test_reason_length_repairs_do_not_change_authoritative_review_or_plan_fields(self):
+        from inspectbeforebuy_api.investigation_reconciliation import parse_plan, parse_review
+        plan = {'schema_version': 'investigation-plan-v1', 'checks': [], 'assertions': [], 'assumptions': [], 'actions': [],
+            'disposition': 'FINISH', 'reason': 'Detailed supporting explanation. ' * 100}
+        original = copy.deepcopy(plan)
+        parsed, repairs = parse_plan(plan)
+        self.assertEqual(parsed.disposition, 'FINISH')
+        self.assertLessEqual(len(parsed.reason), 2000)
+        self.assertEqual(plan, original)
+        self.assertEqual(repairs[0]['field'], 'reason')
+        audit = {'schema_version': 'investigation-review-v1', 'decision': 'REVISE', 'reason': plan['reason'],
+            'issues': [{'kind': 'coverage', 'reason': 'One actual missing check', 'required_fix': 'Inspect the missing condition'}]}
+        record = {'sources': {}, 'evidence': [], 'checks': {}}
+        review, repairs = parse_review(audit, record)
+        self.assertEqual(review.decision, 'REVISE')
+        self.assertEqual(review.issues[0].required_fix, 'Inspect the missing condition')
+        with self.assertRaises(ValueError):
+            parse_review({**audit, 'decision': 'APPROVE'}, record)

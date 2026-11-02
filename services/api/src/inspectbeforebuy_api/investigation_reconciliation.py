@@ -16,13 +16,20 @@ def parse_received(data, record=None):
     return parse_plan(data, record, model=model)
 
 
+def bounded_reason(data):
+    reason = data.get('reason') if isinstance(data, dict) else None
+    if not isinstance(reason, str) or len(reason) <= 2000:
+        return data, []
+    return {**data, 'reason': reason[:1987] + '… [shortened]'}, [{'field': 'reason',
+        'origin': 'bounded_explanation', 'original_characters': len(reason), 'original_sha256': digest(reason)}]
+
+
 def parse_plan(data, record=None, *, model=PlannerDecision):
-    repairs = []
-    body = data
-    if isinstance(data, dict) and set(data) == set(model.model_fields) - {'schema_version'}:
+    body, repairs = bounded_reason(data)
+    if isinstance(body, dict) and set(body) == set(model.model_fields) - {'schema_version'}:
         version = model.model_json_schema()['properties']['schema_version']['const']
-        body = {'schema_version': version, **data}
-        repairs = [{'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'}]
+        body = {'schema_version': version, **body}
+        repairs.append({'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'})
     if record is not None and isinstance(body, dict) and isinstance(body.get('checks'), list):
         body = copy.deepcopy(body)
         for number, row in enumerate(body['checks']):
@@ -41,14 +48,15 @@ def parse_plan(data, record=None, *, model=PlannerDecision):
 
 
 def parse_review(data, record):
-    decision = ReviewerDecision.model_validate(data)
+    body, repairs = bounded_reason(data)
+    decision = ReviewerDecision.model_validate(body)
     sources = set(record['sources']) | {e['evidence_id'] for e in record['evidence']} | {'intent', 'product'}
     for issue in decision.issues:
         if not set(issue.check_ids) <= set(record['checks']):
             raise ValueError('review_unknown_check')
         if not set(issue.source_ids) <= sources:
             raise ValueError('review_unknown_source')
-    return decision, []
+    return decision, repairs
 
 
 def adapt_legacy(data, record, *, review=False):
