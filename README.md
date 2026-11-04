@@ -43,7 +43,7 @@ A goal is a saved long-running purchase objective, not a dedicated process. Work
 Requires Python **3.11**, [uv](https://docs.astral.sh/uv/) and two terminals. This demo uses labelled synthetic marketplace/model data, makes no paid model calls and does not send seller messages. It does not need Vision/RAG model assets.
 
 ```sh
-git clone --branch agent-scratch https://github.com/jackwu-beep/InspectBeforeBuy.git
+git clone --branch agent-scratch https://github.com/jackwu-beep/AC215_OtherCandidate.git InspectBeforeBuy
 cd InspectBeforeBuy
 uv sync --locked --project services/api
 uv sync --locked --project services/app

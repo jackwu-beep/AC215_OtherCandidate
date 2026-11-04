@@ -25,7 +25,7 @@ regardless of the host uv version.
 ## Start from a clone
 
 ```bash
-git clone --branch agent-scratch https://github.com/jackwu-beep/InspectBeforeBuy.git
+git clone --branch agent-scratch https://github.com/jackwu-beep/AC215_OtherCandidate.git InspectBeforeBuy
 cd InspectBeforeBuy
 make run
 ```

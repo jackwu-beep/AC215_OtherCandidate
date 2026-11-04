@@ -1,6 +1,6 @@
 # Agent Scratch 交接说明
 
-这是给下一位开发同事的开始入口。当前分支 **`agent-scratch`**，本次推送不合并 `milestone3`。先按本文跑通一条零费用流程，再接 [已知问题 G01–G17](KNOWN_ISSUES.md)。不要先换agent框架、做收费系统或批量跑付费模型。
+这是给下一位开发同事的开始入口。当前分支 **`agent-scratch`**，本次推送不合并 `milestone3`。GitHub规范仓库为 `https://github.com/jackwu-beep/AC215_OtherCandidate`；本机origin里的 `InspectBeforeBuy.git` 是重定向到同一仓库的旧别名。克隆命令显式使用本地目录名 `InspectBeforeBuy`，与运行说明一致。先按本文跑通一条零费用流程，再接 [已知问题 G01–G17](KNOWN_ISSUES.md)。不要先换agent框架、做收费系统或批量跑付费模型。
 
 ## 现在交付的到底是什么
 
