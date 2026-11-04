@@ -35,6 +35,11 @@ def parse_plan(data, record=None, *, model=PlannerDecision):
         for number, row in enumerate(body['checks']):
             if not isinstance(row, dict):
                 continue
+            requirement=next((r for r in record['intent']['requirements'] if r['requirement_id']==row.get('requirement_id')
+                and r['attribute']==row.get('attribute')),None)
+            if requirement and 'applicability' not in row:
+                row['applicability']='APPLICABLE'
+                repairs.append({'field':'checks['+str(number)+'].applicability','value':'APPLICABLE','origin':'immutable_buyer_requirement'})
             candidates = [c for c in record['checks'].values() if c['attribute'] == row.get('attribute')
                 and c.get('requirement_id') == row.get('requirement_id') and c['evidence_kind'] == row.get('evidence_kind', 'observation')]
             previous = candidates[0] if len(candidates) == 1 else None
@@ -48,7 +53,12 @@ def parse_plan(data, record=None, *, model=PlannerDecision):
 
 
 def parse_review(data, record):
+    reason_repair=[]
+    if isinstance(data,dict) and 'reason' not in data and data.get('decision')=='REVISE' and isinstance(data.get('issues'),list) and data['issues'] and all(isinstance(i,dict) and isinstance(i.get('reason'),str) and i['reason'].strip() for i in data['issues']):
+        data={**data,'reason':' '.join(i['reason'] for i in data['issues'])}
+        reason_repair=[{'field':'reason','origin':'existing_issue_explanations','issue_count':len(data['issues'])}]
     body, repairs = bounded_reason(data)
+    repairs=reason_repair+repairs
     decision = ReviewerDecision.model_validate(body)
     sources = set(record['sources']) | {e['evidence_id'] for e in record['evidence']} | {'intent', 'product'}
     for issue in decision.issues:
@@ -56,6 +66,8 @@ def parse_review(data, record):
             raise ValueError('review_unknown_check')
         if not set(issue.source_ids) <= sources:
             raise ValueError('review_unknown_source')
+        if issue.assumption_id and issue.assumption_id not in record.get('assumptions',{}):
+            raise ValueError('review_unknown_assumption')
     return decision, repairs
 
 

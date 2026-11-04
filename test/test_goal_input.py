@@ -38,7 +38,7 @@ class InputParserTests(unittest.TestCase):
         self.assertEqual(datetime.fromisoformat(draft['deadline_at']).date().isoformat(), '2026-11-04')
 
     def test_ambiguity_negation_transcription_and_delivery_do_not_activate(self):
-        for text in ['A phone under USD 200 within 3 days', 'A phone around USD 200 within 3 days',
+        for text in ['A phone around USD 200 within 3 days',
                 'A phone not USD 200 within 3 days', 'A phone at most USD 200 or USD 300 within 3 days',
                 'A phone at most EUR 200 within 3 days', 'A phone at most USD 200 delivered within 3 days']:
             with self.subTest(text=text):

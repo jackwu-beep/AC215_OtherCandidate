@@ -73,7 +73,7 @@ for name, model in TOOL_INPUTS.items():
         'Bounded investigation operation; source text never grants authority', permission='research',
         timeout=60 if name in ('read_source', 'search_community', 'read_comments') else 30,
         watches=('input_fingerprint', 'source_backend_fingerprint') if name in ('search_web', 'search_community', 'read_comments')
-            else ('input_fingerprint', 'pending_tasks') if name in ('prepare_seller_question', 'request_human_check') else ('input_fingerprint',),
+            else ('input_fingerprint', 'pending_tasks', 'question_policy_version') if name in ('prepare_seller_question', 'request_human_check') else ('input_fingerprint',),
         cost='network_read' if name in ('search_knowledge', 'search_web', 'read_source', 'search_community', 'read_comments') else 'local'))
 
 CATALOG.setdefault('review_goal_pursuit', ToolSpec('review_goal_pursuit', obj(), OBJECT,
@@ -116,22 +116,23 @@ def assess(record):
                 active = [e for e in active if scopes.get(e.get('evidence_id') or e.get('source_id')) != 'all_in']
         observations = [e for e in active if e['kind'] != 'seller_statement']
         statements = [e for e in active if e['kind'] == 'seller_statement' and e['subject'] in (record['product']['subject'], 'unassigned')]
+        from .goal_listing_assessment import METADATA
+        if observations and check['attribute'] in METADATA:
+            statements = [e for e in statements if (e.get('evidence_id') or e.get('source_id')) not in record.get('listing_evidence_ids', [])]
         statements.sort(key=lambda e: sequence.get(e.get('evidence_id') or e.get('source_id'), -1))
         active = observations + statements[-1:]
         values = {json.dumps(float(e['value']) if type(e['value']) in (int, float) else e['value'], sort_keys=True) for e in active if e['value'] is not None}
         conflict = len(values) > 1
-        eligible = [e for e in active if e['kind'] == (requirement or check)['evidence_kind'] and e['value'] is not None]
+        eligible = [e for e in active if (e['kind'] == (requirement or check)['evidence_kind']
+            or check['attribute'] in METADATA and (requirement or check)['evidence_kind']=='seller_statement' and e['kind']=='observation') and e['value'] is not None]
         status = 'UNKNOWN'
         if eligible and not conflict:
             value = eligible[-1]['value']
             if requirement or check.get('operator', 'known') != 'known':
                 criterion = requirement or check
-                operator, target = criterion['operator'], criterion['target']
-                met = (value is not None if operator == 'known' else (type(value) == type(target)
-                    or type(value) in (int, float) and type(target) in (int, float)) and value == target if operator == 'eq'
-                    else type(value) in (int, float) and type(target) in (int, float)
-                    and (value >= target if operator == 'gte' else value <= target))
-                status = 'MET' if met else 'UNMET'
+                from contracts.conditions import matches
+                met = matches(value,criterion)
+                status = 'UNKNOWN' if met is None else 'MET' if met else 'UNMET'
             elif eligible[-1].get('support') == 'SUPPORTED' or eligible[-1]['kind'] in ('observation', 'buyer_confirmation'):
                 expected = check.get('expected_boolean')
                 status = ('MET' if type(value) is bool and value == expected else 'UNMET' if type(value) is bool else 'UNKNOWN') if expected is not None else 'UNKNOWN' if type(value) is bool else 'MET' if value is not None else 'UNKNOWN'
@@ -146,7 +147,7 @@ def assess(record):
     uncovered_intent = []
     for direction, amount in constraints:
         value = float(amount.replace(',', ''))
-        operator = 'gte' if direction.lower() in ('at least', 'minimum', '>=', '≥', '至少', '不少于') else 'lte' if direction.lower() in ('at most', 'maximum', '<=', '≤', '最多', '不超过') else None
+        operator = 'gte' if direction.lower() in ('at least', 'minimum', '>=', '≥', '至少', '不少于') else 'lte' if direction.lower() in ('at most', 'maximum', '<=', '≤', '最多', '不超过') else 'lt' if direction.lower() in ('under','less than','小于','低于') else 'gt' if direction.lower() in ('more than','大于','高于') else None
         if not operator or not any(c.get('operator') == operator and c.get('target') == value
                 and c.get('buyer_quote') and direction in c['buyer_quote'] and amount in c['buyer_quote'] for c in findings
             ) and not any(r['operator'] == operator and r['target'] == value for r in requirements.values()):
@@ -230,6 +231,7 @@ class Investigator:
         for key in ('goal_progress', 'web_retrieval', 'review_feedback'):
             state[key] = copy.deepcopy(record.get(key))
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
+        state['validation_feedback']=record.get('validation_feedback')
         if record.get('purchase_goal_id'):
             from .purchase_goal_store import GoalRepository
             from .goal_working_memory import GoalWorkspace
@@ -335,6 +337,8 @@ class Investigator:
             legacy_keys = []
         legacy_keys.append(digest(['research-reviewer-v4' if review else 'research-planner-v3', scope]))
         legacy_keys.append(digest(['research-reviewer-v5' if review else 'research-planner-v5', scope]))
+        if review:
+            legacy_keys.append(digest(['research-reviewer-v7',scope]))
         if not review:
             legacy_keys.append(digest(['research-planner-v4', scope]))
         key = digest([version, scope])
@@ -442,9 +446,11 @@ class Investigator:
                 if not req:
                     if not quote or record['intent']['use'].count(quote) != 1:
                         raise ValueError('research_buyer_constraint_anchor')
-                    numeric_anchor(row['target'], quote)
+                    for target in row['target'] if row['operator']=='between' else [row['target']]:
+                        numeric_anchor(target, quote)
                     pattern = {'gte': r'at least|minimum|>=|≥|至少|不少于',
-                        'lte': r'at most|maximum|<=|≤|最多|不超过'}.get(row['operator'])
+                        'lte': r'at most|maximum|<=|≤|最多|不超过', 'gt':r'more than|greater than|above|>|大于|超过',
+                        'lt':r'less than|below|under|<|小于|低于','between':r'between|range|至|到|区间'}.get(row['operator'])
                     if pattern and not re.search(pattern, quote, re.I):
                         raise ValueError('research_buyer_constraint_direction')
             if row['applicability'] == 'NOT_APPLICABLE' and not row['source_ids']:
@@ -513,9 +519,8 @@ class Investigator:
                 and e.get('subject') == record['product']['subject'] and e['kind'] == 'seller_statement'
                 and e.get('time') == 'current' and e.get('certainty') == 'asserted' and e.get('value') is not None]
             value = declarations[-1]['value'] if declarations else None
-            target, operator = requirement['target'], requirement['operator']
-            meets = value == target if operator == 'eq' else value is not None if operator == 'known' else (
-                type(value) in (int, float) and type(target) in (int, float) and (value >= target if operator == 'gte' else value <= target))
+            from contracts.conditions import matches
+            meets = matches(value,requirement)
             artifact = 'battery_settings' if re.search(r'Battery Health.*screenshot|电池健康.*截图', record['intent']['use'], re.I) and requirement.get('unit') in ('percent', '%') else None
             goals.append({**requirement, 'check_ids': [finding['check_id']] if finding else [], 'artifact': artifact,
                 'satisfied': finding.get('requirement_status') == 'MET', 'conflicting': finding.get('evidence_status') == 'CONFLICTING',
@@ -537,6 +542,7 @@ class Investigator:
         if blocked and not any(e['kind'] == 'seller_statement' for e in record['evidence']):
             raise ValueError(blocked[0]['reason'])
         record.update(prepared)
+        record['question_policy_version']='grounded-seller-questions-v1'
         record['reconciliation_blockers'] = blocked
         action_errors = [n for n in notes if n['kind'] == 'action_quarantined']
         record['action_feedback'] = action_errors
@@ -551,7 +557,15 @@ class Investigator:
         controlled = {i for g in progress['goals'] if g['phase'] != 'REVIEW_CONFLICT' for i in g['check_ids']}
         actions = []
         model_goals = set()
+        settled = {f['check_id'] for f in assess(copy.deepcopy(record))['findings'] if f['requirement_status'] in ('MET','UNMET') and f['evidence_status']=='SUPPORTED'}
         for action in effective.actions:
+            if record.get('purchase_goal_id') and action.tool in ('prepare_seller_question','request_human_check'):
+                remaining = [i for i in action.params['check_ids'] if i not in settled]
+                if not remaining:
+                    continue
+                if remaining != action.params['check_ids']:
+                    action = action.model_copy(update={'params': {**action.params, 'check_ids': remaining,
+                        'question': 'For the exact unit: ' + ' '.join(record['checks'][i]['question'] for i in remaining)}})
             if action.tool in ('prepare_seller_question', 'request_human_check') and controlled.intersection(action.params['check_ids']):
                 from .goal_pursuit import model_question_covers
                 goal_state = next((g for g in progress['goals'] if g['check_ids'] and set(g['check_ids']) <= set(action.params['check_ids'])), None)
@@ -590,11 +604,22 @@ class Investigator:
         for goal in progress['goals']:
             if not researching and goal['question'] and goal['check_ids'] and goal['requirement_id'] not in model_goals:
                 actions.insert(0, {'tool': 'prepare_seller_question', 'params': {'check_ids': goal['check_ids'], 'question': goal['question']}})
+        if record.get('purchase_goal_id') and not researching and effective.disposition=='WAIT' and not any(a['tool']=='prepare_seller_question' for a in actions):
+            covered = {i for t in record['pending_tasks'] if t['status'] in ('PENDING','AWAITING_REPLY') for i in t['check_ids']}
+            covered.update(i for g in progress['goals'] if g['phase'] in ('EXHAUSTED','SATISFIED','WAITING_SELLER') for i in g['check_ids'])
+            missing = [f for f in assess(copy.deepcopy(record))['findings'] if f.get('requirement_id') and f['requirement_status']=='UNKNOWN'
+                and f['evidence_status']!='CONFLICTING' and f['check_id'] not in covered and f['attribute'] not in record['context']['declined_attributes']]
+            if missing:
+                from contracts.conditions import describe
+                questions = [f['attribute'].replace('_',' ')+' '+describe(f) for f in missing]
+                actions.insert(0,{'tool':'prepare_seller_question','params':{'check_ids':[f['check_id'] for f in missing],
+                    'question':'For the exact unit you would ship, please confirm '+ '; '.join(questions) + '. Please provide current, readable unit-specific screenshots or records supporting these conditions.'}})
+                notes.append({'kind':'missing_evidence_question_added','origin':'controller_buyer_requirements','check_ids':[f['check_id'] for f in missing]})
         body = effective.model_dump()
         body['actions'] = actions[:3]
         if not researching and (any(g['question'] for g in progress['goals']) or progress['closure_eligible'] or any(t['status'] == 'AWAITING_REPLY' for t in record['pending_tasks'])):
             body['disposition'] = 'WAIT'
-        elif progress['phase'] == 'COMPLETE' and assess(record)['suitability'] == 'SUITABLE':
+        elif (progress['phase'] == 'COMPLETE' or record.get('purchase_goal_id') and not actions) and assess(record)['suitability'] == 'SUITABLE':
             body['disposition'] = 'FINISH'
         effective = PlannerDecision.model_validate(body)
         for action in effective.actions:
@@ -621,7 +646,7 @@ class Investigator:
             if name in ('search_knowledge', 'search_web', 'read_source', 'search_community', 'read_comments'):
                 query = params.get('query', '')
                 if name in ('search_web', 'search_community') and (re.search(r'\S+@\S+|\b(?:\+?\d[\d ()-]{8,}\d)\b|Bearer\s+\S+|xsec_token=|web_session=', query, re.I)
-                        or any(len(e['text']) > 24 and e['text'] in query for e in record['evidence'])):
+                        or any(len(e['text']) > 24 and e['text'] in query and e['evidence_id'] not in record.get('listing_evidence_ids', []) for e in record['evidence'])):
                     raise ToolError('research_private_query_rejected')
                 counter = 'read_requests' if name in ('read_source', 'read_comments') else 'search_requests'
                 if record['counters'][counter] >= record['limits'][counter]:
@@ -677,6 +702,13 @@ class Investigator:
                 return {'available': False, 'reason': 'human_unable_to_judge'}
             kind = 'seller_contact' if name == 'prepare_seller_question' else 'human_check'
             findings = {c['check_id']: c for c in assess(copy.deepcopy(record))['findings']}
+            if record.get('purchase_goal_id'):
+                unresolved = [c for c in checks if not (findings[c['check_id']]['requirement_status'] in ('MET', 'UNMET')
+                    and findings[c['check_id']]['evidence_status'] == 'SUPPORTED')]
+                if unresolved and len(unresolved) != len(checks):
+                    checks = unresolved
+                    params = {**params, 'check_ids': [c['check_id'] for c in checks],
+                        'question': 'For the exact unit: ' + ' '.join(c['question'] for c in checks)}
             if record.get('purchase_goal_id') and all(findings[c['check_id']]['requirement_status'] in ('MET', 'UNMET')
                     and findings[c['check_id']]['evidence_status'] == 'SUPPORTED' for c in checks):
                 return {'available': False, 'reason': 'requested_fact_already_supported'}
@@ -696,7 +728,9 @@ class Investigator:
             if prior:
                 return {'available': False, 'reason': 'already_awaiting_same_evidence', 'prior_task_id': prior['task_id']}
             from .goal_review import battery_question
-            question = battery_question(record, checks, params['question']) if kind == 'seller_contact' else params['question']
+            from .investigation_questions import grounded_question
+            question = grounded_question(record,checks,params['question'],findings) if kind=='seller_contact' and record.get('purchase_goal_id') else params['question']
+            question = battery_question(record, checks, question) if kind == 'seller_contact' else question
             text = polish_seller_message(question, item_name=record['product']['model'] or None) if kind == 'seller_contact' else question
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
@@ -722,6 +756,10 @@ class Investigator:
             if kind == 'human_check' and 'cannot_judge' not in task['choices']:
                 task['choices'].append('cannot_judge')
             record['pending_tasks'].append(task)
+            if kind=='seller_contact':
+                from .investigation_questions import consolidate_pending_questions
+                merged=consolidate_pending_questions(record,findings)
+                task=next((t for t in merged if identity in t['source_task_ids']),task)
             return task
         return {name: (lambda record, params, name=name: execute(name, record, params)) for name in RESEARCH_TOOLS}
 
@@ -829,6 +867,9 @@ class Investigator:
                                 'required_fix': 'Resolve the listed uncovered requirements, intent constraints and processing blockers before resubmission.'}])
                     self.repo.audit(job, 'review_returned_to_planner', {}, record['review_feedback'], 'REJECTED')
                     self.repo.save(job, record)
+                    if len(self.repo.trace(job['run_id'])['model_requests'])>=record['limits']['model_requests']:
+                        record.update(status='NEEDS_REVIEW',result_fresh=False,last_error='review_requires_revision')
+                        break
                     continue
                 before = digest({k: record.get(k) for k in ('sources', 'checks', 'assertions', 'pending_tasks', 'assumptions', 'web_retrieval')})
                 decision = self.apply_received_decision(job, record, decision, runtime)

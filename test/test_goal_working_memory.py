@@ -159,7 +159,7 @@ class GoalWorkingMemoryTests(unittest.TestCase):
 
     def test_every_candidate_is_retained_even_when_the_investigation_budget_is_small(self):
         self.worker.market = MarketFixture(tuple(100 + i for i in range(40)))
-        goal = self.goal()
+        goal = self.goal(limits={'investigations':3})
         self.drain()
         memory = self.memory(goal['goal_id'])
         self.assertEqual(len(memory['candidates']), 40)

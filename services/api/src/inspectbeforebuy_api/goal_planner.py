@@ -9,7 +9,7 @@ from .llm import Completion, ModelError
 from .numeric_evidence import validate_numeric_anchor
 
 
-GOAL_PROMPT_VERSION = 'purchase-goal-planner-v6'
+GOAL_PROMPT_VERSION = 'purchase-goal-planner-v7'
 
 
 def messages(goal, preferences):
@@ -26,7 +26,8 @@ def messages(goal, preferences):
         'Numeric targets must be literal values from that quote, with no unit conversion. Use total_price_usd for a '
         'dollar budget; its evidence_kind is seller_statement because platform price is not a physical observation. '
         'Use observation for physical unit conditions. No guaranteed future reliability or indefinite checks. '
-        'If a critical threshold is unclear or strict/conditional logic cannot be expressed by eq/gte/lte/known, '
+        'Use eq, gt, gte, lt, lte, between (two inclusive bounds), or known. Preserve strict comparisons. '
+        'If a critical threshold is unclear or conditional logic cannot be expressed by these operators, '
         'return a concise clarification rather than weakening or inventing a requirement. '
         'Confirmed preferences and value_priorities are optional comparison context, never new hard constraints; use only the matching category. Current explicit instructions override them. '
         "experience_context contains the user's historical lessons, never current listing/device evidence or new hard requirements. Current instructions override it. "
@@ -65,10 +66,14 @@ def validate_plan(value, goal):
         if re.search(r'\b(?:over|under|more than|less than)\b|超过|低于|大于|小于', row.buyer_quote, re.I):
             if row.operator in ('gte', 'lte'):
                 raise ValueError('goal_strict_comparison_requires_clarification')
-        if type(row.target) in (int, float):
-            validate_numeric_anchor(row.target, row.buyer_quote, attribute=row.attribute)
+        if type(row.target) in (int, float) or isinstance(row.target,list):
+            for bound in row.target if isinstance(row.target,list) else [row.target]:
+                validate_numeric_anchor(bound, row.buyer_quote, attribute=row.attribute)
             directions = {'gte': r'at least|minimum|>=|≥|至少|不少于|不低于|以上',
-                'lte': r'at most|maximum|<=|≤|最多|不超过|以内|预算|budget'}
+                'lte': r'at most|maximum|<=|≤|最多|不超过|以内|预算|budget',
+                'gt':r'more than|greater than|above|(?<![<>=])>(?!=)|大于|超过',
+                'lt':r'less than|below|under|(?<![<>=])<(?!=)|小于|低于',
+                'between':r'between|range|through|to|[–—-]|之间|至'}
             if row.operator in directions and not re.search(directions[row.operator], row.buyer_quote, re.I):
                 raise ValueError('goal_comparison_quote_mismatch')
         item = row.model_dump(exclude={'buyer_quote'})
@@ -79,15 +84,23 @@ def validate_plan(value, goal):
         requirements[row.requirement_id] = item
         attributes[row.attribute] = item
     if not plan.clarifications and re.search(r'\$\s*\d|USD\s*\d|\d\s*(?:dollars|美元)|(?:budget|预算)\s*(?:is|of|为|是|:|：)?\s*\d', goal['request'], re.I):
-        if not any(r['attribute'] == 'total_price_usd' and r['operator'] == 'lte' for r in requirements.values()):
+        if not any(r['attribute'] == 'total_price_usd' for r in requirements.values()):
             raise ValueError('goal_explicit_budget_not_preserved')
     intent = Intent(use=goal['request'][:1500], requirements=list(requirements.values()))
     return plan.model_dump(), intent.model_dump()
 
 
 def price_ceiling(intent):
-    values = [r['target'] for r in intent['requirements'] if r['attribute'] == 'total_price_usd' and r['operator'] == 'lte']
+    from contracts.conditions import upper_bound
+    values = [bound[0] for r in intent['requirements'] if r['attribute']=='total_price_usd' and (bound:=upper_bound(r))]
     return min(values) if values else None
+
+
+def validate_criteria_review(value,goal):
+    if not goal.get('search_query'):
+        raise ValueError('confirmed_search_phrase_required')
+    scoped = {**value,'queries':[goal['search_query']]} if isinstance(value,dict) else value
+    return validate_plan(scoped,goal)
 
 
 class GoalModel:

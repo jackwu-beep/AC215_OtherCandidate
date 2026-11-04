@@ -18,10 +18,30 @@ class GoalService:
 
     def view(self, owner, identity):
         goal = self.repo.get(owner, identity)
+        from .goal_conditions import condition_labels
+        goal['condition_labels']=condition_labels((goal.get('intent') or {}).get('requirements',goal['requirements']))
         from .goal_memory import GoalMemory
         goal['experience_context'] = GoalMemory(self.repo).validate_context(owner, goal, goal.get('experience_context', []))
         candidates = self.repo.candidates(owner, identity)
+        available=all(m.settings.configured for m in (self.worker.planner_model,self.worker.reviewer_model))
+        if available:
+            if goal.get('last_error')=='investigation_model_not_enabled':
+                goal['last_error']=None
+            for candidate in candidates:
+                if candidate['status']=='ANALYSIS_PAUSED':
+                    candidate['status']='DETAIL_READY'
+                    candidate.pop('analysis_reason',None)
+        from .goal_progress import progress
+        goal['progress'] = progress(self.repo, goal, candidates)
         for candidate in candidates:
+            from .goal_scope import scope
+            candidate['scope_match'] = scope(goal,candidate)
+            match=candidate['scope_match'] or {}
+            candidate['display_group']='hidden' if match.get('status')=='MISMATCH' else 'configuration' if match.get('status')=='UNCERTAIN' else 'candidate'
+            from .goal_candidates import display_item
+            candidate['display_item'] = display_item(candidate)
+            from .goal_listing_assessment import assess_listing
+            candidate['listing_assessment'] = assess_listing(goal, candidate)
             from .goal_handoff import listing_target
             candidate['marketplace_url'] = listing_target(goal, candidate)
             from .goal_review import exclusion, signals, feedback_options
@@ -37,6 +57,9 @@ class GoalService:
             if not self.worker.eligible(goal, candidate):
                 candidate.pop('value_comparison', None)
         goal['candidates'] = candidates
+        goal['progress']['retrieved_count']=len(candidates)
+        goal['progress']['discovered']=sum(c['display_group']!='hidden' for c in candidates)
+        goal['progress']['listings_checked']=sum(c['display_group']!='hidden' and bool(c.get('snapshot')) for c in candidates)
         indexed = {c['candidate_id']: c for c in candidates}
         goal['recommendations'] = [identity for identity in goal['recommendations'] if identity in indexed and self.worker.eligible(goal, indexed[identity])]
         if goal['phase'] == 'DECISION_READY' and not goal['recommendations']:
@@ -135,6 +158,30 @@ class GoalService:
             candidate = json.loads(db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate_id,)).fetchone()[0])
             if data['action'] == 'deeper' and policy_block(goal, candidate):
                 raise ValueError('remove_purchase_preference_before_investigating')
+            if data['action']=='deeper' and not candidate.get('case_id'):
+                if not candidate.get('admitted') and len(self.repo.admitted(db,goal))>=goal['limits']['investigations']:
+                    count=len(self.repo.admitted(db,goal))
+                    used=db.execute('SELECT COUNT(*) FROM purchase_goal_requests WHERE goal_id=?',(identity,)).fetchone()[0]
+                    if count>=8 or used+2>goal['limits']['model_requests']:
+                        raise ValueError('goal_investigation_budget_exhausted')
+                    goal['limits']['investigations']=count+1
+                goal['last_error']=None
+                pending=db.execute("SELECT 1 FROM purchase_goal_jobs WHERE candidate_id=? AND kind IN ('DETAIL','INVESTIGATE') AND status IN ('QUEUED','RUNNING')",(candidate_id,)).fetchone()
+                if not pending:
+                    try:
+                        stale=time.time()-datetime.fromisoformat(candidate['snapshot']['fetched_at'].replace('Z','+00:00')).timestamp()>3600
+                    except (KeyError,TypeError,ValueError):
+                        stale=True
+                    if stale:
+                        if goal['detail_count']>=goal['limits']['candidate_details']:
+                            if goal['detail_count']>=40:
+                                raise ValueError('goal_detail_budget_exhausted')
+                            goal['limits']['candidate_details']=goal['detail_count']+1
+                        goal['detail_count']+=1
+                        self.repo.enqueue(db,goal,'DETAIL',['investigate',data['event_id']],candidate_id=candidate_id)
+                    else:
+                        candidate.update(status='DETAIL_READY')
+                        db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(candidate),candidate_id))
             self.worker.aggregate(db, goal)
             self.repo.enqueue(db, goal, 'RANK', ['user-feedback', data['event_id']])
         signature = {**data, 'candidate_id': candidate_id}
@@ -227,12 +274,28 @@ class GoalService:
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
             goal['recommendations'] = [c for c in goal['recommendations'] if c != candidate_id]
             goal['phase'] = 'INVESTIGATING'
+            goal['last_error']=None
             self.repo.enqueue(db, goal, 'INVESTIGATE', ['evidence', event_id], candidate_id=candidate_id, payload=work)
         return self.repo.mutate(owner, identity, event_id, payload['expected_revision'], signature or payload, apply)
 
     def action(self, owner, identity, payload):
         action = payload['action']
         def apply(db, goal):
+            if action=='restore_archived':
+                if not goal.get('archived'):
+                    raise Conflict('purchase_not_archived')
+                from .purchase_goal_store import active_goal_limit
+                if goal.get('lifecycle_before_archive','OPEN') in ('OPEN','PAUSED') and db.execute("SELECT COUNT(*) FROM purchase_goals WHERE owner_id=? AND status IN ('OPEN','PAUSED')",(owner,)).fetchone()[0]>=active_goal_limit():
+                    raise ValueError('active_goal_limit_reached')
+                before=goal.pop('lifecycle_before_archive','OPEN')
+                goal.update(archived=False,lifecycle='PAUSED' if before in ('OPEN','PAUSED') else before,phase='PAUSED' if before in ('OPEN','PAUSED') else 'CLOSED')
+                return
+            if action=='archive':
+                if goal.get('archived'):
+                    raise Conflict('purchase_already_archived')
+                goal.update(archived=True,lifecycle_before_archive=goal['lifecycle'],lifecycle='CANCELLED',phase='CLOSED',recommendations=[])
+                db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')",(identity,))
+                return
             if action == 'resume':
                 if goal['lifecycle'] != 'PAUSED':
                     raise Conflict('goal_is_not_paused')
@@ -261,7 +324,7 @@ class GoalService:
                     raise KeyError('goal_candidate_not_found')
                 candidate = json.loads(row[0])
                 if (not candidate.get('case_id') or candidate['requirements_revision'] != goal['requirements_revision']
-                        or candidate['status'] not in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED')):
+                        or candidate['status'] not in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED','ANALYSIS_FAILED')):
                     raise Conflict('candidate_not_ready_to_continue')
                 for status, raw in db.execute('SELECT status,payload FROM purchase_goal_requests WHERE goal_id=?', (identity,)):
                     if json.loads(raw)['config'].get('candidate_id') == candidate['candidate_id'] and status in ('STARTED', 'UNKNOWN'):
@@ -278,7 +341,9 @@ class GoalService:
                 if not row:
                     raise KeyError('goal_candidate_not_found')
                 if goal['detail_count'] >= goal['limits']['candidate_details']:
-                    raise ValueError('goal_detail_budget_exhausted')
+                    if goal['detail_count']>=40:
+                        raise ValueError('goal_detail_budget_exhausted')
+                    goal['limits']['candidate_details']=goal['detail_count']+1
                 candidate = json.loads(row[0])
                 candidate.update(result_invalidated=True, version=candidate['version'] + 1)
                 db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))

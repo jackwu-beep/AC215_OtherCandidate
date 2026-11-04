@@ -1,7 +1,9 @@
 # Setup
 
-Use the `milestone3` branch for current development; historical MS2 instructions
-and acceptance remain available on `milestone2`. The runtime includes App, API,
+Current purchase-agent handoff development uses `agent-scratch`; start with
+[the current README](../README.md) and [handoff](HANDOFF.md). This page describes
+the full historical Vision/RAG stack, not the separate goal UI. Historical MS2
+instructions and acceptance remain available on `milestone2`. The runtime includes App, API,
 RAG, Vision, Qdrant and the purchase Agent worker. Each Python service has its own `pyproject.toml` and `uv.lock`.
 A shared course environment is not required. Each service also has its own
 README and `tests/`; see the [repository layout](../README.md#repository-and-service-layout)
@@ -23,8 +25,8 @@ regardless of the host uv version.
 ## Start from a clone
 
 ```bash
-git clone --branch milestone3 https://github.com/jackwu-beep/AC215_OtherCandidate.git
-cd AC215_OtherCandidate
+git clone --branch agent-scratch https://github.com/jackwu-beep/InspectBeforeBuy.git
+cd InspectBeforeBuy
 make run
 ```
 

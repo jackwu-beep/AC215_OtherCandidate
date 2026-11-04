@@ -247,8 +247,11 @@
           "enum": [
             "known",
             "eq",
+            "gt",
             "gte",
-            "lte"
+            "lt",
+            "lte",
+            "between"
           ],
           "title": "Operator",
           "type": "string"
@@ -304,11 +307,24 @@
               "type": "boolean"
             },
             {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
               "type": "null"
             }
           ],
           "default": null,
-          "description": "Desired buyer comparison target for eq/gte/lte, never an observed result; known checks use null.",
+          "description": "Desired buyer target; between uses [lower, upper], inclusive. Known checks use null.",
           "title": "Target"
         },
         "why_material": {

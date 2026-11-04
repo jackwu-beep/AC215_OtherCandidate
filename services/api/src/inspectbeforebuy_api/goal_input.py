@@ -11,6 +11,10 @@ from .numeric_evidence import NUMBER, validate_numeric_anchor
 from .tracking_store import Conflict, now
 
 
+def criteria_key(goal):
+    return digest([(goal.get('intent') or {}).get('requirements',goal['requirements']),goal['request'],goal.get('search_query')])
+
+
 def preferences(text):
     result = []
     for word in ('Pixel', 'Galaxy', 'iPhone'):
@@ -68,6 +72,11 @@ def observations(text, kind, subject, event_id, allowed):
 def analyze(payload, current=None, *, clock=None):
     payload = GoalInputRequest.model_validate(payload).model_dump()
     text = payload['request'].strip()
+    query = payload['search_query']
+    if query is not None:
+        query = ' '.join(query.split())
+        if len(query) < 2:
+            raise ValueError('marketplace_search_phrase_required')
     clock = datetime.now(timezone.utc) if clock is None else clock
     try:
         zone = ZoneInfo(payload['timezone'])
@@ -87,7 +96,7 @@ def analyze(payload, current=None, *, clock=None):
         questions.append('Review the transcript, especially money, negation and dates, before applying it.')
     category = payload['category']
     if category == 'unknown':
-        category = next((c for c, p in [('camera', r'相机|camera'), ('computer', r'电脑|laptop|computer'),
+        category = next((c for c, p in [('camera', r'相机|camera|\b(?:A7C?\s*(?:II|III|IV|2|3|4)?|Z\s*[5-9](?:\s*II)?|EOS|X-T\d+)\b'), ('computer', r'电脑|laptop|computer|MacBook|ThinkPad|Chromebook'),
             ('phone', r'手机|phone|Pixel|Galaxy')] if re.search(p, text, re.I)), current['category'] if current else 'unknown')
     beneficiary = payload['beneficiary_id']
     if not beneficiary and re.search(r'给妈妈|for (?:my )?(?:mother|mom)', text, re.I):
@@ -135,14 +144,16 @@ def analyze(payload, current=None, *, clock=None):
             questions.append('Currency conversion is not inferred. Leave the budget unset or enter a maximum in USD.')
         if re.search(r'\bunder\b|\b(?:more|less) than\b|严格|超过|低于|大于|小于', text, re.I) and not re.search(r'no more than|不超过', text, re.I):
             questions.append('Strict comparisons need clarification; they will not be changed to inclusive boundaries.')
-        for attribute, pattern in [('battery_health_pct', r'(?:battery(?: health)?|电池(?:健康(?:度)?)?)\s*(?:at least|minimum|至少|不低于|>=|≥)\s*(\d+(?:\.\d+)?)\s*(?:%|％)'),
-                ('storage_gb', r'(?:at least|minimum|至少|不低于|>=|≥)\s*(\d+)\s*GB')]:
-            match = re.search(pattern, text, re.I)
-            if match:
-                value = float(match[1])
-                validate_numeric_anchor(value, match[0], attribute=attribute)
-                rows.append({'requirement_id': 'battery' if attribute == 'battery_health_pct' else 'storage', 'attribute': attribute,
-                    'operator': 'gte', 'target': value, 'evidence_kind': 'observation'})
+        from .goal_conditions import parse_explicit,parse_price
+        extracted={r['attribute']:r for r in parse_explicit(text)}
+        price=parse_price(text)
+        if price:
+            extracted['total_price_usd']=price
+            prefixes=('Strict comparisons','Confirm whether the stated amount')+(('State one current budget',) if price['operator']=='between' and amounts<=set(price['target']) else ())
+            questions=[q for q in questions if not q.startswith(prefixes)]
+        elif extracted:
+            questions=[q for q in questions if not q.startswith('Strict comparisons')]
+        rows=[r for r in rows if r['attribute'] not in extracted]+list(extracted.values())
     requirements = list((current.get('intent') or {}).get('requirements', current['requirements'])) if current else []
     indexed = {r['attribute']: r for r in requirements}
     for row in rows:
@@ -150,6 +161,10 @@ def analyze(payload, current=None, *, clock=None):
             row['requirement_id'] = indexed[row['attribute']]['requirement_id']
         indexed[row['attribute']] = row
     requirements = list(indexed.values())
+    if payload['conditions'] is not None:
+        from .goal_conditions import validate_conditions
+        requirements=validate_conditions(payload['conditions'],category,payload['budget_scope'],text)
+        questions=[q for q in questions if not q.startswith(('Strict comparisons','Is that a preference','Confirm whether the stated amount','State one current budget'))]
     if payload['clear_budget']:
         requirements = [row for row in requirements if row['attribute'] != 'total_price_usd']
     deadline = current.get('deadline_at') if current else None
@@ -167,8 +182,6 @@ def analyze(payload, current=None, *, clock=None):
             questions.append('Choose a decision period between one and thirty days.')
         else:
             deadline = (clock.astimezone(zone) + timedelta(days=days)).isoformat()
-    if operation == 'create_goal' and not deadline:
-        questions.append('Choose when you want to make the purchase decision.')
     request = text
     if current and operation == 'update_goal':
         request = current['request']
@@ -200,15 +213,24 @@ def analyze(payload, current=None, *, clock=None):
         if not rows and not future and not days and not payload['clear_budget']:
             request = text
     added_price = next((row for row in rows if row['attribute']=='total_price_usd'),None)
-    if added_price and (current and not any(r['attribute']=='total_price_usd' for r in (current.get('intent') or {}).get('requirements',current['requirements'])) or not current and payload['budget_usd'] is not None and not money):
+    if added_price and added_price['operator']=='lte' and (current and not any(r['attribute']=='total_price_usd' for r in (current.get('intent') or {}).get('requirements',current['requirements'])) or not current and payload['budget_usd'] is not None and not money):
         request += ' Maximum budget USD ' + format(added_price['target'],'g') + '.'
     scope = 'before_tax' if re.search(r'before tax|税前', text, re.I) else 'all_in' if re.search(r'including tax|含税|税后', text, re.I) else payload['budget_scope']
     scope = scope if re.search(r'before tax|税前|including tax|含税|税后', text, re.I) else (current or {}).get('budget_scope', scope)
+    notes=(current or {}).get('purchase_notes','')
+    if payload['conditions'] is not None:
+        from .goal_conditions import canonical_request,remaining_context
+        base_query=query or (current or {}).get('search_query') or text[:300]
+        notes=remaining_context(text,base_query)
+        request=canonical_request(base_query,requirements,notes)
     if scope == 'all_in':
         for row in requirements:
             if row['attribute'] == 'total_price_usd':
                 row['evidence_kind'] = 'buyer_confirmation'
     return {'operation': operation, 'source_request': text, 'request': request, 'category': category, 'requirements': requirements,
+        'conditions_confirmed':payload['conditions'] is not None,
+        'purchase_notes':notes,
+        'search_query': query if query is not None else (current or {}).get('search_query'),
         'soft_preferences': preferences(text) or (current or {}).get('soft_preferences', []), 'deadline_at': deadline,
         'beneficiary': 'other' if beneficiary else (current or {}).get('beneficiary', payload['beneficiary']), 'beneficiary_id': beneficiary,
         'budget_scope': scope,
@@ -236,6 +258,7 @@ class GoalInputService:
         current = self.repo.get(owner, payload['selected_goal_id']) if payload.get('selected_goal_id') else None
         value = analyze(payload, current)
         value.update(draft_id='gd_' + uuid4().hex, selected_goal_id=payload.get('selected_goal_id'),
+            criteria_key=criteria_key(current) if current else None,
             requirements_revision=current['requirements_revision'] if current else None, expires_at=time.time() + 900)
         if value['operation'] == 'update_preference':
             saved = self.repo.preferences(owner, value['category'])
@@ -279,17 +302,20 @@ class GoalInputService:
             result = {'kind': 'preference', 'value': value}
         elif draft['operation'] == 'update_goal':
             goal = self.repo.get(owner, draft['selected_goal_id'])
-            if goal['requirements_revision'] != draft['requirements_revision']:
+            if goal['requirements_revision'] != draft['requirements_revision'] or draft.get('criteria_key') and criteria_key(goal) != draft['criteria_key']:
                 with self.repo.store.connect() as db:
                     applied = db.execute('SELECT 1 FROM purchase_goal_events WHERE goal_id=? AND event_id=?', (goal['goal_id'], event_id)).fetchone()
                 if not applied:
                     raise Conflict('goal_requirements_changed_since_preview')
-            changes = {k: draft[k] for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
+            changes = {k: draft.get(k) for k in ('soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code', 'search_query')}
             self.repo.change(owner, goal['goal_id'], event_id, goal['revision'], draft['request'], draft['requirements'], changes=changes)
             result = {'kind': 'goal', 'goal_id': goal['goal_id']}
         else:
             data = {k: draft[k] for k in ('request', 'requirements', 'category', 'soft_preferences', 'deadline_at',
                 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code')}
+            data['search_query'] = draft.get('search_query')
+            data['conditions_confirmed'] = bool(draft.get('conditions_confirmed'))
+            data['purchase_notes']=draft.get('purchase_notes','')
             goal = self.repo.create(owner, {**data, 'event_id': event_id, 'limits': draft['limits'],
                 'is_simulated': self.service.worker.goal_model.settings.public()['provider'] == 'fixture'})
             result = {'kind': 'goal', 'goal_id': goal['goal_id']}

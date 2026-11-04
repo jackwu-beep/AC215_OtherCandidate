@@ -76,6 +76,13 @@ def policy_block(goal, candidate):
 
 
 def exclusion(goal, candidate):
+    unavailable = (candidate.get('snapshot') or {}).get('item', {}).get('unavailable_reason')
+    if unavailable:
+        return unavailable
+    from .goal_scope import scope
+    match = scope(goal,candidate)
+    if match and match['status'] == 'MISMATCH':
+        return match['reason']
     blocked = policy_block(goal, candidate)
     if blocked:
         return blocked
@@ -95,19 +102,26 @@ def exclusion(goal, candidate):
     if trusted and saved.get('facts', {}).get('storage_gb'):
         storage = saved['facts']['storage_gb']['value']
     requirements = (goal.get('intent') or {}).get('requirements') or goal.get('requirements', [])
+    from contracts.conditions import matches,exceeds_upper
     for row in requirements:
         attribute = row['attribute']
         value = amount / 100 if attribute == 'total_price_usd' and amount is not None else storage if attribute == 'storage_gb' else battery if attribute == 'battery_health_pct' else None
-        if attribute == 'total_price_usd' and total is None and row['operator'] != 'lte':
+        if value is None:
             continue
-        if value is None or type(row.get('target')) not in (int, float):
-            continue
-        operator, target = row['operator'], row['target']
-        failed = operator == 'gte' and value < target or operator == 'lte' and value > target or operator == 'eq' and value != target
+        if attribute=='total_price_usd':
+            from .goal_checkout import checked_quote
+            checkout=candidate.get('checkout_total') if goal.get('budget_scope','before_tax')=='all_in' and checked_quote(goal,candidate) else None
+            if checkout:
+                value=checkout['amount_minor']/100
+            exact=bool(checkout) or goal.get('budget_scope','before_tax')=='before_tax' and total is not None
+            failed=matches(value,row) is False if exact else exceeds_upper(value,row)
+        else:
+            failed=matches(value,row) is False
         if failed:
             if attribute == 'total_price_usd':
-                return 'Known price exceeds explicit budget'
-            return 'Current listing discloses ' + attribute.replace('_', ' ') + ' ' + str(value) + '; your requirement is ' + operator + ' ' + str(target)
+                return 'Known price exceeds explicit budget' if exceeds_upper(value,row) else 'Known price does not meet your price condition'
+            from contracts.conditions import describe
+            return 'Current listing discloses ' + attribute.replace('_', ' ') + ' ' + str(value) + '; your requirement is ' + describe(row)
     return None
 
 
@@ -116,7 +130,9 @@ def risk_priority(candidate):
 
 
 def battery_question(record, checks, question):
-    battery = next((c for c in checks if c['attribute'] == 'battery_health_pct' and c.get('operator') == 'gte' and c.get('target') is not None), None)
+    battery = next((c for c in checks if c['attribute'] == 'battery_health_pct' and c.get('target') is not None), None)
     if not record.get('purchase_goal_id') or not battery:
         return question
-    return question + '\nCan you guarantee battery health of at least ' + format(battery['target'], 'g') + '% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing?'
+    from contracts.conditions import describe
+    comparison='at least '+format(battery['target'],'g') if battery['operator']=='gte' else describe(battery)
+    return question + '\nCan you guarantee battery health of ' + comparison + '% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing?'

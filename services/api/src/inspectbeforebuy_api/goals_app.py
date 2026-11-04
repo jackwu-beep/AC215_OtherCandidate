@@ -139,7 +139,15 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         return {'ready': True, 'database': store.dialect, 'artifacts': store.artifacts.objects.backend}
     @app.get('/v1/me')
     def me(user=Depends(owner)):
+        from .ebay import EbayClient
+        from .goal_conditions import schema
+        allowance=worker.planner_model.budget.status() if hasattr(worker.planner_model,'budget') else None
         return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
+            'analysis_allowance':allowance,
+            'structured_conditions':True,'condition_schema':schema(),
+            'investigation_enabled':worker.planner_model.settings.configured and worker.reviewer_model.settings.configured and (allowance is None or allowance['remaining']>0),
+            'discovery_first': isinstance(worker.market,EbayClient),
+            'marketplace_configured': getattr(getattr(worker.market,'settings',None),'configured',False),
             'transcription_enabled': os.getenv('IBB_GOAL_SPEECH_ENABLED') == '1',
             'seller_send_enabled': messaging.enabled(), 'experience_memory_enabled': True,
             'marketplace_source_mode': getattr(worker.market, 'source_mode', None), 'purchase': 'user_records_external_outcome'}
@@ -166,17 +174,22 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         return messaging.poll(user, identity, candidate_id)
     @app.post('/v1/goals', status_code=201)
     def create(payload: CreateGoal, user=Depends(owner)):
-        if sum(g['lifecycle'] in ('OPEN', 'PAUSED') for g in worker.repo.list(user)) >= 3:
+        from .purchase_goal_store import active_goal_limit
+        if sum(g['lifecycle'] in ('OPEN', 'PAUSED') for g in worker.repo.list(user)) >= active_goal_limit():
             replay_id = 'pg_' + digest([user, payload.event_id])[:32]
             try:
                 worker.repo.get(user, replay_id)
             except KeyError:
-                raise HTTPException(429, 'At most three active purchase goals per user')
+                raise HTTPException(429, 'Active purchase goal limit reached (' + str(active_goal_limit()) + ')')
         goal = worker.repo.create(user, payload.model_dump())
         return service.view(user, goal['goal_id'])
     @app.post('/v1/input/preview')
     def preview(payload: GoalInputRequest, user=Depends(owner)):
         return inputs.preview(user, payload.model_dump())
+    @app.post('/v1/input/analyze')
+    def analyze_input(payload: GoalInputRequest,user=Depends(owner)):
+        from .goal_input import analyze
+        return analyze(payload.model_dump())
     @app.post('/v1/input/commit')
     def commit(payload: CommitGoalInput, user=Depends(owner)):
         return inputs.commit(user, payload.draft_id, payload.event_id)
@@ -198,8 +211,22 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         memory.forget(user, experience_id, payload.model_dump())
         return {'forgotten': True}
     @app.get('/v1/goals')
-    def goals(user=Depends(owner)):
-        return [service.view(user, g['goal_id']) for g in worker.repo.list(user)]
+    def goals(include_archived: bool=False,user=Depends(owner)):
+        return [service.view(user,g['goal_id']) for g in worker.repo.list(user) if include_archived or not g.get('archived')]
+    from contracts.purchase_goals import GoalSpecification,GoalComparison
+    from .goal_specification import GoalSpecificationService
+    specifications=GoalSpecificationService(service)
+    @app.get('/v1/condition-schema')
+    def condition_schema(user=Depends(owner)):
+        from .goal_conditions import schema
+        return schema()
+    @app.put('/v1/goals/{identity}/specification')
+    def specification(identity: str,payload: GoalSpecification,user=Depends(owner)):
+        return specifications.update(user,identity,payload.model_dump())
+    @app.post('/v1/goals/{identity}/comparison')
+    def comparison(identity: str,payload: GoalComparison,user=Depends(owner)):
+        from .goal_comparison import compare
+        return compare(service,user,identity,payload.candidate_ids)
     @app.get('/v1/goals/{identity}')
     def goal(identity: str, user=Depends(owner)):
         return service.view(user, identity)
@@ -243,6 +270,11 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     def evidence(identity: str, candidate_id: str, payload: GoalEvidence, user=Depends(owner)):
         service.evidence(user, identity, candidate_id, payload.model_dump())
         return service.view(user, identity)
+    from contracts.purchase_goals import GoalEvidencePreview
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/evidence/preview')
+    def preview_evidence(identity: str, candidate_id: str, payload: GoalEvidencePreview, user=Depends(owner)):
+        from .goal_evidence_intake import preview
+        return preview(service,user,identity,candidate_id,payload.model_dump())
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/observations')
     def quick_evidence(identity: str, candidate_id: str, payload: GoalObservationInput, user=Depends(owner)):
         from .goal_input import observations

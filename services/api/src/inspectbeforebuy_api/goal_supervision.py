@@ -38,7 +38,9 @@ def supervise(repo, db, goal, clock, deadline):
     exhausted = []
     if requests >= goal['limits']['model_requests']:
         exhausted.append('model requests')
-    if not jobs and not goal['recommendations'] and len(repo.admitted(db, goal)) >= goal['limits']['investigations']:
+    viable=any((c.get('case_id') or c.get('admitted')) and (c.get('result') or {}).get('suitability')!='UNSUITABLE'
+        and c['status'] not in ('REJECTED','UNAVAILABLE','OUT_OF_SCOPE') for c in candidates)
+    if not jobs and not goal['recommendations'] and not viable and len(repo.admitted(db, goal)) >= goal['limits']['investigations']:
         exhausted.append('candidate investigations')
     if goal.get('provider_retry_after', 0) > clock:
         reason = 'provider_backoff'

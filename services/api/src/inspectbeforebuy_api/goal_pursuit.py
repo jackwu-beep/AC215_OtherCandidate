@@ -21,6 +21,9 @@ def criterion(goal, chinese=False):
     if goal['operator'] == 'known':
         return label(goal, chinese) + ('明确可核实' if chinese else ' with a verified value')
     value = goal.get('target')
+    if goal['operator'] in ('gt','lt','between'):
+        from contracts.conditions import describe
+        return label(goal,chinese)+' '+describe(goal)+(goal.get('unit') or '')
     if type(value) in (int, float) and int(value) == value:
         value = int(value)
     unit = goal.get('unit', '')
@@ -118,13 +121,16 @@ def model_question_covers(goal, state, text):
     if re.search(r'ignore|relax|lower the requirement|放宽|降低要求|忽略', text, re.I):
         return False
     normalized = re.sub(r'(?<=\d)[,，](?=\d)', '', text)
-    target = str(goal.get('target')).removesuffix('.0')
-    if state['phase'] != 'PROVIDE_EVIDENCE' and goal['operator'] != 'known' and not re.search(r'(?<!\d)' + re.escape(target) + r'(?!\d)', normalized):
-        return False
-    if state['phase'] != 'PROVIDE_EVIDENCE' and goal['operator'] in ('gte', 'lte'):
-        direction = (r'at least|minimum|no (?:less|lower) than|>=|≥|至少|不低于|以上' if goal['operator'] == 'gte' else
-                     r'at most|maximum|no (?:more|higher) than|<=|≤|不超过|至多|以下')
-        if not re.search(direction, text, re.I):
+    targets=goal.get('target') if goal['operator']=='between' else [goal.get('target')]
+    if state['phase'] != 'PROVIDE_EVIDENCE' and goal['operator'] != 'known':
+        if any(not re.search(r'(?<!\d)'+re.escape(str(value).removesuffix('.0'))+r'(?!\d)',normalized) for value in targets):
+            return False
+        directions={'gte':r'at least|minimum|no (?:less|lower) than|>=|≥|至少|不低于|以上',
+            'lte':r'at most|maximum|no (?:more|higher) than|<=|≤|不超过|至多|以下',
+            'gt':r'more than|greater than|above|(?<![<>=])>(?!=)|大于|超过',
+            'lt':r'less than|below|under|(?<![<>=])<(?!=)|小于|低于',
+            'between':r'between|range|through|to|[–—-]|之间|至'}
+        if goal['operator'] in directions and not re.search(directions[goal['operator']], text, re.I):
             return False
     paths = {p['route']: p['status'] for p in state['paths']}
     if paths['select_matching_unit'] == 'OPEN' and state['phase'] != 'PROVIDE_EVIDENCE':

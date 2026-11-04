@@ -1,0 +1,1152 @@
+{
+  "item": {
+    "item_id": "v1|407278492983|0",
+    "title": "8 Samsung Galaxy  128GB SM-G781V",
+    "seller": "br596265",
+    "description": "The product is a Samsung Galaxy S20 FE 5G SM-S916U, featuring an octa-core processor, 6.6-inch screen, 128GB storage capacity, and 8GB of RAM. This blue smartphone is unlocked and has 5G internet connectivity, with a variety of features including Bluetooth, GPS, touch screen capabilities, and a 50MP camera resolution. It runs on the Android operating system and is without a contract, making it a versatile and high-performing option for users looking for a reliable and feature-rich smartphone.\n\nAll slightly used for a few months, then place in storage when company updated all systems to another provider. All phones on Verizon network originally. All have been cleared and factory reset.\n\nProcessor: Octa Core\nScreen Size: 6.6 in\nEC Range: A - G\nColor: Blue\nInternet Connectivity: true\nMPN: S916U\nLock Status: Factory Unlocked\nBrand: Samsung\nType: Cellphone\nNetwork: Unlocked\nModel: SM-S916U\nStyle: Bar\nConnectivity: 5G, Bluetooth, GPS\nOperating System: Android\nFeatures: Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone\nCharger Included: No\nStorage Capacity: 256 GB\nContract: Without Contract\nCamera Resolution: 50 MP\nRAM: 8 GB",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.6 in"
+      },
+      {
+        "type": "STRING",
+        "name": "EC Range",
+        "value": "A - G"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Blue"
+      },
+      {
+        "type": "STRING",
+        "name": "Internet Connectivity",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "S916U"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Samsung"
+      },
+      {
+        "type": "STRING",
+        "name": "Type",
+        "value": "Cellphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "SM-S916U"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, Bluetooth, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "256 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 256,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 95000,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 2499,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/16/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/uTAAAeSwdbRqyO~O/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/t9cAAeSwNgZqyO~m/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/QuEAAeSwVUlqyO~7/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Q98AAeSwrQBqyPAU/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/O3wAAeSwhu1qyPAh/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/xyMAAeSw-X5qyPAv/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/OzsAAeSw3NFqyPBI/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "950.00",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "24.99",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-05T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|407278492983|0",
+    "sellerItemRevision": "3",
+    "title": "8 Samsung Galaxy  128GB SM-G781V",
+    "shortDescription": "The product is a Samsung Galaxy S20 FE 5G SM-S916U, featuring an octa-core processor, 6.6-inch screen, 128GB storage capacity, and 8GB of RAM. This blue smartphone is unlocked and has 5G internet connectivity, with a variety of features including Bluetooth, GPS, touch screen capabilities, and a 50MP camera resolution. It runs on the Android operating system and is without a contract, making it a versatile and high-performing option for users looking for a reliable and feature-rich smartphone.",
+    "price": {
+      "value": "950.00",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "conditionDescription": "All slightly used for a few months, then place in storage when company updated all systems to another provider. All phones on Verizon network originally. All have been cleared and factory reset.",
+    "itemLocation": {
+      "city": "Arden",
+      "stateOrProvince": "North Carolina",
+      "postalCode": "287**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/uTAAAeSwdbRqyO~O/s-l1600.jpg",
+      "width": 1158,
+      "height": 1144
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/t9cAAeSwNgZqyO~m/s-l1600.jpg",
+        "width": 1143,
+        "height": 1131
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/QuEAAeSwVUlqyO~7/s-l1600.jpg",
+        "width": 907,
+        "height": 1542
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Q98AAeSwrQBqyPAU/s-l1600.jpg",
+        "width": 709,
+        "height": 1223
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/O3wAAeSwhu1qyPAh/s-l1600.jpg",
+        "width": 685,
+        "height": 1240
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/xyMAAeSw-X5qyPAv/s-l1600.jpg",
+        "width": 645,
+        "height": 1209
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/OzsAAeSw3NFqyPBI/s-l1600.jpg",
+        "width": 631,
+        "height": 1166
+      }
+    ],
+    "color": "Blue",
+    "brand": "Samsung",
+    "itemCreationDate": "2026-10-09T13:55:30.000Z",
+    "seller": {
+      "username": "br596265",
+      "feedbackPercentage": "100.0",
+      "feedbackScore": 6
+    },
+    "mpn": "S916U",
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 8,
+        "estimatedSoldQuantity": 0,
+        "estimatedRemainingQuantity": 8
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "24.99",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-05T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "Africa",
+          "regionType": "WORLD_REGION",
+          "regionId": "AFRICA"
+        },
+        {
+          "regionName": "Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "ASIA"
+        },
+        {
+          "regionName": "Central America and Caribbean",
+          "regionType": "WORLD_REGION",
+          "regionId": "CENTRAL_AMERICA_AND_CARIBBEAN"
+        },
+        {
+          "regionName": "Europe",
+          "regionType": "WORLD_REGION",
+          "regionId": "EUROPE"
+        },
+        {
+          "regionName": "Middle East",
+          "regionType": "WORLD_REGION",
+          "regionId": "MIDDLE_EAST"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Southeast Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTHEAST_ASIA"
+        },
+        {
+          "regionName": "South America",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTH_AMERICA"
+        },
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": false
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.6 in"
+      },
+      {
+        "type": "STRING",
+        "name": "EC Range",
+        "value": "A - G"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Blue"
+      },
+      {
+        "type": "STRING",
+        "name": "Internet Connectivity",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "S916U"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Samsung"
+      },
+      {
+        "type": "STRING",
+        "name": "Type",
+        "value": "Cellphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "SM-S916U"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, Bluetooth, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "256 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/407278492983?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde%2Bb%2BcdT3DVXcffLHrBuCci8Yv6oF2VIACPANxGHc7h5xnPlPbfGTy9idIqmBB89QQIwWgZvx2%2FVL6LlYOHuPg%2BI5mnvlBNhPPyA%2BNW659nW7y3J8mlUJa1qtPXUZkYm%2FRDcqpAHzy52j%2FgqMqihIMWqmzM6JlY91V3lOpzylbAYXMjFubhYO5jXtQc3XgQEZPo%3D",
+    "description": "The product is a Samsung Galaxy S20 FE 5G SM-S916U, featuring an octa-core processor, 6.6-inch screen, 128GB storage capacity, and 8GB of RAM. This blue smartphone is unlocked and has 5G internet connectivity, with a variety of features including Bluetooth, GPS, touch screen capabilities, and a 50MP camera resolution. It runs on the Android operating system and is without a contract, making it a versatile and high-performing option for users looking for a reliable and feature-rich smartphone.",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "407278492983",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:24.376534+00:00",
+  "sha256": "d0c4eb630aa2fe4f8df9af7082fc3a8f6849078b8d4bbb37d03abbe931c84e89"
+}

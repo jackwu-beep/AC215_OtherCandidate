@@ -26,7 +26,7 @@ def apply_theme():
     .buy-section-title{font-size:1.18rem;font-weight:650;margin:1.1rem 0 .1rem;letter-spacing:-.025em}
     .buy-section-note{font-size:.83rem;color:var(--buy-muted);margin-bottom:1.1rem}
     [class*="st-key-candidate_card_"]{background:#fff;border:1px solid var(--buy-line);border-radius:14px;padding:1rem;box-shadow:0 2px 5px rgba(25,52,46,.025)}
-    .buy-summary{height:348px;display:grid;grid-template-rows:24px 44px 110px 78px 44px;gap:10px}
+    .buy-summary{height:304px;display:grid;grid-template-rows:22px 44px 110px 68px 28px;gap:8px}
     .buy-summary .buy-status{justify-self:start;align-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
     .buy-summary .buy-product-title{margin:0;min-height:0}
     .buy-product-main{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
@@ -37,6 +37,7 @@ def apply_theme():
     .buy-attention.ready{color:#32614d}.buy-attention.rejected{color:#8c4635}
     .buy-price{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     [role="dialog"]{max-height:90vh;overflow-y:auto}
+    [role="dialog"]>button[aria-label="Close"]{position:sticky;top:.5rem;float:right;z-index:20;background:#fff;width:2rem;height:2rem;min-height:2rem;padding:0}
     .buy-product-title{font-size:1.02rem;line-height:1.38;font-weight:650;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;margin:.15rem 0 .55rem}
     .buy-price{font-size:1.8rem;font-weight:650;letter-spacing:-.05em;line-height:1.1;font-variant-numeric:tabular-nums}
     .buy-price-note{font-size:.73rem;color:var(--buy-muted);line-height:1.4;margin:.4rem 0}
@@ -70,23 +71,16 @@ def header(goal):
     requirements = (goal.get('intent') or {}).get('requirements', goal.get('requirements', []))
     chips = []
     for row in requirements:
-        if row['attribute'] == 'total_price_usd':
-            chips.append('Up to $' + format(row['target'], 'g') + (' before tax' if goal['budget_scope'] == 'before_tax' else ' total'))
-        elif row['attribute'] == 'storage_gb':
-            chips.append(format(row['target'], 'g') + ' GB or more')
-        elif row['attribute'] == 'battery_health_pct':
-            chips.append('Battery ' + format(row['target'], 'g') + '% or more')
-        else:
-            target = row.get('target')
-            value = ('yes' if target else 'no') if isinstance(target, bool) else str(target) if target is not None else 'confirmed'
-            chips.append(display_label(row['attribute']) + ' ' + {'gte': '≥ ', 'lte': '≤ ', 'eq': '', 'known': ''}[row['operator']] + value + (' ' + row['unit'] if row.get('unit') else ''))
-    if len(chips) > 3:
-        chips = chips[:3] + ['+' + str(len(chips) - 3) + ' requirements']
+        from .goal_filters import condition_text
+        unit=row.get('unit') or ('GB' if row['attribute'].endswith('_gb') else '%' if row['attribute'].endswith('_pct') else 'USD' if row['attribute']=='total_price_usd' else '')
+        chips.append(display_label(row['attribute'])+' '+condition_text(row)+(' '+unit if unit else ''))
     if goal.get('deadline_at'):
         deadline = datetime.fromisoformat(goal['deadline_at']).astimezone(ZoneInfo(st.context.timezone or 'America/New_York'))
         chips.append('Decide by ' + deadline.strftime('%b %d'))
-    st.markdown('<div class="buy-title">' + html.escape(title) + '</div><div class="buy-description">' + html.escape(goal['request'])
-        + '</div><div class="buy-chips">' + ''.join('<span class="buy-chip">' + html.escape(c) + '</span>' for c in chips) + '</div>', unsafe_allow_html=True)
+    description=goal.get('purchase_notes','') if goal.get('conditions_confirmed') else goal['request']
+    st.markdown('<div class="buy-title">'+html.escape(title)+'</div>'
+        + ('<div class="buy-description">'+html.escape(description)+'</div>' if description else '')
+        + '<div class="buy-chips">'+''.join('<span class="buy-chip">'+html.escape(c)+'</span>' for c in chips)+'</div>',unsafe_allow_html=True)
 
 
 def product_heading(candidate, card):
@@ -104,14 +98,15 @@ def facts(card):
 
 def summary(candidate, card):
     css = 'rejected' if card['rejected'] else 'ready' if card['recommended'] else 'pending'
-    gallery = (candidate.get('snapshot') or {}).get('item', {}).get('gallery', [])
+    item = candidate.get('display_item') or (candidate.get('snapshot') or {}).get('item', {})
+    gallery = item.get('gallery', [])
     image = image_source(gallery)
     photo = '<img src="' + html.escape(image, quote=True) + '" alt="Listing photo" loading="lazy">' if image else '<div class="buy-placeholder">No photo</div>'
     rows = card['facts'][:2]
     facts_html = ''.join('<div><div class="buy-fact-label">' + html.escape(row['label']) + '</div><div class="buy-fact-value">' + html.escape(row['value'][0])
         + '</div><div class="buy-fact-source">' + html.escape(row['value'][1]) + '</div></div>' for row in rows)
     if not rows:
-        facts_html = '<div class="buy-fact-source">Open details to review the evidence for your requirements.</div>'
+        facts_html = '<div class="buy-fact-source">' + html.escape(item.get('condition') or 'Condition not stated') + '<br>Listing claims · unit condition still needs review</div>'
     st.markdown('<div class="buy-summary"><span class="buy-status ' + css + '">' + html.escape(card['label']) + '</span>'
         + '<div class="buy-product-title" title="' + html.escape(candidate['title'], quote=True) + '">' + html.escape(candidate['title']) + '</div>'
         + '<div class="buy-product-main">' + photo + '<div><div class="buy-price">' + html.escape(card['price']) + '</div><div class="buy-price-note">'

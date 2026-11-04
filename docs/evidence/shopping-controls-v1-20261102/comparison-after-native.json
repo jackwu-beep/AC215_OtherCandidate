@@ -1,0 +1,410 @@
+{
+  "goal_id": "pg_a5411426100b3177ee7f7ad065f5c6f8",
+  "requirements_revision": 4,
+  "as_of": "2026-11-03T04:17:46.004645+00:00",
+  "rows": [
+    {
+      "attribute": "item_price",
+      "label": "Item price",
+      "unit": "USD",
+      "condition": null
+    },
+    {
+      "attribute": "storage_gb",
+      "label": "Storage",
+      "unit": "GB",
+      "condition": {
+        "requirement_id": "storage",
+        "attribute": "storage_gb",
+        "operator": "eq",
+        "target": 256.0,
+        "unit": "GB",
+        "evidence_kind": "observation"
+      }
+    },
+    {
+      "attribute": "battery_health_pct",
+      "label": "Battery health",
+      "unit": "%",
+      "condition": {
+        "requirement_id": "battery",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90.0,
+        "unit": "%",
+        "evidence_kind": "observation"
+      }
+    },
+    {
+      "attribute": "shipping_price",
+      "label": "Shipping",
+      "unit": "USD",
+      "condition": null
+    },
+    {
+      "attribute": "listed_total",
+      "label": "Item + shipping, before tax",
+      "unit": "USD",
+      "condition": null
+    },
+    {
+      "attribute": "model",
+      "label": "Model",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "condition",
+      "label": "Condition",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "carrier_unlocked",
+      "label": "Carrier unlocked",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "repair_disclosure",
+      "label": "Repair disclosures",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "return_policy",
+      "label": "Returns",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "activation_lock_status",
+      "label": "Activation lock status",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "imei_clean_status",
+      "label": "Imei clean status",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "carrier_lock_status",
+      "label": "Carrier lock status",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "functional_condition",
+      "label": "Functional condition",
+      "unit": "",
+      "condition": null
+    },
+    {
+      "attribute": "battery_service_history",
+      "label": "Battery service history",
+      "unit": "",
+      "condition": null
+    }
+  ],
+  "items": [
+    {
+      "candidate_id": "gc_77fb73d49c695e4ce5211d0708ad8793",
+      "title": "Apple iPhone 15 Pro 256GB Silver Unlocked/T-Mobile/AT&T/Verizon Triple Cam",
+      "status": "COMPLETE",
+      "investigated": true,
+      "eligible": false,
+      "cells": {
+        "item_price": {
+          "value": 460.0,
+          "source": "Listing price",
+          "state": "CLAIM",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "storage_gb": {
+          "value": 256,
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": "UNKNOWN",
+          "advertised_match": true
+        },
+        "battery_health_pct": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": "UNKNOWN"
+        },
+        "shipping_price": {
+          "value": null,
+          "source": "Listing price",
+          "state": "UNKNOWN",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "listed_total": {
+          "value": null,
+          "source": "Listing price",
+          "state": "UNKNOWN",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "model": {
+          "value": "iPhone 15 Pro",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "condition": {
+          "value": "Used",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "carrier_unlocked": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "repair_disclosure": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "return_policy": {
+          "value": "No returns",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|336876031147|0"
+          ],
+          "condition_status": null
+        },
+        "activation_lock_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "imei_clean_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "carrier_lock_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "functional_condition": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "battery_service_history": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "source_ids": [],
+          "condition_status": null
+        }
+      },
+      "cautions": [
+        "Not approved for purchase"
+      ],
+      "badges": [],
+      "review_status": "APPROVE",
+      "updated_at": "2026-11-03T04:15:04.706326+00:00",
+      "listing_fetched_at": "2026-11-03T03:57:31.649921+00:00"
+    },
+    {
+      "candidate_id": "gc_1c5c5edb02c650a5b23561f3e4c37832",
+      "title": "Apple iPhone 15 Pro 256GB Unlocked - Good",
+      "status": "COMPLETE",
+      "investigated": true,
+      "eligible": false,
+      "cells": {
+        "item_price": {
+          "value": 495.99,
+          "source": "Listing price",
+          "state": "CLAIM",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "storage_gb": {
+          "value": 256,
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": "UNKNOWN",
+          "advertised_match": true
+        },
+        "battery_health_pct": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": "UNKNOWN"
+        },
+        "shipping_price": {
+          "value": null,
+          "source": "Listing price",
+          "state": "UNKNOWN",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "listed_total": {
+          "value": null,
+          "source": "Listing price",
+          "state": "UNKNOWN",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "model": {
+          "value": "iPhone 15 Pro",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "condition": {
+          "value": "Good - Refurbished",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "carrier_unlocked": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "repair_disclosure": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "return_policy": {
+          "value": "Returns accepted",
+          "source": "Listing claim",
+          "state": "CLAIM",
+          "kind": "seller_statement",
+          "source_ids": [
+            "listing:v1|257388279541|558053118091"
+          ],
+          "condition_status": null
+        },
+        "activation_lock_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "imei_clean_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "carrier_lock_status": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "functional_condition": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        },
+        "battery_service_history": {
+          "value": null,
+          "source": "Not provided",
+          "state": "UNKNOWN",
+          "kind": "seller_statement",
+          "source_ids": [],
+          "condition_status": null
+        }
+      },
+      "cautions": [
+        "Not approved for purchase"
+      ],
+      "badges": [],
+      "review_status": "APPROVE",
+      "updated_at": "2026-11-03T03:58:07.922057+00:00",
+      "listing_fetched_at": "2026-11-03T03:57:32.488586+00:00"
+    }
+  ],
+  "investigated_count": 2,
+  "purchase_recommendations": [],
+  "notice": "Observed differences explain the comparison, not a proven cause of the price gap. Missing seller replies stay unknown. Near matches never override your conditions."
+}

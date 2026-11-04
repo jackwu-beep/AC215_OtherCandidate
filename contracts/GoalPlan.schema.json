@@ -32,8 +32,11 @@
           "default": "known",
           "enum": [
             "eq",
+            "gt",
             "gte",
+            "lt",
             "lte",
+            "between",
             "known"
           ],
           "title": "Operator",
@@ -58,6 +61,19 @@
             },
             {
               "type": "boolean"
+            },
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
             },
             {
               "type": "null"

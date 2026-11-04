@@ -1,5 +1,8 @@
 # Shared tests and acceptance checks
 
+Current `agent-scratch` purchase-workflow setup and exact zero-provider commands are in [the handoff](../docs/HANDOFF.md#零费用验证命令). The known four-missing-requirement failure is documented separately in [G01](../docs/KNOWN_ISSUES.md#g01-同时缺失超过三个硬条件时兜底追问失败); its explicit reproduction is not counted as a passing regression.
+
+
 Application service suites live beside their source:
 
 | Owner | Tests | Container command from repository root |

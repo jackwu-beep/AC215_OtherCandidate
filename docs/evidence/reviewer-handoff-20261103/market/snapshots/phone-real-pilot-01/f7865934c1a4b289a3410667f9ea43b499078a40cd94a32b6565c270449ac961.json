@@ -1,0 +1,1628 @@
+{
+  "item": {
+    "item_id": "v1|318906244886|0",
+    "title": "P30 Smartphone 128GB 8GB RAM Dual SIM 4G Used Black No Box",
+    "seller": "yhkj168",
+    "description": "6.1-inch OLED Dewdrop display, in-screen optical fingerprint sensor\nLeica triple rear camera with 3x optical zoom & OIS\nRYYB super-sensing main camera for excellent low-light photography\n3.5mm headphone jack\nNFC\nIP53 dust and splash resistance\nType-C port\nSupports NM memory card expansion\nLightweight compact body (165g)\nchina version .No Box\n\nUsed Grade A, fully tested and all functions work well.Minor cosmetic wear, screen without cracks. No water damage.\n\nProcessor: Kirin 980\nScreen Size: 6.1 in\nChipset Model: Kirin 980\nColor: Black\nMemory Card Type: No\nLock Status: Factory Unlocked\nModel Number: Chinese Version: ELE-AL00\nSIM Card Slot: Dual SIM (SIM + SIM)\nBrand: Unbranded\nUnit Type: Unit\nManufacturer Warranty: 3 Months\nNetwork: Unlocked\nFCC ID: QISELE-L09\nModel: P30\nConnectivity: 2G, 3G, 4G, 4G+\nStyle: Bar\nCharger Included: No\nOperating System: Android\nFeatures: Touch Screen\nStorage Capacity: 128 GB\nContract: Without Contract\nCountry of Origin: China\nCamera Resolution: 40.0 MP\nRAM: 8 GB",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Kirin 980"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.1 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Kirin 980"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "Chinese Version: ELE-AL00"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM)"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Unbranded"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Type",
+        "value": "Unit"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "3 Months"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "QISELE-L09"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "P30"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "2G, 3G, 4G, 4G+"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Touch Screen"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "40.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 11999,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/19/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/QE4AAeSwYUVqszoH/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/AEEAAeSwq5hqszX5/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/ciUAAeSwb~FqszX9/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/T~cAAeSwWz1qszoR/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "119.99",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|318906244886|0",
+    "sellerItemRevision": "6",
+    "title": "P30 Smartphone 128GB 8GB RAM Dual SIM 4G Used Black No Box",
+    "shortDescription": "3.5mm headphone jack. china version. Lightweight compact body (165g). Type-C port.",
+    "price": {
+      "value": "119.99",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "conditionDescription": "Used Grade A, fully tested and all functions work well.Minor cosmetic wear, screen without cracks. No water damage.",
+    "itemLocation": {
+      "city": "foshanshi",
+      "country": "CN"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/QE4AAeSwYUVqszoH/s-l1600.jpg",
+      "width": 800,
+      "height": 800
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/AEEAAeSwq5hqszX5/s-l1600.jpg",
+        "width": 1200,
+        "height": 1600
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/ciUAAeSwb~FqszX9/s-l1600.jpg",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/T~cAAeSwWz1qszoR/s-l1600.jpg",
+        "width": 810,
+        "height": 1080
+      }
+    ],
+    "color": "Black",
+    "brand": "Unbranded",
+    "itemCreationDate": "2026-09-23T02:28:56.000Z",
+    "seller": {
+      "username": "yhkj168",
+      "feedbackPercentage": "100.0",
+      "feedbackScore": 2
+    },
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 5,
+        "estimatedSoldQuantity": 4,
+        "estimatedRemainingQuantity": 5
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "Worldwide",
+          "regionType": "WORLDWIDE",
+          "regionId": "WORLDWIDE"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "US Protectorates",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_PR"
+        },
+        {
+          "regionName": "Alaska/Hawaii",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AH"
+        },
+        {
+          "regionName": "APO/FPO",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AP"
+        },
+        {
+          "regionName": "Madagascar",
+          "regionType": "COUNTRY",
+          "regionId": "MG"
+        },
+        {
+          "regionName": "Armenia",
+          "regionType": "COUNTRY",
+          "regionId": "AM"
+        },
+        {
+          "regionName": "Brunei Darussalam",
+          "regionType": "COUNTRY",
+          "regionId": "BN"
+        },
+        {
+          "regionName": "Yemen",
+          "regionType": "COUNTRY",
+          "regionId": "YE"
+        },
+        {
+          "regionName": "Lesotho",
+          "regionType": "COUNTRY",
+          "regionId": "LS"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Cape Verde Islands",
+          "regionType": "COUNTRY",
+          "regionId": "CV"
+        },
+        {
+          "regionName": "South Africa",
+          "regionType": "COUNTRY",
+          "regionId": "ZA"
+        },
+        {
+          "regionName": "Mauritius",
+          "regionType": "COUNTRY",
+          "regionId": "MU"
+        },
+        {
+          "regionName": "Gambia",
+          "regionType": "COUNTRY",
+          "regionId": "GM"
+        },
+        {
+          "regionName": "Djibouti",
+          "regionType": "COUNTRY",
+          "regionId": "DJ"
+        },
+        {
+          "regionName": "Uzbekistan",
+          "regionType": "COUNTRY",
+          "regionId": "UZ"
+        },
+        {
+          "regionName": "India",
+          "regionType": "COUNTRY",
+          "regionId": "IN"
+        },
+        {
+          "regionName": "Japan",
+          "regionType": "COUNTRY",
+          "regionId": "JP"
+        },
+        {
+          "regionName": "Saudi Arabia",
+          "regionType": "COUNTRY",
+          "regionId": "SA"
+        },
+        {
+          "regionName": "Guyana",
+          "regionType": "COUNTRY",
+          "regionId": "GY"
+        },
+        {
+          "regionName": "Uganda",
+          "regionType": "COUNTRY",
+          "regionId": "UG"
+        },
+        {
+          "regionName": "Azerbaijan Republic",
+          "regionType": "COUNTRY",
+          "regionId": "AZ"
+        },
+        {
+          "regionName": "Kenya",
+          "regionType": "COUNTRY",
+          "regionId": "KE"
+        },
+        {
+          "regionName": "Burkina Faso",
+          "regionType": "COUNTRY",
+          "regionId": "BF"
+        },
+        {
+          "regionName": "Seychelles",
+          "regionType": "COUNTRY",
+          "regionId": "SC"
+        },
+        {
+          "regionName": "Taiwan",
+          "regionType": "COUNTRY",
+          "regionId": "TW"
+        },
+        {
+          "regionName": "Indonesia",
+          "regionType": "COUNTRY",
+          "regionId": "ID"
+        },
+        {
+          "regionName": "Paraguay",
+          "regionType": "COUNTRY",
+          "regionId": "PY"
+        },
+        {
+          "regionName": "Saint Helena",
+          "regionType": "COUNTRY",
+          "regionId": "SH"
+        },
+        {
+          "regionType": "COUNTRY",
+          "regionId": "UY"
+        },
+        {
+          "regionName": "Tanzania",
+          "regionType": "COUNTRY",
+          "regionId": "TZ"
+        },
+        {
+          "regionName": "Guinea",
+          "regionType": "COUNTRY",
+          "regionId": "GN"
+        },
+        {
+          "regionName": "United Arab Emirates",
+          "regionType": "COUNTRY",
+          "regionId": "AE"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Mali",
+          "regionType": "COUNTRY",
+          "regionId": "ML"
+        },
+        {
+          "regionName": "Mozambique",
+          "regionType": "COUNTRY",
+          "regionId": "MZ"
+        },
+        {
+          "regionName": "Hong Kong",
+          "regionType": "COUNTRY",
+          "regionId": "HK"
+        },
+        {
+          "regionName": "Tajikistan",
+          "regionType": "COUNTRY",
+          "regionId": "TJ"
+        },
+        {
+          "regionName": "Bangladesh",
+          "regionType": "COUNTRY",
+          "regionId": "BD"
+        },
+        {
+          "regionName": "Mauritania",
+          "regionType": "COUNTRY",
+          "regionId": "MR"
+        },
+        {
+          "regionName": "Israel",
+          "regionType": "COUNTRY",
+          "regionId": "IL"
+        },
+        {
+          "regionName": "Swaziland",
+          "regionType": "COUNTRY",
+          "regionId": "SZ"
+        },
+        {
+          "regionName": "Eritrea",
+          "regionType": "COUNTRY",
+          "regionId": "ER"
+        },
+        {
+          "regionName": "Liberia",
+          "regionType": "COUNTRY",
+          "regionId": "LR"
+        },
+        {
+          "regionName": "Mayotte",
+          "regionType": "COUNTRY",
+          "regionId": "YT"
+        },
+        {
+          "regionName": "Ghana",
+          "regionType": "COUNTRY",
+          "regionId": "GH"
+        },
+        {
+          "regionName": "Kazakhstan",
+          "regionType": "COUNTRY",
+          "regionId": "KZ"
+        },
+        {
+          "regionName": "Burundi",
+          "regionType": "COUNTRY",
+          "regionId": "BI"
+        },
+        {
+          "regionName": "Benin",
+          "regionType": "COUNTRY",
+          "regionId": "BJ"
+        },
+        {
+          "regionName": "Afghanistan",
+          "regionType": "COUNTRY",
+          "regionId": "AF"
+        },
+        {
+          "regionName": "Tunisia",
+          "regionType": "COUNTRY",
+          "regionId": "TN"
+        },
+        {
+          "regionName": "Nigeria",
+          "regionType": "COUNTRY",
+          "regionId": "NG"
+        },
+        {
+          "regionName": "South Korea",
+          "regionType": "COUNTRY",
+          "regionId": "KR"
+        },
+        {
+          "regionName": "Equatorial Guinea",
+          "regionType": "COUNTRY",
+          "regionId": "GQ"
+        },
+        {
+          "regionName": "Bhutan",
+          "regionType": "COUNTRY",
+          "regionId": "BT"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "Pakistan",
+          "regionType": "COUNTRY",
+          "regionId": "PK"
+        },
+        {
+          "regionName": "Angola",
+          "regionType": "COUNTRY",
+          "regionId": "AO"
+        },
+        {
+          "regionName": "Brazil",
+          "regionType": "COUNTRY",
+          "regionId": "BR"
+        },
+        {
+          "regionName": "Jordan",
+          "regionType": "COUNTRY",
+          "regionId": "JO"
+        },
+        {
+          "regionName": "Togo",
+          "regionType": "COUNTRY",
+          "regionId": "TG"
+        },
+        {
+          "regionName": "Cameroon",
+          "regionType": "COUNTRY",
+          "regionId": "CM"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Guinea-Bissau",
+          "regionType": "COUNTRY",
+          "regionId": "GW"
+        },
+        {
+          "regionName": "Bolivia",
+          "regionType": "COUNTRY",
+          "regionId": "BO"
+        },
+        {
+          "regionName": "Chad",
+          "regionType": "COUNTRY",
+          "regionId": "TD"
+        },
+        {
+          "regionName": "C\u00f4te d'Ivoire (Ivory Coast)",
+          "regionType": "COUNTRY",
+          "regionId": "CI"
+        },
+        {
+          "regionName": "Zimbabwe",
+          "regionType": "COUNTRY",
+          "regionId": "ZW"
+        },
+        {
+          "regionName": "Peru",
+          "regionType": "COUNTRY",
+          "regionId": "PE"
+        },
+        {
+          "regionName": "Senegal",
+          "regionType": "COUNTRY",
+          "regionId": "SN"
+        },
+        {
+          "regionName": "Bahrain",
+          "regionType": "COUNTRY",
+          "regionId": "BH"
+        },
+        {
+          "regionName": "Oman",
+          "regionType": "COUNTRY",
+          "regionId": "OM"
+        },
+        {
+          "regionName": "Zambia",
+          "regionType": "COUNTRY",
+          "regionId": "ZM"
+        },
+        {
+          "regionName": "Maldives",
+          "regionType": "COUNTRY",
+          "regionId": "MV"
+        },
+        {
+          "regionName": "Gabon Republic",
+          "regionType": "COUNTRY",
+          "regionId": "GA"
+        },
+        {
+          "regionName": "Turkmenistan",
+          "regionType": "COUNTRY",
+          "regionId": "TM"
+        },
+        {
+          "regionName": "Colombia",
+          "regionType": "COUNTRY",
+          "regionId": "CO"
+        },
+        {
+          "regionName": "Niger",
+          "regionType": "COUNTRY",
+          "regionId": "NE"
+        },
+        {
+          "regionName": "Malawi",
+          "regionType": "COUNTRY",
+          "regionId": "MW"
+        },
+        {
+          "regionName": "Sierra Leone",
+          "regionType": "COUNTRY",
+          "regionId": "SL"
+        },
+        {
+          "regionName": "Comoros",
+          "regionType": "COUNTRY",
+          "regionId": "KM"
+        },
+        {
+          "regionName": "Republic of the Congo",
+          "regionType": "COUNTRY",
+          "regionId": "CG"
+        },
+        {
+          "regionName": "Lebanon",
+          "regionType": "COUNTRY",
+          "regionId": "LB"
+        },
+        {
+          "regionName": "Qatar",
+          "regionType": "COUNTRY",
+          "regionId": "QA"
+        },
+        {
+          "regionName": "Somalia",
+          "regionType": "COUNTRY",
+          "regionId": "SO"
+        },
+        {
+          "regionName": "Chile",
+          "regionType": "COUNTRY",
+          "regionId": "CL"
+        },
+        {
+          "regionName": "Morocco",
+          "regionType": "COUNTRY",
+          "regionId": "MA"
+        },
+        {
+          "regionName": "Suriname",
+          "regionType": "COUNTRY",
+          "regionId": "SR"
+        },
+        {
+          "regionName": "Iraq",
+          "regionType": "COUNTRY",
+          "regionId": "IQ"
+        },
+        {
+          "regionName": "Central America and Caribbean",
+          "regionType": "WORLD_REGION",
+          "regionId": "CENTRAL_AMERICA_AND_CARIBBEAN"
+        },
+        {
+          "regionName": "Mongolia",
+          "regionType": "COUNTRY",
+          "regionId": "MN"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Kuwait",
+          "regionType": "COUNTRY",
+          "regionId": "KW"
+        },
+        {
+          "regionName": "Falkland Islands (Islas Malvinas)",
+          "regionType": "COUNTRY",
+          "regionId": "FK"
+        },
+        {
+          "regionName": "Georgia",
+          "regionType": "COUNTRY",
+          "regionId": "GE"
+        },
+        {
+          "regionName": "Cambodia",
+          "regionType": "COUNTRY",
+          "regionId": "KH"
+        },
+        {
+          "regionName": "Macau",
+          "regionType": "COUNTRY",
+          "regionId": "MO"
+        },
+        {
+          "regionName": "Laos",
+          "regionType": "COUNTRY",
+          "regionId": "LA"
+        },
+        {
+          "regionName": "Rwanda",
+          "regionType": "COUNTRY",
+          "regionId": "RW"
+        },
+        {
+          "regionName": "Western Sahara",
+          "regionType": "COUNTRY",
+          "regionId": "EH"
+        },
+        {
+          "regionName": "Kyrgyzstan",
+          "regionType": "COUNTRY",
+          "regionId": "KG"
+        },
+        {
+          "regionName": "Algeria",
+          "regionType": "COUNTRY",
+          "regionId": "DZ"
+        },
+        {
+          "regionName": "Central African Republic",
+          "regionType": "COUNTRY",
+          "regionId": "CF"
+        },
+        {
+          "regionName": "Nepal",
+          "regionType": "COUNTRY",
+          "regionId": "NP"
+        },
+        {
+          "regionName": "Ecuador",
+          "regionType": "COUNTRY",
+          "regionId": "EC"
+        },
+        {
+          "regionName": "Namibia",
+          "regionType": "COUNTRY",
+          "regionId": "NA"
+        },
+        {
+          "regionName": "Botswana",
+          "regionType": "COUNTRY",
+          "regionId": "BW"
+        },
+        {
+          "regionName": "Democratic Republic of the Congo",
+          "regionType": "COUNTRY",
+          "regionId": "CD"
+        },
+        {
+          "regionName": "PO Box",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "PO_BOX"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnShippingCostPayer": "BUYER",
+      "returnPeriod": {
+        "value": 30,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Kirin 980"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.1 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Kirin 980"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "Chinese Version: ELE-AL00"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM)"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Unbranded"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Type",
+        "value": "Unit"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "3 Months"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "QISELE-L09"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "P30"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "2G, 3G, 4G, 4G+"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Touch Screen"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "40.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE",
+      "BEST_OFFER"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/318906244886?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde%2Bd3J3q1rVkxKqVl1NO5Dk1wucWqEFp4xI2eCRHiMOlXrphT0TE%2Fuv5Kwwa0qXqlTkVewgVw%2FaeWvnorbQsASwQ5MqJKR%2FMBlomp%2BnawEyV6L3a2sXy1Wpi5Riqne9GjD0WXlWpvsC9JpCjNnoMlSXsMficv%2BPL%2BawhMmjSu%2Bd75qNKCgWwxgoKE%2FH3U2yMZGg%3D",
+    "description": "<ul><li>6.1-inch OLED Dewdrop display, in-screen optical fingerprint sensor</li><li>Leica triple rear camera with 3x optical zoom &amp; OIS</li><li>RYYB super-sensing main camera for excellent low-light photography</li><li>3.5mm headphone jack</li><li>NFC</li><li>IP53 dust and splash resistance</li><li>Type-C port</li><li>Supports NM memory card expansion</li><li>Lightweight compact body (165g)</li><li><strong><span style=\"box-sizing: border-box; color: rgb(0, 51, 153);\">&nbsp;china version .</span></strong><font color=\"#003399\"><b>No Box</b></font></li></ul>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "318906244886",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:06.662280+00:00",
+  "sha256": "9358ec738b4a116dcf68af50c3bf2beaeddfca2e6eb43a03a0fc5957dab19530"
+}

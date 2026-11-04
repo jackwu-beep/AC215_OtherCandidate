@@ -1,0 +1,57 @@
+[
+  {
+    "case_id": "inv_6bc91081ce225ca718b7901d327dba95",
+    "review": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "notes": [
+        "Original buyer requirements preserved exactly: storage_gb eq 256 GB and battery_health_pct gte 90 % (immutable_check_criteria matches intent). No budget was carried into the current intent; the withdrawal of the earlier 400-600 USD constraint (recent_user_changes) was respected and not reimposed.",
+        "Both explicit requirements remain correctly UNKNOWN; explicit_requirement_coverage is 1.0 in the sense that both are tracked with the right operators/targets and are explicitly asked in the seller question.",
+        "Executed actions are consistent and non-duplicative: the two historical prepare_seller_question calls are marked historical_snapshot with current_task_status=NO_LONGER_ACTIVE, and the controller consolidated them into one active pending task_89d797f127250bf8fa08fe53; decision_reconciled succeeded twice with no tool failures.",
+        "No failed required check is present and no false 'met' claims exist; the lack of a definitive battery figure before purchase is an unknown, not a failed requirement.",
+        "Earlier-rejected candidates (128 GB variants, Pro Max, accessory/parts listings) were correctly not re-investigated; goal_working_memory is navigation context only and was not treated as evidence."
+      ],
+      "reason": "The current packet resolves both prior REVISE items. The IMEI coverage gap is now closed: the pending consolidated seller question (task_89d797f127250bf8fa08fe53) binds check_7c55f6fca57b5e2b5638a95e along with storage, battery and activation-lock checks, and the packet also explicitly records the material assumption imei_clean_unverifiable_with_available_capabilities stating that IMEI cleanliness cannot be verified through configured sources (all search/read capabilities disabled) and remains a blocking uncertainty. That is exactly the alternative remediation the prior review accepted (bind a unit-level IMEI inquiry and/or document the residual unverifiable status). The storage title-matching assumption (asin_offered_unit_is_256gb_silver) remains material and unresolved, and the storage requirement is correctly held UNKNOWN rather than treated as satisfied by the listing title, matching the prior required fix. All five checks (storage_gb eq 256, battery_health_pct gte 90, activation_lock_status, imei_clean_status, carrier_lock_status) are correctly held UNKNOWN with zero evidence_ids; the listing contains no unit-level data beyond the title and states 'Delivered price is unknown'. The seller inquiry appropriately requests the specific unit's capacity screenshot, battery health figure, lock/sign-out status, and IMEI cleanliness. Disposition WAIT with an active awaiting-reply task is the correct treatment: an unanswered inquiry is not an answered check, and no further progress is possible with available capabilities. The INSUFFICIENTLY_VERIFIED suitability is a defensible, accurately unresolved result, not a failure to investigate."
+    },
+    "suitability": "INSUFFICIENTLY_VERIFIED",
+    "unknown_checks": [
+      "storage_gb",
+      "battery_health_pct",
+      "activation_lock_status",
+      "imei_clean_status",
+      "carrier_lock_status"
+    ],
+    "pending_questions": [
+      "For the exact unit you would supply: Does the offered unit have 256 GB of internal storage, as required? What is the battery health percentage of the offered unit, and is it at least 90%? Is the offered unit free of Activation Lock / Find My iPhone and signed out of the previous owner's Apple ID? Is the IMEI clean and not blacklisted/reported lost or stolen? Is the unit truly carrier-unlocked (usable on T-Mobile/AT&T/Verizon) as listed? Please send readable, current unit-specific screenshots, photos or inspection records supporting these checks."
+    ]
+  },
+  {
+    "case_id": "inv_41f02354a4a274c2c13bec4c6a17b290",
+    "review": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "notes": [
+        "Both required buyer checks remain UNKNOWN with empty evidence_ids, matching the empty evidence set; INSUFFICIENTLY_VERIFIED (not UNSUITABLE) is correct since nothing was failed, only unverified.",
+        "The activation-lock / carrier-lock / IMEI checks are grounded material concerns for a refurbished unlocked phone and are not hypothetical blockers; the battery_service_history check is correctly marked 'preferred' rather than blocking.",
+        "executed_actions is a historical snapshot; the PENDING seller question is an active task per current_conclusion.active_task_ids and is not a duplication issue.",
+        "Candidate coverage_reviewed=false is the expected pre-audit state and was not treated as an issue."
+      ],
+      "reason": "The packet is internally consistent and defensible for a final INSUFFICIENTLY_VERIFIED outcome. Evidence is empty and no sources/assertions exist, so both immutable buyer requirements (storage_gb eq 256, battery_health_pct gte 90) and the material refurb risks (activation lock, carrier/IMEI, functional condition, battery provenance) are correctly UNKNOWN with no supporting evidence. The single prepared seller question (PENDING, requires explicit send approval) correctly targets the storage, battery and activation-lock checks and is an appropriate evidence-gathering step; the storage result is additionally fairly inferable from the selected 256 GB variant, but retaining it UNKNOWN absent unit-level confirmation is defensible. The asm_variant_binding assumption is correctly flagged unresolved and material. No duplicates, no invented blockers, no unsupported conclusions, and no requirement is silently passed."
+    },
+    "suitability": "INSUFFICIENTLY_VERIFIED",
+    "unknown_checks": [
+      "storage_gb",
+      "battery_health_pct",
+      "activation_lock_status",
+      "carrier_lock_status",
+      "imei_clean_status",
+      "functional_condition",
+      "battery_service_history"
+    ],
+    "pending_questions": [
+      "Hi, I'm interested in your iPhone 15 Pro. - For this exact iPhone 15 Pro 256GB (Good) unit: (1) What does Settings > Battery > Battery Health show as Maximum Capacity %? We need at least 90%. (2) Confirm storage reads 256 GB in Settings > General > About. (3) Confirm it is fully unlocked with no iCloud/Activation Lock and a clean IMEI. Please send a readable screenshot of the Battery Health screen.\n- Can you guarantee battery health of at least 90% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing? Thanks."
+    ]
+  }
+]

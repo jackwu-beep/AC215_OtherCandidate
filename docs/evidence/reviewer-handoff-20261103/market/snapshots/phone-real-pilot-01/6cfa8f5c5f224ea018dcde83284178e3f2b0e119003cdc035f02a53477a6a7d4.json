@@ -1,0 +1,1169 @@
+{
+  "item": {
+    "item_id": "v1|167618119280|0",
+    "title": "Unlocked 5G Android Phone 6.8\" 1080P, 50MP AI Camera Works with GSM Networks USA",
+    "seller": "quaintechwi",
+    "description": "LUNA LE1 5G Unlocked Android 14 Smart Phone\u00a0- Aura Blue\nExperience seamless performance and cutting-edge features with the LUNA LE1, a powerful and stylish 5G unlocked smartphone running on Android 14. Boasting a vibrant 6.8-inch HD touch display, this device is equipped with a Quad-Core processor, 4GB of RAM, and 128GB of internal storage, making it ideal for multitasking, streaming, and capturing moments in stunning clarity.\nFinished in Aura Blue, the LE1 supports a wide range of carriers including T-Mobile, AT&T, Cricket, Boost, Tello, and more, thanks to its factory-unlocked design.\nKey Features\nDisplay: 6.8\" HD Touchscreen\nProcessor: Quad-Core\nOperating System: Android 14\nStorage: 128GB internal (expandable via SD card)\nRAM: 4GB\nCamera:\nRear: Triple lens \u2013 50MP + 5MP + 2MP\nFront: 16MP with 3D Face Recognition\nConnectivity:\n5G, Bluetooth, Wi-Fi, GPS\nUSB Type-C fast charging\n3.5mm Audio Jack\nSensors:\nFingerprint sensor\nProximity, Geomagnetic, Accelerometer, Ambient light\nBattery: 5000mAh high-capacity lithium battery\nSIM: Single Nano SIM slot\nDimensions: 6.65 x 3 x 0.36 in\nWeight: 7.04 oz\nColor: Aura Blue\nTalk Time: Up to 24 hours\nIn the Box\nLUNA LE1 Smartphone\nCharger (with fast charging support)\nUser Manual\nWarranty\n1-year Manufacture Warranty.\n\nCountry of Origin: China\nProcessor: Octa Core\nScreen Size: 6.8 in\nColor: Blue\nMemory Card Type: Nano Memory\nLock Status: Factory Unlocked\nModel Number: EL1\nBrand: LUNA\nManufacturer Warranty: 1 Year\nNetwork: Assurance Wireless, AT&T, Consumer Cellular, Cricket Wireless, Lycamobile, Metro, Mint Mobile, Pure TalkUSA, Red Pocket Mobile, Tello US, T-Mobile, Unlocked\nModel: EL1\nConnectivity: 5G, 4G LTE, Bluetooth, GPS, GSM, Headphone Jack, LTE, Mini USB, Wi-Fi\nFeatures: 4K Video Recording, Bluetooth Enabled, Camera, Color Screen, Email, Web, Email Access, Fast Charging, Front Camera, GPS, Micro SIM, Music Player, Rear Camera, Wi-Fi Capable\nOperating System: Android\nCharger Included: Yes\nStorage Capacity: 128 GB\nContract: Without Contract\nCamera Resolution: 50 MP\nRAM: 4 GB",
+    "condition": "New",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.8 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Blue"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "Nano Memory"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "EL1"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "LUNA"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "1 Year"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Assurance Wireless, AT&T, Consumer Cellular, Cricket Wireless, Lycamobile, Metro, Mint Mobile, Pure TalkUSA, Red Pocket Mobile, Tello US, T-Mobile, Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "EL1"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, 4G LTE, Bluetooth, GPS, GSM, Headphone Jack, LTE, Mini USB, Wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "4K Video Recording, Bluetooth Enabled, Camera, Color Screen, Email, Web, Email Access, Fast Charging, Front Camera, GPS, Micro SIM, Music Player, Rear Camera, Wi-Fi Capable"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "Yes"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "4 GB"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 9895,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 500,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/15/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost",
+        "/shippingOptions/1/shippingCost",
+        "/shippingOptions/2/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/nTAAAeSwfQdoYZO1/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/CZAAAeSwhe9oYZO2/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/tW4AAeSwrepoYZO2/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Ex8AAeSwUYpoYZO1/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/XAIAAeSwjv5oYZO2/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/MWUAAeSwYcpoYZO2/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "98.95",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      },
+      {
+        "shippingServiceCode": "FedEx Ground Economy",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "FedEx",
+        "type": "Economy Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      },
+      {
+        "shippingServiceCode": "UPS Ground Saver",
+        "shippingCarrierCode": "UPS",
+        "type": "Economy Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|167618119280|0",
+    "sellerItemRevision": "9",
+    "title": "Unlocked 5G Android Phone 6.8\" 1080P, 50MP AI Camera Works with GSM Networks USA",
+    "shortDescription": "Rear: Triple lens \u2013 50MP + 5MP + 2MP. LUNA LE1 5G Unlocked Android 14 Smart Phone - Aura Blue. Experience seamless performance and cutting-edge features with theLUNA LE1, a powerful and stylish 5G unlocked smartphone running onAndroid 14.",
+    "price": {
+      "value": "98.95",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "New",
+    "conditionId": "1000",
+    "itemLocation": {
+      "city": "Matthews",
+      "stateOrProvince": "North Carolina",
+      "postalCode": "281**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/nTAAAeSwfQdoYZO1/s-l1600.jpg",
+      "width": 595,
+      "height": 809
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/CZAAAeSwhe9oYZO2/s-l1600.jpg",
+        "width": 1500,
+        "height": 1493
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/tW4AAeSwrepoYZO2/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Ex8AAeSwUYpoYZO1/s-l1600.jpg",
+        "width": 1233,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/XAIAAeSwjv5oYZO2/s-l1600.jpg",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/MWUAAeSwYcpoYZO2/s-l1600.jpg",
+        "width": 1004,
+        "height": 1500
+      }
+    ],
+    "color": "Blue",
+    "brand": "LUNA",
+    "itemCreationDate": "2025-06-29T20:02:05.000Z",
+    "seller": {
+      "username": "quaintechwi",
+      "feedbackPercentage": "99.2",
+      "feedbackScore": 315
+    },
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME",
+          "SELLER_ARRANGED_LOCAL_PICKUP"
+        ],
+        "availabilityThresholdType": "MORE_THAN",
+        "availabilityThreshold": 10,
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedSoldQuantity": 31,
+        "estimatedRemainingQuantity": 19
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      },
+      {
+        "shippingServiceCode": "FedEx Ground Economy",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "FedEx",
+        "type": "Economy Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      },
+      {
+        "shippingServiceCode": "UPS Ground Saver",
+        "shippingCarrierCode": "UPS",
+        "type": "Economy Shipping",
+        "shippingCost": {
+          "value": "5.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "2.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": false
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.8 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Blue"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "Nano Memory"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "EL1"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "LUNA"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "1 Year"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Assurance Wireless, AT&T, Consumer Cellular, Cricket Wireless, Lycamobile, Metro, Mint Mobile, Pure TalkUSA, Red Pocket Mobile, Tello US, T-Mobile, Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "EL1"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, 4G LTE, Bluetooth, GPS, GSM, Headphone Jack, LTE, Mini USB, Wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "4K Video Recording, Bluetooth Enabled, Camera, Color Screen, Email, Web, Email Access, Fast Charging, Front Camera, GPS, Micro SIM, Music Player, Rear Camera, Wi-Fi Capable"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "Yes"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "4 GB"
+      }
+    ],
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE",
+      "BEST_OFFER"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/167618119280?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde828QkpqWxrphOCmidCIMj1tXxg3TsH3EKqOyCKkQENa1O2psGYq07Z3oQSu1%2F2y82JbS69FrA4znOr06aHBmBK99hV8CWPy6chN012wKFMSRJtCF5cyEhPX1Q9sfH5F5nuVduu0PVSmK0kIWB4RUDitEiojfmJMaXCqdZNzfInuST3GJpArijC4AEJltQWr%2FQ%3D",
+    "description": "<div><font color=\"#0039f3\" size=\"5\"><strong style=\"\">LUNA LE1 5G Unlocked Android 14 Smart Phone</strong><b>&nbsp;- Aura Blue</b></font></div><div><br></div><div><font size=\"4\">Experience seamless performance and cutting-edge features with the <strong data-start=\"203\" data-end=\"215\" style=\"\">LUNA LE1</strong>, a powerful and stylish 5G unlocked smartphone running on <strong data-start=\"274\" data-end=\"288\" style=\"\">Android 14</strong>. Boasting a vibrant <strong data-start=\"309\" data-end=\"338\" style=\"\">6.8-inch HD touch display</strong>, this device is equipped with a <strong data-start=\"371\" data-end=\"394\" style=\"\">Quad-Core processor</strong>, <strong data-start=\"396\" data-end=\"410\" style=\"\">4GB of RAM</strong>, and <strong data-start=\"416\" data-end=\"445\" style=\"\">128GB of internal storage</strong>, making it ideal for multitasking, streaming, and capturing moments in stunning clarity.</font></div>\n<p data-start=\"536\" data-end=\"710\"><font size=\"4\">Finished in <strong data-start=\"548\" data-end=\"561\" style=\"\">Aura Blue</strong>, the LE1 supports a wide range of carriers including <strong data-start=\"615\" data-end=\"656\" style=\"\">T-Mobile, AT&amp;T, Cricket, Boost, Tello</strong>, and more, thanks to its <strong data-start=\"682\" data-end=\"702\" style=\"\">factory-unlocked</strong> design.</font></p><p data-start=\"536\" data-end=\"710\"><b style=\"color: rgb(21, 68, 148); font-family: Arial;\"><font size=\"5\">Key Features</font></b></p><div><ul data-start=\"743\" data-end=\"1441\"><li><font size=\"4\"><strong data-start=\"745\" data-end=\"756\">Display</strong>: 6.8\" HD Touchscreen</font></li><li><font size=\"4\"><strong data-start=\"782\" data-end=\"795\">Processor</strong>: Quad-Core</font></li><li><font size=\"4\"><strong data-start=\"811\" data-end=\"831\">Operating System</strong>: Android 14</font></li><li><font size=\"4\"><strong data-start=\"848\" data-end=\"859\">Storage</strong>: 128GB internal (expandable via SD card)</font></li><li><font size=\"4\"><strong data-start=\"905\" data-end=\"912\">RAM</strong>: 4GB</font></li><li><p data-start=\"922\" data-end=\"935\" style=\"display: inline !important;\"><font size=\"4\"><strong data-start=\"922\" data-end=\"932\">Camera</strong>:</font></p></li></ul><ol><li><font size=\"4\">Rear: Triple lens \u2013 50MP + 5MP + 2MP</font></li><li><font size=\"4\">Front: 16MP with 3D Face Recognition</font></li></ol><ul data-start=\"743\" data-end=\"1441\"><li><p data-start=\"1024\" data-end=\"1043\" style=\"display: inline !important;\"><font size=\"4\"><strong data-start=\"1024\" data-end=\"1040\">Connectivity</strong>:</font></p></li></ul><ol><li><font size=\"4\">5G, Bluetooth, Wi-Fi, GPS</font></li><li><font size=\"4\">USB Type-C fast charging</font></li><li><font size=\"4\">3.5mm Audio Jack</font></li></ol><ul data-start=\"743\" data-end=\"1441\"><li><p data-start=\"1132\" data-end=\"1146\" style=\"display: inline !important;\"><font size=\"4\"><strong data-start=\"1132\" data-end=\"1143\">Sensors</strong>:</font></p></li></ul><ol><li><font size=\"4\">Fingerprint sensor</font></li><li><font size=\"4\">Proximity, Geomagnetic, Accelerometer, Ambient light</font></li></ol><ul data-start=\"743\" data-end=\"1441\"><li><font size=\"4\"><strong data-start=\"1233\" data-end=\"1244\">Battery</strong>: 5000mAh high-capacity lithium battery</font></li><li><font size=\"4\"><strong data-start=\"1288\" data-end=\"1295\">SIM</strong>: Single Nano SIM slot</font></li><li><font size=\"4\"><strong data-start=\"1322\" data-end=\"1336\">Dimensions</strong>: 6.65 x 3 x 0.36 in</font></li><li><font size=\"4\"><strong data-start=\"1361\" data-end=\"1371\">Weight</strong>: 7.04 oz</font></li><li><font size=\"4\"><strong data-start=\"1385\" data-end=\"1394\">Color</strong>: Aura Blue</font></li><li><font size=\"4\"><strong data-start=\"1410\" data-end=\"1423\">Talk Time</strong>: Up to 24 hours</font></li></ul><div><b style=\"\"><font size=\"5\" color=\"#154494\">In the Box</font></b></div></div><div><ul><li><font size=\"4\">LUNA LE1 Smartphone</font></li><li><font size=\"4\">Charger (with fast charging support)</font></li><li><font size=\"4\">User Manual</font></li></ul></div><div><b><font color=\"#154494\" size=\"5\">Warranty</font></b></div><div><ul><li>1-year Manufacture Warranty.</li></ul></div>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": false,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "167618119280",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:20.818348+00:00",
+  "sha256": "25ef3fa2b363f903c458fa5b112605131c33a57769704d7dd7eff1ea79bb25fc"
+}

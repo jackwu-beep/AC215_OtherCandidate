@@ -1,9 +1,35 @@
 import unittest
 
-from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value
+from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value, suggest_query
 
 
 class GoalBoardTests(unittest.TestCase):
+    def test_failed_requirement_is_not_presented_as_missing_evidence(self):
+        goal={'recommendations':[],'requirements':[{'attribute':'battery_health_pct'}]}
+        candidate={'candidate_id':'one','case_id':'case','result_fresh':True}
+        record={'result':{'suitability':'UNSUITABLE','findings':[{'attribute':'battery_health_pct','requirement_status':'UNMET'}]}}
+        card=presentation(goal,candidate,record)
+        self.assertTrue(card['rejected'])
+        self.assertEqual(card['attention'],'Does not meet: Battery health')
+
+    def test_listing_aspects_and_latest_seller_questions_are_visible_without_becoming_verified(self):
+        goal={'recommendations':[],'requirements':[{'attribute':'model'}]}
+        candidate={'candidate_id':'one','case_id':'case','snapshot':{'item':{'aspects':[{'name':'Model','value':'Nikon Z6 II'}]}}}
+        record={'product':{'subject':'unit'},'pending_tasks':[{'kind':'seller_contact','status':'PENDING','check_ids':['count']}],
+            'result':{'findings':[{'check_id':'count','attribute':'shutter_count','requirement_status':'UNKNOWN'}]}}
+        card=presentation(goal,candidate,record)
+        self.assertEqual(card['facts'][0]['value'],('Nikon Z6 II','Listing claim'))
+        self.assertEqual(card['attention'],'Ask seller: Shutter count')
+        self.assertFalse(card['recommended'])
+    def test_query_suggestions_keep_product_words_and_card_shows_real_work(self):
+        for text,wanted in [('sony a7c2','sony a7c2'),('I want to buy Nikon Z6 II with low shutter count','Nikon Z6 II'),
+                ('我想买二手耳机，预算还没定','二手耳机'),('a used sewing machine at most USD 200','a used sewing machine')]:
+            self.assertEqual(suggest_query(text),wanted)
+        candidate={'candidate_id':'one','source_mode':'live_marketplace','display_item':{'listing_facts':{'item_price':{'amount_minor':16000,'currency':'USD'}}}}
+        self.assertEqual(presentation({'recommendations':[]},candidate)['price'],'$160.00')
+        self.assertEqual(presentation({'recommendations':[]},candidate)['label'],'Found on eBay')
+        candidate['active_step']='INVESTIGATE'
+        self.assertEqual(presentation({'recommendations':[]},candidate)['label'],'Investigating…')
     def test_evidence_entry_handles_human_formats_and_rejects_impossible_values(self):
         for text, requirement, expected in [('93%',{'attribute':'battery_health_pct','target':90},93),
             ('12,000',{'attribute':'shutter_count','target':50000},12000),('128 GB',{'attribute':'storage_gb','target':128},128),

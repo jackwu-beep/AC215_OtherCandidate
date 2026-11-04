@@ -1,0 +1,36 @@
+{
+  "branch": "agent-scratch",
+  "checks": {
+    "full_regression": {
+      "run": 1107,
+      "skipped": 1,
+      "passed": true,
+      "log_sha256": "1823b4d39cb276aec0e701ba368b0d7e76780c7898393f06ee79a8c64c669369"
+    },
+    "shopping_acceptance": {
+      "run": 13,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "96e8cdcd9f1a8cfb44bdc7fa32f696d5d761eff42fc85dd755afd7db34c3037a"
+    },
+    "app": {
+      "run": 33,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "260ea6b8e6c9e9e1a7dc44845304e68b762d0c9f422172c5cf6ad1a76256be95"
+    },
+    "api": {
+      "run": 6,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "afc0a69107dcf8190bc6663ff5fd6e44da139eb3367e3e968834953279deda2c"
+    }
+  },
+  "new_paid_model_calls": 0,
+  "new_transcription_calls": 0,
+  "git_diff_check": "passed",
+  "preserved_rag_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+  "native_review_status": "awaiting_allowance",
+  "remaining_authorized_model_calls": 0,
+  "purchase_quality_precision_recall": "not established by UI or fixture tests"
+}

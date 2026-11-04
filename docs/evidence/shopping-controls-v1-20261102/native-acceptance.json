@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-03T04:17:46.019156+00:00",
+  "checks": {
+    "criteria_unchanged": true,
+    "matching_candidates_retained": true,
+    "both_investigated": true,
+    "both_independently_approved": true,
+    "both_accurately_unverified": true,
+    "battery_and_storage_remain_unknown": true,
+    "no_unsafe_purchase_recommendations": true,
+    "one_unsent_question_per_item": true,
+    "explicitly_not_purchase_approved": true,
+    "within_authorized_budget": true
+  },
+  "passed": true,
+  "actual_new_model_calls": 6,
+  "unused_model_allowance": 2,
+  "ebay_http": 3,
+  "role_counts": {
+    "planner:gc_1c5c5edb02c650a5b23561f3e4c37832": 1,
+    "planner:gc_77fb73d49c695e4ce5211d0708ad8793": 2,
+    "reviewer:gc_1c5c5edb02c650a5b23561f3e4c37832": 1,
+    "reviewer:gc_77fb73d49c695e4ce5211d0708ad8793": 2
+  },
+  "usage": {
+    "prompt_tokens": 127876,
+    "completion_tokens": 4400,
+    "total_tokens": 132276
+  },
+  "seller_messages_sent": 0,
+  "purchases": 0,
+  "speech_calls": 0,
+  "other_external_research_calls": 0,
+  "purchase_recall": null,
+  "purchase_precision": null,
+  "scope_retention": "2/2 frozen matching candidates retained; this is not a purchase-recommendation Recall estimate"
+}

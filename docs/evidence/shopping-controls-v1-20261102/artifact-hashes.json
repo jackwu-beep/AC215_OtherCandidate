@@ -1,0 +1,18 @@
+{
+  "comparison-after-native.json": "6f4c39d1bcacf506cf14d31cd9d07303a358e027f58631f772c68171446a9f78",
+  "comparison-after-native.png": "2a9b10f5692ecc83f33a5ed72e626a2defa3ea71dfd2cf80e271aa2b5d2cc23e",
+  "comparison-real.json": "8c83ae4b5d51bbc7a228379ef074e8af7449b00463eb298ff591b12253a7f979",
+  "comparison.png": "930b32556cfab4eee28a019edd84227bf5fa1ad900ac5ceae6d7d0b099fa705f",
+  "draft-consolidation.json": "da87dcd31093574c896c877a879cb74222ec941b476d717cb71901134fdfe6b3",
+  "edit-range.png": "96ea1c90eefd084018e053e4c7efcd1f184b21df00d94cdf0139eca1ab7de89d",
+  "final-review-allocation.json": "a9ceabd0a612c592a381da4eec459433b46574bc1ca7d4841bd2685f8c5cf6cd",
+  "final-review-decisions.json": "b0489edd25db4168215643c1d603681c2011f14170bc45c93a57305e7d330d9d",
+  "home.png": "320effb2a0c0cda023e703cc45803e5964b266cf94692fc1003cff02850b5ec9",
+  "known-review-replay.json": "d498de518d05141d27426b34347cae347719324d0952e303d629ee3d531faee3",
+  "live-review-plan.json": "71f531789ce3c93e9e21ee3d373ae6cfb73a82dca298c15e2c5abba485806a1f",
+  "native-acceptance.json": "147f3aa24adf270646ecc37a5ea6ce78c8866535d936c43c3e0795b5c1cc3699",
+  "runtime-audit.json": "8c8aba723a4f715868a68cadfe0d4083903f38f7ddb2200efe784071706dd944",
+  "verification-summary.json": "617ae7be94b9a959a240db61f359730242ca8c893b85b8fa740c9e2dde05b087",
+  "zero-cost-verification-summary.json": "eee4d7852a5e1154a2ca250117c9e940d71ce5513d50c32ae1d8b30c264b11b1",
+  "验收说明.md": "4a9f9c10beabf9c188fbb7b8b3199f2a81e282f52dc582e2a036b23cfc2d6c83"
+}

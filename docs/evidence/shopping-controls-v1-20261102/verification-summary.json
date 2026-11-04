@@ -1,0 +1,44 @@
+{
+  "branch": "agent-scratch",
+  "checks": {
+    "full_regression": {
+      "run": 1115,
+      "skipped": 1,
+      "passed": true,
+      "log_sha256": "2ceefde6d9be9a2f3917f93b0faebc9e174e57a86c2937ce38d05bbda54d9348"
+    },
+    "repair_regression": {
+      "run": 53,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "dbb995401332411dff546540643824935634f9d967e7c80599b94f7557695c54"
+    },
+    "app": {
+      "run": 33,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "33db9845872c87e355ca15b0433be9fead85e121a45e661944178293a03f92a5"
+    },
+    "api": {
+      "run": 6,
+      "skipped": 0,
+      "passed": true,
+      "log_sha256": "4b93a7dba29ed024574f4add5a034ad8bb94a76cfc1383e7fd9a9dfd025817fe"
+    }
+  },
+  "live_acceptance_passed": true,
+  "new_paid_model_calls": 6,
+  "approved_model_call_max": 8,
+  "unused_model_allowance": 2,
+  "new_ebay_http_in_live_review": 3,
+  "transcription_calls": 0,
+  "seller_messages_sent": 0,
+  "purchases": 0,
+  "automatic_model_calls_after_test": "disabled",
+  "both_investigation_reviews": "APPROVE",
+  "both_purchase_suitability": "INSUFFICIENTLY_VERIFIED",
+  "purchase_recall": null,
+  "purchase_precision": null,
+  "git_diff_check": "passed",
+  "preserved_rag_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437"
+}

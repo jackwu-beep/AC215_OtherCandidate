@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "model_calls": 0,
+  "original_response_unchanged": true,
+  "raw_model_query_count": 6,
+  "executed_search_queries": [
+    "Sony A7C II"
+  ],
+  "requirements": [
+    {
+      "requirement_id": "req_model",
+      "attribute": "model",
+      "operator": "known",
+      "target": "Sony a7C II",
+      "unit": "",
+      "evidence_kind": "manufacturer_spec"
+    }
+  ],
+  "raw_reply_sha256": "85626b36a775cf4ca2eb9ef0e61dd6142dd9e21cca965c09cb8ece51bff27aa5"
+}

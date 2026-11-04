@@ -1,0 +1,51 @@
+{
+  "status": "awaiting_new_model_allowance",
+  "goal_id": "pg_a5411426100b3177ee7f7ad065f5c6f8",
+  "requirements_revision": 4,
+  "requirements": [
+    {
+      "requirement_id": "storage",
+      "attribute": "storage_gb",
+      "operator": "eq",
+      "target": 256.0,
+      "unit": "GB",
+      "evidence_kind": "observation"
+    },
+    {
+      "requirement_id": "battery",
+      "attribute": "battery_health_pct",
+      "operator": "gte",
+      "target": 90.0,
+      "unit": "%",
+      "evidence_kind": "observation"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "gc_77fb73d49c695e4ce5211d0708ad8793",
+      "item_id": "v1|336876031147|0",
+      "title": "Apple iPhone 15 Pro 256GB Silver Unlocked/T-Mobile/AT&T/Verizon Triple Cam"
+    },
+    {
+      "candidate_id": "gc_1c5c5edb02c650a5b23561f3e4c37832",
+      "item_id": "v1|257388279541|558053118091",
+      "title": "Apple iPhone 15 Pro 256GB Unlocked - Good"
+    }
+  ],
+  "remaining_authorized_model_calls": 0,
+  "requested_additional_model_calls": 8,
+  "max_goal_planner_calls": 0,
+  "per_candidate": {
+    "max_planner_calls": 3,
+    "max_reviewer_calls": 1
+  },
+  "failures_and_timeouts_count": true,
+  "automatic_retries": false,
+  "ebay_http_remaining": 10,
+  "max_ebay_http_for_refresh": 3,
+  "seller_messages": 0,
+  "purchases": 0,
+  "speech_calls": 0,
+  "other_external_research_calls": 0,
+  "expected": "Both matching listings remain in scope. Missing unit battery evidence stays UNKNOWN with a concrete follow-up question. No purchase approval from listing claims alone. Independent reviews and updated findings appear in comparison; unapproved/stale results remain explicit."
+}

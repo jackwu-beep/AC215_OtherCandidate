@@ -61,7 +61,7 @@ class DeadlineFreshnessTests(unittest.TestCase):
 
     def test_initial_discovery_reserves_reads_without_expanding_total_allowance(self):
         self.worker.market = MarketFixture(tuple(100 + n for n in range(15)))
-        goal = self.goal()
+        goal = self.goal(limits={'candidate_details':12,'investigations':3})
         self.drain()
         final = self.service.view('alice', goal['goal_id'])
         self.assertEqual(discovery_limit(final), 9)

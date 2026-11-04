@@ -10,8 +10,8 @@ from .buyer_profiles import BuyerProfile
 class GoalLimits(Contract):
     model_requests: int = Field(default=24, ge=2, le=60)
     search_requests: int = Field(default=12, ge=1, le=48)
-    candidate_details: int = Field(default=12, ge=1, le=40)
-    investigations: int = Field(default=3, ge=1, le=8)
+    candidate_details: int = Field(default=40, ge=1, le=40)
+    investigations: int = Field(default=8, ge=1, le=40)
     parallel_investigations: int = Field(default=2, ge=1, le=2)
     strategy_changes: int = Field(default=2, ge=0, le=4)
 
@@ -19,6 +19,9 @@ class GoalLimits(Contract):
 class CreateGoal(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     request: str = Field(min_length=3, max_length=3000)
+    search_query: str | None = Field(default=None, min_length=2, max_length=300)
+    conditions_confirmed: bool = False
+    purchase_notes: str = Field(default='',max_length=1200)
     requirements: list[Requirement] = Field(default_factory=list, max_length=20)
     category: str = Field(default='unknown', min_length=1, max_length=100)
     deadline_at: str | None = None
@@ -61,7 +64,7 @@ class ChangeGoal(Contract):
 class GoalAction(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
-    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan', 'apply_preferences', 'apply_experiences', 'continue_candidate']
+    action: Literal['pause', 'resume', 'cancel', 'purchased', 'search_again', 'refresh_candidate', 'replan', 'apply_preferences', 'apply_experiences', 'continue_candidate', 'archive', 'restore_archived']
     candidate_id: str | None = None
 
 
@@ -76,6 +79,12 @@ class GoalObservationInput(Contract):
     expected_revision: int = Field(ge=1)
     text: str = Field(min_length=3, max_length=3000)
     kind: Literal['observation', 'seller_statement', 'buyer_confirmation'] = 'observation'
+
+
+class GoalEvidencePreview(Contract):
+    text: str = Field(default='',max_length=15000)
+    kind: Literal['observation','seller_statement','buyer_confirmation'] = 'seller_statement'
+    image_base64: str | None = Field(default=None,max_length=6000000)
 
 
 class GoalCheckoutInput(Contract):
@@ -124,6 +133,8 @@ class PreferenceChange(Contract):
 
 class GoalInputRequest(Contract):
     request: str = Field(min_length=3, max_length=3000)
+    search_query: str | None = Field(default=None, min_length=2, max_length=300)
+    conditions: list[Requirement] | None = Field(default=None,max_length=20)
     selected_goal_id: str | None = None
     category: str = Field(default='unknown', max_length=100)
     timezone: str = 'America/New_York'
@@ -148,6 +159,20 @@ class GoalInputRequest(Contract):
 class CommitGoalInput(Contract):
     draft_id: str = Field(pattern=r'^gd_[0-9a-f]{32}$')
     event_id: str = Field(min_length=1, max_length=160)
+
+
+class GoalSpecification(Contract):
+    event_id: str = Field(min_length=1,max_length=160)
+    expected_revision: int = Field(ge=1)
+    search_query: str = Field(min_length=2,max_length=300)
+    category: str = Field(min_length=1,max_length=100)
+    conditions: list[Requirement] = Field(default_factory=list,max_length=20)
+    budget_scope: Literal['all_in','before_tax'] = 'all_in'
+    notes: str = Field(default='',max_length=1200)
+
+
+class GoalComparison(Contract):
+    candidate_ids: list[str] = Field(min_length=2,max_length=4)
 
 
 class ImportGoalProfile(Contract):

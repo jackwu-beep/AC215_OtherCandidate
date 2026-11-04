@@ -8,6 +8,10 @@ from .agent.tools import digest
 from .tracking_store import Conflict, now
 
 
+def active_goal_limit():
+    return max(1,min(20,int(os.getenv('IBB_GOAL_MAX_ACTIVE','3'))))
+
+
 class GoalRepository:
     def __init__(self, store):
         self.store = store
@@ -73,7 +77,7 @@ class GoalRepository:
         identity = 'gj_' + digest([goal['goal_id'], goal['requirements_revision'], kind, key])[:32]
         payload = dict(payload or {})
         payload.setdefault('_queued_at', db.clock())
-        if kind in ('PLAN', 'SEARCH'):
+        if kind in ('PLAN', 'SEARCH','REFINE'):
             payload['_strategy_revision'] = goal.get('strategy_revision', 1)
         db.execute('INSERT INTO purchase_goal_jobs VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',
             (identity, goal['goal_id'], candidate_id, kind, 'QUEUED', 0, None, 0, goal['requirements_revision'], json.dumps(payload)))
@@ -99,7 +103,7 @@ class GoalRepository:
                         raise Conflict('goal_event_content_changed')
                 return goal
             db.lock('goal-owner', owner)
-            if db.execute("SELECT COUNT(*) FROM purchase_goals WHERE owner_id=? AND status IN ('OPEN','PAUSED')", (owner,)).fetchone()[0] >= 3:
+            if db.execute("SELECT COUNT(*) FROM purchase_goals WHERE owner_id=? AND status IN ('OPEN','PAUSED')", (owner,)).fetchone()[0] >= active_goal_limit():
                 raise ValueError('active_goal_limit_reached')
             goal = {**data, 'goal_id': identity, 'owner_id': owner, 'revision': 1, 'requirements_revision': 1,
                 'creation_digest': digest(data), 'created_at': now(), 'lifecycle': 'OPEN', 'phase': 'PLANNING',
@@ -138,12 +142,13 @@ class GoalRepository:
         intent = Intent(use=request[:1500], requirements=requirements)
         body = {'request': request, 'requirements': intent.model_dump()['requirements']}
         if changes:
-            if not set(changes) <= {'soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code'}:
+            if not set(changes) <= {'soft_preferences', 'deadline_at', 'beneficiary', 'beneficiary_id', 'budget_scope', 'delivery_postal_code', 'search_query','conditions_confirmed','purchase_notes','category'}:
                 raise ValueError('unsupported_goal_input_change')
             body['changes'] = changes
         def transform(db, goal):
-            if goal['lifecycle'] != 'OPEN':
+            if goal['lifecycle'] not in ('OPEN','PAUSED'):
                 raise Conflict('purchase_goal_closed')
+            reuse=bool(changes and changes.get('conditions_confirmed') and changes.get('search_query')==goal.get('search_query'))
             goal.update(previous_category=goal['category'], request=request, requirements=body['requirements'], requirements_revision=goal['requirements_revision'] + 1,
                 plan=None, intent=None, recommendations=[], phase='PLANNING', last_error=None)
             if changes:
@@ -152,7 +157,10 @@ class GoalRepository:
                     from .goal_freshness import deadline_policy
                     goal['freshness_policy'] = deadline_policy(goal, db.clock())
             db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
-            self.enqueue(db, goal, 'PLAN', event_id)
+            if goal['lifecycle']=='OPEN':
+                self.enqueue(db, goal, 'PLAN', event_id,payload={'reuse_discovery':reuse})
+            else:
+                goal['phase']='PAUSED'
         return self.mutate(owner, identity, event_id, revision, body, transform)
 
     def candidates(self, owner, identity):
@@ -207,10 +215,10 @@ class GoalRepository:
             'reason': reason, 'at': now(), 'queries': (previous or {}).get('queries', [])})
         goal.update(previous_plan=previous, plan=None, strategy_revision=goal.get('strategy_revision', 1) + 1,
             strategy_reason=reason, phase='PLANNING', last_error=None)
-        db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND kind IN ('PLAN','SEARCH','RANK') AND status IN ('QUEUED','RUNNING')", (goal['goal_id'],))
+        db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND kind IN ('PLAN','SEARCH','REFINE','RANK') AND status IN ('QUEUED','RUNNING')", (goal['goal_id'],))
         self.enqueue(db, goal, 'PLAN', ['strategy', event_id, goal['strategy_revision']])
 
-    def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120, provider_configs=None):
+    def claim(self, worker, *, job_id=None, max_active=4, per_owner=2, lease_seconds=120, provider_configs=None, include_simulated=True):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('goal-admission', 'global')
@@ -222,7 +230,9 @@ class GoalRepository:
                 + ('AND j.id=? ' if job_id else '') + 'ORDER BY o.last_dispatched,g.last_dispatched,j.rowid', (clock, job_id) if job_id else (clock,)).fetchall()
             for identity, goal_id, candidate_id, kind, generation, version, raw, owner in rows:
                 goal = self.get(owner, goal_id, db)
-                roles = ('goal',) if kind == 'PLAN' else ('planner', 'reviewer') if kind == 'INVESTIGATE' else ()
+                if not include_simulated and goal.get('is_simulated'):
+                    continue
+                roles = ('goal',) if kind in ('PLAN','REFINE') else ('planner', 'reviewer') if kind == 'INVESTIGATE' else ()
                 if provider_configs and any(self.backoff_until(db, provider_configs[r]) > clock for r in roles):
                     continue
                 if goal.get('deadline_at') and datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() <= clock:
@@ -262,7 +272,7 @@ class GoalRepository:
         if current:
             goal = self.get(job['owner_id'], job['goal_id'], db)
             current = not goal.get('deadline_at') or datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() > db.clock()
-            if job['kind'] in ('PLAN', 'SEARCH'):
+            if job['kind'] in ('PLAN', 'SEARCH','REFINE'):
                 current = current and job.get('strategy_revision', 1) == goal.get('strategy_revision', 1)
         return current
 
@@ -276,7 +286,7 @@ class GoalRepository:
             goal = self.get(job['owner_id'], job['goal_id'], db)
             valid = goal['lifecycle'] == 'OPEN' and goal['requirements_revision'] == job['requirements_revision']
             valid = valid and (not goal.get('deadline_at') or datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() > db.clock())
-            if job['kind'] in ('PLAN', 'SEARCH'):
+            if job['kind'] in ('PLAN', 'SEARCH','REFINE'):
                 valid = valid and job.get('strategy_revision', 1) == goal.get('strategy_revision', 1)
             if job.get('candidate_version') is not None:
                 candidate = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (job['candidate_id'],)).fetchone()

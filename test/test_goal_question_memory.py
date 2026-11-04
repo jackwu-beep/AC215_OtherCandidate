@@ -3,9 +3,40 @@ import json
 import unittest
 
 from inspectbeforebuy_api.goal_working_memory import GoalWorkspace
-from inspectbeforebuy_api.investigation_questions import archive_questions, question_signature
+from inspectbeforebuy_api.investigation_questions import archive_questions, question_signature,consolidate_pending_questions
 from test import test_goal_input as input_fixtures
 from test import test_goal_messages as fixtures
+
+
+class PendingQuestionTests(unittest.TestCase):
+    def record(self):
+        checks={name:{'check_id':name,'attribute':name,'importance':'material','applicability':'APPLICABLE',
+            'question':'Please verify '+name+' for this unit.','operator':'known','evidence_kind':'observation'} for name in ('battery','storage','lock','imei','carrier')}
+        task=lambda key,ids:{'task_id':key,'kind':'seller_contact','check_ids':ids,'input_fingerprint':'current','text':key,'status':'PENDING'}
+        return {'case_id':'case','product':{'subject':'unit'},'intent':{'requirements':[]},'context':{},'evidence':[],
+            'input_fingerprint':'current','checks':checks,'pending_tasks':[task('old',['battery','storage','lock']),task('new',['battery','storage','imei'])]}
+
+    def test_partial_overlap_keeps_every_unresolved_check_in_one_unsent_draft(self):
+        record=self.record()
+        merged=consolidate_pending_questions(record,{})
+        self.assertEqual(len(merged),1)
+        self.assertEqual(record['pending_tasks'],merged)
+        self.assertEqual(set(merged[0]['check_ids']),set(record['checks']))
+        self.assertTrue(all(c['question'] in merged[0]['text'] for c in record['checks'].values()))
+        self.assertTrue(merged[0]['requires_explicit_send_approval'])
+        self.assertEqual(len(record['task_history']),2)
+        self.assertTrue(all(t['status']=='STALE' for t in record['task_history']))
+        self.assertEqual(consolidate_pending_questions(record,{}),[])
+
+    def test_sent_unrelated_and_previous_input_drafts_are_preserved(self):
+        for change in ('sent','unrelated','old_input'):
+            record=self.record()
+            if change=='sent':record['pending_tasks'][0]['status']='AWAITING_REPLY'
+            elif change=='unrelated':record['pending_tasks'][0]['check_ids']=['lock']
+            else:record['pending_tasks'][0]['input_fingerprint']='previous'
+            before=copy.deepcopy(record)
+            self.assertEqual(consolidate_pending_questions(record,{}),[])
+            self.assertEqual(record,before)
 
 
 class GoalQuestionMemoryTests(unittest.TestCase):

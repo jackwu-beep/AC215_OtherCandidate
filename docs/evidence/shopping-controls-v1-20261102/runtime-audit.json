@@ -1,0 +1,561 @@
+{
+  "goal_id": "pg_a5411426100b3177ee7f7ad065f5c6f8",
+  "requirements_revision": 4,
+  "requirements": [
+    {
+      "requirement_id": "storage",
+      "attribute": "storage_gb",
+      "operator": "eq",
+      "target": 256.0,
+      "unit": "GB",
+      "evidence_kind": "observation"
+    },
+    {
+      "requirement_id": "battery",
+      "attribute": "battery_health_pct",
+      "operator": "gte",
+      "target": 90.0,
+      "unit": "%",
+      "evidence_kind": "observation"
+    }
+  ],
+  "recommendations": [],
+  "model_calls_this_turn": 0,
+  "transcription_calls_this_turn": 0,
+  "scope_counts": {
+    "candidate": 5,
+    "hidden": 33,
+    "configuration": 2
+  },
+  "candidates": [
+    {
+      "candidate_id": "gc_befe55d351479d269f6d00c50603c1f2",
+      "item_id": "v1|128087301274|0",
+      "title": "NEW OEM Apple iPhone 15 Pro Replacement Battery Black Diagnostic (100% Health)",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Batteries",
+        "basis": "ebay_category"
+      },
+      "photos": 4,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_8c5c53d65cbd3cc165140bbb9f11859a",
+      "item_id": "v1|137896209493|0",
+      "title": "iPhone 15 Pro Max OLED Screen Replacement Grade A",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Cell Phone & Smartphone Parts",
+        "basis": "ebay_category"
+      },
+      "photos": 3,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_7e57c37b77d5b9da3a3461e6ab88d82a",
+      "item_id": "v1|860107229074|0",
+      "title": "iPhone 15 Pro Max 1TB AT&T READ DISCRPTION",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 12,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_086ec19dc646f6d95d67e05440e38383",
+      "item_id": "v1|287700255319|0",
+      "title": "Apple iPhone 15 Pro - 128 GB - Blue Titanium (Unlocked)",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 3,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_74422fd96de4a823e8a69e0a87855639",
+      "item_id": "v1|206671158096|0",
+      "title": "Unlocked Apple iPhone 15 Pro 128GB Blue Titanium MTQQ3LL/A - 95% Battery  *READ*",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 14,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_77fb73d49c695e4ce5211d0708ad8793",
+      "item_id": "v1|336876031147|0",
+      "title": "Apple iPhone 15 Pro 256GB Silver Unlocked/T-Mobile/AT&T/Verizon Triple Cam",
+      "group": "candidate",
+      "scope": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "photos": 3,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_ab26a713e26f5fbcbde3a60d10ca508d",
+      "item_id": "v1|820308808730|0",
+      "title": "Apple iPhone 15 Pro Max 256GB White Unlocked Smartphone Triple Rear Camera",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 3,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_d82fa9510f4fad63403652224eebd40b",
+      "item_id": "v1|257285322792|557956485892",
+      "title": "Apple iPhone 15 Pro 128GB Unlocked - Excellent",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 1,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_1c5c5edb02c650a5b23561f3e4c37832",
+      "item_id": "v1|257388279541|558053118091",
+      "title": "Apple iPhone 15 Pro 256GB Unlocked - Good",
+      "group": "candidate",
+      "scope": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "photos": 1,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_ed8f30c2ac5759fd08f69c84c90bad8d",
+      "item_id": "v1|276217989389|578596143205",
+      "title": "Apple iPhone 15 Pro 128GB Unlocked Very Good Condition - All Colors",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 1,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_be589f4af748dc8735f8067e7222f755",
+      "item_id": "v1|305315521632|604229609715",
+      "title": "Apple iPhone 15 Pro 256GB Unlocked AT&T T-Mobile Verizon Excellent Condition",
+      "group": "candidate",
+      "scope": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "photos": 1,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_4d7b1df28993b4d08ad14eb7ee96830a",
+      "item_id": "v1|257334133694|558010943484",
+      "title": "Apple iPhone 15 Pro Max 256GB Unlocked - Good",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": true
+    },
+    {
+      "candidate_id": "gc_6289bb43f130769397bffef48d031ff1",
+      "item_id": "v1|296106949477|594225602064",
+      "title": "Apple iPhone 15 Pro 512GB Unlocked AT&T T-Mobile Verizon Very Good Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_e87230c9100fd3655227b36dab242322",
+      "item_id": "v1|326292130624|515419318005",
+      "title": "Apple iPhone 15 Pro, 128/256/512GB, 1TB - Unlocked - All colors - Used Excellent",
+      "group": "configuration",
+      "scope": {
+        "status": "UNCERTAIN",
+        "reason": "Select or confirm a matching storage variant and its exact price.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_d6876bc293a225c6f3f7be47a75cc8ec",
+      "item_id": "v1|127948194333|429132816476",
+      "title": "Apple iPhone 15 Pro 256GB A2848 Unlocked Very Good Condition All Colors",
+      "group": "candidate",
+      "scope": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_c0c4ffa36d1539c841e87e458590d216",
+      "item_id": "v1|296106949542|594225583783",
+      "title": "Apple iPhone 15 Pro 512GB Unlocked AT&T T-Mobile Verizon Excellent Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_89cfa243c2455258f2f7eae9e80cac91",
+      "item_id": "v1|358183260269|626699662397",
+      "title": "Apple iPhone 15 Pro Max 256GB 512GB 1TB Unlocked - All Colors - Excellent",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 2,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_fe5400bda06b334548710e2f15879086",
+      "item_id": "v1|226571854252|525749824455",
+      "title": "Apple iPhone 15 Pro Max 256GB Fully Unlocked, Very Good",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 16,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_dca31b87ac05e66ab1312ba3d3ca95ee",
+      "item_id": "v1|296097789027|594220553959",
+      "title": "Apple iPhone 15 Pro Max 256GB Unlocked Very Good Condition - All Colors",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_f0d376f33f8db2da5b7661863b996d9e",
+      "item_id": "v1|226359420152|526086758910",
+      "title": "APPLE IPHONE 15 PRO 128GB 256GB 512GB (UNLOCKED) ✅ 1 YEAR WARRANTY ✅ ❖SEALED❖",
+      "group": "configuration",
+      "scope": {
+        "status": "UNCERTAIN",
+        "reason": "Select or confirm a matching storage variant and its exact price.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_cd0206f07fa6cc1972b546631c566272",
+      "item_id": "v1|800800040376|657633235645",
+      "title": "Magnetic Silicone Case Original For iPhone 15 Pro Max 15 Plus Magsafe Soft Cover",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Cases, Covers & Skins",
+        "basis": "ebay_category"
+      },
+      "photos": 2,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_5b5a520d2b3e56bc08beea309f930b6e",
+      "item_id": "v1|318556749077|0",
+      "title": "Original iPhone 15 Pro Back Glass Replacement OEM Rear Cover Grade A Black Parts",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Cell Phone & Smartphone Parts",
+        "basis": "ebay_category"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_93408324e6de2f4e8d5272716c8b4faf",
+      "item_id": "v1|860087891655|617239406144",
+      "title": "iPhone 15 Pro Max Back Glass Replacement OEM Original Pulled Grade A Rear Cover",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Cell Phone & Smartphone Parts",
+        "basis": "ebay_category"
+      },
+      "photos": 2,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_65922fc4d5d773abd4135a0741441fa9",
+      "item_id": "v1|298029297128|595173880332",
+      "title": "Apple iPhone 15 PLUS  (5G) 512GB | 256GB | 128GB |  Factory Unlocked Very Good",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 11,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_6590039de828f9b488cdb7b7d5a2f864",
+      "item_id": "v1|196459851399|0",
+      "title": "Apple iPhone 15 Pro A2848 T-Mobile Only 128GB Black Titanium Good",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 3,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_66150e78c906c6697f4809da65b5327c",
+      "item_id": "v1|326506790203|515595843561",
+      "title": "Apple iPhone 15 256GB - Fully Unlocked - VERY GOOD Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_3362738eaad06f48b48c70bbbe1cbca2",
+      "item_id": "v1|276250665782|578632757425",
+      "title": "Apple iPhone 15 Pro 128GB Unlocked Fair Condition - All Colors",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_1e2f4762393bd92bdf7b6299385aa077",
+      "item_id": "v1|305347847864|604270522415",
+      "title": "Apple iPhone 15 Pro 128GB Unlocked AT&T T-Mobile Verizon Very Good Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_45b06a417adaeba3f9832d43b35c7927",
+      "item_id": "v1|356838203459|0",
+      "title": "Apple iPhone 15 Pro 6.1\" Unlocked 128GB - (Black Titanium) A2848 w/Warranty",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_c7d8efa152713ffb8d15d7a49b954553",
+      "item_id": "v1|296327398662|594428724400",
+      "title": "Apple iPhone 15 Pro 1TB Factory Unlocked AT&T T-Mobile Verizon Fair Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_a747addceb982b29bd4b6f8bcaf298a2",
+      "item_id": "v1|227539184459|526709614430",
+      "title": "Apple iPhone 15 Pro 256GB Fully Unlocked - Excellent Condition",
+      "group": "candidate",
+      "scope": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_f45e33996ee00ea16072d9c71e9b21e2",
+      "item_id": "v1|285598242726|587581380764",
+      "title": "Apple iPhone 15 Pro 512GB Unlocked Very Good Condition - All Colors",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_ba274044f19a2be046507452721f0286",
+      "item_id": "v1|305347847891|604270643589",
+      "title": "Apple iPhone 15 Pro 1TB Unlocked AT&T T-Mobile Verizon Very Good Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_673a9d99f8e4307a7ea5a271382de831",
+      "item_id": "v1|168833107223|0",
+      "title": "Apple iPhone 15 Pro, 512GB, Unlocked Very Good Condition - Black Titanium",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      },
+      "photos": 7,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_4ddc224e48386b6b36ae186702f79828",
+      "item_id": "v1|305340357682|604262288572",
+      "title": "Apple iPhone 15 Pro Max 512GB Unlocked AT&T T-Mobile Verizon Very Good Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_f0b9e1a8cfedbccecfcdf51125ca41c4",
+      "item_id": "v1|296097789027|594220553958",
+      "title": "Apple iPhone 15 Pro Max 256GB Unlocked Very Good Condition - All Colors",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_49b44fe5b8291c7a0fc5cefc7b3ae01d",
+      "item_id": "v1|257534697309|558344007409",
+      "title": "Apple iPhone 15 Pro Max 512GB Unlocked - Excellent",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_33a1a9224b39607c9d0f648cdc6395b1",
+      "item_id": "v1|296153652189|594251880311",
+      "title": "Apple iPhone 15 Pro Max 1TB Unlocked AT&T T-Mobile Verizon Excellent Condition",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 5,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_87252f73dc2e908a820b96820dd0326a",
+      "item_id": "v1|116776972525|0",
+      "title": "Apple iPhone 15 Pro Max 256GB Natural Titanium LTE Cellular 3M738LL/A",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "photos": 1,
+      "has_detail": false
+    },
+    {
+      "candidate_id": "gc_dc95c2e50c7ee64b3f0b9342d8628494",
+      "item_id": "v1|318568938885|0",
+      "title": "Original OEM iPhone 15 Pro Max Back Glass Replacement Blue Grade A Pulled",
+      "group": "hidden",
+      "scope": {
+        "status": "MISMATCH",
+        "reason": "Accessory category needs review: Cell Phone & Smartphone Parts",
+        "basis": "ebay_category"
+      },
+      "photos": 4,
+      "has_detail": false
+    }
+  ],
+  "purchase_precision": null,
+  "purchase_recall": null,
+  "quality_note": "UI and scope acceptance only; no independent positive labels or new live model run. Unknown device evidence is not a purchase pass.",
+  "historic_allowance_counts": {
+    "ebay": 50,
+    "model": 5
+  },
+  "budget_restored_to_unset": true,
+  "same_goal_saved_closed_price_range_and_removed_again": true
+}
