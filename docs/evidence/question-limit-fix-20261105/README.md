@@ -38,19 +38,17 @@ services/api/.venv/bin/python scripts/reproduce_question_limit.py --output docs/
 
 ## 全量回归
 
-安装 `tesseract`（brew，含 eng）与 PostgreSQL 17（brew，`pg_ctl` 本地启动，`createdb ibb_test`），设置 `IBB_TEST_POSTGRES_URL=postgresql://<user>@localhost:5432/ibb_test` 后：
+安装 `tesseract`（brew，含 eng）与 PostgreSQL 17（brew，`pg_ctl` 本地启动，`createdb ibb_test`），设置 `IBB_TEST_POSTGRES_URL=postgresql://<user>@localhost:5432/ibb_test`，基于 `origin/agent-scratch` b3020e5（同事已让 fixture 测试不再读取本机忽略文件）：
 
 | 套件 | 结果 |
 | --- | --- |
-| `unittest discover -s test`（含 PostgreSQL 临时 schema 与 OCR） | 1,143 项：1,138 通过、4 错误、1 跳过 |
+| `unittest discover -s test`（含 PostgreSQL 临时 schema 与 OCR） | 1,147 项：1,146 通过、0 失败/错误、1 跳过（原始 photo4 未恢复） |
 | `services/app/tests` | 34 通过 |
 | `services/api/tests` | 6 通过 |
 | `scripts/export_schemas.py --check` | 18 份 schema 同步 |
 | `git diff --check` | 通过 |
 
-4 个错误与 1 个跳过都来自只存在于上一台机器、不在 Git 中的本地文件：`test_goal_memory_five` 两项读取 `test/output/super-agent-v2/live/provider-budget.sqlite3` 账本，`test_generalization_retest` 两项读取 `test/output/deepseek-generalization-20261028/g01.json` 冻结结果，跳过项是原始 photo4。按交接要求不创建空账本、不用替代图片，所以这 5 项在新机器上保持原样。新增的 8 项全部通过。
-
-未安装 tesseract / PostgreSQL 时同一套件为 46 失败、7 错误、81 跳过，且与干净的 `origin/agent-scratch` worktree 名单逐项一致，均为环境原因。
+历史对照：在同事修复测试可移植性之前（ab192d0），同一环境为 1,143 项、4 错误（读取不在 Git 中的本机账本与泛化冻结结果）、1 跳过；未安装 tesseract / PostgreSQL 时为 46 失败、7 错误、81 跳过，且与干净 worktree 名单逐项一致，均为环境原因。
 
 ## 边界
 
