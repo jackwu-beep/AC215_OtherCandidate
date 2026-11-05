@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "scope": "Real local HTTP API and browser interactions, all models/listings/inspections fixtures",
+  "goal_id": "pg_ddf489cca092d97de055ad1000121e45",
+  "recommendations": [
+    "gc_1ef42d9533be17c3a4705f4550e40eb7"
+  ],
+  "review_rules": [
+    {
+      "reason_code": "wifi_only",
+      "text": "Wi-Fi only · no cellular service",
+      "source_candidate_id": "gc_c9c62947a764c7539de7c008e1cb868d",
+      "event_id": "5a5bb7f0f6e644dd853bd3873e6815a9",
+      "at": "2026-11-02T20:24:44.544386+00:00"
+    }
+  ],
+  "user_rejected_candidate": "gc_c9c62947a764c7539de7c008e1cb868d",
+  "seller_draft": "Hi, - Could you confirm the current unit battery_health_pct and send supporting evidence, if available?\n- Can you guarantee battery health of at least 90% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing? Thanks.",
+  "native_provider_requests": 0,
+  "seller_messages_sent": 0,
+  "controls": [
+    "dashboard trade-off visible",
+    "dive deeper prioritizes investigation",
+    "seller draft requests guarantee and screenshot",
+    "reject dialog applies goal-scoped preference",
+    "other qualified option remains recommended",
+    "state retained across final API restart"
+  ],
+  "fixture_request_count": 4
+}

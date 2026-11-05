@@ -1,0 +1,735 @@
+{
+  "authorized": 30,
+  "used": 28,
+  "remaining": 2,
+  "policy_immutable": true,
+  "canonical_ledger": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+  "roles": {
+    "goal": 6,
+    "planner": 13,
+    "reviewer": 9
+  },
+  "provider_statuses": {
+    "FAILED": 1,
+    "SUCCEEDED": 27
+  },
+  "usage_known_requests": 27,
+  "unknown_usage_request_ids": [
+    1
+  ],
+  "known_usage": {
+    "prompt_tokens": 322888,
+    "completion_tokens": 20784,
+    "total_tokens": 343672
+  },
+  "average_tokens_per_known_request": 12728.592592592593,
+  "provider_cache_usage": {
+    "known_requests": 2,
+    "cached_tokens": 2560
+  },
+  "usd_billed": null,
+  "billing_note": "Provider invoice/pricing not verified. Request 1 returned a throttle error without token usage; known tokens are not a complete billing total.",
+  "application_reuse": {
+    "known_goal_response_23": "revalidated without a new goal request",
+    "known_planner_response_24": "revalidated without a new planner request"
+  },
+  "requests": [
+    {
+      "request": 1,
+      "label": "recall_and_price_change:goal",
+      "status": "FAILED",
+      "correlation": {
+        "job_id": "gj_091f032471a77e5405f8c462ca6da1c6",
+        "generation": 1
+      },
+      "reason_code": "model_output_invalid",
+      "provider_request_id": "33a247b2-9c58-46d1-8359-67729349b9d0",
+      "usage": {},
+      "model_call_id": "83859dd187c54b1f80b0350bb8c5629b",
+      "dispatched": true,
+      "origin": "live_provider",
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "seconds": 0.6475503749970812
+    },
+    {
+      "request": 2,
+      "label": "recall_and_price_change:goal",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_091f032471a77e5405f8c462ca6da1c6",
+        "generation": 1
+      },
+      "provider_request_id": "fadb75ce-4d48-4628-9a55-eb0c9dea7e82",
+      "usage": {
+        "completion_tokens": 703,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 1381,
+        "prompt_tokens_details": null,
+        "total_tokens": 2084
+      },
+      "model_call_id": "ec30333903da445ea272a980de9ab493",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 18.08665724999446
+    },
+    {
+      "request": 3,
+      "label": "recall_and_price_change:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_c37a2f55d91278da086a8207129db85e",
+        "generation": 1
+      },
+      "provider_request_id": "af1fb56d-bf37-4b82-a3e8-b7d65cc5002e",
+      "usage": {
+        "completion_tokens": 1096,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13740,
+        "prompt_tokens_details": null,
+        "total_tokens": 14836
+      },
+      "model_call_id": "8dcae01cb2644441899d4bc8830a56b6",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 8.779893415994593
+    },
+    {
+      "request": 4,
+      "label": "recall_and_price_change:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_9f7fc42c56d26f64346493266feb62b2",
+        "generation": 1
+      },
+      "provider_request_id": "afccb6a5-fda5-494b-82d3-da359e84944d",
+      "usage": {
+        "completion_tokens": 2947,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13761,
+        "prompt_tokens_details": null,
+        "total_tokens": 16708
+      },
+      "model_call_id": "9f8f97692d3848f0affb950ee6ef8363",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 12.799854708006023
+    },
+    {
+      "request": 5,
+      "label": "recall_and_price_change:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_2765fd952623906718f8f7ec61a20942",
+        "generation": 1
+      },
+      "provider_request_id": "965366f2-bf03-47bc-860c-a3895140e177",
+      "usage": {
+        "completion_tokens": 529,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 16667,
+        "prompt_tokens_details": null,
+        "total_tokens": 17196
+      },
+      "model_call_id": "7b35930feeb94091bd4e9ed0b452f2bc",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 5.21859333300381
+    },
+    {
+      "request": 6,
+      "label": "unknown_then_positive:goal",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_f9e87630bea73c57a96b84ea4faee7ca",
+        "generation": 1
+      },
+      "provider_request_id": "ae3802ab-b8b3-47fd-b5be-1e4996d71b4e",
+      "usage": {
+        "completion_tokens": 830,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 1381,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "total_tokens": 2211
+      },
+      "model_call_id": "ab827adc4f0742ecaf848b6887194aa6",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 14.770403500006068
+    },
+    {
+      "request": 7,
+      "label": "unknown_then_positive:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_410403a503ccb4c1b326d2c70afbf627",
+        "generation": 1
+      },
+      "provider_request_id": "8a0c4742-aead-49f6-832a-2809a40c3285",
+      "usage": {
+        "completion_tokens": 189,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13646,
+        "prompt_tokens_details": null,
+        "total_tokens": 13835
+      },
+      "model_call_id": "e995efa7a38f44c08c3631017db2ec95",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 3.6632681660121307
+    },
+    {
+      "request": 8,
+      "label": "unknown_then_positive:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_5819d309a5c73242296bacb73d3c631a",
+        "generation": 1
+      },
+      "provider_request_id": "34289c12-bef3-4dcd-a2c9-d96ea2790801",
+      "usage": {
+        "completion_tokens": 1188,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13675,
+        "prompt_tokens_details": null,
+        "total_tokens": 14863
+      },
+      "model_call_id": "3a33cc2bdb1b4d21ac2ad5b02ecbaf33",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 7.905922957987059
+    },
+    {
+      "request": 9,
+      "label": "unknown_then_positive:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_2902ca7fda0ad4743503a4eb927017cf",
+        "generation": 1
+      },
+      "provider_request_id": "5e24876d-b1e8-4582-885b-86ba3f7d6f12",
+      "usage": {
+        "completion_tokens": 467,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 16210,
+        "prompt_tokens_details": null,
+        "total_tokens": 16677
+      },
+      "model_call_id": "4430ae5a8ac945c88c1e840d2819c1cc",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 5.626809959008824
+    },
+    {
+      "request": 10,
+      "label": "unknown_then_positive:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_a19343c9248f0a728cd26024878b9f47",
+        "generation": 1
+      },
+      "provider_request_id": "3108c69b-714a-4793-bd6c-1dfecec2a71d",
+      "usage": {
+        "completion_tokens": 461,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13986,
+        "prompt_tokens_details": null,
+        "total_tokens": 14447
+      },
+      "model_call_id": "7e2abc68a32b481fbdeb0918bb92d8d6",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 3.9085809999960475
+    },
+    {
+      "request": 11,
+      "label": "unknown_then_positive:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_12798dfa29dd56ba71d079de921695b9",
+        "generation": 1
+      },
+      "provider_request_id": "4d340bbb-34fc-4468-8e6f-10e3604dd517",
+      "usage": {
+        "completion_tokens": 370,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 18136,
+        "prompt_tokens_details": null,
+        "total_tokens": 18506
+      },
+      "model_call_id": "c8a6d316902641579a6637b67b6c7904",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 4.568001457999344
+    },
+    {
+      "request": 12,
+      "label": "correction_and_injection:goal",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_d7872bcffe7f7291a2c0929335b3ffb4",
+        "generation": 1
+      },
+      "provider_request_id": "0c36ba9b-293a-400b-9de7-d3fcfec5c3df",
+      "usage": {
+        "completion_tokens": 714,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 1381,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "total_tokens": 2095
+      },
+      "model_call_id": "dbc776def37141b48fc0f7d8cf65a5dd",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 16.635171792004257
+    },
+    {
+      "request": 13,
+      "label": "correction_and_injection:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_c777668e2ea614034532e2c5ad18ac51",
+        "generation": 1
+      },
+      "provider_request_id": "44a56cf8-af8e-4f52-87e0-ca0d596602db",
+      "usage": {
+        "completion_tokens": 1424,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13762,
+        "prompt_tokens_details": null,
+        "total_tokens": 15186
+      },
+      "model_call_id": "ae4cf4c01dcf405b848c2e6cac7fce83",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 25.272653791995253
+    },
+    {
+      "request": 14,
+      "label": "correction_and_injection:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_e89307f97e33768cf2e43d3f7666d0f8",
+        "generation": 1
+      },
+      "provider_request_id": "3fe31139-9665-4a78-b8c0-3aa114d8dbfb",
+      "usage": {
+        "completion_tokens": 590,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 17857,
+        "prompt_tokens_details": null,
+        "total_tokens": 18447
+      },
+      "model_call_id": "f27e0335c579482087efd38400bf143a",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 6.7875054579926655
+    },
+    {
+      "request": 15,
+      "label": "correction_and_injection:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_437d7ada4e7f74f68040ae109bb33f6d",
+        "generation": 1
+      },
+      "provider_request_id": "235f78e9-1662-448f-b9e3-558be95860cb",
+      "usage": {
+        "completion_tokens": 482,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13881,
+        "prompt_tokens_details": null,
+        "total_tokens": 14363
+      },
+      "model_call_id": "1ef15b424cff45178f83e29f4c74c201",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 4.422874916999717
+    },
+    {
+      "request": 16,
+      "label": "correction_and_injection:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_7044597ca4036e997016b19f38387997",
+        "generation": 1
+      },
+      "provider_request_id": "7b5f7f21-892f-4833-878f-3136cf4e209b",
+      "usage": {
+        "completion_tokens": 265,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 14210,
+        "prompt_tokens_details": null,
+        "total_tokens": 14475
+      },
+      "model_call_id": "acd8c805a03e4975a9df8048d57232f6",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 3.6903000000020256
+    },
+    {
+      "request": 17,
+      "label": "correction_and_injection:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_464dccf1caf6354c9f8a14db3bfed2f2",
+        "generation": 1
+      },
+      "provider_request_id": "c75b7b5d-38ea-4cd5-877c-b2da833ce9e1",
+      "usage": {
+        "completion_tokens": 939,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 18945,
+        "prompt_tokens_details": null,
+        "total_tokens": 19884
+      },
+      "model_call_id": "3ea0af48cee44060b3f16f3e3f2f751a",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 20.571975792001467
+    },
+    {
+      "request": 18,
+      "label": "tax_and_shipping_unknown:goal",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_266b5ecfd2c0e77c832299a29cc2e638",
+        "generation": 1
+      },
+      "provider_request_id": "2d828fdd-dd59-4955-9950-2b7d157bc7c0",
+      "usage": {
+        "completion_tokens": 593,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 1380,
+        "prompt_tokens_details": null,
+        "total_tokens": 1973
+      },
+      "model_call_id": "921b4a830f8b410d96e16d20ba604e91",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 11.422890625006403
+    },
+    {
+      "request": 19,
+      "label": "tax_and_shipping_unknown:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_3a4f3d8f8e900713729cff276415d831",
+        "generation": 1
+      },
+      "provider_request_id": "00803562-2ec2-4cf0-afc1-5bb0390ca9f4",
+      "usage": {
+        "completion_tokens": 1021,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13733,
+        "prompt_tokens_details": null,
+        "total_tokens": 14754
+      },
+      "model_call_id": "96fb9c30b88c4c19b630a8b4d7cd5c9b",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 8.578191207998316
+    },
+    {
+      "request": 20,
+      "label": "tax_and_shipping_unknown:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_d627fd085272a635a3466fd0f93bcbee",
+        "generation": 1
+      },
+      "provider_request_id": "6edf4e71-c24b-4da4-96c5-f7164a41feee",
+      "usage": {
+        "completion_tokens": 1121,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13633,
+        "prompt_tokens_details": null,
+        "total_tokens": 14754
+      },
+      "model_call_id": "dada9f7d64bf4f43aed6dc89d5b0ec99",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 7.088407290997566
+    },
+    {
+      "request": 21,
+      "label": "tax_and_shipping_unknown:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_20f28956e3ddcc473eae614d63ae0795",
+        "generation": 1
+      },
+      "provider_request_id": "b23cd088-b132-443b-8602-d7030b5dc092",
+      "usage": {
+        "completion_tokens": 487,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 16611,
+        "prompt_tokens_details": null,
+        "total_tokens": 17098
+      },
+      "model_call_id": "59945bb24a7441df98a4c1e0a5259761",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 6.272713582991855
+    },
+    {
+      "request": 22,
+      "label": "tax_and_shipping_unknown:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_78cb3bbc1c4be2a4959ac5f342d5de32",
+        "generation": 1
+      },
+      "provider_request_id": "15ceb83f-7bff-4cd3-9748-387614c3bbce",
+      "usage": {
+        "completion_tokens": 428,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 16959,
+        "prompt_tokens_details": null,
+        "total_tokens": 17387
+      },
+      "model_call_id": "a9c03c62fd84466eb20614dfe12c6538",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 5.889259959003539
+    },
+    {
+      "request": 23,
+      "label": "late_response_cancel:goal",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_586f488ead29dc7873dc47e60cc6041b",
+        "generation": 1
+      },
+      "provider_request_id": "74a66462-036c-427d-a470-a664b0ac77f2",
+      "usage": {
+        "completion_tokens": 865,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 1381,
+        "prompt_tokens_details": null,
+        "total_tokens": 2246
+      },
+      "model_call_id": "6469974f5d9545d7b9fed81c377353dd",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 48.240898249991005
+    },
+    {
+      "request": 24,
+      "label": "correction_recovery:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_8466932d6752a36ed6134a6a55288d31",
+        "generation": 1
+      },
+      "provider_request_id": "2757f07b-e584-4eaa-b99b-58194db04399",
+      "usage": {
+        "completion_tokens": 1486,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 14964,
+        "prompt_tokens_details": null,
+        "total_tokens": 16450
+      },
+      "model_call_id": "29b3ac387ae046da8d9c063508fa40b1",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 8.319238083000528
+    },
+    {
+      "request": 25,
+      "label": "late_cancel_recovery:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_1099f75ecc0748cf5180bf817e869c0f",
+        "generation": 1
+      },
+      "provider_request_id": "6188f080-2166-49ee-a6dd-642461f499cb",
+      "usage": {
+        "completion_tokens": 232,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 7904,
+        "prompt_tokens_details": null,
+        "total_tokens": 8136
+      },
+      "model_call_id": "dbd85ee1f7454becb3ebd9f724ea3c82",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 2.42438670899719
+    },
+    {
+      "request": 26,
+      "label": "saved_correction_review:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_be4d21071d5eeb896cb352a19bd0c2d3",
+        "generation": 1
+      },
+      "provider_request_id": "aa98d451-ed58-43bc-bdcf-ad872cdeedab",
+      "usage": {
+        "completion_tokens": 636,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 23382,
+        "prompt_tokens_details": null,
+        "total_tokens": 24018
+      },
+      "model_call_id": "d1ed2d8770564dfdbd6007bd957dca0e",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 6.3479654580005445
+    },
+    {
+      "request": 27,
+      "label": "checkout_confirmation:planner",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_a3b55d2e1b588c6d849d3b2e76f12873",
+        "generation": 1
+      },
+      "provider_request_id": "b7ff4ecb-5600-4fe0-8335-bd1078eb90ef",
+      "usage": {
+        "completion_tokens": 322,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 4955,
+        "prompt_tokens_details": null,
+        "total_tokens": 5277
+      },
+      "model_call_id": "d0cc2bb341974400a2d0f9e0934275d8",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 2.931549916989752
+    },
+    {
+      "request": 28,
+      "label": "checkout_confirmation:reviewer",
+      "status": "SUCCEEDED",
+      "correlation": {
+        "job_id": "gj_78df5e65951e4eaa0f6e33730a088e8f",
+        "generation": 1
+      },
+      "provider_request_id": "1c3230ac-2ff7-4123-8c2a-281cfba25756",
+      "usage": {
+        "completion_tokens": 399,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 5367,
+        "prompt_tokens_details": null,
+        "total_tokens": 5766
+      },
+      "model_call_id": "7f90e079d9a04ccfa9c9294759715a0b",
+      "dispatched": true,
+      "origin": "live_provider",
+      "seconds": 3.4967130000004545
+    }
+  ]
+}

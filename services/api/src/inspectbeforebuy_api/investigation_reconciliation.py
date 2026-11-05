@@ -16,18 +16,30 @@ def parse_received(data, record=None):
     return parse_plan(data, record, model=model)
 
 
+def bounded_reason(data):
+    reason = data.get('reason') if isinstance(data, dict) else None
+    if not isinstance(reason, str) or len(reason) <= 2000:
+        return data, []
+    return {**data, 'reason': reason[:1987] + '… [shortened]'}, [{'field': 'reason',
+        'origin': 'bounded_explanation', 'original_characters': len(reason), 'original_sha256': digest(reason)}]
+
+
 def parse_plan(data, record=None, *, model=PlannerDecision):
-    repairs = []
-    body = data
-    if isinstance(data, dict) and set(data) == set(model.model_fields) - {'schema_version'}:
+    body, repairs = bounded_reason(data)
+    if isinstance(body, dict) and set(body) == set(model.model_fields) - {'schema_version'}:
         version = model.model_json_schema()['properties']['schema_version']['const']
-        body = {'schema_version': version, **data}
-        repairs = [{'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'}]
+        body = {'schema_version': version, **body}
+        repairs.append({'field': 'schema_version', 'value': version, 'origin': 'requested_protocol_metadata'})
     if record is not None and isinstance(body, dict) and isinstance(body.get('checks'), list):
         body = copy.deepcopy(body)
         for number, row in enumerate(body['checks']):
             if not isinstance(row, dict):
                 continue
+            requirement=next((r for r in record['intent']['requirements'] if r['requirement_id']==row.get('requirement_id')
+                and r['attribute']==row.get('attribute')),None)
+            if requirement and 'applicability' not in row:
+                row['applicability']='APPLICABLE'
+                repairs.append({'field':'checks['+str(number)+'].applicability','value':'APPLICABLE','origin':'immutable_buyer_requirement'})
             candidates = [c for c in record['checks'].values() if c['attribute'] == row.get('attribute')
                 and c.get('requirement_id') == row.get('requirement_id') and c['evidence_kind'] == row.get('evidence_kind', 'observation')]
             previous = candidates[0] if len(candidates) == 1 else None
@@ -41,14 +53,22 @@ def parse_plan(data, record=None, *, model=PlannerDecision):
 
 
 def parse_review(data, record):
-    decision = ReviewerDecision.model_validate(data)
+    reason_repair=[]
+    if isinstance(data,dict) and 'reason' not in data and data.get('decision')=='REVISE' and isinstance(data.get('issues'),list) and data['issues'] and all(isinstance(i,dict) and isinstance(i.get('reason'),str) and i['reason'].strip() for i in data['issues']):
+        data={**data,'reason':' '.join(i['reason'] for i in data['issues'])}
+        reason_repair=[{'field':'reason','origin':'existing_issue_explanations','issue_count':len(data['issues'])}]
+    body, repairs = bounded_reason(data)
+    repairs=reason_repair+repairs
+    decision = ReviewerDecision.model_validate(body)
     sources = set(record['sources']) | {e['evidence_id'] for e in record['evidence']} | {'intent', 'product'}
     for issue in decision.issues:
         if not set(issue.check_ids) <= set(record['checks']):
             raise ValueError('review_unknown_check')
         if not set(issue.source_ids) <= sources:
             raise ValueError('review_unknown_source')
-    return decision, []
+        if issue.assumption_id and issue.assumption_id not in record.get('assumptions',{}):
+            raise ValueError('review_unknown_assumption')
+    return decision, repairs
 
 
 def adapt_legacy(data, record, *, review=False):
@@ -102,6 +122,22 @@ def ensure_requirements(record):
             'applicability': 'APPLICABLE', 'origin': 'buyer', 'source_ids': existing.get('source_ids', []),
             'evidence_kind': requirement['evidence_kind'], 'operator': requirement['operator'], 'target': requirement['target'],
             'expected_boolean': existing.get('expected_boolean'), 'buyer_quote': existing.get('buyer_quote')}
+
+
+def redundant_numeric_assertion(record, row):
+    from .investigator import numeric_anchor, source_index
+    source = source_index(record).get(row['source_id'], {})
+    if (type(row['value']) not in (int, float) or type(source.get('value')) not in (int, float)
+            or source.get('kind') not in ('observation', 'buyer_confirmation')
+            or source.get('attribute') != row['attribute'] or source.get('value') != row['value']
+            or source.get('subject') != record['product']['subject'] or source.get('time') != 'current'
+            or source.get('certainty') != 'asserted' or source.get('text', '').count(row['quote']) != 1):
+        return False
+    try:
+        numeric_anchor(row['value'], row['quote'], attribute=row['attribute'])
+    except ValueError:
+        return False
+    return True
 
 
 def reconcile(engine, record, decision):
@@ -160,7 +196,9 @@ def reconcile(engine, record, decision):
                 working = probe
                 accepted[group].append(row)
             except (ValueError, TypeError, KeyError) as error:
-                notes.append({'kind': 'proposal_quarantined', 'group': group, 'proposal': original, 'reason': str(error)})
+                redundant = group == 'assertions' and str(error) == 'research_number_quote' and redundant_numeric_assertion(working, row)
+                notes.append({'kind': 'redundant_assertion_ignored' if redundant else 'proposal_quarantined',
+                    'group': group, 'proposal': original, 'reason': str(error)})
     for item in decision.actions:
         try:
             params = TOOL_INPUTS[item.tool].model_validate(item.params).model_dump()

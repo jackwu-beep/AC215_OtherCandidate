@@ -6,6 +6,7 @@ COPY --chmod=644 pyproject.toml uv.lock .python-version ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
 COPY --chown=app:app src ./src
+COPY --chown=app:app .streamlit ./.streamlit
 RUN chmod -R a+rX /app/src
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
 USER app

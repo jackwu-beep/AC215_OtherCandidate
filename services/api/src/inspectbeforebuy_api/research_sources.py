@@ -36,7 +36,7 @@ class SourceBackend:
     def __init__(self, *, transport=None, resolver=None, rag_url=None):
         self.transport, self.resolver = transport, resolver or socket.getaddrinfo
         self.env = runtime_env()
-        self.rag_url = rag_url or self.env.get('RAG_URL', 'http://rag:8001')
+        self.rag_url = self.env.get('RAG_URL', 'http://rag:8001') if rag_url is None else rag_url
 
     def capabilities(self):
         provider = self.env.get('WEB_SEARCH_PROVIDER', 'exa')

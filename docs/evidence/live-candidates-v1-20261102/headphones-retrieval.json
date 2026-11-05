@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "category": "audio",
+  "query": "wireless headphones",
+  "candidates_before_details": 20,
+  "photos_before_details": 20,
+  "official_links": 20,
+  "final_stage": "PAUSED",
+  "model_requests": 0,
+  "scope": "Real eBay retrieval on an isolated goal; not recommendation quality validation."
+}

@@ -1,0 +1,16 @@
+{
+  "suite": "shared",
+  "total": 962,
+  "passed": 960,
+  "failures": [
+    "test_seventy_two_hour_wait_preserves_final_refresh_budget_and_does_not_infer_again (test.test_goal_freshness.DeadlineFreshnessTests.test_seventy_two_hour_wait_preserves_final_refresh_budget_and_does_not_infer_again)"
+  ],
+  "errors": [],
+  "skipped": [
+    {
+      "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+      "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+    }
+  ],
+  "successful": false
+}

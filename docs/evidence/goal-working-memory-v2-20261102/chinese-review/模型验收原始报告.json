@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "checks": {
+    "all_three_roles_succeeded": true,
+    "no_unresolved_provider_outcomes": true,
+    "native_origin_confirmed": true,
+    "roles_within_frozen_caps": true,
+    "negative_observation_withheld": true,
+    "negative_supported_by_current_evidence": true,
+    "correction_recalled": true,
+    "corrections_used_review_only": true,
+    "new_workers_recovered_correction_context": true,
+    "positive_recalled": true,
+    "excluded_candidate_never_recommended": true,
+    "independently_reviewed": true,
+    "new_budget_preserved": true,
+    "price_change_revokes": true,
+    "fresh_memory_read_by_all_roles": true,
+    "exact_five_role_completions": true,
+    "memory_snapshots_match_receipts": true
+  },
+  "fixture": false,
+  "scope": "Fresh native roles on one controlled phone goal, including budget change, negative observation, explicit correction and price refresh; simulated listings and observations, not market-wide quality or a real multi-week soak.",
+  "recommendation_recall": 1.0,
+  "precision": 1.0,
+  "provider_requests": 5,
+  "role_calls": {
+    "goal": 1,
+    "planner": 1,
+    "reviewer": 3
+  },
+  "original_allowance_after": {
+    "authorized": 30,
+    "used": 30,
+    "remaining": 0
+  },
+  "role_receipts": [
+    {
+      "role": "goal",
+      "status": "SUCCEEDED",
+      "request_id": "gr_982e5000b3081e1c122895d3b9e0ea3ed97f1376f6f4e08892106346eb6b2ae2"
+    },
+    {
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "request_id": "gr_d043311d37ec3667bd6d2e42bcfddc10878ca519e9c55f190233875eccbd3474"
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_9fdf68d4077dd07918477241943f2b44f0eb6211efa39ee4b1fae24997d724eb"
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_05ad8ce0ef7f32cbc372472670c29f3119da379ad506c4267400e01f883f2428"
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_3077fb4376c5b8b1acfc86f6471619c032bb67c764c6cf1577c046541779dd21"
+    }
+  ],
+  "memory_contexts_consumed": [
+    {
+      "role": "goal",
+      "context_id": "gwm_74ca32d92b9b03a08f7e129bcfaa26d9ce2ed91ccb9cf66aab0acc1b88f66252",
+      "requirements_revision": 2,
+      "focus_candidate_id": null
+    },
+    {
+      "role": "planner",
+      "context_id": "gwm_db50fd04910a83a19237ba71edea8241cc26bbfb1ba6016bcc384bd3879c04fa",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    },
+    {
+      "role": "reviewer",
+      "context_id": "gwm_b5f7a44d1f2e3ad31160a6c4a0664e72dd1ea13a6caf361ce8c558104a14b09d",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    },
+    {
+      "role": "reviewer",
+      "context_id": "gwm_aae36de3358f5b6b19a6e70d046887b25214cfcdf2822be9e53b8f161c3df5cf",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    },
+    {
+      "role": "reviewer",
+      "context_id": "gwm_3fede17d7f425f6bffa8d81124493c4dd1d7d4ebb5e65c1e886bf24f88d2d2be",
+      "requirements_revision": 2,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943"
+    }
+  ],
+  "seller_messages": 0,
+  "freeze_sha256": "1d55f9037664f8636873f0ff25a6ddb31094e0df1247e86bc070b2118d54613f",
+  "maximum_provider_requests": 5,
+  "new_budget_after": {
+    "authorized": 5,
+    "used": 5,
+    "remaining": 0
+  },
+  "recall_denominator": "Two positive checkpoints of one controlled candidate; not population recall"
+}

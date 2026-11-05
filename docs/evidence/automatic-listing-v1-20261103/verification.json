@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "goal_id": "pg_a5411426100b3177ee7f7ad065f5c6f8",
+  "requirements_revision": 5,
+  "source": "Real eBay details and native model outputs; not independent market-quality labels",
+  "available_matching_candidates": 5,
+  "all_have_automatic_case": true,
+  "all_storage_met": true,
+  "all_have_battery_evidence_question": true,
+  "repeated_storage_questions": 0,
+  "purchase_recommendations_without_battery_proof": 0,
+  "new_model_calls": 6,
+  "estimated_new_model_cost_usd": 0.0599028,
+  "usage_complete": true,
+  "bounded_total_model_calls": 28,
+  "calls_used_total": 14,
+  "reserved_cost_usd": 0.42391619999999997,
+  "hidden_mismatches": 34,
+  "unavailable": 1,
+  "offline_validation": {
+    "full_suite": {
+      "run": 1135,
+      "passed": 1134,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "includes_postgresql": true,
+      "skip_note": "historical photo4 fixture unavailable"
+    },
+    "targeted_text_and_question_memory": "72 passed",
+    "frontend_suite": "34 passed",
+    "api_suite": "6 passed",
+    "schemas": "18 current",
+    "diff_check": "passed"
+  },
+  "implementation_scope": {
+    "automatic_listing_read_limit": 40,
+    "automatic_deep_investigations_per_goal": 8,
+    "shared_model_limit_per_goal": 24,
+    "seller_messages_sent": 0,
+    "purchases_made": 0,
+    "independent_market_recall_validated": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "branch": "agent-scratch",
+  "base_commit": "7129334",
+  "focused_tests": 28,
+  "passed": 28,
+  "failed": 0,
+  "provider_calls": 0,
+  "cloud_resources_created": 0,
+  "checks": [
+    "short token rejected by default",
+    "1 accepted only when explicitly configured in test mode",
+    "token 1 is not a built-in master credential",
+    "rotation preserves stable owner",
+    "two client sessions share writes to existing records",
+    "other owners remain isolated",
+    "API and worker test flag verified through deployment dry run",
+    "private config and secret payload ignored by Git"
+  ],
+  "local_api_port": 18094,
+  "local_app_port": 18594,
+  "private_file_modes": {
+    ".env.collab-test": "0o600",
+    "secrets/collab-test-users.json": "0o600"
+  },
+  "source_sha256": {
+    "services/api/src/inspectbeforebuy_api/goal_auth.py": "5055235fb5126e077e30f6169c5ec87ca0bc64ed7d1e49aaf03b18108ba11e07",
+    "scripts/deploy_purchase_goals.py": "516e364fa774f93f2232945aa188ac2ab320575f950f6c2a136a602b4999d4eb",
+    "test/test_goal_shared_token.py": "73815394779a83200db10bc9d81d1831287542f2e87bb64fbdb8c33b14bfd7bd",
+    ".env.example": "8272da17bfa694e8bd1b1f6cbfd753d50afa4206853d2981eb83e7c09a7173fd",
+    "config/compose.goals.yaml": "b18bea8d6dbbc60b02769b2ba355c7517ff48d9c8ed8758b74f9a301f1eb0d4f"
+  }
+}

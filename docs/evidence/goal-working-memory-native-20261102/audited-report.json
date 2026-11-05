@@ -1,0 +1,200 @@
+{
+  "created_at": "2026-11-02T18:41:30.933943+00:00",
+  "passed": false,
+  "scope": "Three native-provider attempts on controlled simulated listings and observations; not real-market quality or multi-week operation",
+  "run_code_ref": "fb3e7621d7270aeb69398fa17fb280b0bebf5ee2",
+  "fix_code_ref": "dc94c3f17ad1a287c37e085ef29bf2f167463b2e",
+  "freeze_sha256": "8eb2213a40a47f95cdf0967712ab019bce48a08e9fa599b7721c3152a6357df7",
+  "original_report_sha256": "90f6108542c782711e458512d8321cd0b963d7aad10c7ec8e5eea4bb9552a713",
+  "original_report_claimed_pass": true,
+  "audit_conclusion": "Native acceptance failed: the planner timed out after 90 seconds and remains UNKNOWN. Attempt counts were incorrectly treated as successful completion by the old acceptance script. A controller fallback advanced to independent review, so recommendation behavior alone did not reveal the missing planner completion.",
+  "roles": [
+    {
+      "role": "goal",
+      "status": "SUCCEEDED",
+      "memory_context_id": "gwm_c7390344ca50d6a7b5822a3d5a0e4f44f693d0add2825d5ef039153800976331",
+      "memory_snapshot_matches": true,
+      "requirements_revision": 2,
+      "budget_usd": [
+        180
+      ],
+      "provider": "vertex",
+      "reason": null
+    },
+    {
+      "role": "planner",
+      "status": "UNKNOWN",
+      "memory_context_id": "gwm_e8a385403bf4e2e534d7a8c57511cdd8980ddb4f15dd495d4b4a7e3fb8679328",
+      "memory_snapshot_matches": true,
+      "requirements_revision": 2,
+      "budget_usd": [
+        180
+      ],
+      "provider": null,
+      "reason": "model_timeout"
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "memory_context_id": "gwm_de27f08c82b2bc4c22d1c7f0929022e67d8b055e98cc26b1232b6335aad7927a",
+      "memory_snapshot_matches": true,
+      "requirements_revision": 2,
+      "budget_usd": [
+        180
+      ],
+      "provider": "vertex",
+      "reason": null
+    }
+  ],
+  "provider_requests": 3,
+  "ledgers": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0,
+      "round_cap": 3,
+      "this_run": [
+        {
+          "id": 29,
+          "role": "goal",
+          "status": "SUCCEEDED",
+          "seconds": 29.99679304199526,
+          "usage": {
+            "completion_tokens": 595,
+            "extra_properties": {
+              "google": {
+                "traffic_type": "ON_DEMAND"
+              }
+            },
+            "prompt_tokens": 3384,
+            "prompt_tokens_details": null,
+            "total_tokens": 3979
+          },
+          "usage_known": true,
+          "reason": null
+        },
+        {
+          "id": 30,
+          "role": "planner",
+          "status": "UNKNOWN",
+          "seconds": 90.18526562501211,
+          "usage": null,
+          "usage_known": false,
+          "reason": "model_timeout"
+        }
+      ]
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0,
+      "round_cap": 3,
+      "this_run": [
+        {
+          "id": 1,
+          "role": "reviewer",
+          "status": "SUCCEEDED",
+          "seconds": 4.508475917013129,
+          "usage": {
+            "completion_tokens": 404,
+            "extra_properties": {
+              "google": {
+                "traffic_type": "ON_DEMAND"
+              }
+            },
+            "prompt_tokens": 21764,
+            "prompt_tokens_details": null,
+            "total_tokens": 22168
+          },
+          "usage_known": true,
+          "reason": null
+        }
+      ]
+    }
+  ],
+  "observed_behavior_under_run_code": {
+    "new_budget_usd": 180,
+    "positive_160_recommended": true,
+    "negative_250_excluded": true,
+    "price_190_revoked": true,
+    "final_recommendations": [],
+    "behavior_is_not_full_native_acceptance": true
+  },
+  "repairs": {
+    "unknown_planner_stops_before_fallback_or_review": true,
+    "acceptance_requires_all_three_successful_receipts": true,
+    "acceptance_rejects_unknown_or_started_outcomes": true,
+    "acceptance_checks_live_provider_origin": true,
+    "targeted_offline_tests_passed": 57,
+    "fresh_native_rerun_after_fix": false,
+    "additional_provider_requests_after_fix": 0,
+    "offline_tests_after_fix": {
+      "total": 1019,
+      "passed": 1018,
+      "suites": {
+        "shared": {
+          "suite": "shared",
+          "total": 988,
+          "passed": 987,
+          "failures": [],
+          "errors": [],
+          "skipped": [
+            {
+              "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+              "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+            }
+          ],
+          "successful": true
+        },
+        "api": {
+          "suite": "api",
+          "total": 6,
+          "passed": 6,
+          "failures": [],
+          "errors": [],
+          "skipped": [],
+          "successful": true
+        },
+        "app": {
+          "suite": "app",
+          "total": 25,
+          "passed": 25,
+          "failures": [],
+          "errors": [],
+          "skipped": [],
+          "successful": true
+        }
+      }
+    },
+    "built_image_http_after_fix_passed": true
+  },
+  "current_gate_status": {
+    "offline_after_fix": "PASSED_WITH_ONE_UNAVAILABLE_HISTORICAL_PHOTO_SKIP",
+    "native_three_role_acceptance": "FAILED_NOT_REVERIFIED_AFTER_FIX",
+    "independent_real_candidate_quality": "PENDING",
+    "real_hosted_multi_day_soak": "PENDING"
+  },
+  "seller_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "raw_receipt_hashes": {
+    "test/output/goal-working-memory-v1/native-final/raw/1-http.json": "995a58ec194a59457bf9a2e33b39ea60bb9ce411df48052b5ad6677dfcecd109",
+    "test/output/goal-working-memory-v1/native-final/raw/1-request.json": "f10f75de2aa606bfb9c3a2239b7d59aaf931988e5fcc0022b0d47d71aa32f0fd",
+    "test/output/goal-working-memory-v1/native-final/raw/1-response.json": "497d90cc2af8562299399e9050831ad36b352b41daec33cdb8e5db3b063c12f2",
+    "test/output/goal-working-memory-v1/native-final/raw/29-http.json": "23ca0d7aef4be4d5e9df15ae618b331bfee0f379f8ef31d207ea3843ca7df287",
+    "test/output/goal-working-memory-v1/native-final/raw/29-request.json": "0bc5ec3383dcae56fab69fbd8a6f0a2855ac718ff69ad2a8c7a2434a7bf303b4",
+    "test/output/goal-working-memory-v1/native-final/raw/29-response.json": "54b6c5833c41061fd8cf8b94a431b33db836ca4a31f872f22d4e35fde8429b1f",
+    "test/output/goal-working-memory-v1/native-final/raw/30-request.json": "dee51a0358484bc170a6550b5e4778c922591eda4566f2c4f91cc6040203b036"
+  },
+  "original_run_report_retained": "docs/evidence/goal-working-memory-native-20261102/original-run-report.json",
+  "billing_note": "Two responses returned token usage. Timed-out planner usage and charge are unknown; no dollar cost inferred.",
+  "artifacts_sha256": {
+    "docs/evidence/goal-working-memory-native-20261102/shared-tests-after-fix.json": "3a7d540d0dfd28b5d22b5b6beb61d9210dea968cf6652b4c7953a795f2f2748e",
+    "docs/evidence/goal-working-memory-native-20261102/api-tests-after-fix.json": "8e381ae0253634247cf7259d99cf42feb9e834a66fb41e4d8fd555c1b77d03f9",
+    "docs/evidence/goal-working-memory-native-20261102/http-after-fix.json": "86adef49045c623609a0fe37b8ec69d538340d01930d2562c697fc94edea5d13",
+    "docs/evidence/goal-working-memory-native-20261102/original-run-report.json": "90f6108542c782711e458512d8321cd0b963d7aad10c7ec8e5eea4bb9552a713",
+    "docs/evidence/goal-working-memory-native-20261102/app-tests-after-fix.json": "ce29ecf67d56bb35da7092800ebf1d0b5c4924298221e2eeed996d01187de869"
+  },
+  "unrelated_rag_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437"
+}

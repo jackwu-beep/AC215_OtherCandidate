@@ -1,0 +1,1097 @@
+{
+  "item": {
+    "item_id": "v1|880056958073|0",
+    "title": "Motorola Moto G Power XT2415V 128GB Black Android T-Mobile AT&T Locked | Used",
+    "seller": "connectedsolutionsgroup",
+    "description": "A-Stock | Excellent condition\nT-Mobile & AT&T Locked\nDevice only. Does not include charger or original box.\nThe closest thing to new, without the new-item price tag.\nOnly minor cosmetic wear\nNo cracks, chips, or bends\nCleaned and inspected surface by surface\nShips in protective CSG packaging\n100% tested\nElectronics checked before listing\n90%+ battery\nOn battery-powered devices\nOne standard\nEvery brand, every product\nWhat A-Stock means\nA\nA-Stock\nExcellent condition, graded to a written standard\nA-Stock items show only minor wear under close inspection. Ideal for executive deployments, customer-facing roles, and anywhere presentation matters.\nMost an A-Stock item can show\nScreen (if equipped)\nSides and edges\nBack and body\nLight scratches\nUp to 4\n-\n-\nRegular scratches\nUp to 2, each under 1 in.\nUp to 4\nUp to 4\nDeep scratches or dents\nNone\nUp to 2\nUp to 2\nCracks or chips\nNone\nNone\nNone\nBends\nNone\nNone\nNone\nDiscoloration\n-\nNone\nNone\nItems without a screen are graded on their sides and body only. A dash means that condition is not part of the criteria for that surface. Original box, manuals, and accessories are not included unless stated in the listing.\nGrading terms\nLight scratch: visible only at certain angles or up close. Cannot be felt with a fingernail.\nRegular scratch: visible at any angle and distance. Can be felt with a fingernail.\nDeep scratch: visible at any angle and easily felt. Often discolored along the line.\nDent: an indentation where material is pushed in rather than worn away.\nConnected Solutions Group\nQuestions about this item? Send us a message through eBay.\n\nProcessor: Octa Core\nScreen Size: 6.7 in\nColor: Black\nMemory Card Type: microSDXC\nMPN: XT2415V\nLock Status: Network Locked\nModel Number: XT2415V\nSIM Card Slot: Single SIM\nBrand: Motorola\nNetwork: AT&T, T-Mobile\nModel: Motorola Moto G\nConnectivity: 5G, Wi-Fi, Bluetooth, USB Type-C, GPS\nStyle: Bar\nFeatures: Fingerprint Sensor, Water-Resistant, 4K Video Recording, Facial Recognition, Wide-Angle Camera\nOperating System: Android\nStorage Capacity: 128 GB\nContract: Without Contract\nCamera Resolution: 50.0 MP\nCountry of Origin: China\nRAM: 8 GB",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.7 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "microSDXC"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "XT2415V"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Locked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "XT2415V"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Single SIM"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Motorola"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "AT&T, T-Mobile"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Motorola Moto G"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, Wi-Fi, Bluetooth, USB Type-C, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Fingerprint Sensor, Water-Resistant, 4K Video Recording, Facial Recognition, Wide-Angle Camera"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 5999,
+        "currency": "USD"
+      },
+      "shipping_price": null,
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/15/value"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/vQgAAeSwkxNqDx8M/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/daEAAeSwh5VqDyQe/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/-BAAAeSw3cFqDyQg/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value.",
+      "Shipping total is unknown or depends on destination/service; no free-shipping assumption was made."
+    ],
+    "price_display": {
+      "value": "59.99",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "UPS Ground",
+        "shippingCarrierCode": "UPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "shippingCostType": "CALCULATED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|880056958073|0",
+    "title": "Motorola Moto G Power XT2415V 128GB Black Android T-Mobile AT&T Locked | Used",
+    "shortDescription": "90%+ battery. 100% tested. Excellent condition, graded to a written standard. Light scratch: visible only at certain angles or up close. Cannot be felt with a fingernail. Regular scratch: visible at any angle and distance.",
+    "price": {
+      "value": "59.99",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "itemLocation": {
+      "city": "Mechanicsville",
+      "stateOrProvince": "Virginia",
+      "postalCode": "231**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/vQgAAeSwkxNqDx8M/s-l1600.jpg",
+      "width": 1200,
+      "height": 1200
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/daEAAeSwh5VqDyQe/s-l1600.jpg",
+        "width": 540,
+        "height": 720
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/-BAAAeSw3cFqDyQg/s-l1600.jpg",
+        "width": 540,
+        "height": 720
+      }
+    ],
+    "color": "Black",
+    "brand": "Motorola",
+    "itemCreationDate": "2026-10-27T17:43:00.000Z",
+    "seller": {
+      "username": "connectedsolutionsgroup",
+      "feedbackPercentage": "99.9",
+      "feedbackScore": 4288
+    },
+    "mpn": "XT2415V",
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 1,
+        "estimatedSoldQuantity": 1,
+        "estimatedRemainingQuantity": 1
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "UPS Ground",
+        "shippingCarrierCode": "UPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "shippingCostType": "CALCULATED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": false
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.7 in"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "microSDXC"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "XT2415V"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Locked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "XT2415V"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Single SIM"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Motorola"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "AT&T, T-Mobile"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Motorola Moto G"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "5G, Wi-Fi, Bluetooth, USB Type-C, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Fingerprint Sensor, Water-Resistant, 4K Video Recording, Facial Recognition, Wide-Angle Camera"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "50.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "primaryProductReviewRating": {
+      "reviewCount": 12,
+      "averageRating": "4.33",
+      "ratingHistograms": [
+        {
+          "rating": "5",
+          "count": 9
+        },
+        {
+          "rating": "4",
+          "count": 1
+        },
+        {
+          "rating": "3",
+          "count": 0
+        },
+        {
+          "rating": "2",
+          "count": 1
+        },
+        {
+          "rating": "1",
+          "count": 1
+        }
+      ]
+    },
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE",
+      "BEST_OFFER"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/880056958073",
+    "description": "<div style=\"color-scheme: light only; max-width: 900px; margin: 0px auto; color: rgb(58, 58, 58); line-height: 1.55; background: rgb(255, 255, 255);\">\n\n <!-- HEADER -->\n <div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; font-size: 16px; background: rgb(241, 241, 242); padding: 14px 22px; border-bottom: 3px solid rgb(58, 58, 58);\">\n  <img src=\"https://cdn.shopify.com/s/files/1/0101/9094/6340/files/Logo_-_New_High_Res_PNG_CSG_Logo_Vector_1600px.png?v=1759246918\" alt=\"CSG\" height=\"44\" style=\"height:44px;width:auto;max-width:180px;display:block;\"><span style=\"background-color: rgb(255, 255, 255); font-size: 14px; font-weight: bold;\"><br></span></div><div style=\"background: rgb(241, 241, 242); padding: 14px 22px; border-bottom: 3px solid rgb(58, 58, 58);\"><div style=\"background-image: initial; background-position: initial; background-size: initial; background-repeat: initial; background-attachment: initial; background-origin: initial; background-clip: initial; padding: 14px 22px; border-bottom: 3px solid rgb(58, 58, 58);\"><span style=\"background-color: rgb(255, 255, 255);\"><font face=\"Antenna, Arial, Helvetica, sans-serif\"><span style=\"font-size: 14px;\"><b>A-Stock | Excellent condition<br></b></span></font></span><span style=\"background-color: rgb(255, 255, 255);\"><font face=\"Intro, Arial Black, Arial, sans-serif\"><span style=\"font-size: 26px; letter-spacing: 0.5px; text-transform: uppercase;\">T-Mobile &amp; AT&amp;T Locked</span></font></span></div><div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; font-size: medium; padding: 28px 20px;\"><span style=\"background-color: rgb(255, 255, 255);\">Device only. Does not include charger or original box.&nbsp;</span><div></div></div></div><div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; padding: 28px 20px;\"><div style=\"\"><h1 style=\"font-size: 26px; font-family: Intro, &quot;Arial Black&quot;, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.5px; margin: 0px 0px 12px; line-height: 1.25;\">The closest thing to new, without the new-item price tag.</h1>\n   <div style=\"font-size: 16px; margin-bottom: 10px; font-weight: bold;\"><span style=\"display:inline-block;width:10px;height:10px;background:#58585A;margin-right:10px;vertical-align:middle;\"></span>Only minor cosmetic wear</div>\n   <div style=\"font-size: 16px; margin-bottom: 10px; font-weight: bold;\"><span style=\"display:inline-block;width:10px;height:10px;background:#58585A;margin-right:10px;vertical-align:middle;\"></span>No cracks, chips, or bends</div>\n   <div style=\"font-size: 16px; margin-bottom: 10px; font-weight: bold;\"><span style=\"display:inline-block;width:10px;height:10px;background:#58585A;margin-right:10px;vertical-align:middle;\"></span>Cleaned and inspected surface by surface</div>\n   <div style=\"font-size: 16px; margin-bottom: 10px; font-weight: bold;\"><span style=\"display:inline-block;width:10px;height:10px;background:#58585A;margin-right:10px;vertical-align:middle;\"></span>Ships in protective CSG packaging</div>\n  </div>\n </div>\n\n <!-- RED BAND -->\n <div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; font-size: 16px; background: rgb(241, 241, 242); text-align: center; padding: 10px 0px; border-top: 1px solid rgb(208, 210, 211); border-bottom: 1px solid rgb(208, 210, 211);\">\n  <div style=\"display:inline-block;vertical-align:top;width:270px;padding:10px 12px;box-sizing:border-box;\"><div style=\"font-size:18px;font-weight:bold;\">100% tested</div><div style=\"font-size:14px;\">Electronics checked before listing</div></div>\n  <div style=\"display:inline-block;vertical-align:top;width:270px;padding:10px 12px;box-sizing:border-box;\"><div style=\"font-size:18px;font-weight:bold;\">90%+ battery</div><div style=\"font-size:14px;\">On battery-powered devices</div></div>\n  <div style=\"display:inline-block;vertical-align:top;width:270px;padding:10px 12px;box-sizing:border-box;\"><div style=\"font-size:18px;font-weight:bold;\">One standard</div><div style=\"font-size:14px;\">Every brand, every product</div></div>\n </div>\n\n <!-- GRADING -->\n <div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; font-size: 16px; padding: 28px 20px;\">\n  <h2 style=\"font-family: Intro, &quot;Arial Black&quot;, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.5px; margin: 0px 0px 14px; font-size: 22px;\">What A-Stock means</h2>\n  <table cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;border-collapse:collapse;background:#F1F1F2;margin-bottom:20px;\">\n   <tbody><tr>\n    <td style=\"width:110px;padding:18px;vertical-align:middle;\">\n     <div style=\"width:88px;height:88px;border-radius:44px;background:#1E8A4C;color:#ffffff;text-align:center;\">\n      <div style=\"font-size:42px;font-weight:bold;line-height:1;padding-top:12px;\">A</div>\n      <div style=\"font-size:12px;font-weight:bold;\">A-Stock</div>\n     </div>\n    </td>\n    <td style=\"padding:18px 18px 18px 0;vertical-align:middle;\">\n     <div style=\"font-size:18px;font-weight:bold;margin-bottom:6px;\">Excellent condition, graded to a written standard</div>\n     <div style=\"color:#58585A;\">A-Stock items show only minor wear under close inspection. Ideal for executive deployments, customer-facing roles, and anywhere presentation matters.</div>\n    </td>\n   </tr>\n  </tbody></table>\n\n  <div style=\"overflow-x:auto;\">\n   <table cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;min-width:480px;border-collapse:collapse;font-size:15px;\">\n    <tbody><tr>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); background: rgb(208, 210, 211); font-weight: bold;\">Most an A-Stock item can show</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); background: rgb(208, 210, 211); font-weight: bold;\">Screen (if equipped)</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); background: rgb(208, 210, 211); font-weight: bold;\">Sides and edges</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); background: rgb(208, 210, 211); font-weight: bold;\">Back and body</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Light scratches</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 4</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">-</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">-</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Regular scratches</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 2, each under 1 in.</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 4</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 4</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Deep scratches or dents</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 2</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">Up to 2</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Cracks or chips</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Bends</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n    </tr>\n    <tr>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;background:#F1F1F2;font-weight:bold;\">Discoloration</td>\n     <td style=\"padding:10px 12px;border:1px solid #D0D2D3;\">-</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n     <td style=\"padding: 10px 12px; border: 1px solid rgb(208, 210, 211); font-weight: bold;\">None</td>\n    </tr>\n   </tbody></table>\n  </div>\n  <p style=\"font-size:14px;color:#58585A;margin:12px 0 16px;\">Items without a screen are graded on their sides and body only. A dash means that condition is not part of the criteria for that surface. Original box, manuals, and accessories are not included unless stated in the listing.</p>\n\n  <div style=\"font-size:13px;color:#58585A;line-height:1.5;border-top:1px solid #D0D2D3;padding-top:12px;\">\n   <div style=\"font-weight:bold;color:#3A3A3A;margin-bottom:4px;\">Grading terms</div>\n   <div style=\"margin:0 0 3px;\"><b>Light scratch:</b> visible only at certain angles or up close. Cannot be felt with a fingernail.</div>\n   <div style=\"margin:0 0 3px;\"><b>Regular scratch:</b> visible at any angle and distance. Can be felt with a fingernail.</div>\n   <div style=\"margin:0 0 3px;\"><b>Deep scratch:</b> visible at any angle and easily felt. Often discolored along the line.</div>\n   <div style=\"margin:0 0 3px;\"><b>Dent:</b> an indentation where material is pushed in rather than worn away.</div>\n  </div>\n </div>\n\n <!-- FOOTER -->\n <div style=\"font-family: Antenna, Arial, Helvetica, sans-serif; font-size: 16px; padding: 24px 22px; background: rgb(241, 241, 242); color: rgb(88, 88, 90); text-align: center; border-top: 3px solid rgb(58, 58, 58);\">\n  <div style=\"font-family:Intro,'Arial Black',Arial,sans-serif;text-transform:uppercase;letter-spacing:0.5px;color:#3A3A3A;font-size:18px;font-weight:bold;margin-bottom:4px;\">Connected Solutions Group</div>\n  <div style=\"font-size:14px;\">Questions about this item? Send us a message through eBay.</div>\n </div></div>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "880056958073",
+    "priorityListing": false,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:23.054049+00:00",
+  "sha256": "cf6a11fd6b0618b8566d1ba4db38e0513486822d921a10474ad90c480ece752b"
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "Read-only data/code/allowance preflight; no model dispatch or real quality claim",
+  "category": "phone",
+  "data_ready": false,
+  "checks": {
+    "immutable_bundle": false,
+    "manifest_matches_reviewed_hash": false,
+    "independent_labels_present": false,
+    "split_sizes": false,
+    "marketplace_sources_only": true,
+    "twenty_to_forty_candidates": true,
+    "no_split_leakage": true,
+    "verified_positive_journeys_available": false,
+    "gold_covers_every_candidate": false,
+    "core_recall_is_capacity_feasible": true
+  },
+  "blocked_reason": "FileNotFoundError",
+  "split_counts": {
+    "development": 1,
+    "validation": 0,
+    "test": 0
+  },
+  "verified_positive_goal_counts": {
+    "validation": 0,
+    "test": 0
+  },
+  "model_requests_dispatched": 0,
+  "planned_profile_default_upper_bound": 480,
+  "actual_bundle_maximum_requests": 0,
+  "model_allowance": {
+    "authorized": 30,
+    "used": 28,
+    "remaining": 2
+  },
+  "needs_new_model_allowance": false,
+  "native_run_ready": false,
+  "hosted_soak_and_actual_communication": "separate_pending_gates"
+}

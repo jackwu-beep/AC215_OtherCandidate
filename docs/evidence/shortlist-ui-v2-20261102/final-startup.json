@@ -1,0 +1,217 @@
+{
+  "scope": "Isolated interactive sandbox. Phone listings replay historical real captures with an explicit simulated replay time and preserved original capture provenance. All unit evidence and model decisions are fixtures. Camera and dual-issue listings are synthetic. No seller sends or payments.",
+  "checks": {
+    "phone_has_two_ready": true,
+    "camera_has_two_ready": true,
+    "phone_keeps_three_unverified_options": true,
+    "camera_comma_threshold_is_50000": true,
+    "replay_mode_is_explicit": true,
+    "original_capture_time_preserved": true,
+    "receipt_keeps_demo_and_origin": true,
+    "exact_source_link": true,
+    "purchase_unknown": true,
+    "no_phone_reasons_on_camera": true
+  },
+  "goals": {
+    "phone": "pg_ea74bc54cb3991b8d37bc439a64ce03d",
+    "camera": "pg_db447b78a9a5037052b08159ae589bec"
+  },
+  "phone_recommendations": [
+    "gc_d931dd820dc1272c03c4f8b09b621ec7",
+    "gc_140afbebf0597cb1c297c6e3adfeb0ba"
+  ],
+  "camera_recommendations": [
+    "gc_f9d2e840d8efa2b823eacd2793bab4e1",
+    "gc_261688183b1e8f863d8b0c3f5514221f"
+  ],
+  "prepared_receipt": {
+    "id": "1b92162de71930662845da29e5c031671cb680bdafcf0d5e234fb38d36bcf308",
+    "owner_id": "user_2d70999ae1805e4bcef9b4ab3a4b827f",
+    "goal_id": "pg_ea74bc54cb3991b8d37bc439a64ce03d",
+    "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+    "target": "https://www.ebay.com/itm/960123040052",
+    "prepared_at": "2026-11-02T22:07:19.563777+00:00",
+    "expires_at": 1793658139.563783,
+    "context": {
+      "requirements_revision": 1,
+      "budget_scope": "before_tax",
+      "is_simulated": true,
+      "demo_scenario": "interactive-phone",
+      "requirements": [
+        {
+          "requirement_id": "price",
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 200,
+          "unit": "",
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "storage_gb",
+          "attribute": "storage_gb",
+          "operator": "gte",
+          "target": 128,
+          "unit": "",
+          "evidence_kind": "observation"
+        },
+        {
+          "requirement_id": "battery_health_pct",
+          "attribute": "battery_health_pct",
+          "operator": "gte",
+          "target": 90,
+          "unit": "",
+          "evidence_kind": "observation"
+        }
+      ],
+      "item_id": "v1|960123040052|0",
+      "title": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+      "seller": "wikiwoo",
+      "source_mode": "demo_replay",
+      "source_origin": {
+        "source_mode": "captured_marketplace",
+        "fetched_at": "2026-11-02T21:02:26.791872+00:00",
+        "sha256": "7f40fdb7b7aeaa5093483b180b4b3612f54d9a0cfcd1c344d24d1f2ab498144f"
+      },
+      "listing_snapshot_sha256": "1c22493ec159619e2fcdf685457643ca43d136d38b7bbf274a951eeb0585808b",
+      "listing_fetched_at": "2026-11-02T22:05:31.637776+00:00",
+      "listing_facts": {
+        "model": null,
+        "storage_gb": 128,
+        "item_price": {
+          "schema_version": "1.0",
+          "amount_minor": 7000,
+          "currency": "USD"
+        },
+        "shipping_price": {
+          "schema_version": "1.0",
+          "amount_minor": 0,
+          "currency": "USD"
+        },
+        "sale_type": "fixed_price"
+      },
+      "candidate_version": 3,
+      "case_id": "inv_f6feddc591c9f0580fc16e8914ce4a55",
+      "case_revision": 2,
+      "input_fingerprint": "26fad1f6e2c8e4bf87d9b5a2233d943d83759cb59d1fdae328c2c84eb16d20b0",
+      "review_snapshot_id": "42ab8de1ec78e37c3fb6fcabd61220264029c4dc5c5f7a029fc013586a033d1e",
+      "recommended_at_preparation": true,
+      "findings": [
+        {
+          "check_id": "check_6ac06f6492018fc0f8d6649e",
+          "attribute": "total_price_usd",
+          "question": "Does the offered unit meet total_price_usd?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "price",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "expected_boolean": null,
+          "operator": "lte",
+          "target": 200,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "platform-price-1c22493ec159619e2fcd"
+          ],
+          "related_evidence_ids": [
+            "platform-price-1c22493ec159619e2fcd"
+          ]
+        },
+        {
+          "check_id": "check_26e13cc18975b8fdfda15e6b",
+          "attribute": "storage_gb",
+          "question": "Does the offered unit meet storage_gb?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "storage_gb",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "observation",
+          "expected_boolean": null,
+          "operator": "gte",
+          "target": 128,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "demo-storage_gb"
+          ],
+          "related_evidence_ids": [
+            "demo-storage_gb"
+          ]
+        },
+        {
+          "check_id": "check_947825c3d0e3d0533764dea2",
+          "attribute": "battery_health_pct",
+          "question": "Does the offered unit meet battery_health_pct?",
+          "why_material": "Explicit buyer requirement.",
+          "requirement_id": "battery_health_pct",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "observation",
+          "expected_boolean": null,
+          "operator": "gte",
+          "target": 90,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "demo-battery_health_pct"
+          ],
+          "related_evidence_ids": [
+            "demo-battery_health_pct"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "platform-price-1c22493ec159619e2fcd",
+          "attribute": "total_price_usd",
+          "value": 70.0,
+          "kind": "seller_statement",
+          "text": "Platform listed item price plus known shipping before tax: USD 70.0",
+          "subject": "v1|960123040052|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "demo-storage_gb",
+          "attribute": "storage_gb",
+          "value": 128,
+          "kind": "observation",
+          "text": "SIMULATED DEMO ONLY: this is invented walkthrough evidence for storage_gb 128, not a real device inspection.",
+          "subject": "v1|960123040052|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "demo-battery_health_pct",
+          "attribute": "battery_health_pct",
+          "value": 94,
+          "kind": "observation",
+          "text": "SIMULATED DEMO ONLY: this is invented walkthrough evidence for battery_health_pct 94, not a real device inspection.",
+          "subject": "v1|960123040052|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        }
+      ],
+      "result_fresh": true,
+      "user_feedback": null,
+      "purchase_outcome": "UNKNOWN",
+      "display_binding_verified": true
+    },
+    "context_sha256": "e5c0e1ff04fe46be9855916d198c47f5d1be0aefe664214d3f414b5d11e9edaf",
+    "redirect_requests": 0
+  },
+  "real_model_calls": 0,
+  "ebay_browse_api_calls": 0
+}

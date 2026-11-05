@@ -1,0 +1,69 @@
+{
+  "verified_on": "2026-11-05",
+  "branch": "agent-scratch",
+  "base_commit": "ab192d09abc86f13b43b845a7c9ed04d06b4df55",
+  "scope": "Portable offline unit/regression execution; not real-market recommendation quality or product readiness",
+  "before": {
+    "method": "Fresh local Git clone of the base commit without ignored output or credentials",
+    "tests": 10,
+    "errors": 4,
+    "ledger_errors": 2,
+    "missing_g01_errors": 2,
+    "log_sha256": "8ef22d52d44d50da532cee9c9549855d717b7fcfb50dc3c24a0d147b6a4199aa"
+  },
+  "after": {
+    "method": "Fresh local Git clone plus staged tracked-file candidate overlay; no ignored files copied; existing service Python environment reused",
+    "shared_regression": {
+      "run": 1139,
+      "passed": 1058,
+      "skipped": 81,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 229.082,
+      "skip_reason_counts": {
+        "Requires isolated PostgreSQL test database": 72,
+        "Historical original photo 4 not restored; run python scripts/original_photo4.py check": 1,
+        "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL": 8
+      },
+      "log_sha256": "4a4a66179710adac1d532045b3eeac5c1836ebaaa437ffb811d5d3aa220ba934"
+    },
+    "targeted_tests": {
+      "run": 14,
+      "passed": 14,
+      "log_sha256": "6e18cde0df2871ca21e2dc385f74c8dddac37ab977be519bb80d16fa76fe0657",
+      "scope": "Original worktree focused check; all fourteen also included in the tracked-only shared regression"
+    },
+    "historical_ignored_files_still_absent": [
+      "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "test/output/deepseek-generalization-20261028/g01.json"
+    ],
+    "postgresql_dsn_configured": false,
+    "live_ledger_read_guard": "Both three-call and five-call fixture entry points fail the test if live allowance functions are invoked",
+    "missing_baseline_guard": "Fails before provider reservation or dispatch; six-request temporary allowance remains six",
+    "original_photo4": "Still unavailable and explicitly skipped",
+    "tested_source_sha256": {
+      "scripts/check_goal_working_memory_live.py": "2188421df85ec0d05f53fde08df8472cae0411ab1ff392de7b4ce9c0fa6d8a79",
+      "scripts/check_goal_memory_five.py": "2c15dde80cae748f6b8c14b56e8c914ed617f90d283a61b131e9b0e71f702985",
+      "scripts/check_generalization_retest.py": "556fd324d753feeb6b11c63b2f265843d199953d08ce170d6d6e9a29b8e2acef",
+      "scripts/replay_generalization_repair.py": "e77750f9a248406d8fc136305733d5a555872517fd6a162a1e3e92757d9f55f9",
+      "test/test_goal_memory_five.py": "e7a695e77ede7e2543dc665139e57da801395639577aeead505086b4c7837c6d",
+      "test/test_generalization_retest.py": "88c68faa52ca22a53288c9b73b198a9b3aa36605cf8d7dce4a9e15a6793894a2"
+    }
+  },
+  "archive": {
+    "path": "docs/evidence/generalization-baseline-20261028",
+    "original_files": 7,
+    "original_worktree_staged_bytes_match": true,
+    "historical_failure_scores_preserved": true,
+    "real_budget_databases_included": false
+  },
+  "real_runtime_ledgers_sha256_unchanged": {
+    "test/output/super-agent-v2/live/provider-budget.sqlite3": "75b419ddf5086c1ef364f7560e789451ec0de1f777c508f45c7c065ebdf58a6c",
+    "test/output/goal-working-memory-v2/provider-budget.sqlite3": "90c19dd44309459505fa5855d5bdb5892cf353cd67cbb7d88baacbb224043f40",
+    "test/output/workflow-completion-v1/budget/live_allowances.sqlite3": "6fae736d423a24222347735c3e9c8393ba45bb5acb14a79db3daa33cec015ec7"
+  },
+  "new_paid_provider_calls": 0,
+  "seller_messages_sent": 0,
+  "preexisting_local_rag_manifest_preserved": true
+}

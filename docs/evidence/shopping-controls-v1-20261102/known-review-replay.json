@@ -1,0 +1,172 @@
+{
+  "new_model_calls": 0,
+  "before": {
+    "ebay": 3,
+    "model": 4
+  },
+  "after": {
+    "ebay": 3,
+    "model": 4
+  },
+  "records": [
+    {
+      "candidate_id": "gc_77fb73d49c695e4ce5211d0708ad8793",
+      "status": "NEEDS_REVIEW",
+      "last_error": "review_requires_revision",
+      "result": {
+        "suitability": "INSUFFICIENTLY_VERIFIED",
+        "findings": [
+          {
+            "check_id": "check_f8049097568246ffc857f426",
+            "attribute": "storage_gb",
+            "question": "Does the offered unit have 256 GB of internal storage, as required?",
+            "why_material": "Buyer requires exactly 256 GB; a different capacity would fail the storage requirement.",
+            "requirement_id": "storage",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "observation",
+            "expected_boolean": null,
+            "operator": "eq",
+            "target": 256.0,
+            "buyer_quote": null,
+            "requirement_status": "UNKNOWN",
+            "evidence_status": "UNKNOWN",
+            "evidence_ids": [],
+            "related_evidence_ids": []
+          },
+          {
+            "check_id": "check_b69160873cc42dbbb4b4c0a2",
+            "attribute": "battery_health_pct",
+            "question": "What is the battery health percentage of the offered unit, and is it at least 90%?",
+            "why_material": "Buyer requires battery health ≥ 90%; the listing gives no battery figure, so this must be checked before purchase.",
+            "requirement_id": "battery",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "observation",
+            "expected_boolean": null,
+            "operator": "gte",
+            "target": 90.0,
+            "buyer_quote": null,
+            "requirement_status": "UNKNOWN",
+            "evidence_status": "UNKNOWN",
+            "evidence_ids": [],
+            "related_evidence_ids": []
+          },
+          {
+            "check_id": "check_dd7bbbc36710a959727ad315",
+            "attribute": "activation_lock_status",
+            "question": "Is the offered unit free of Activation Lock / Find My iPhone and signed out of the previous owner's Apple ID?",
+            "why_material": "An iCloud/Activation Locked iPhone cannot be used; this is a common resale risk outside the stated requirements.",
+            "requirement_id": null,
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "observation",
+            "expected_boolean": null,
+            "operator": "known",
+            "target": null,
+            "buyer_quote": null,
+            "requirement_status": "UNKNOWN",
+            "evidence_status": "UNKNOWN",
+            "evidence_ids": [],
+            "related_evidence_ids": []
+          },
+          {
+            "check_id": "check_7c55f6fca57b5e2b5638a95e",
+            "attribute": "imei_clean_status",
+            "question": "Is the IMEI clean and not blacklisted/reported lost or stolen?",
+            "why_material": "A blacklisted IMEI would make the phone unusable on carrier networks; relevant to a resale unlocked iPhone.",
+            "requirement_id": null,
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "observation",
+            "expected_boolean": null,
+            "operator": "known",
+            "target": null,
+            "buyer_quote": null,
+            "requirement_status": "UNKNOWN",
+            "evidence_status": "UNKNOWN",
+            "evidence_ids": [],
+            "related_evidence_ids": []
+          },
+          {
+            "check_id": "check_26738f76fa7ae015aef4cbb9",
+            "attribute": "carrier_lock_status",
+            "question": "Is the unit truly carrier-unlocked (usable on T-Mobile/AT&T/Verizon) as listed?",
+            "why_material": "The listing advertises unlocked/multi-carrier; a lock would prevent use on the buyer's network.",
+            "requirement_id": null,
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "observation",
+            "expected_boolean": null,
+            "operator": "known",
+            "target": null,
+            "buyer_quote": null,
+            "requirement_status": "UNKNOWN",
+            "evidence_status": "UNKNOWN",
+            "evidence_ids": [],
+            "related_evidence_ids": []
+          }
+        ],
+        "explicit_requirement_coverage": 1.0,
+        "uncovered_requirement_ids": [],
+        "coverage_reviewed": false,
+        "uncovered_intent_constraints": [],
+        "independent_device_verification": false,
+        "review": {
+          "schema_version": "investigation-review-v1",
+          "decision": "REVISE",
+          "issues": [
+            {
+              "kind": "action",
+              "check_ids": [
+                "check_7c55f6fca57b5e2b5638a95e"
+              ],
+              "source_ids": [],
+              "assumption_id": null,
+              "attribute": "imei_clean_status",
+              "reason": "The plan retains a material check for IMEI clean/not-blacklisted status (check_7c55f6fca57b5e2b5638a95e), but the only executed action (prepare_seller_question) binds check_ids for storage, battery health and activation lock only. The IMEI check has no investigation path: it is neither included in the seller question nor addressable through configured sources (search/read capabilities are all disabled). Leaving a material blocker with no way to resolve it while also being unable to clear it is an unresolved coverage gap.",
+              "required_fix": "Either add a unit-level IMEI query (e.g., request the IMEI and confirmation it is clean/not reported lost or stolen) to a follow-up seller question for gc_77fb73d49c695e4ce5211d0708ad8793, or explicitly document that IMEI cleanliness cannot be verified with available capabilities and reflect that as an unresolved blocking uncertainty in the suitability determination."
+            },
+            {
+              "kind": "assumption",
+              "check_ids": [
+                "check_f8049097568246ffc857f426"
+              ],
+              "source_ids": [],
+              "assumption_id": "asin_offered_unit_is_256gb_silver",
+              "attribute": "storage_gb",
+              "reason": "The storage requirement (sterage_gb = 256 exactly) rests on the material unresolved assumption that the offered unit matches the listing title (256GB Silver, single phone, not an accessory). The listing description itself says 'Delivered price is unknown' and the packet contains no offered-unit evidence, so this assumption is load-bearing for the required storage check and is not yet resolved.",
+              "required_fix": "Keep the storage requirement as UNKNOWN pending the offered-unit capacity confirmation (screenshot of Settings > General > About) already requested, and ensure the unresolved assumption is tracked as material rather than treated as satisfied by the listing title."
+            }
+          ],
+          "notes": [
+            "Executed actions and processing are consistent: prepare_seller_question succeeded and produced task_1e9dc4356a58e8d630c2aed8 (active, awaiting seller reply); decision_reconciled succeeded. No tool failures observed.",
+            "Both explicit buyer requirements (storage_gb eq 256; battery_health_pct gte 90) are correctly held UNKNOWN with no evidence_ids, and the seller question explicitly asks for a battery health figure and capacity confirmation — appropriate coverage of those two requirements.",
+            "The rejected candidates (128GB variants, Pro Max variants, accessory/parts listings) were correctly excluded; no repeat investigation of those is warranted.",
+            "Review is issued at the final_review_slot with model_requests_remaining=1; the REVISE items above concern coverage of the IMEI check and the unresolved title-matching assumption, not the already-correct seller inquiry."
+          ],
+          "reason": "The plan retains a material check for IMEI clean/not-blacklisted status (check_7c55f6fca57b5e2b5638a95e), but the only executed action (prepare_seller_question) binds check_ids for storage, battery health and activation lock only. The IMEI check has no investigation path: it is neither included in the seller question nor addressable through configured sources (search/read capabilities are all disabled). Leaving a material blocker with no way to resolve it while also being unable to clear it is an unresolved coverage gap. The storage requirement (sterage_gb = 256 exactly) rests on the material unresolved assumption that the offered unit matches the listing title (256GB Silver, single phone, not an accessory). The listing description itself says 'Delivered price is unknown' and the packet contains no offered-unit evidence, so this assumption is load-bearing for the required storage check and is not yet resolved."
+        },
+        "as_of_input": "e95addba165aaebccea66b831d52a682ad88c4148a3628ce22bc28c78acf092b",
+        "review_snapshot_id": "f3d6cfb235bb8ad7ac4b6d92166d43520f52f48ca012ebf5660d39bcc2aee206"
+      },
+      "protocol_repairs": [
+        {
+          "field": "reason",
+          "origin": "existing_issue_explanations",
+          "issue_count": 2
+        }
+      ]
+    }
+  ]
+}

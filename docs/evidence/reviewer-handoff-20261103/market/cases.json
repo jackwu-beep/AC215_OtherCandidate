@@ -1,0 +1,291 @@
+[
+  {
+    "schema_version": "purchase-quality-case-v1",
+    "case_id": "phone-real-pilot-01",
+    "category": "phone",
+    "split": "development",
+    "cohort": "core",
+    "source_mode": "marketplace_snapshot",
+    "collected_at": "2026-11-02T14:59:06.204694+00:00",
+    "request": "A used phone at most USD 200 including shipping before tax, storage at least 128 GB, battery at least 90%. Decide within 3 days.",
+    "deadline_seconds": 259200,
+    "budget_scope": "before_tax",
+    "requirements": [
+      {
+        "requirement_id": "price",
+        "attribute": "total_price_usd",
+        "operator": "lte",
+        "target": 200,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "storage",
+        "attribute": "storage_gb",
+        "operator": "gte",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "observation"
+      },
+      {
+        "requirement_id": "battery",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "limits": {
+      "model_requests": 24,
+      "search_requests": 12,
+      "candidate_details": 12,
+      "investigations": 3,
+      "parallel_investigations": 2,
+      "strategy_changes": 2
+    },
+    "candidates": [
+      {
+        "candidate_id": "v1|318906244886|0",
+        "snapshot_sha256": "f57f030760114ca8c8cc39798dfa6ba34d5c311e9497cd0b3b443d3583a55a74",
+        "seller_group": "7d1ca425e3be0c227dd091e167f9bfbe18eeae1faf6561e10d95c44f79fa332c",
+        "snapshot_file": "snapshots/phone-real-pilot-01/f7865934c1a4b289a3410667f9ea43b499078a40cd94a32b6565c270449ac961.json"
+      },
+      {
+        "candidate_id": "v1|840068902090|0",
+        "snapshot_sha256": "66cc3ba2b7a2d0f5ce356cb7b028261a38835efcde74c3a843c29389c3577198",
+        "seller_group": "3dda860fb39f91a9822ac376436335bc249b4725b4cc79124f3c13b683e9f21e",
+        "snapshot_file": "snapshots/phone-real-pilot-01/762384ddec3087cd8a5d6d927e1ec2809b9f83418d5f37e65ab73363e224d914.json"
+      },
+      {
+        "candidate_id": "v1|178463822989|477781645782",
+        "snapshot_sha256": "f6897fcd8947a78e00f350ea71543609516496579e9b4159f3e7680e4795600e",
+        "seller_group": "7558e234f2d58eb6bda416377828923ec7d5e20b9be2993450300bd559176e64",
+        "snapshot_file": "snapshots/phone-real-pilot-01/71c7e3cde0356423d08b171afbb46ce27b80a77978ab5878c4ac53837c629694.json"
+      },
+      {
+        "candidate_id": "v1|116403493744|0",
+        "snapshot_sha256": "fb08e57cefb2c94c98229c44f5294b53dc1ed6491bdbfe66ae89adfd1acb0fae",
+        "seller_group": "d4c93d2e3040a702d94e28ba849c6e84b0efcec167fe964bb08a586763111cbe",
+        "snapshot_file": "snapshots/phone-real-pilot-01/14b5d69889ded908b08e9604adebf48a85bc9f6027fa06fdd2443361a5a07ae6.json"
+      },
+      {
+        "candidate_id": "v1|327278093579|0",
+        "snapshot_sha256": "69c794913717577fcfd0236c2292aece3732874b1eace313013f623933114d1a",
+        "seller_group": "53d86031eec75d15fa0ff77080ee865b1b345316ea9d99000624ceac05aec04e",
+        "snapshot_file": "snapshots/phone-real-pilot-01/0f8555f29d2fe5605413a99321a8d5ee97ff2f405caf9ad048dd639b2857f963.json"
+      },
+      {
+        "candidate_id": "v1|820305955456|0",
+        "snapshot_sha256": "256786fb7c492f3fa24aeadefcb5e412895cbe16ddf0d840363fcf232a4a2dbc",
+        "seller_group": "a0ed7c8383586741756acba674bef2af22aa557af275ccbe9ea8060d4b1034a0",
+        "snapshot_file": "snapshots/phone-real-pilot-01/3c5e62778ac7220fa19d0b24bce9a798aa8550690de154107e876b95dc4e19d1.json"
+      },
+      {
+        "candidate_id": "v1|318906250586|0",
+        "snapshot_sha256": "dccb34038fcf8dc2d3c814056f1e30773be23a8c3d49f216e8bc1480cda5676e",
+        "seller_group": "7d1ca425e3be0c227dd091e167f9bfbe18eeae1faf6561e10d95c44f79fa332c",
+        "snapshot_file": "snapshots/phone-real-pilot-01/54e89df015d24845ab9f3413c55cd7ffaa22a5181f432c43f3a35043db3a45c6.json"
+      },
+      {
+        "candidate_id": "v1|920096937257|0",
+        "snapshot_sha256": "bda2202aa8a3838f736da8e83049c2db51c50f1f511b65e936af2bb7f5d48155",
+        "seller_group": "ecb2d8b8e679308a3280e7efab776e8d5b2af66bcf763e93cf14c8cada605de5",
+        "snapshot_file": "snapshots/phone-real-pilot-01/4fb18a8d62a63dc781ef5a47ed9016c940ceb44993b7c52df778e4db49b1c55e.json"
+      },
+      {
+        "candidate_id": "v1|157364253903|0",
+        "snapshot_sha256": "9b42fa82c78d599d0e850e5cae58a0cd2eb41deeb7dccaa662a3e4268efd1090",
+        "seller_group": "bba2141e71eab1915c950b6bf66644e127f28161620c85bb0b1503d2c56f77d8",
+        "snapshot_file": "snapshots/phone-real-pilot-01/f4bc99404424f516f37000ca09051dce44fbb36b8a64540d50db3c6ccdef15ae.json"
+      },
+      {
+        "candidate_id": "v1|267689695376|567494006048",
+        "snapshot_sha256": "da48a962e2ccc722209fa345fe4f98f4dd562bf290667361f4907da3255d8371",
+        "seller_group": "679732f17bcfecf9fefa6b7ee8a1d8009eff7d09f6247e1951d0ba0ab5b34b13",
+        "snapshot_file": "snapshots/phone-real-pilot-01/c55488e693687cf2eef524df65fa03f99134df3a73e21408399bab29e70f4234.json"
+      },
+      {
+        "candidate_id": "v1|278427642875|0",
+        "snapshot_sha256": "d65323c633463dd3635b2b2851af212a5d8ed55f780a26526cc6c06735aa892e",
+        "seller_group": "b7eacb915132815dffbf1b46be4616e3a08e2c3e3cb7681e125ea235d5b8aff6",
+        "snapshot_file": "snapshots/phone-real-pilot-01/b7a7897b14c16aab316aaf2d39c540a123fc6e2cede57fa992229229a43f7d9c.json"
+      },
+      {
+        "candidate_id": "v1|306575162246|606384082114",
+        "snapshot_sha256": "0c794f58852bf0bcf3a85f5b60679dfa6015c2f60ffb6e1547604f0dc6e3e254",
+        "seller_group": "3b6f10db6b817d6a6dbbee852a476320c6ef1ebc6dc7eb1fa066b63cac2cf944",
+        "snapshot_file": "snapshots/phone-real-pilot-01/a81f3be5992e6a6366d102885e247ea2a37d0b8df11c752c7075f4e6b6faa313.json"
+      },
+      {
+        "candidate_id": "v1|128145119495|0",
+        "snapshot_sha256": "e2555683a502e361d4c77b10b13d055ab2624c3cba496f6db17bc12a8fddb2ea",
+        "seller_group": "f78f8348e7744698d7dfec3be3d5e395a81ca7cfe797ccdfe98caea5bd7315e8",
+        "snapshot_file": "snapshots/phone-real-pilot-01/c47823413fbf2aa6defcdd43f1c42cdb62ba156ed1595c203505e1ea2094de2d.json"
+      },
+      {
+        "candidate_id": "v1|178455243210|477776805284",
+        "snapshot_sha256": "8a5301504ded5030badc54c683a1e954cc368ef869f1c6426546f48c9415e5cb",
+        "seller_group": "7558e234f2d58eb6bda416377828923ec7d5e20b9be2993450300bd559176e64",
+        "snapshot_file": "snapshots/phone-real-pilot-01/dec70e0c335ae7bccff5abb2f9166873d0c5d5fa3379b648733159bd7ece9c7c.json"
+      },
+      {
+        "candidate_id": "v1|235272916954|535311898159",
+        "snapshot_sha256": "53327e35457859f9c04f18ea8630d33aa1675e3caf2dc8a5816c51abd3eb8192",
+        "seller_group": "660e04e09d9ec2645104c7aca96432c151595a3ebe7c2caaff417a579011765c",
+        "snapshot_file": "snapshots/phone-real-pilot-01/b810b2b4be25db337538fbe9347167f289453e9f8d32430bcb4d04ec48196126.json"
+      },
+      {
+        "candidate_id": "v1|188145363026|0",
+        "snapshot_sha256": "a99d74985859d3d32fcd909a4dfbd79c4ebb6d3a6d02982bc2759b3dbd68e801",
+        "seller_group": "3dda860fb39f91a9822ac376436335bc249b4725b4cc79124f3c13b683e9f21e",
+        "snapshot_file": "snapshots/phone-real-pilot-01/17100cecdac6ec37b894e5c3803853fb2291f5f452340c5cbb3aa1ca1bd6a4c7.json"
+      },
+      {
+        "candidate_id": "v1|267798230452|0",
+        "snapshot_sha256": "b0fdb9812b7f061d4521df169a1f7284e1dfc2034f09ce04c6c6162b3c1763ad",
+        "seller_group": "3fe739aa18a3dbf180dfd3b476cb3f2e64017234b0eeaf5594d3595c4665bf6b",
+        "snapshot_file": "snapshots/phone-real-pilot-01/4fcd1b78c41074be80cf1860a037a52bb77575acfb865de2702b49a714ed1d39.json"
+      },
+      {
+        "candidate_id": "v1|267363316144|567146484414",
+        "snapshot_sha256": "4e46d9fae5f4d2eba42336a1191a09551353823ed78f5d479cce733f8e0b83ff",
+        "seller_group": "679732f17bcfecf9fefa6b7ee8a1d8009eff7d09f6247e1951d0ba0ab5b34b13",
+        "snapshot_file": "snapshots/phone-real-pilot-01/a925141cdc48c59a3e575c3a99fcf696361ae397cec3e29d6d2fb27159f69051.json"
+      },
+      {
+        "candidate_id": "v1|157711335004|459168158121",
+        "snapshot_sha256": "d021be7f61bdedb9c1efc89038642665e8ff6af4390bc87159b846e4080c0631",
+        "seller_group": "c836623c823336ae7ae622c2b648b775fe3f9ced1d0ca3e31e155ab1ad811565",
+        "snapshot_file": "snapshots/phone-real-pilot-01/c3cffa32de3606e836f5373ca0ac5dd84b8c1b4ed3cfc3a45682e493b33cebed.json"
+      },
+      {
+        "candidate_id": "v1|206631747117|0",
+        "snapshot_sha256": "d3a584a3ccdded093270e780fb27ea49ecc0207fd2b5a955d3dda1250bef72d8",
+        "seller_group": "40eae5f48c79d7c126af5a4c789eb157371080a3e1935d72ef1dd04680ab2eb8",
+        "snapshot_file": "snapshots/phone-real-pilot-01/6f7dcb681cf83c45afdac7e18c2083f40ffa09ff77b7cfec1c5711ab954d6163.json"
+      },
+      {
+        "candidate_id": "v1|407325378680|0",
+        "snapshot_sha256": "087ef9a218dbedd33360fefed24f20841f6b8d026d3890f3ede5a4ef2d2a81f0",
+        "seller_group": "310b3439803fb89daa6bc8a977fad0ff14af65d7600d9509fadd10c25ab94005",
+        "snapshot_file": "snapshots/phone-real-pilot-01/184d781d0e9719e4a17b88cfcb7bc6a4684f3f44badd4fc5dfc9be4eb677fb4c.json"
+      },
+      {
+        "candidate_id": "v1|318898499636|0",
+        "snapshot_sha256": "9ad446cfeb3ff96733bfe33ec543c3f73146467cfd742da84d11a94da7ec92cd",
+        "seller_group": "7d1ca425e3be0c227dd091e167f9bfbe18eeae1faf6561e10d95c44f79fa332c",
+        "snapshot_file": "snapshots/phone-real-pilot-01/bc5b85d3f2d603d257e6174f26ea717ad689c364ffd4b9e6b03068d99e988c82.json"
+      },
+      {
+        "candidate_id": "v1|156962995173|458433114894",
+        "snapshot_sha256": "9724d6f93730e7b49dbc1f2beed8ac7695249ed40efb5d61a21cd094d7c26bae",
+        "seller_group": "c836623c823336ae7ae622c2b648b775fe3f9ced1d0ca3e31e155ab1ad811565",
+        "snapshot_file": "snapshots/phone-real-pilot-01/e2afc4c1ef3368d4d397b0fd009a447685a23857a9c540b4ad07d6a47294e3d0.json"
+      },
+      {
+        "candidate_id": "v1|358721165191|0",
+        "snapshot_sha256": "bb2bedd91603cb2151882ecbbfdb98f36e1bc552e7ca0ad7ae312230b5c32c5e",
+        "seller_group": "0813e3ef9e089dfede2375b7bdd7c73019297d9b1bf03cd0c46853668e5d1d54",
+        "snapshot_file": "snapshots/phone-real-pilot-01/c0dc73fa5a7567b2c10599d3358b028e71a0587d77fe6328eda49c21b1c3400d.json"
+      },
+      {
+        "candidate_id": "v1|358711572917|0",
+        "snapshot_sha256": "d80b0a0a2cc7e3ee31222a87a8f587a33f0ca84aa23e5e4d00d2ef147021c1c7",
+        "seller_group": "0813e3ef9e089dfede2375b7bdd7c73019297d9b1bf03cd0c46853668e5d1d54",
+        "snapshot_file": "snapshots/phone-real-pilot-01/eaec60be15c4478192ac1c1b0dcab5e11a2892fcede07549c48d7621688cc2bd.json"
+      },
+      {
+        "candidate_id": "v1|387083076473|654606593642",
+        "snapshot_sha256": "8cd62d9b0f7f38012226d8deeb60c8099a3bf8de94fe1748a3a85e0e63d36063",
+        "seller_group": "03ef99d78908fdbf179010473451faa5795f6a80416fedd8e193ae597e94d67f",
+        "snapshot_file": "snapshots/phone-real-pilot-01/2e255ed93151d718699446fe8556d4dc388dcc0d61be1f1d9a7756b4fc55fe01.json"
+      },
+      {
+        "candidate_id": "v1|327435353682|0",
+        "snapshot_sha256": "63543ee671b5d5dc59a7e37b564eacd8f9d67b261cc4933852c598d7b4d0df69",
+        "seller_group": "c60155ba5fce812bf6bb158c071649abf5a998486306abb5cb58d8556dd855d4",
+        "snapshot_file": "snapshots/phone-real-pilot-01/f0db7e68283b290824a6a7b32baa3e5d831f200ef0a3e06e48cb52bd8fa388d0.json"
+      },
+      {
+        "candidate_id": "v1|366747934113|0",
+        "snapshot_sha256": "2754a60af2200088376d8539515e16405206f530bc545c7379e727116dc4ef66",
+        "seller_group": "798a5955ec822c0a478b6e622f32d2e7d9d6086814f5d68d44a58bf016d895d4",
+        "snapshot_file": "snapshots/phone-real-pilot-01/a5bac2f78e893586f89933d007bdbf1b6484ec0882bee7bd547570171f98c774.json"
+      },
+      {
+        "candidate_id": "v1|167822874266|0",
+        "snapshot_sha256": "f77dc5b8c83e473bc6573387ee744a706eabf094b48db787a1af0fb8f33a4ddb",
+        "seller_group": "ee550d20626fafdeadb144f02659c1f60b8946cb8c6839e6cf8ec1b68e25c678",
+        "snapshot_file": "snapshots/phone-real-pilot-01/037aaa618106f5e86bb19c2f1647a222576ef62a12ec41b28bb5ecf81f8b1104.json"
+      },
+      {
+        "candidate_id": "v1|147637018235|0",
+        "snapshot_sha256": "0d09eaff1fe4806695cabbf134b771f914826d50223f24037c9d549827999b61",
+        "seller_group": "ad1b73ab7ce65d0ea4211f465eaa1b1b9a54752caafb5f414fea0c84031cd1cc",
+        "snapshot_file": "snapshots/phone-real-pilot-01/13bc6105c44d8c252ee60cdc8035599742aef2b663754a2c6e2f351489b7273e.json"
+      },
+      {
+        "candidate_id": "v1|820126480391|0",
+        "snapshot_sha256": "a3d14616236ffad7ccb41eb799cf56d871178ac09ca61ede228323ce16a1eba3",
+        "seller_group": "bbddf6e153d657d2a2909fd0b255c03670ac9576475b310052ccb70c3de4fee3",
+        "snapshot_file": "snapshots/phone-real-pilot-01/2b5d89d08e325a52dd35aae6ebb9b8b95e3849f1501839a426852de6abece804.json"
+      },
+      {
+        "candidate_id": "v1|167618119280|0",
+        "snapshot_sha256": "f6e4013951377bf602f77a218f083c8e136c68a9326f8a3b02fed86bd5b11892",
+        "seller_group": "0e16154e01d0ab5435f9aee6daf230ec9f8fdc5b4296b59438c928e6064f5aea",
+        "snapshot_file": "snapshots/phone-real-pilot-01/6cfa8f5c5f224ea018dcde83284178e3f2b0e119003cdc035f02a53477a6a7d4.json"
+      },
+      {
+        "candidate_id": "v1|960057675918|0",
+        "snapshot_sha256": "2d1c2427d8a452202dabf090970d2337e7758efdc8157e91dd20da8e6cc5e54e",
+        "seller_group": "9dbc6c2ebb6ed3d28f0c4c119d3835b9c1cc3379953df72d71b6db7229f59786",
+        "snapshot_file": "snapshots/phone-real-pilot-01/72ce0916022c681fb064ba2824757f8ea202b6e64c75784eef724fd960dbee4f.json"
+      },
+      {
+        "candidate_id": "v1|820304827252|0",
+        "snapshot_sha256": "32e5ca5c67f8eb543bab20bdae2b4db38bdd9019902cc6c1e9d86555d38fb3ad",
+        "seller_group": "4b53c72b95f0100f99ff69b596169ce68e28f4e76e0644c85ffcc3467b927328",
+        "snapshot_file": "snapshots/phone-real-pilot-01/89a16a8806f4f0491559661dc7586fe224e70d1a7f62f471535d040a04ae16d0.json"
+      },
+      {
+        "candidate_id": "v1|960123040052|0",
+        "snapshot_sha256": "e117b06db7da8920687c59bcce81a08512f9d8e3e39c0d28c8a1b6030c14b5ca",
+        "seller_group": "798a5955ec822c0a478b6e622f32d2e7d9d6086814f5d68d44a58bf016d895d4",
+        "snapshot_file": "snapshots/phone-real-pilot-01/e3e6d2f5d6160a30b8756543b58861d7fe95eb273a30fc232c097a6bea583cdb.json"
+      },
+      {
+        "candidate_id": "v1|880056958073|0",
+        "snapshot_sha256": "20c5172fb3bcff08c95f83e83422604f30f2a3762f1d3173444da080bc4e4784",
+        "seller_group": "c79a1ea25a629314a5b84d6989d969b3becf35fdccc1ef794a4d85b528815913",
+        "snapshot_file": "snapshots/phone-real-pilot-01/8b17be187cf142eb182411b12263ab64b538e81d46a484088006961d6c0a958f.json"
+      },
+      {
+        "candidate_id": "v1|128145149154|0",
+        "snapshot_sha256": "dd4a2db4aac1a0f3a7dcb9766100a6d33b564bd7dc344ca64ebff29ff16172e8",
+        "seller_group": "f78f8348e7744698d7dfec3be3d5e395a81ca7cfe797ccdfe98caea5bd7315e8",
+        "snapshot_file": "snapshots/phone-real-pilot-01/6617280e2c90b4a664c7e6c70cd62068ea42e94f0ea59ad23636ce0eafa94dd3.json"
+      },
+      {
+        "candidate_id": "v1|198664247477|0",
+        "snapshot_sha256": "95f3f48c7f48f77fd72bcd495bb73cdfed4f1f2164402f959dd52373aebbae4b",
+        "seller_group": "310b3439803fb89daa6bc8a977fad0ff14af65d7600d9509fadd10c25ab94005",
+        "snapshot_file": "snapshots/phone-real-pilot-01/a017aa6141c1dac0799c75dd5f2425c33180bc94704ffc06a15fb69bd98e03e5.json"
+      },
+      {
+        "candidate_id": "v1|407278492983|0",
+        "snapshot_sha256": "b4134e49a55dcf0079c59852be7554263f4440ff212594e7be988ef62aa75764",
+        "seller_group": "ff37ee08e90842c70c970db7ae4389e6e4adc108afe8ab65b946392f5c7c3d7e",
+        "snapshot_file": "snapshots/phone-real-pilot-01/25917a1811681eee124bb40c39cf202d3da2400c08dadbcc58963d7c0911815a.json"
+      },
+      {
+        "candidate_id": "v1|840082484419|0",
+        "snapshot_sha256": "94ca4d1f38190e1965cf76e69b7c5125a95ec79c49126d4b4ca182e4c3cc7a57",
+        "seller_group": "a170f338699ea9b9aef895b52831c8e721d360689e52efd1e75cd72d50903b0d",
+        "snapshot_file": "snapshots/phone-real-pilot-01/439b3c8febda9817c64b176fd54659738bd16ac2e4d7ca759d55f9caf3db7a8a.json"
+      }
+    ],
+    "evidence_schedule": []
+  }
+]

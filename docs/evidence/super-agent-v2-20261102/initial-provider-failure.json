@@ -1,0 +1,26 @@
+{
+  "scenario": "recall_and_price_change",
+  "maximum_requests": 7,
+  "checks": {
+    "candidate_pool_exercised": false,
+    "valuable_candidate_investigation_admission": false,
+    "positive_recommended": false,
+    "negative_not_recommended": true,
+    "selected_candidates_actually_investigated": false,
+    "owner_isolation": true,
+    "idle_scans_no_model_dispatch": true
+  },
+  "fixture": false,
+  "goal_id": "pg_104a6cdbc61a80c3b964a73da561f56e",
+  "case_statuses": {},
+  "model_attempts": 1,
+  "actual_paid_requests": 1,
+  "remaining_authorization": 29,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "phase": "NEEDS_ATTENTION",
+  "passed": false
+}

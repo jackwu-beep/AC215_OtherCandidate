@@ -1,0 +1,1421 @@
+{
+  "scope": "Actual local UI actions with fixture models and explicit simulated offered-unit evidence; source eBay page was actually opened, no seller sends or purchases",
+  "checks": {
+    "multiple_reasons_saved": true,
+    "both_goal_rules_persisted": true,
+    "camera_has_no_phone_rules": true,
+    "camera_has_two_ready": true,
+    "camera_options_not_phone_defaults": true,
+    "two_browser_evidence_submissions_produce_third_recommendation": true,
+    "browser_entered_95_battery_and_128_storage": true,
+    "actual_clicked_p30_recorded": true,
+    "no_automatic_purchase": true,
+    "real_goal_not_filled_with_demo_recommendations": true
+  },
+  "phone_goal": {
+    "goal_id": "pg_ea74bc54cb3991b8d37bc439a64ce03d",
+    "category": "phone",
+    "request": "Choose a used phone at most USD 200 before tax, with storage gb 128, battery health pct 90",
+    "requirements": [
+      {
+        "requirement_id": "price",
+        "attribute": "total_price_usd",
+        "operator": "lte",
+        "target": 200,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "storage_gb",
+        "attribute": "storage_gb",
+        "operator": "gte",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "observation"
+      },
+      {
+        "requirement_id": "battery_health_pct",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "recommendations": [
+      "gc_d931dd820dc1272c03c4f8b09b621ec7",
+      "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+      "gc_60014280b92b63be85a49f8a3e7d7996"
+    ],
+    "lifecycle": "OPEN",
+    "phase": "DECISION_READY",
+    "demo_scenario": "interactive-phone",
+    "review_rules": [
+      {
+        "source_candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "at": "2026-11-02T21:49:10.016086+00:00",
+        "reason_code": "wifi_only",
+        "text": "Wi-Fi only · no cellular service"
+      },
+      {
+        "source_candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "at": "2026-11-02T21:49:10.016086+00:00",
+        "reason_code": "missing_sim_tray",
+        "text": "SIM tray missing"
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "item_id": "v1|206631747117|0",
+        "title": "Samsung Galaxy S10e 2019 Android 12 Black Cellular Unlocked 128GB 6GB",
+        "status": "COMPLETE",
+        "source_mode": "captured_marketplace",
+        "case_id": "inv_de06c9d3b82af4b624cf83f598aec021",
+        "version": 3,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": null,
+          "feedback_options": [
+            {
+              "code": "requirement_e67a6fa3fce5b708",
+              "label": "Storage gb does not suit my needs",
+              "requirement_id": "storage_gb",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_e6362b1633dc7722",
+              "label": "Battery health pct does not suit my needs",
+              "requirement_id": "battery_health_pct",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": "https://www.ebay.com/itm/206631747117",
+        "source": {
+          "snapshot_sha256": "4b1b25763c42f9d89ad320a8f0f466064e2d5e7028958f852ed020a407ef5677",
+          "fetched_at": "2026-11-02T21:02:26.415768+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 7499,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "item_id": "v1|960123040052|0",
+        "title": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+        "status": "COMPLETE",
+        "source_mode": "captured_marketplace",
+        "case_id": "inv_f6feddc591c9f0580fc16e8914ce4a55",
+        "version": 3,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": null,
+          "feedback_options": [
+            {
+              "code": "requirement_e67a6fa3fce5b708",
+              "label": "Storage gb does not suit my needs",
+              "requirement_id": "storage_gb",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_e6362b1633dc7722",
+              "label": "Battery health pct does not suit my needs",
+              "requirement_id": "battery_health_pct",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": "https://www.ebay.com/itm/960123040052",
+        "source": {
+          "snapshot_sha256": "7f40fdb7b7aeaa5093483b180b4b3612f54d9a0cfcd1c344d24d1f2ab498144f",
+          "fetched_at": "2026-11-02T21:02:26.791872+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 7000,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "item_id": "v1|318906244886|0",
+        "title": "P30 Smartphone 128GB 8GB RAM Dual SIM 4G Used Black No Box",
+        "status": "COMPLETE",
+        "source_mode": "captured_marketplace",
+        "case_id": "inv_a47a25cd1a27ad3a023e01e0620342d2",
+        "version": 4,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": null,
+          "feedback_options": [
+            {
+              "code": "requirement_e67a6fa3fce5b708",
+              "label": "Storage gb does not suit my needs",
+              "requirement_id": "storage_gb",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_e6362b1633dc7722",
+              "label": "Battery health pct does not suit my needs",
+              "requirement_id": "battery_health_pct",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": "https://www.ebay.com/itm/318906244886",
+        "source": {
+          "snapshot_sha256": "6e7e5bd947f060a0ebe6bc7705cfc227cfe90523e7c88c42191b22d4fa2b154c",
+          "fetched_at": "2026-11-02T21:02:27.142627+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 11999,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_2a6b0b4c6d5baac8bd3757286022e7a3",
+        "item_id": "v1|157364253903|0",
+        "title": "Motorola Moto G 5G 2025 - XT2513 - 128GB (Wi-Fi Only) Forest Gray",
+        "status": "REJECTED",
+        "source_mode": "captured_marketplace",
+        "case_id": null,
+        "version": 2,
+        "decision_summary": {
+          "risks": [
+            {
+              "code": "wifi_only",
+              "label": "Wi-Fi only · no cellular service",
+              "quote": "Wi-Fi Only",
+              "source_id": "listing:v1|157364253903|0",
+              "scope": "seller_disclosure"
+            }
+          ],
+          "exclusion": "Your purchase preference: Wi-Fi only · no cellular service",
+          "feedback_options": [
+            {
+              "code": "wifi_only",
+              "label": "Wi-Fi only · no cellular service",
+              "source_id": "listing:v1|157364253903|0",
+              "kind": "disclosure"
+            },
+            {
+              "code": "requirement_e67a6fa3fce5b708",
+              "label": "Storage gb does not suit my needs",
+              "requirement_id": "storage_gb",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_e6362b1633dc7722",
+              "label": "Battery health pct does not suit my needs",
+              "requirement_id": "battery_health_pct",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": "https://www.ebay.com/itm/157364253903",
+        "source": {
+          "snapshot_sha256": "ef8b9e8361d90f3964d4cfdb2f2ee094951e2dfab360f27d5e8288b83e41e7d3",
+          "fetched_at": "2026-11-02T21:02:27.478053+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 5798,
+              "currency": "USD"
+            },
+            "shipping_price": null,
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "item_id": "v1|123456788000|0",
+        "title": "Demo handset · Wi-Fi only · SIM tray missing",
+        "status": "REJECTED",
+        "source_mode": "synthetic",
+        "case_id": null,
+        "version": 2,
+        "user_feedback": {
+          "decision": "reject",
+          "reason_code": "wifi_only",
+          "reason_codes": [
+            "wifi_only",
+            "missing_sim_tray"
+          ],
+          "reasons": [
+            {
+              "code": "wifi_only",
+              "label": "Wi-Fi only · no cellular service",
+              "source_id": "listing:v1|123456788000|0",
+              "kind": "disclosure"
+            },
+            {
+              "code": "missing_sim_tray",
+              "label": "SIM tray missing",
+              "source_id": "listing:v1|123456788000|0",
+              "kind": "disclosure"
+            }
+          ],
+          "goal_reason_codes": [
+            "wifi_only",
+            "missing_sim_tray"
+          ],
+          "note": "",
+          "scope": "goal",
+          "at": "2026-11-02T21:49:10.016065+00:00",
+          "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+          "reason_filtered": false
+        },
+        "decision_summary": {
+          "risks": [
+            {
+              "code": "wifi_only",
+              "label": "Wi-Fi only · no cellular service",
+              "quote": "Wi-Fi only",
+              "source_id": "listing:v1|123456788000|0",
+              "scope": "seller_disclosure"
+            },
+            {
+              "code": "missing_sim_tray",
+              "label": "SIM tray missing",
+              "quote": "SIM tray missing",
+              "source_id": "listing:v1|123456788000|0",
+              "scope": "seller_disclosure"
+            }
+          ],
+          "exclusion": "You rejected this item",
+          "feedback_options": [
+            {
+              "code": "wifi_only",
+              "label": "Wi-Fi only · no cellular service",
+              "source_id": "listing:v1|123456788000|0",
+              "kind": "disclosure"
+            },
+            {
+              "code": "missing_sim_tray",
+              "label": "SIM tray missing",
+              "source_id": "listing:v1|123456788000|0",
+              "kind": "disclosure"
+            },
+            {
+              "code": "requirement_e67a6fa3fce5b708",
+              "label": "Storage gb does not suit my needs",
+              "requirement_id": "storage_gb",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_e6362b1633dc7722",
+              "label": "Battery health pct does not suit my needs",
+              "requirement_id": "battery_health_pct",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": null,
+        "source": {
+          "snapshot_sha256": "f15b09b778e1fa64e04d7cef0cdaf4f82951b8b74df9255d1cf7b13a280b5491",
+          "fetched_at": "2026-11-02T21:45:27.631983+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": null,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 6500,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      }
+    ]
+  },
+  "camera_goal": {
+    "goal_id": "pg_db447b78a9a5037052b08159ae589bec",
+    "category": "camera",
+    "request": "Choose a used camera at most USD 300 before tax, with shutter count 50000, lens mount Canon EF",
+    "requirements": [
+      {
+        "requirement_id": "price",
+        "attribute": "total_price_usd",
+        "operator": "lte",
+        "target": 300,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "shutter_count",
+        "attribute": "shutter_count",
+        "operator": "lte",
+        "target": 50000,
+        "unit": "",
+        "evidence_kind": "observation"
+      },
+      {
+        "requirement_id": "lens_mount",
+        "attribute": "lens_mount",
+        "operator": "eq",
+        "target": "Canon EF",
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "recommendations": [
+      "gc_f9d2e840d8efa2b823eacd2793bab4e1",
+      "gc_261688183b1e8f863d8b0c3f5514221f"
+    ],
+    "lifecycle": "OPEN",
+    "phase": "DECISION_READY",
+    "demo_scenario": "interactive-camera",
+    "candidates": [
+      {
+        "candidate_id": "gc_f9d2e840d8efa2b823eacd2793bab4e1",
+        "item_id": "v1|123456788001|0",
+        "title": "Demo DSLR body · standard condition",
+        "status": "COMPLETE",
+        "source_mode": "synthetic",
+        "case_id": "inv_497c831e3da7f6bfb528e4f052b5f79b",
+        "version": 3,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": null,
+          "feedback_options": [
+            {
+              "code": "requirement_ba98ec7b3db3a1c0",
+              "label": "Shutter count does not suit my needs",
+              "requirement_id": "shutter_count",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_7e941a1a7688c1ca",
+              "label": "Lens mount does not suit my needs",
+              "requirement_id": "lens_mount",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": null,
+        "source": {
+          "snapshot_sha256": "fcc24942d4cc37ce2c32aa6ef3ec7c405624ccb7ea086e2510c8b361d9318cb6",
+          "fetched_at": "2026-11-02T21:45:27.632174+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": null,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 22000,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_261688183b1e8f863d8b0c3f5514221f",
+        "item_id": "v1|123456788002|0",
+        "title": "Demo DSLR body · long title with cosmetic wear and original accessories",
+        "status": "COMPLETE",
+        "source_mode": "synthetic",
+        "case_id": "inv_d0dda09c795505a8fc06e160557a69c9",
+        "version": 3,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": null,
+          "feedback_options": [
+            {
+              "code": "requirement_ba98ec7b3db3a1c0",
+              "label": "Shutter count does not suit my needs",
+              "requirement_id": "shutter_count",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_7e941a1a7688c1ca",
+              "label": "Lens mount does not suit my needs",
+              "requirement_id": "lens_mount",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": null,
+        "source": {
+          "snapshot_sha256": "ccf0d9cdf08177967558eb7f4138824a6685e88560ebeeed9bb64abe1cee526b",
+          "fetched_at": "2026-11-02T21:45:27.632205+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": null,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 28000,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      },
+      {
+        "candidate_id": "gc_cb5215ef7d276d3583674f1b3bddb1b9",
+        "item_id": "v1|123456788003|0",
+        "title": "Demo camera · above your budget",
+        "status": "REJECTED",
+        "source_mode": "synthetic",
+        "case_id": null,
+        "version": 2,
+        "decision_summary": {
+          "risks": [],
+          "exclusion": "Known price exceeds explicit budget",
+          "feedback_options": [
+            {
+              "code": "requirement_ba98ec7b3db3a1c0",
+              "label": "Shutter count does not suit my needs",
+              "requirement_id": "shutter_count",
+              "kind": "preference_note"
+            },
+            {
+              "code": "requirement_7e941a1a7688c1ca",
+              "label": "Lens mount does not suit my needs",
+              "requirement_id": "lens_mount",
+              "kind": "preference_note"
+            },
+            {
+              "code": "price",
+              "label": "Price or overall value",
+              "kind": "preference_note"
+            },
+            {
+              "code": "condition",
+              "label": "Condition or wear",
+              "kind": "preference_note"
+            },
+            {
+              "code": "compatibility",
+              "label": "Compatibility with my setup",
+              "kind": "preference_note"
+            },
+            {
+              "code": "seller",
+              "label": "Seller or delivery terms",
+              "kind": "preference_note"
+            },
+            {
+              "code": "custom",
+              "label": "Another reason",
+              "kind": "preference_note"
+            }
+          ]
+        },
+        "marketplace_url": null,
+        "source": {
+          "snapshot_sha256": "21a809f85abb3c3f6035e4105676d45b69175fd04844d4e4857a05aed767f153",
+          "fetched_at": "2026-11-02T21:45:27.632236+00:00",
+          "listing_facts": {
+            "model": null,
+            "storage_gb": null,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 99900,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 0,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          }
+        }
+      }
+    ]
+  },
+  "phone_memory": {
+    "schema_version": "goal-working-memory-v1",
+    "context_id": "gwm_e97e906a8fdf97a635345dd67773a7d8ca6274b3c34a44b698cfa3f06afb8e40",
+    "goal_id": "pg_ea74bc54cb3991b8d37bc439a64ce03d",
+    "goal_revision": 37,
+    "requirements_revision": 1,
+    "strategy_revision": 1,
+    "role": "user",
+    "focus_candidate_id": null,
+    "lifecycle": "OPEN",
+    "request": "Choose a used phone at most USD 200 before tax, with storage gb 128, battery health pct 90",
+    "requirements": [
+      {
+        "requirement_id": "price",
+        "attribute": "total_price_usd",
+        "operator": "lte",
+        "target": 200,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "storage_gb",
+        "attribute": "storage_gb",
+        "operator": "gte",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "observation"
+      },
+      {
+        "requirement_id": "battery_health_pct",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "deadline_at": "2026-11-05T21:45:27.635644+00:00",
+    "deadline_reached": false,
+    "value_priorities": [],
+    "strategy": {
+      "current_queries": [
+        "used phone"
+      ],
+      "previous_queries": [],
+      "reason": null,
+      "history": [],
+      "searches": [
+        {
+          "query": "used phone",
+          "source_sha256": "3daad4c187ad31dcb688da0686329005072ac3ecab5f31411f7a899e20d2ac74",
+          "fetched_at": "2026-11-02T21:45:27.653735+00:00",
+          "result_count": 5
+        }
+      ]
+    },
+    "candidates": [
+      {
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "subject": "v1|206631747117|0",
+        "case_id": "inv_de06c9d3b82af4b624cf83f598aec021",
+        "title_excerpt": "Samsung Galaxy S10e 2019 Android 12 Black Cellular Unlocked 128GB 6GB",
+        "state": "RECOMMENDABLE",
+        "record_status": "COMPLETE",
+        "requirements_revision": 1,
+        "case_revision": 2,
+        "snapshot_sha256": "4b1b25763c42f9d89ad320a8f0f466064e2d5e7028958f852ed020a407ef5677",
+        "listing_fetched_at": "2026-11-02T21:02:26.415768+00:00",
+        "listing_current": true,
+        "current_review": true,
+        "historical_outcome": "SUITABLE",
+        "reason_excerpt": "",
+        "blockers": [],
+        "blockers_total": 0,
+        "questions": [
+          {
+            "task_id": "task_a177ff3bd184421be206bd45",
+            "kind": "seller_contact",
+            "status": "PENDING",
+            "historical": true,
+            "text_excerpt": "Hi, - Could you confirm the current unit battery_health_pct and send supporting evidence, if available?\n- Can you guarantee battery health of at least 90% for the exact unit I woul",
+            "source_case_id": "inv_de06c9d3b82af4b624cf83f598aec021"
+          }
+        ],
+        "questions_total": 1,
+        "awaiting_reply": false,
+        "communications": [],
+        "communications_total": 0,
+        "unknown_send": false,
+        "disclosed_limitations": [],
+        "device_evidence": false
+      },
+      {
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "subject": "v1|960123040052|0",
+        "case_id": "inv_f6feddc591c9f0580fc16e8914ce4a55",
+        "title_excerpt": "Motorola Edge 2022 - 128GB -  Mineral Gray - XT2141-1 (Unlocked)  Average Cond",
+        "state": "RECOMMENDABLE",
+        "record_status": "COMPLETE",
+        "requirements_revision": 1,
+        "case_revision": 2,
+        "snapshot_sha256": "7f40fdb7b7aeaa5093483b180b4b3612f54d9a0cfcd1c344d24d1f2ab498144f",
+        "listing_fetched_at": "2026-11-02T21:02:26.791872+00:00",
+        "listing_current": true,
+        "current_review": true,
+        "historical_outcome": "SUITABLE",
+        "reason_excerpt": "",
+        "blockers": [],
+        "blockers_total": 0,
+        "questions": [
+          {
+            "task_id": "task_9c325679085caf0969963ceb",
+            "kind": "seller_contact",
+            "status": "PENDING",
+            "historical": true,
+            "text_excerpt": "Hi, - Could you confirm the current unit battery_health_pct and send supporting evidence, if available?\n- Can you guarantee battery health of at least 90% for the exact unit I woul",
+            "source_case_id": "inv_f6feddc591c9f0580fc16e8914ce4a55"
+          }
+        ],
+        "questions_total": 1,
+        "awaiting_reply": false,
+        "communications": [],
+        "communications_total": 0,
+        "unknown_send": false,
+        "disclosed_limitations": [],
+        "device_evidence": false
+      },
+      {
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "subject": "v1|318906244886|0",
+        "case_id": "inv_a47a25cd1a27ad3a023e01e0620342d2",
+        "title_excerpt": "P30 Smartphone 128GB 8GB RAM Dual SIM 4G Used Black No Box",
+        "state": "RECOMMENDABLE",
+        "record_status": "COMPLETE",
+        "requirements_revision": 1,
+        "case_revision": 3,
+        "snapshot_sha256": "6e7e5bd947f060a0ebe6bc7705cfc227cfe90523e7c88c42191b22d4fa2b154c",
+        "listing_fetched_at": "2026-11-02T21:02:27.142627+00:00",
+        "listing_current": true,
+        "current_review": true,
+        "historical_outcome": "SUITABLE",
+        "reason_excerpt": "",
+        "blockers": [],
+        "blockers_total": 0,
+        "questions": [
+          {
+            "task_id": "task_906a65011af251964160aa71",
+            "kind": "seller_contact",
+            "status": "PENDING",
+            "historical": true,
+            "text_excerpt": "Hi, - Could you confirm the current unit battery_health_pct and send supporting evidence, if available?\n- Can you guarantee battery health of at least 90% for the exact unit I woul",
+            "source_case_id": "inv_a47a25cd1a27ad3a023e01e0620342d2"
+          },
+          {
+            "task_id": "task_3605cdf560b142112f77bcea",
+            "kind": "seller_contact",
+            "status": "PENDING",
+            "historical": true,
+            "text_excerpt": "Hi, Could you confirm the current unit storage_gb and send supporting evidence, if available? Thanks.",
+            "source_case_id": "inv_a47a25cd1a27ad3a023e01e0620342d2"
+          }
+        ],
+        "questions_total": 2,
+        "awaiting_reply": false,
+        "communications": [],
+        "communications_total": 0,
+        "unknown_send": false,
+        "disclosed_limitations": [],
+        "device_evidence": false
+      },
+      {
+        "candidate_id": "gc_2a6b0b4c6d5baac8bd3757286022e7a3",
+        "subject": "v1|157364253903|0",
+        "case_id": null,
+        "title_excerpt": "Motorola Moto G 5G 2025 - XT2513 - 128GB (Wi-Fi Only) Forest Gray",
+        "state": "REJECTED",
+        "record_status": "REJECTED",
+        "requirements_revision": 1,
+        "case_revision": null,
+        "snapshot_sha256": "ef8b9e8361d90f3964d4cfdb2f2ee094951e2dfab360f27d5e8288b83e41e7d3",
+        "listing_fetched_at": "2026-11-02T21:02:27.478053+00:00",
+        "listing_current": true,
+        "current_review": false,
+        "historical_outcome": null,
+        "reason_excerpt": "Your purchase preference: Wi-Fi only · no cellular service",
+        "blockers": [],
+        "blockers_total": 0,
+        "questions": [],
+        "questions_total": 0,
+        "awaiting_reply": false,
+        "communications": [],
+        "communications_total": 0,
+        "unknown_send": false,
+        "disclosed_limitations": [
+          {
+            "code": "wifi_only",
+            "label": "Wi-Fi only · no cellular service",
+            "quote": "Wi-Fi Only",
+            "source_id": "listing:v1|157364253903|0",
+            "scope": "seller_disclosure"
+          }
+        ],
+        "device_evidence": false
+      },
+      {
+        "candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "subject": "v1|123456788000|0",
+        "case_id": null,
+        "title_excerpt": "Demo handset · Wi-Fi only · SIM tray missing",
+        "state": "REJECTED",
+        "record_status": "REJECTED",
+        "requirements_revision": 1,
+        "case_revision": null,
+        "snapshot_sha256": "f15b09b778e1fa64e04d7cef0cdaf4f82951b8b74df9255d1cf7b13a280b5491",
+        "listing_fetched_at": "2026-11-02T21:45:27.631983+00:00",
+        "listing_current": true,
+        "current_review": false,
+        "historical_outcome": null,
+        "reason_excerpt": "You rejected this item",
+        "blockers": [],
+        "blockers_total": 0,
+        "questions": [],
+        "questions_total": 0,
+        "awaiting_reply": false,
+        "communications": [],
+        "communications_total": 0,
+        "unknown_send": false,
+        "disclosed_limitations": [
+          {
+            "code": "wifi_only",
+            "label": "Wi-Fi only · no cellular service",
+            "quote": "Wi-Fi only",
+            "source_id": "listing:v1|123456788000|0",
+            "scope": "seller_disclosure"
+          },
+          {
+            "code": "missing_sim_tray",
+            "label": "SIM tray missing",
+            "quote": "SIM tray missing",
+            "source_id": "listing:v1|123456788000|0",
+            "scope": "seller_disclosure"
+          }
+        ],
+        "device_evidence": false
+      }
+    ],
+    "candidate_counts": {
+      "RECOMMENDABLE": 3,
+      "REJECTED": 2
+    },
+    "next_steps": [
+      {
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "action": "compare_reviewed_option"
+      },
+      {
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "action": "compare_reviewed_option"
+      },
+      {
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "action": "compare_reviewed_option"
+      }
+    ],
+    "recent_user_changes": [
+      {
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "at": "2026-11-02T21:49:10.015088+00:00",
+        "request_excerpt": "",
+        "action": "reject",
+        "changed_fields": [
+          "action",
+          "candidate_id",
+          "event_id",
+          "expected_revision",
+          "note",
+          "reason_code",
+          "reason_codes",
+          "scope"
+        ]
+      },
+      {
+        "event_id": "interactive-phone",
+        "at": "2026-11-02T21:45:27.638998+00:00",
+        "request_excerpt": "Choose a used phone at most USD 200 before tax, with storage gb 128, battery health pct 90",
+        "action": null,
+        "changed_fields": [
+          "beneficiary",
+          "beneficiary_id",
+          "budget_scope",
+          "category",
+          "deadline_at",
+          "delivery_country",
+          "delivery_postal_code",
+          "event_id",
+          "is_simulated",
+          "limits",
+          "request",
+          "requirements",
+          "soft_preferences"
+        ]
+      }
+    ],
+    "allowances": {
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "model_requests_used": 8,
+      "search_requests_used": 1,
+      "detail_requests_used": 5,
+      "investigations_used": 3
+    },
+    "retention": {
+      "candidates_total": 5,
+      "candidates_included": 5,
+      "question_excerpts_per_candidate": 3,
+      "blockers_per_candidate": 6,
+      "raw_records_retained": true,
+      "summary_is_not_evidence": true
+    },
+    "review_rules": [
+      {
+        "source_candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "at": "2026-11-02T21:49:10.016086+00:00",
+        "reason_code": "wifi_only",
+        "text": "Wi-Fi only · no cellular service"
+      },
+      {
+        "source_candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "at": "2026-11-02T21:49:10.016086+00:00",
+        "reason_code": "missing_sim_tray",
+        "text": "SIM tray missing"
+      }
+    ],
+    "review_notes": [],
+    "candidate_feedback": [
+      {
+        "candidate_id": "gc_43f1ba647b3a6f641e5b7ec661cac79a",
+        "decision": "reject",
+        "reason_code": "wifi_only",
+        "reason_codes": [
+          "wifi_only",
+          "missing_sim_tray"
+        ],
+        "reasons": [
+          {
+            "code": "wifi_only",
+            "label": "Wi-Fi only · no cellular service",
+            "source_id": "listing:v1|123456788000|0",
+            "kind": "disclosure"
+          },
+          {
+            "code": "missing_sim_tray",
+            "label": "SIM tray missing",
+            "source_id": "listing:v1|123456788000|0",
+            "kind": "disclosure"
+          }
+        ],
+        "goal_reason_codes": [
+          "wifi_only",
+          "missing_sim_tray"
+        ],
+        "note": "",
+        "scope": "goal",
+        "at": "2026-11-02T21:49:10.016065+00:00",
+        "event_id": "7a04324ca7594c469a7b4b478a4b55c9",
+        "reason_filtered": false
+      }
+    ],
+    "marketplace_activity": {
+      "recent_redirects": [
+        {
+          "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+          "kind": "OUTBOUND_CLICK",
+          "at": "2026-11-02T21:55:41.186899+00:00"
+        }
+      ],
+      "purchase_outcome": "UNKNOWN",
+      "is_device_evidence": false
+    },
+    "device_evidence": false,
+    "grants_action_authority": false
+  },
+  "navigation": {
+    "events": [
+      {
+        "event_id": "gn_0076cf684b2349f99e9a316830edc943",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "OUTBOUND_CLICK",
+        "handoff_id": "cff46a9ed84ae91ba819976ceb1365e0f3ae41e0259e9d41a756f3f1b654960a",
+        "at": "2026-11-02T21:55:41.186899+00:00",
+        "request": {
+          "request_id": "a570e509b78c4733a3d8cc887135edd0",
+          "origin_request_id": "a570e509b78c4733a3d8cc887135edd0",
+          "trace_id": null
+        },
+        "browser_navigation": true,
+        "decision_changed_since_preparation": false,
+        "current_requirements_revision": 1,
+        "current_candidate_status": "COMPLETE",
+        "context_sha256": "cb261c7c25256da0dca874a9e7133ce7f8d3fe141a636fb512227ae440b7425f",
+        "purchase_outcome": "UNKNOWN"
+      },
+      {
+        "event_id": "gn_4f549cd1415d4d8aaa17e22b48bcfc10",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "cff46a9ed84ae91ba819976ceb1365e0f3ae41e0259e9d41a756f3f1b654960a",
+        "at": "2026-11-02T21:54:42.314510+00:00",
+        "request": {
+          "request_id": "fbacd4d2ebcc440298b36531fb4ff879",
+          "origin_request_id": "fbacd4d2ebcc440298b36531fb4ff879",
+          "trace_id": null
+        },
+        "context_sha256": "cb261c7c25256da0dca874a9e7133ce7f8d3fe141a636fb512227ae440b7425f"
+      },
+      {
+        "event_id": "gn_54db6efbd43c47f9b408a64ec0defd3b",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "b0c9c19f0445ae28beb3c9bcd3146c3658e7efd26cce81f72fa89561a5ce9373",
+        "at": "2026-11-02T21:54:37.305259+00:00",
+        "request": {
+          "request_id": "26895ed36ab447d4a3fe59c9d8e85468",
+          "origin_request_id": "26895ed36ab447d4a3fe59c9d8e85468",
+          "trace_id": null
+        },
+        "context_sha256": "36ec44f26d0b4f824d3b385634cf51a81eb99cd48956488f1c9d83de1530288b"
+      },
+      {
+        "event_id": "gn_0998b2b312134f00a638f780c3381a42",
+        "candidate_id": "gc_2a6b0b4c6d5baac8bd3757286022e7a3",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "8019dc3ba8f9d7dc8faa9536329d58d0edd1490ec403e1a36de602111c18ee93",
+        "at": "2026-11-02T21:54:03.292099+00:00",
+        "request": {
+          "request_id": "4090915941ec4d3aa1d9ee98c7f427b5",
+          "origin_request_id": "4090915941ec4d3aa1d9ee98c7f427b5",
+          "trace_id": null
+        },
+        "context_sha256": "d74657171860d23f6e4d35ce3ae51604371a94195915755257986861483b5e36"
+      },
+      {
+        "event_id": "gn_b7c5709e3cd74b569557e811f27aa764",
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "2a97d892b7713bcd2f678c7d505ccc90b80dd138c7a8efe194545a07610b1f6b",
+        "at": "2026-11-02T21:54:03.282309+00:00",
+        "request": {
+          "request_id": "a12ed003c7de4f0884b3981a14c553f0",
+          "origin_request_id": "a12ed003c7de4f0884b3981a14c553f0",
+          "trace_id": null
+        },
+        "context_sha256": "f7565807d6a122b092bec18d2c4d6e8084a9032529738642fa42c75a39d52209"
+      },
+      {
+        "event_id": "gn_782ee29f3a4440e1a57155bb1d03fcf8",
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "497183c7e9dfa6cbe846bf94fe5cedc4ec5e9b39a3106cfdfd0e24c0b05fff2d",
+        "at": "2026-11-02T21:54:03.260966+00:00",
+        "request": {
+          "request_id": "90084f10c335403bbde0c4ac7404fdec",
+          "origin_request_id": "90084f10c335403bbde0c4ac7404fdec",
+          "trace_id": null
+        },
+        "context_sha256": "36acf03933d24e747183a3c94229bda9df01c034d8d28c6fa62022a24a38f7bf"
+      },
+      {
+        "event_id": "gn_2cbd6361cb7e4055a0d74e0e6829fa16",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "b038c9e3f8d2f05f01ae0058f9ec3ed66920b97ad38e0b58ada3d20c0baca40b",
+        "at": "2026-11-02T21:54:03.241129+00:00",
+        "request": {
+          "request_id": "f103a8ecc0864c7a93ba54be3ccdb116",
+          "origin_request_id": "f103a8ecc0864c7a93ba54be3ccdb116",
+          "trace_id": null
+        },
+        "context_sha256": "dc619688a21a4b1993df6150140aa0b480dbc2c50fead2980ecd18748e420397"
+      },
+      {
+        "event_id": "gn_c93ffdf5947844719a654765654dbd6c",
+        "candidate_id": "gc_2a6b0b4c6d5baac8bd3757286022e7a3",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "d91d56ade918baa9624329d552e4e87dd1303180b4c6433696dd703a3c87ba40",
+        "at": "2026-11-02T21:53:56.967463+00:00",
+        "request": {
+          "request_id": "981fdecf73ad4a7b8e193516c469cd7b",
+          "origin_request_id": "981fdecf73ad4a7b8e193516c469cd7b",
+          "trace_id": null
+        },
+        "context_sha256": "d74657171860d23f6e4d35ce3ae51604371a94195915755257986861483b5e36"
+      },
+      {
+        "event_id": "gn_56d30c39d9934659802994cc81b673bc",
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "9ddcf2c36d9759ea5d80dbee825732a9ea104b72b423014fcef5cf5e829bcc07",
+        "at": "2026-11-02T21:53:56.960159+00:00",
+        "request": {
+          "request_id": "3544babbb48548bab8024a04f121878e",
+          "origin_request_id": "3544babbb48548bab8024a04f121878e",
+          "trace_id": null
+        },
+        "context_sha256": "f7565807d6a122b092bec18d2c4d6e8084a9032529738642fa42c75a39d52209"
+      },
+      {
+        "event_id": "gn_1d0ef6049af44c76be4bb3d0abd15e0b",
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "0e545d21198e24fb86986d75c2102a04352d4419fe60d5cd49df6a0f3aeb16cc",
+        "at": "2026-11-02T21:53:56.941055+00:00",
+        "request": {
+          "request_id": "27bf0647e61f4ff396d8a09fb07b4703",
+          "origin_request_id": "27bf0647e61f4ff396d8a09fb07b4703",
+          "trace_id": null
+        },
+        "context_sha256": "36acf03933d24e747183a3c94229bda9df01c034d8d28c6fa62022a24a38f7bf"
+      },
+      {
+        "event_id": "gn_7ec87c3af7c5480eb35eb5b6d79a2b95",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "e0967b57651c72d2848f51d6d0acfc27f3432d8c9a82a50ab360c981deb1d18b",
+        "at": "2026-11-02T21:53:56.920661+00:00",
+        "request": {
+          "request_id": "67121573e1d54583814fb4f40de8db41",
+          "origin_request_id": "67121573e1d54583814fb4f40de8db41",
+          "trace_id": null
+        },
+        "context_sha256": "dc619688a21a4b1993df6150140aa0b480dbc2c50fead2980ecd18748e420397"
+      },
+      {
+        "event_id": "gn_6f33b836701d45d69ca58d6814f27ff7",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "1b30d7649cbac04d7278f91da1edb2eec6fb3f7e584c8366fca2fe688ef583fc",
+        "at": "2026-11-02T21:52:25.767635+00:00",
+        "request": {
+          "request_id": "8f61aec393da46b49cfac5c05f6fbee1",
+          "origin_request_id": "8f61aec393da46b49cfac5c05f6fbee1",
+          "trace_id": null
+        },
+        "context_sha256": "dc619688a21a4b1993df6150140aa0b480dbc2c50fead2980ecd18748e420397"
+      },
+      {
+        "event_id": "gn_bc04acdbbd2c4b4189afd3d61f6d8d5f",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "d6e72cc12ab06fb2cad82d2c6930fb7c8fd5de0112edefda4c925354f59fbba3",
+        "at": "2026-11-02T21:52:20.719184+00:00",
+        "request": {
+          "request_id": "fb7c09d4ed304496aaabca9307f9166a",
+          "origin_request_id": "fb7c09d4ed304496aaabca9307f9166a",
+          "trace_id": null
+        },
+        "context_sha256": "0a05adfdf2e192dccf5a0d95b2af1f39220556bc12ca8b3bd2c928d747e5ffe5"
+      },
+      {
+        "event_id": "gn_a648f128f7d141c8bb58aea696977b36",
+        "candidate_id": "gc_140afbebf0597cb1c297c6e3adfeb0ba",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "c939da8a599b5ded327616b13b610d2d241f43736550ae296682c6c5495a8e4b",
+        "at": "2026-11-02T21:46:29.350722+00:00",
+        "request": {
+          "request_id": "18ad375d188e41f69a84dc55a00b6cb2",
+          "origin_request_id": "18ad375d188e41f69a84dc55a00b6cb2",
+          "trace_id": null
+        },
+        "context_sha256": "f7565807d6a122b092bec18d2c4d6e8084a9032529738642fa42c75a39d52209"
+      },
+      {
+        "event_id": "gn_7d1888c952f744468892933ecba0c12b",
+        "candidate_id": "gc_d931dd820dc1272c03c4f8b09b621ec7",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "b79b56b4838bc7e50f876981f692fce2d1902f606e2ae2b4af422effdb6e9e68",
+        "at": "2026-11-02T21:46:29.315943+00:00",
+        "request": {
+          "request_id": "b25e3991d534415aa3ef3e4dcd8067dc",
+          "origin_request_id": "b25e3991d534415aa3ef3e4dcd8067dc",
+          "trace_id": null
+        },
+        "context_sha256": "36acf03933d24e747183a3c94229bda9df01c034d8d28c6fa62022a24a38f7bf"
+      },
+      {
+        "event_id": "gn_fdabe8760b98464f9e77f49fa060c06e",
+        "candidate_id": "gc_2a6b0b4c6d5baac8bd3757286022e7a3",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "443159c47902c7104746f57fee33f37a1fbb0ffd2061cac41d90574b5c56b836",
+        "at": "2026-11-02T21:46:29.277182+00:00",
+        "request": {
+          "request_id": "d6a27ac443244b038c5eee4684ab5dd2",
+          "origin_request_id": "d6a27ac443244b038c5eee4684ab5dd2",
+          "trace_id": null
+        },
+        "context_sha256": "d74657171860d23f6e4d35ce3ae51604371a94195915755257986861483b5e36"
+      },
+      {
+        "event_id": "gn_c46fc1176db74fe392ae0f5ac9885633",
+        "candidate_id": "gc_60014280b92b63be85a49f8a3e7d7996",
+        "kind": "LINK_PREPARED",
+        "handoff_id": "cf63c4e6dae9d0fb24641f0606762e0c52f2199d2c7dd7e8b186c92ae3ed2c9f",
+        "at": "2026-11-02T21:46:29.265721+00:00",
+        "request": {
+          "request_id": "187ffa644a3f40ad9ade012d5dcddacc",
+          "origin_request_id": "187ffa644a3f40ad9ade012d5dcddacc",
+          "trace_id": null
+        },
+        "context_sha256": "69ea76df3b1cdd8a5422423139a53c16711f46569c3692ce898433289f661dfa"
+      }
+    ],
+    "next_cursor": null,
+    "prepared_links": 16,
+    "opened_links": 1,
+    "redirect_requests": 1,
+    "purchase_outcome": "UNKNOWN"
+  },
+  "p30_evidence": [
+    {
+      "evidence_id": "platform-price-6e7e5bd947f060a0ebe6",
+      "attribute": "total_price_usd",
+      "value": 119.99,
+      "kind": "seller_statement",
+      "text": "Platform listed item price plus known shipping before tax: USD 119.99",
+      "subject": "v1|318906244886|0",
+      "time": "current",
+      "certainty": "asserted",
+      "supersedes": []
+    },
+    {
+      "evidence_id": "user_4dc5a30d54434784bb9432b50799bb55",
+      "attribute": "battery_health_pct",
+      "value": 95,
+      "kind": "observation",
+      "text": "SIMULATED DEMO ONLY: matching unit screenshot shows battery health 95%. This is walkthrough data, not a real inspection.",
+      "subject": "v1|318906244886|0",
+      "time": "current",
+      "certainty": "asserted",
+      "supersedes": []
+    },
+    {
+      "evidence_id": "user_af7b73eb0bd646e2aa02738ad63d9b72",
+      "attribute": "storage_gb",
+      "value": 128,
+      "kind": "observation",
+      "text": "SIMULATED DEMO ONLY: exact-unit settings screenshot shows storage 128 GB; walkthrough data, not a real inspection.",
+      "subject": "v1|318906244886|0",
+      "time": "current",
+      "certainty": "asserted",
+      "supersedes": []
+    }
+  ],
+  "browser_destination": "https://www.ebay.com/itm/318906244886",
+  "real_goal_recommendations": [],
+  "provider_calls": 0,
+  "marketplace_browse_api_calls": 0,
+  "artifact_projection": "Candidate views retain identity, decision, source digest/facts and feedback. Full raw snapshots remain in the original capture artifacts and local trial runtime."
+}

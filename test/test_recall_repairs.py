@@ -106,6 +106,43 @@ class RecommendationRegressionTests(unittest.TestCase):
                 with self.subTest(battery=battery, price=price):
                     self.assertEqual(evaluate(state, {'battery_health_pct': battery, 'total_price_usd': price})['suitability'], 'SUITABLE')
 
+    def test_misquoted_duplicate_does_not_block_trusted_observation_or_write_an_assertion(self):
+        world, rows = self.positive()
+        proof = next(e for e in world['evidence'] if e['evidence_id'] == 'battery-observed')
+        fact = {'attribute': proof['attribute'], 'source_id': proof['evidence_id'], 'quote': proof['text'],
+            'number_quote': '93 percent', 'value': 93, 'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}
+        self.engine.model = ScriptModel([proposal(checks=rows, assertions=[fact]), reviewed()])
+        self.create(world)
+        self.engine.run_once()
+        state = self.current()
+        self.assertEqual(state['assertions'], [])
+        self.assertEqual(state['reconciliation_blockers'], [])
+        self.assertTrue(any(n['kind'] == 'redundant_assertion_ignored' for n in state['decision_reconciliation']))
+        self.assertEqual(state['result']['suitability'], 'SUITABLE')
+        self.assertTrue(state['result_fresh'])
+
+    def test_mismatched_untrusted_superseded_or_negated_proposals_cannot_bypass_validation(self):
+        from contracts.investigation import PlannerDecision
+        from inspectbeforebuy_api.investigation_reconciliation import reconcile
+        changes = [{'kind': 'seller_statement'}, {'value': 87}, {'value': True}, {'subject': 'another-unit'}, {'time': 'past'},
+            {'certainty': 'uncertain'}, {'attribute': 'storage_gb'}, {'text': 'Battery health is not 93%.'}, {'superseded': True}]
+        for n, change in enumerate(changes):
+            with self.subTest(change=change):
+                world, rows = self.positive()
+                proof = next(e for e in world['evidence'] if e['evidence_id'] == 'battery-observed')
+                if change.get('superseded'):
+                    world['evidence'].append({**proof, 'evidence_id': 'new-proof', 'supersedes': ['battery-observed']})
+                else:
+                    proof.update(change)
+                fact = {'attribute': 'battery_health_pct', 'source_id': proof['evidence_id'], 'quote': proof['text'],
+                    'number_quote': '93 percent', 'value': 93, 'support': 'SUPPORTED', 'unit': 'offered', 'time': 'current', 'certainty': 'asserted'}
+                self.create(world, 'bad-duplicate-' + str(n))
+                state, effective, notes = reconcile(self.engine, self.record,
+                    PlannerDecision.model_validate(proposal(checks=rows, assertions=[fact])))
+                self.assertEqual(effective.assertions, [])
+                self.assertFalse(any(n['kind'] == 'redundant_assertion_ignored' for n in notes))
+                self.assertEqual(state['assertions'], [])
+
     def test_failed_explicit_constraints_cannot_be_approved_into_suitability(self):
         state = self.run_positive()
         for attribute, value in [('battery_health_pct', 89), ('storage_gb', 64), ('total_price_usd', 201),

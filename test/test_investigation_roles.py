@@ -15,6 +15,21 @@ proposal, reviewed, check, ScriptModel = fixtures.proposal, fixtures.reviewed, f
 
 
 class RoleContractTests(unittest.TestCase):
+    def test_review_can_reference_existing_assumption_and_reuse_issue_reasons(self):
+        original={'schema_version':'investigation-review-v1','decision':'REVISE','issues':[
+            {'kind':'assumption','assumption_id':'unit_binding','reason':'The offered-unit binding is unresolved.','required_fix':'Keep the condition unknown pending confirmation.'}]}
+        record={'checks':{},'sources':{},'evidence':[],'assumptions':{'unit_binding':{'resolved':False}}}
+        result,repairs=parse_review(original,record)
+        self.assertEqual(result.decision,'REVISE')
+        self.assertEqual(result.issues[0].assumption_id,'unit_binding')
+        self.assertEqual(result.reason,original['issues'][0]['reason'])
+        self.assertNotIn('reason',original)
+        self.assertEqual(repairs[0]['origin'],'existing_issue_explanations')
+        with self.assertRaisesRegex(ValueError,'review_unknown_assumption'):
+            parse_review(original,{**record,'assumptions':{}})
+        with self.assertRaises(ValueError):
+            parse_review({**original,'decision':'APPROVE','issues':[]},record)
+
     def test_roles_have_disjoint_envelopes(self):
         PlannerDecision.model_validate(proposal())
         ReviewerDecision.model_validate(reviewed())
@@ -155,6 +170,19 @@ class RoleExecutionTests(unittest.TestCase):
         result = self.current()['result']
         self.assertTrue(result['coverage_reviewed'])
         self.assertEqual(result['suitability'], 'UNSUITABLE')
+
+    def test_final_review_revision_stops_without_another_model_attempt(self):
+        self.engine.model=ScriptModel([proposal(checks=[check()]),reviewed(issues=[{'kind':'coverage','attribute':'weather_sealing',
+            'reason':'One inquiry is missing.','required_fix':'Investigate water exposure.'}])])
+        self.record=self.engine.repo.create(fixtures.payload(),'bounded-review',limits={'model_requests':2,'search_requests':1,'read_requests':1,'turns':4})
+        self.engine.run_once()
+        record=self.current()
+        self.assertEqual(record['status'],'NEEDS_REVIEW')
+        self.assertEqual(record['last_error'],'review_requires_revision')
+        self.assertEqual(record['result']['review']['decision'],'REVISE')
+        self.assertFalse(record['result_fresh'])
+        self.assertEqual(len(self.engine.model.calls),2)
+        self.assertEqual(len(self.engine.repo.trace(record['case_id'])['model_requests']),2)
 
     def test_review_approval_cannot_resolve_missing_evidence(self):
         data = fixtures.payload()

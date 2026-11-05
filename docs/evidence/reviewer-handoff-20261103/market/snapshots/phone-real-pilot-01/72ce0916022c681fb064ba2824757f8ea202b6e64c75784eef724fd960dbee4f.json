@@ -1,0 +1,1103 @@
+{
+  "item": {
+    "item_id": "v1|960057675918|0",
+    "title": "Tinno REVVL 8 128GB TMRV085G (T-Mobile) Gray (M-0075)",
+    "seller": "warehouse-wireless",
+    "description": "PAYMENT - Payment is due when item is ended. If payment is not received within 4 DAYS, the order will be automatically cancelled resulting in a strike on buyer's account. Buyers with 2 or more unpaid items will no longer be able to make offers or purchases from Warehouse Wireless.\nRETURNS - Returns are accepted within 60 days of purchase. We do not offer replacements or partial refunds. Original purchase price will be refunded after receipt of return.\nSHIPPING - USPS requires all electronics with lithium batteries be shipped using Parcel Select. Shipping times vary depending on location and are estimates only. Unfortunately, we are unable to offer USPS Priority, USPS Express, or FedEx Express shipping options.\nTinno REVVL 8 128GB TMRV085G (T-Mobile) Gray\nFirmware: Android 16.0  - TMRV085G_1.13.10\nTHE PHOTOS ABOVE ARE REPRESENTATIVE OF THE DEVICE, NOT OF THE ACTUAL DEVICE.\nThis item does not include a charger or any other accessories\nCARRIER - T-Mobile IMEI/ESN - 866690085117647\nDevice is CLEAR FOR ACTIVATION - Please contact us right away if you do experience any problems with activation.\nDESCRIPTION - This item is in FAIR cosmetic condition. It reflects MODERATE to HEAVY USE and has MANY scratches and/or blemishes.\nFunctional Condition Test Results:\nPassed\nAccelerometer\nBluetooth\nDevice Lock\nDigitizer\nEarpiece\nFlashlight\nFront Camera\nFront Camera Quality\nGlass Condition\nGyroscope\nHeadset Port\nHeadset-Left\nHeadset-Right\nJailbreak/Root\nLCD\nLoud Speaker\nM-Network Connectivity\nM-Sim Reader Test\nMicrophone\nPower Button\nProximity Sensor\nRear Camera\nRear Camera Quality\nScreen Rotation\nVibration\nVideo Microphone\nVolume Down Button\nVolume Up Button\nWiFi+GPS\n\nDevice is CLEAR FOR ACTIVATION on SPECIFIED CARRIER This item is in FAIR cosmetic condition. It reflects MODERATE to HEAVY USE and has MANY scratches and/or blemishes.\n\nBrand: Tinno\nType: Cellphone\nColor: Gray\nFCC ID: TMRV085G\nModel: REVVL 8\nStyle: Bar\nOperating System: Android\nFeatures: Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone\nInternet Connectivity: true\nStorage Capacity: 128GB\nCountry of Origin: China",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Tinno"
+      },
+      {
+        "type": "STRING",
+        "name": "Type",
+        "value": "Cellphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Gray"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "TMRV085G"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "REVVL 8"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Internet Connectivity",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 8316,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/9/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/-I4AAeSwak9qRT2C/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/A14AAeSw3chqRT2D/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/LSMAAeSwtsRqRT2E/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/NPoAAeSw7UVqRT2F/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "83.16",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-05T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-12T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|960057675918|0",
+    "sellerItemRevision": "2",
+    "title": "Tinno REVVL 8 128GB TMRV085G (T-Mobile) Gray (M-0075)",
+    "shortDescription": "Video Microphone. Screen Rotation. Proximity Sensor. Power Button. M-Sim Reader Test. M-Network Connectivity. Loud Speaker. Headset Port.",
+    "price": {
+      "value": "83.16",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "conditionDescription": "Device is CLEAR FOR ACTIVATION on SPECIFIED CARRIER This item is in FAIR cosmetic condition. It reflects MODERATE to HEAVY USE and has MANY scratches and/or blemishes.",
+    "itemLocation": {
+      "city": "Ocala",
+      "stateOrProvince": "Florida",
+      "postalCode": "344**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/-I4AAeSwak9qRT2C/s-l1600.jpg",
+      "width": 1600,
+      "height": 1200
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/A14AAeSw3chqRT2D/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/LSMAAeSwtsRqRT2E/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/NPoAAeSw7UVqRT2F/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      }
+    ],
+    "marketingPrice": {
+      "originalPrice": {
+        "value": "103.95",
+        "currency": "USD"
+      },
+      "discountPercentage": "20.0",
+      "discountAmount": {
+        "value": "20.79",
+        "currency": "USD"
+      },
+      "priceTreatment": "MARKDOWN"
+    },
+    "color": "Gray",
+    "brand": "Tinno",
+    "itemCreationDate": "2026-10-12T15:06:06.000Z",
+    "seller": {
+      "username": "warehouse-wireless",
+      "feedbackPercentage": "99.6",
+      "feedbackScore": 47702
+    },
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME",
+          "SELLER_ARRANGED_LOCAL_PICKUP"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 2,
+        "estimatedSoldQuantity": 1,
+        "estimatedRemainingQuantity": 2
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "USPS Ground Advantage",
+        "trademarkSymbol": "\u00ae",
+        "shippingCarrierCode": "USPS",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-05T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-12T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "US Protectorates",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_PR"
+        },
+        {
+          "regionName": "Alaska/Hawaii",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AH"
+        },
+        {
+          "regionName": "APO/FPO",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AP"
+        },
+        {
+          "regionName": "Southeast Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTHEAST_ASIA"
+        },
+        {
+          "regionName": "Africa",
+          "regionType": "WORLD_REGION",
+          "regionId": "AFRICA"
+        },
+        {
+          "regionName": "Middle East",
+          "regionType": "WORLD_REGION",
+          "regionId": "MIDDLE_EAST"
+        },
+        {
+          "regionName": "South America",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTH_AMERICA"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Virgin Islands (U.S.)",
+          "regionType": "COUNTRY",
+          "regionId": "VI"
+        },
+        {
+          "regionName": "Europe",
+          "regionType": "WORLD_REGION",
+          "regionId": "EUROPE"
+        },
+        {
+          "regionName": "Greenland",
+          "regionType": "COUNTRY",
+          "regionId": "GL"
+        },
+        {
+          "regionName": "Canada",
+          "regionType": "COUNTRY",
+          "regionId": "CA"
+        },
+        {
+          "regionName": "Mexico",
+          "regionType": "COUNTRY",
+          "regionId": "MX"
+        },
+        {
+          "regionName": "Saint Pierre and Miquelon",
+          "regionType": "COUNTRY",
+          "regionId": "PM"
+        },
+        {
+          "regionName": "Bermuda",
+          "regionType": "COUNTRY",
+          "regionId": "BM"
+        },
+        {
+          "regionName": "Puerto Rico",
+          "regionType": "COUNTRY",
+          "regionId": "PR"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        },
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnShippingCostPayer": "SELLER",
+      "returnPeriod": {
+        "value": 60,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Tinno"
+      },
+      {
+        "type": "STRING",
+        "name": "Type",
+        "value": "Cellphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Gray"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "TMRV085G"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "REVVL 8"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "Bluetooth Enabled, GPS, TouchScreen, Wi-Fi Capable, Speakerphone"
+      },
+      {
+        "type": "STRING",
+        "name": "Internet Connectivity",
+        "value": "true"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      }
+    ],
+    "topRatedBuyingExperience": true,
+    "buyingOptions": [
+      "FIXED_PRICE",
+      "BEST_OFFER"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/960057675918",
+    "description": "<p><span style=\"color: blue;\">PAYMENT -</span> Payment is due when item is ended. If payment is not received within <strong>4 DAYS</strong>, the order will be automatically cancelled resulting in a strike on buyer's account. Buyers with 2 or more unpaid items will no longer be able to make offers or purchases from Warehouse Wireless.</p><p><span style=\"color: blue;\">RETURNS -</span> Returns are accepted within 60 days of purchase. <strong>We do not offer replacements or partial refunds.</strong> Original purchase price will be refunded after receipt of return.</p><p><span style=\"color: blue;\">SHIPPING -</span> USPS requires all electronics with lithium batteries be shipped using Parcel Select. Shipping times vary depending on location and are estimates only. Unfortunately, we are unable to offer USPS Priority, USPS Express, or FedEx Express shipping options.</p><p><br></p><p>Tinno REVVL 8 128GB TMRV085G (T-Mobile) Gray</p><p><br></p><p>Firmware: Android 16.0  - TMRV085G_1.13.10</p><p><br></p><p>THE PHOTOS ABOVE ARE REPRESENTATIVE OF THE DEVICE, NOT OF THE ACTUAL DEVICE.</p><p><br></p><p>This item does not include a charger or any other accessories</p><p><br></p><p>CARRIER - T-Mobile IMEI/ESN - 866690085117647</p><p><br></p><p>Device is CLEAR FOR ACTIVATION - Please contact us right away if you do experience any problems with activation.</p><p><br></p><p>DESCRIPTION - This item is in FAIR cosmetic condition. It reflects MODERATE to HEAVY USE and has MANY scratches and/or blemishes.</p><p><br></p><p>Functional Condition Test Results:</p><p><u>Passed</u></p><ul>\n                <li><span style=\"color: rgb(0, 138, 0);\">Accelerometer</span></li><li><span style=\"color: rgb(0, 138, 0);\">Bluetooth</span></li><li><span style=\"color: rgb(0, 138, 0);\">Device Lock</span></li><li><span style=\"color: rgb(0, 138, 0);\">Digitizer</span></li><li><span style=\"color: rgb(0, 138, 0);\">Earpiece</span></li><li><span style=\"color: rgb(0, 138, 0);\">Flashlight</span></li><li><span style=\"color: rgb(0, 138, 0);\">Front Camera</span></li><li><span style=\"color: rgb(0, 138, 0);\">Front Camera Quality</span></li><li><span style=\"color: rgb(0, 138, 0);\">Glass Condition</span></li><li><span style=\"color: rgb(0, 138, 0);\">Gyroscope</span></li><li><span style=\"color: rgb(0, 138, 0);\">Headset Port</span></li><li><span style=\"color: rgb(0, 138, 0);\">Headset-Left</span></li><li><span style=\"color: rgb(0, 138, 0);\">Headset-Right</span></li><li><span style=\"color: rgb(0, 138, 0);\">Jailbreak/Root</span></li><li><span style=\"color: rgb(0, 138, 0);\">LCD</span></li><li><span style=\"color: rgb(0, 138, 0);\">Loud Speaker</span></li><li><span style=\"color: rgb(0, 138, 0);\">M-Network Connectivity</span></li><li><span style=\"color: rgb(0, 138, 0);\">M-Sim Reader Test</span></li><li><span style=\"color: rgb(0, 138, 0);\">Microphone</span></li><li><span style=\"color: rgb(0, 138, 0);\">Power Button</span></li><li><span style=\"color: rgb(0, 138, 0);\">Proximity Sensor</span></li><li><span style=\"color: rgb(0, 138, 0);\">Rear Camera</span></li><li><span style=\"color: rgb(0, 138, 0);\">Rear Camera Quality</span></li><li><span style=\"color: rgb(0, 138, 0);\">Screen Rotation</span></li><li><span style=\"color: rgb(0, 138, 0);\">Vibration</span></li><li><span style=\"color: rgb(0, 138, 0);\">Video Microphone</span></li><li><span style=\"color: rgb(0, 138, 0);\">Volume Down Button</span></li><li><span style=\"color: rgb(0, 138, 0);\">Volume Up Button</span></li><li><span style=\"color: rgb(0, 138, 0);\">WiFi+GPS</span></li>\n            </ul><br><p></p>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "960057675918",
+    "priorityListing": false,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:21.241887+00:00",
+  "sha256": "d6248b69b4d23e9af305a16890307abf31782643a8f84ddc465ef5515a64c300"
+}

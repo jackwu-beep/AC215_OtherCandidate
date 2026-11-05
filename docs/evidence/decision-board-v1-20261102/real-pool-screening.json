@@ -1,0 +1,175 @@
+{
+  "scope": "Current production screening/allocation over all 40 previously captured real listing snapshots; offline, no independent physical positives, not default-detail-budget end-to-end recall",
+  "captured_candidates": 40,
+  "excluded": 11,
+  "retained": 29,
+  "four_reviewed_hard_failures_excluded": true,
+  "selected": [
+    "v1|267798230452|0",
+    "v1|820304827252|0"
+  ],
+  "first_allocation_avoids_random_and_wifi_only": true,
+  "real_model_requests": 0,
+  "rows": [
+    {
+      "candidate_id": "v1|318906244886|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|840068902090|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|178463822989|477781645782",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|116403493744|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|327278093579|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|820305955456|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|318906250586|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|920096937257|0",
+      "exclusion": "Current listing discloses battery health pct 79.0; your requirement is gte 90"
+    },
+    {
+      "candidate_id": "v1|157364253903|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|267689695376|567494006048",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|278427642875|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|306575162246|606384082114",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|128145119495|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|178455243210|477776805284",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|235272916954|535311898159",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|188145363026|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|267798230452|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|267363316144|567146484414",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|157711335004|459168158121",
+      "exclusion": "Current listing discloses storage gb 64; your requirement is gte 128"
+    },
+    {
+      "candidate_id": "v1|206631747117|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|407325378680|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|318898499636|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|156962995173|458433114894",
+      "exclusion": "Current listing discloses storage gb 64; your requirement is gte 128"
+    },
+    {
+      "candidate_id": "v1|358721165191|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|358711572917|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|387083076473|654606593642",
+      "exclusion": "Current listing discloses storage gb 16; your requirement is gte 128"
+    },
+    {
+      "candidate_id": "v1|327435353682|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|366747934113|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|167822874266|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|147637018235|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|820126480391|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|167618119280|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|960057675918|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|820304827252|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|960123040052|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|880056958073|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|128145149154|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|198664247477|0",
+      "exclusion": null
+    },
+    {
+      "candidate_id": "v1|407278492983|0",
+      "exclusion": "Known price exceeds explicit budget"
+    },
+    {
+      "candidate_id": "v1|840082484419|0",
+      "exclusion": null
+    }
+  ]
+}

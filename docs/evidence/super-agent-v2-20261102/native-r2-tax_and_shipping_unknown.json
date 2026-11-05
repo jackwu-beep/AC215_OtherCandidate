@@ -1,0 +1,28 @@
+{
+  "scenario": "tax_and_shipping_unknown",
+  "maximum_requests": 5,
+  "checks": {
+    "candidate_pool_exercised": true,
+    "unverified_all_in_total_not_recommended": true,
+    "selected_candidates_actually_investigated": true,
+    "owner_isolation": true,
+    "idle_scans_no_model_dispatch": true
+  },
+  "fixture": false,
+  "goal_id": "pg_f2c6559064ac232150c15e93eae60d95",
+  "request_errors": [],
+  "case_statuses": {
+    "v1|123456789010|0": "COMPLETE",
+    "v1|123456789011|0": "COMPLETE"
+  },
+  "model_attempts": 5,
+  "actual_paid_requests": 5,
+  "remaining_authorization": 8,
+  "usage": {
+    "prompt_tokens": 62316,
+    "completion_tokens": 3650,
+    "total_tokens": 65966
+  },
+  "phase": "WAITING",
+  "passed": true
+}

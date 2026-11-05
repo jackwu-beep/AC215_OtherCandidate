@@ -1,0 +1,40 @@
+{
+  "workflow_checks": {
+    "all_five_native_responses_returned": true,
+    "all_receipts_confirm_native_origin": true,
+    "only_frozen_candidate_investigated": true,
+    "criteria_review_persisted": true,
+    "updated_candidate_result_persisted": true,
+    "seller_question_prepared": true,
+    "unsupported_purchase_withheld": true,
+    "no_messages_sent": true
+  },
+  "goal_id": "pg_a83ac70ace51f2f1035fecb72cffeed7",
+  "candidate_id": "gc_4ab77cfe3c0409b45ed10cb13b978837",
+  "item_id": "v1|336867335148|0",
+  "title": "Sony Alpha a7C II ILCE-7CM2 Mirrorless Camera Body Count:62340 [Exc+2] US Stock",
+  "candidate_status": "WAITING",
+  "suitability": "INSUFFICIENTLY_VERIFIED",
+  "coverage_reviewed": false,
+  "reviewer_decision": "REVISE",
+  "role_calls": {
+    "goal": 1,
+    "planner": 3,
+    "reviewer": 1
+  },
+  "authorized_model_calls": 5,
+  "model_calls_used": 5,
+  "remaining_model_calls": 0,
+  "usage": {
+    "prompt_tokens": 88330,
+    "completion_tokens": 2899,
+    "total_tokens": 91229
+  },
+  "goal_response_replayed_after_unused_query_validation_fix": true,
+  "seller_questions": [
+    "Hi, Can you confirm the shutter count (~62,340) is accurate for the actual unit, share close-up photos of the sensor and mount, and confirm the shutter, IBIS and autofocus currently function correctly? Thanks."
+  ],
+  "scope": "Workflow acceptance on one real eBay listing. The candidate has unresolved evidence and is not approved for purchase. Independent recommendation Recall/Precision remains unmeasured.",
+  "budget_ledger_model_attempts": 5,
+  "ebay_http_attempts": 21
+}

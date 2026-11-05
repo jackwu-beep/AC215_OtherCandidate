@@ -1,0 +1,44 @@
+{
+  "tests": {
+    "shared": {
+      "run": 1094,
+      "passed": true,
+      "skipped": 1
+    },
+    "app": {
+      "run": 33,
+      "passed": true,
+      "skipped": 0
+    },
+    "api": {
+      "run": 6,
+      "passed": true,
+      "skipped": 0
+    },
+    "focused": {
+      "run": 18,
+      "passed": true,
+      "skipped": 0
+    }
+  },
+  "native_authorized": 5,
+  "native_used": 5,
+  "native_remaining": 0,
+  "ebay_http_limit": 60,
+  "ebay_http_attempts": 23,
+  "ebay_http_remaining": 37,
+  "current_runtime_model_limit": 0,
+  "original_demo_goals_preserved": true,
+  "browser_checks": {
+    "no_page_error": true,
+    "real_photos_rendered": true,
+    "investigated_candidate_shown_first": true,
+    "seller_question_summary_visible": true,
+    "real_listing_identity_matches": true,
+    "click_logged": true
+  },
+  "known_skips": [
+    "Historical original photo 4 is absent"
+  ],
+  "quality_boundary": "Workflow and retrieval passed; the inspected candidate remains insufficiently verified, reviewer requested revision, and population recommendation Recall/Precision is not established."
+}

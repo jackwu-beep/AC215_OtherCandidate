@@ -1,0 +1,1399 @@
+{
+  "item": {
+    "item_id": "v1|318898499636|0",
+    "title": "Used Redmi K30 Pro 128GB Blue Unlocked 5G Smartphone Grade Snapdragon 865 no box",
+    "seller": "yhkj168",
+    "description": "Used Redmi K30 Pro (Chinese Version, LCM1912), Unlocked 5G.\nSnapdragon 865, 6.67\" AMOLED, Pop-up 20MP front camera, 64MP quad rear camera, 4700mAh 33W fast charge.\n\u26a0\ufe0f Chinese Version: DOES NOT support Band28 / n28.\nCheck your local carrier band before purchase.\nPackage: Only phone /no box.\nFully tested, all functions work. Grade A condition.\nchina version .No Box\n\nUsed, 80%-90% new, good cosmetic condition. The phone works perfectly. There may be slight scratches on the body. Please refer to all photos carefully to see the actual condition.\n\nProcessor: Octa Core\nDevice Charging Range: 5-33\nChipset Model: Snapdragon 865\nMPN: LCM1912\nLock Status: Network Unlocked\nSIM Card Slot: Dual SIM (SIM + SIM)\nUnit Type: Unit\nEnergy Star: A\nManufacturer Warranty: 3 Months\nNetwork: Unlocked\nFCC ID: 2AFZZJ11G\nStyle: Touchscreen\nOperating System: Android\nFeatures: AMOLED Display\nStorage Capacity: 128 GB\nUnit Quantity: 1\nCamera Resolution: 64.0 MP\nScreen Size: 6.67 in\nEC Range: A - G\nColor: White\nMemory Card Type: NM Card\nCalifornia Prop 65 Warning: no\nBrand: Xiaomi\nModel: K30 Pro\nConnectivity: 2G, 3G, 4G, 4G+, 5G, 5G wi-Fi\nCharger Included: No\nContract: Without Contract\nCountry of Origin: China\nRAM: 8 GB",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Device Charging Range",
+        "value": "5-33"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Snapdragon 865"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "LCM1912"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM)"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Type",
+        "value": "Unit"
+      },
+      {
+        "type": "STRING",
+        "name": "Energy Star",
+        "value": "A"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "3 Months"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "2AFZZJ11G"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Touchscreen"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "AMOLED Display"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Quantity",
+        "value": "1"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "64.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.67 in"
+      },
+      {
+        "type": "STRING",
+        "name": "EC Range",
+        "value": "A - G"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "White"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "NM Card"
+      },
+      {
+        "type": "STRING",
+        "name": "California Prop 65 Warning",
+        "value": "no"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Xiaomi"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "K30 Pro"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "2G, 3G, 4G, 4G+, 5G, 5G wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 12999,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/14/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/oQoAAeSweQVqsN85/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/t5gAAeSwUERqsN9H/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/uVUAAeSwZBRqsN87/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/rCkAAeSwCJxqsN8~/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "129.99",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|318898499636|0",
+    "sellerItemRevision": "5",
+    "title": "Used Redmi K30 Pro 128GB Blue Unlocked 5G Smartphone Grade Snapdragon 865 no box",
+    "shortDescription": "Used Redmi K30 Pro (Chinese Version, LCM1912), Unlocked 5G. Fully tested, all functions work. Grade A condition.",
+    "price": {
+      "value": "129.99",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "conditionDescription": "Used, 80%-90% new, good cosmetic condition. The phone works perfectly. There may be slight scratches on the body. Please refer to all photos carefully to see the actual condition.",
+    "itemLocation": {
+      "city": "foshanshi",
+      "country": "CN"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/oQoAAeSweQVqsN85/s-l1600.jpg",
+      "width": 1200,
+      "height": 1200
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/t5gAAeSwUERqsN9H/s-l1600.jpg",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/uVUAAeSwZBRqsN87/s-l1600.jpg",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/rCkAAeSwCJxqsN8~/s-l1600.jpg",
+        "width": 1080,
+        "height": 810
+      }
+    ],
+    "color": "White",
+    "brand": "Xiaomi",
+    "itemCreationDate": "2026-09-21T07:58:37.000Z",
+    "seller": {
+      "username": "yhkj168",
+      "feedbackPercentage": "100.0",
+      "feedbackScore": 2
+    },
+    "mpn": "LCM1912",
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 4,
+        "estimatedSoldQuantity": 2,
+        "estimatedRemainingQuantity": 4
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-10T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "Worldwide",
+          "regionType": "WORLDWIDE",
+          "regionId": "WORLDWIDE"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "Alaska/Hawaii",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AH"
+        },
+        {
+          "regionName": "US Protectorates",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_PR"
+        },
+        {
+          "regionName": "APO/FPO",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AP"
+        },
+        {
+          "regionName": "Africa",
+          "regionType": "WORLD_REGION",
+          "regionId": "AFRICA"
+        },
+        {
+          "regionName": "Central America and Caribbean",
+          "regionType": "WORLD_REGION",
+          "regionId": "CENTRAL_AMERICA_AND_CARIBBEAN"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Bahrain",
+          "regionType": "COUNTRY",
+          "regionId": "BH"
+        },
+        {
+          "regionName": "Iraq",
+          "regionType": "COUNTRY",
+          "regionId": "IQ"
+        },
+        {
+          "regionName": "Israel",
+          "regionType": "COUNTRY",
+          "regionId": "IL"
+        },
+        {
+          "regionName": "Jordan",
+          "regionType": "COUNTRY",
+          "regionId": "JO"
+        },
+        {
+          "regionName": "Kuwait",
+          "regionType": "COUNTRY",
+          "regionId": "KW"
+        },
+        {
+          "regionName": "Lebanon",
+          "regionType": "COUNTRY",
+          "regionId": "LB"
+        },
+        {
+          "regionName": "Oman",
+          "regionType": "COUNTRY",
+          "regionId": "OM"
+        },
+        {
+          "regionName": "Qatar",
+          "regionType": "COUNTRY",
+          "regionId": "QA"
+        },
+        {
+          "regionName": "Saudi Arabia",
+          "regionType": "COUNTRY",
+          "regionId": "SA"
+        },
+        {
+          "regionName": "United Arab Emirates",
+          "regionType": "COUNTRY",
+          "regionId": "AE"
+        },
+        {
+          "regionName": "Yemen",
+          "regionType": "COUNTRY",
+          "regionId": "YE"
+        },
+        {
+          "regionName": "Afghanistan",
+          "regionType": "COUNTRY",
+          "regionId": "AF"
+        },
+        {
+          "regionName": "Azerbaijan Republic",
+          "regionType": "COUNTRY",
+          "regionId": "AZ"
+        },
+        {
+          "regionName": "Bangladesh",
+          "regionType": "COUNTRY",
+          "regionId": "BD"
+        },
+        {
+          "regionName": "Bhutan",
+          "regionType": "COUNTRY",
+          "regionId": "BT"
+        },
+        {
+          "regionName": "South Korea",
+          "regionType": "COUNTRY",
+          "regionId": "KR"
+        },
+        {
+          "regionName": "Mongolia",
+          "regionType": "COUNTRY",
+          "regionId": "MN"
+        },
+        {
+          "regionName": "Nepal",
+          "regionType": "COUNTRY",
+          "regionId": "NP"
+        },
+        {
+          "regionName": "Tajikistan",
+          "regionType": "COUNTRY",
+          "regionId": "TJ"
+        },
+        {
+          "regionName": "Turkmenistan",
+          "regionType": "COUNTRY",
+          "regionId": "TM"
+        },
+        {
+          "regionName": "Argentina",
+          "regionType": "COUNTRY",
+          "regionId": "AR"
+        },
+        {
+          "regionName": "Bolivia",
+          "regionType": "COUNTRY",
+          "regionId": "BO"
+        },
+        {
+          "regionName": "Brazil",
+          "regionType": "COUNTRY",
+          "regionId": "BR"
+        },
+        {
+          "regionName": "Chile",
+          "regionType": "COUNTRY",
+          "regionId": "CL"
+        },
+        {
+          "regionName": "Colombia",
+          "regionType": "COUNTRY",
+          "regionId": "CO"
+        },
+        {
+          "regionName": "Ecuador",
+          "regionType": "COUNTRY",
+          "regionId": "EC"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Guyana",
+          "regionType": "COUNTRY",
+          "regionId": "GY"
+        },
+        {
+          "regionName": "Paraguay",
+          "regionType": "COUNTRY",
+          "regionId": "PY"
+        },
+        {
+          "regionName": "Peru",
+          "regionType": "COUNTRY",
+          "regionId": "PE"
+        },
+        {
+          "regionName": "Suriname",
+          "regionType": "COUNTRY",
+          "regionId": "SR"
+        },
+        {
+          "regionType": "COUNTRY",
+          "regionId": "UY"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Brunei Darussalam",
+          "regionType": "COUNTRY",
+          "regionId": "BN"
+        },
+        {
+          "regionName": "Cambodia",
+          "regionType": "COUNTRY",
+          "regionId": "KH"
+        },
+        {
+          "regionName": "Hong Kong",
+          "regionType": "COUNTRY",
+          "regionId": "HK"
+        },
+        {
+          "regionName": "Indonesia",
+          "regionType": "COUNTRY",
+          "regionId": "ID"
+        },
+        {
+          "regionName": "Laos",
+          "regionType": "COUNTRY",
+          "regionId": "LA"
+        },
+        {
+          "regionName": "Macau",
+          "regionType": "COUNTRY",
+          "regionId": "MO"
+        },
+        {
+          "regionName": "Malaysia",
+          "regionType": "COUNTRY",
+          "regionId": "MY"
+        },
+        {
+          "regionName": "Philippines",
+          "regionType": "COUNTRY",
+          "regionId": "PH"
+        },
+        {
+          "regionName": "Taiwan",
+          "regionType": "COUNTRY",
+          "regionId": "TW"
+        },
+        {
+          "regionName": "Thailand",
+          "regionType": "COUNTRY",
+          "regionId": "TH"
+        },
+        {
+          "regionName": "Vietnam",
+          "regionType": "COUNTRY",
+          "regionId": "VN"
+        },
+        {
+          "regionName": "PO Box",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "PO_BOX"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnShippingCostPayer": "BUYER",
+      "returnPeriod": {
+        "value": 30,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Octa Core"
+      },
+      {
+        "type": "STRING",
+        "name": "Device Charging Range",
+        "value": "5-33"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Snapdragon 865"
+      },
+      {
+        "type": "STRING",
+        "name": "MPN",
+        "value": "LCM1912"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM)"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Type",
+        "value": "Unit"
+      },
+      {
+        "type": "STRING",
+        "name": "Energy Star",
+        "value": "A"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "3 Months"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "2AFZZJ11G"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Touchscreen"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "AMOLED Display"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Unit Quantity",
+        "value": "1"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "64.0 MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.67 in"
+      },
+      {
+        "type": "STRING",
+        "name": "EC Range",
+        "value": "A - G"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "White"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "NM Card"
+      },
+      {
+        "type": "STRING",
+        "name": "California Prop 65 Warning",
+        "value": "no"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Xiaomi"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "K30 Pro"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "2G, 3G, 4G, 4G+, 5G, 5G wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "8 GB"
+      }
+    ],
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE",
+      "BEST_OFFER"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/318898499636?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde9D3rtLGdXB%2FaJVU2J%2Flizj7913oRqz50PRFzFfVhgUraWenrkzJb0Ol3ugEUpstY0DoQKAqiwe%2BXE8QcAOPBjrfcj5IzewgaRSHbiIJnaRT5N5hDn4LVprJ%2FAHIjYdh9D7nb8tI4Y%2BCSiNfktepN8enoGgAvDsehv10BZzXpAxBOyB%2FMEeNNjzZoI7HK5N8fQ%3D",
+    "description": "<div>Used Redmi K30 Pro (Chinese Version, LCM1912), Unlocked 5G.</div><div>Snapdragon 865, 6.67\" AMOLED, Pop-up 20MP front camera, 64MP quad rear camera, 4700mAh 33W fast charge.</div><div><br></div><div>\u26a0\ufe0f Chinese Version: DOES NOT support Band28 / n28.</div><div>Check your local carrier band before purchase.</div><div>Package: Only phone /no box.</div><div>Fully tested, all functions work. Grade A condition.</div><div><strong><span style=\"box-sizing: border-box; color: rgb(0, 51, 153);\">&nbsp;china version .</span></strong><font color=\"#003399\"><b>No Box</b></font></div>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "unitPricingMeasure": "Unit",
+    "unitPrice": {
+      "value": "129.99",
+      "currency": "USD"
+    },
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "318898499636",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:16.098879+00:00",
+  "sha256": "e6464c92e60ae230fb957384254f1b64c08856e3a5e1e4d68d0011cb380af030"
+}

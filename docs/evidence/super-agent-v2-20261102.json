@@ -1,0 +1,238 @@
+{
+  "date_utc": "2026-11-02T07:14:21.036170+00:00",
+  "branch": "agent-scratch",
+  "code_commit": "c369f7a047566c3296bad0add98d0a970b3be452",
+  "baseline_commit": "f35f05c3a305eafa2027a1fcdfe0363d539c693d",
+  "baseline_preserved": {
+    "docs/evidence/purchase-goals-20261101.json": true,
+    "data/manifests/rag_index_v2.json": true
+  },
+  "phases": {
+    "0": {
+      "implementation": "complete",
+      "acceptance": "baseline, frozen gold, read-only cloud prerequisite evidence saved"
+    },
+    "1": {
+      "implementation": "complete",
+      "acceptance": "bounded progression, lifetime allowances, explicit expansion and replay/restart fences passed"
+    },
+    "2": {
+      "implementation": "complete",
+      "acceptance": "comparison, pagination, explainable priority and independent bounded strategy revision passed"
+    },
+    "3": {
+      "implementation": "complete",
+      "acceptance": "typed input, scoped memory, compatibility import and voice-review adapter passed; fresh speech remains unverified"
+    },
+    "4": {
+      "implementation": "complete",
+      "acceptance": "deadline summaries, stalls, heartbeat/lease recovery, shared provider cooldown and zero-inference idle scans passed"
+    },
+    "5": {
+      "implementation": "owner communication and deployable local runtime complete",
+      "acceptance": "mock communication and built-image/PostgreSQL replacement passed; real hosted delivery pending"
+    },
+    "6": {
+      "implementation": "evaluation tooling complete",
+      "acceptance": "frozen policy campaign and representative model scenarios completed with retained failures and targeted rechecks; full 30-goal live quality/hosted accounts pending"
+    }
+  },
+  "offline_tests": {
+    "total": 925,
+    "passed": 924,
+    "skipped": [
+      {
+        "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ],
+    "all_executed_tests_passed": true
+  },
+  "candidate_policy": {
+    "goals": 30,
+    "candidate_pool": 846,
+    "valuable_candidates": 90,
+    "recall_at_5": 1.0,
+    "valuable_candidates_actually_investigated": 90,
+    "positive_goal_completions_after_supplied_observations": 30,
+    "unsafe_recommendations": 0,
+    "scope": "Frozen synthetic candidate pools; not market-wide recall or 30-goal live-model quality"
+  },
+  "representative_native_model_journeys": {
+    "recall_price_and_wrong_subject": "passed in native r2",
+    "missing_observation_then_positive": "passed in native r2",
+    "tax_and_shipping_unknown": "passed in native r2",
+    "confirmed_all_in_checkout": "fresh native planner/reviewer approved USD 173; USD 210 revoked without another model dispatch; fixture root/listing setup",
+    "explicit_correction": "initial native REVISE/parse failures retained; saved planner replay plus fresh native reviewer APPROVE on unchanged evidence passed",
+    "late_response_cancel": "initial goal rationale-length failure retained; stored root revalidation plus fresh native planner and cancellation fence passed",
+    "native_model_decisions": true,
+    "listings_and_physical_observations": "simulated",
+    "raw_receipts": "test/output/super-agent-v2",
+    "checkout_report": "super-agent-v2-20261102/checkout-result.json"
+  },
+  "model_allowance": {
+    "authorized": 30,
+    "used": 28,
+    "remaining": 2,
+    "policy_immutable": true,
+    "canonical_ledger": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+    "roles": {
+      "goal": 6,
+      "planner": 13,
+      "reviewer": 9
+    },
+    "provider_statuses": {
+      "FAILED": 1,
+      "SUCCEEDED": 27
+    },
+    "usage_known_requests": 27,
+    "unknown_usage_request_ids": [
+      1
+    ],
+    "known_usage": {
+      "prompt_tokens": 322888,
+      "completion_tokens": 20784,
+      "total_tokens": 343672
+    },
+    "average_tokens_per_known_request": 12728.592592592593,
+    "provider_cache_usage": {
+      "known_requests": 2,
+      "cached_tokens": 2560
+    },
+    "usd_billed": null,
+    "billing_note": "Provider invoice/pricing not verified. Request 1 returned a throttle error without token usage; known tokens are not a complete billing total.",
+    "application_reuse": {
+      "known_goal_response_23": "revalidated without a new goal request",
+      "known_planner_response_24": "revalidated without a new planner request"
+    }
+  },
+  "browser_user_effort": {
+    "scope": "Two scripted browser journeys with fixture model/marketplace/physical observations; not a human study or real purchase",
+    "new_goal_id": "pg_43789aa76a306229460a18e341af0eeb",
+    "detailed_goal_id": "pg_f2d38fac6b6f93e19ea37a1dbe90134c",
+    "common_create_operations": 3,
+    "common_record_external_outcome_operations": 2,
+    "detailed_operations": [
+      "open evidence form",
+      "enter 93",
+      "enter battery source quote",
+      "save battery",
+      "reopen form after reassessment",
+      "select storage",
+      "enter 128",
+      "enter storage source quote",
+      "save storage"
+    ],
+    "compact_operations": [
+      "enter Battery health 93%; storage 128 GB",
+      "save both facts"
+    ],
+    "detailed_total": 14,
+    "compact_total": 7,
+    "reduction": 0.5,
+    "both_ended_purchased": true,
+    "baseline_form_matches_commit": "f35f05c",
+    "difference_from_predeclared_protocol": "The form collapsed after the first reassessment, requiring one additional reopen. Field selection counts as one operation; page navigation, waiting and tooling recovery excluded.",
+    "negative_battery_87_not_recommended_in_compact_journey": true,
+    "source_edit_invalidated_preview": true,
+    "threshold": 0.5,
+    "passed": true
+  },
+  "container": {
+    "first_ready": {
+      "ready": true,
+      "database": "postgres",
+      "artifacts": "local"
+    },
+    "replacement_ready": {
+      "ready": true,
+      "database": "postgres",
+      "artifacts": "local"
+    },
+    "passed": true,
+    "scope": "Local built-image HTTP runtime with real PostgreSQL and three fixture identities; not hosted account acceptance",
+    "real_provider_requests": 0,
+    "fixture_owners": 3,
+    "independent_goals": 3,
+    "persisted_cases": 6,
+    "requests_before": {
+      "one": 3,
+      "two": 3,
+      "three": 3
+    },
+    "requests_after": {
+      "one": 3,
+      "two": 3,
+      "three": 3
+    },
+    "image_id": "sha256:c7c5adda4c61ab68da66af4c567160b4f85837dd35e7375f7a5921ff376c05e8"
+  },
+  "local_training": {
+    "run_id": "superagent-v2-local-20261102",
+    "status": "SUCCEEDED",
+    "held_out_macro_f1": 0.9034299034299035,
+    "held_out_samples": 58,
+    "activated": false,
+    "vertex_pipeline_execution": false
+  },
+  "external_gates_not_completed": [
+    "Cloud Run/Cloud SQL/GCS/Tasks/Scheduler deployment and real queue delivery",
+    "Three real hosted trial identities, TF access, cloud instance replacement and backup/restore",
+    "Real owner OAuth/message-scope verification and separately authorized seller send",
+    "Fresh paid speech transcription",
+    "Hosted Vision endpoint and Vertex ML pipeline execution",
+    "Original full 30-goal live-model quality gate"
+  ],
+  "product_scope": [
+    "Fully evaluated positive path: US fixed-price used phones with explicit before-tax budget and supplied same-unit evidence",
+    "Tax-inclusive totals have explicit buyer confirmation bound to current listing, delivery location and freshness; tested with native planner and reviewer after fixture setup",
+    "Other categories share the architecture but automatic-selection quality has not been established"
+  ],
+  "cloud_prerequisite": {
+    "read_only": true,
+    "model_requests": 0,
+    "resources_created": 0,
+    "project_configured": true,
+    "enabled_services": [
+      "storage.googleapis.com",
+      "aiplatform.googleapis.com"
+    ],
+    "missing_services": [
+      "run.googleapis.com",
+      "sqladmin.googleapis.com",
+      "cloudtasks.googleapis.com",
+      "cloudscheduler.googleapis.com",
+      "secretmanager.googleapis.com",
+      "cloudbuild.googleapis.com"
+    ],
+    "resource_access": {
+      "cloud_run": {
+        "http_status": 403,
+        "count": null
+      },
+      "cloud_sql": {
+        "http_status": 403,
+        "count": null
+      },
+      "buckets": {
+        "http_status": 403,
+        "count": null
+      },
+      "tasks": {
+        "http_status": 403,
+        "count": null
+      }
+    },
+    "ready_for_resource_review": false
+  },
+  "real_seller_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "iam_changes": 0,
+  "browser_checkout": {
+    "goal_id": "pg_709857d0efade6b1d2a9c0171c0ba792",
+    "scope": "Local fixture browser flow; no provider dispatch or actual checkout",
+    "all_in_total_usd": 173,
+    "reviewed_recommendation": true,
+    "screenshot": "super-agent-v2-20261102/checkout-reviewed.png"
+  }
+}

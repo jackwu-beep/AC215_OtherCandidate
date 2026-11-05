@@ -1,0 +1,148 @@
+{
+  "created_at": "2026-11-02T16:19:02.891110+00:00",
+  "branch": "agent-scratch",
+  "runtime_code_ref": "88055e68c3b7299b635a13a4a976ef3c17182b38",
+  "scope": "Zero new provider requests; local implementation and mechanism verification, not independent real-market quality or hosted acceptance",
+  "sections": {
+    "1_quality_measurement": "Implemented and offline tested: finite-pool recall/precision, miss attribution, nDCG@3, value regret, category gates and native-only provenance",
+    "2_independent_data": "Capture, independent-attestation merge, dispute handling and immutable public/private bundle tooling implemented; one 40-listing development pilot captured; two reviewers arranged, labels not returned; no actual-unit inspections; full 30-phone/15-camera dataset pending",
+    "3_value_and_allocation": "Explicit ordered comparison criteria, current reviewed source-bound values and bounded exploration implemented; synthetic regressions passed; independent real-candidate superiority unverified",
+    "4_background_and_communication": "Local duplicate/crash/lease/unknown-send and PostgreSQL container replacement verified; actual cloud queue, real identities, backup/restore, 72h soak and seller communication pending",
+    "5_experience_memory": "Explicit closed-goal feedback, owner/category/beneficiary/topic retrieval, source/version/expiry/forget and UI implemented; twenty paired fixture journeys verified; human retrieval relevance and question reduction unverified",
+    "6_native_quality_acceptance": "Data/code/allowance preflight implemented and correctly blocked; full frozen-pool native execution bridge and blind campaign pending independent labels, evidence, finalized datasets and approved budget"
+  },
+  "tests": {
+    "shared": {
+      "suite": "shared",
+      "total": 962,
+      "passed": 961,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 25,
+      "passed": 25,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "model_budget": {
+    "authorized": 30,
+    "used_before": 28,
+    "used_after": 28,
+    "new_requests": 0,
+    "remaining": 2,
+    "round_limit": 3,
+    "ledger": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+    "original_allowance_unchanged": true
+  },
+  "real_pilot": {
+    "listings": 40,
+    "http_requests": 42,
+    "real_model_requests": 0,
+    "split": "development",
+    "human_labels_completed": false,
+    "actual_unit_inspections": 0,
+    "reviewer_packages": {
+      "a": {
+        "path": "test/output/purchase-quality-v3/real-pilot/reviewer-a.zip",
+        "sha256": "65c934d92c750d3cd730d41b518700e72b4f17b8a2ad5c72a9ed9b60e2af33bd"
+      },
+      "b": {
+        "path": "test/output/purchase-quality-v3/real-pilot/reviewer-b.zip",
+        "sha256": "65c934d92c750d3cd730d41b518700e72b4f17b8a2ad5c72a9ed9b60e2af33bd"
+      }
+    }
+  },
+  "browser_fixture_verification": {
+    "goal_id": "pg_58fc35ba19e6f24692125b94205197c1",
+    "source_goal_id": "pg_f2d38fac6b6f93e19ea37a1dbe90134c",
+    "new_budget_usd": 300,
+    "recommendations_usd_before_tax": [
+      160,
+      190
+    ],
+    "model_allowance_remaining": 19,
+    "detail_reads_used": 2,
+    "detail_reads_reserved": 3,
+    "source_bound_experience_reused": true,
+    "forget_removed_current_context": true,
+    "real_purchase_or_seller_send": false
+  },
+  "freshness": {
+    "initial_reads_reserved_for_late_decision": 3,
+    "default_total_detail_limit": 12,
+    "accelerated_72h_fixture_passed": true,
+    "fixture_initial_reads": 2,
+    "fixture_final_reads": 4,
+    "extra_model_requests_for_waiting_or_refresh": 0,
+    "real_72h_hosted_soak_completed": false,
+    "old_usage_not_refunded": true
+  },
+  "synthetic_results": {
+    "scope": "Frozen fixture inputs only; not native or real-market acceptance",
+    "controlled_cases": 2,
+    "before_recommendation_recall": 0.6666666666666666,
+    "after_recommendation_recall": 1,
+    "before_ndcg_at_3": 0.35490487069843274,
+    "after_ndcg_at_3": 1,
+    "unsafe_recommendations": 0,
+    "default_allowance_72h_deadline_goals": 30,
+    "qualified_recommended": "90/90",
+    "actual_hosted_soak": false
+  },
+  "pending": [
+    "Return two independent pilot annotation CSVs and adjudicate disputes",
+    "Obtain physical same-unit evidence; listing claims cannot prove battery or condition",
+    "Complete disjoint phone30/camera15 datasets and freeze code/data",
+    "Finish frozen-bundle native execution bridge and offline execution checks before any paid dispatch",
+    "Report exact frozen campaign upper bound and remaining immutable allowance before requesting additional model budget",
+    "Review actual cloud resource/IAM plan, deploy and verify real-account queue/72h/restore gates",
+    "Exact-destination and exact-message authorization before any real seller send"
+  ],
+  "unapproved_future_default_campaign_ceilings": {
+    "phone_validation_and_test": 480,
+    "camera_validation_and_test": 240,
+    "note": "Planning ceilings only; not approved or dispatched; exact bound depends on final frozen case limits"
+  },
+  "preservation": {
+    "unrelated_rag_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+    "old_purchase_goals_evidence_sha256": "56f09ccacddadfb846dc0d91c77e9168dcf43e53f6eacb58a3e5ac8adbc3a5d8",
+    "v2_evidence_not_overwritten": true
+  },
+  "artifacts_sha256": {
+    "docs/evidence/purchase-quality-v3-20261102/README.md": "c79ae7db54c2d06a6724c4c345604a5c9237c010f55c81a6d22a37e4872dda2c",
+    "docs/evidence/purchase-quality-v3-20261102/api-tests.json": "8e381ae0253634247cf7259d99cf42feb9e834a66fb41e4d8fd555c1b77d03f9",
+    "docs/evidence/purchase-quality-v3-20261102/app-tests.json": "ce29ecf67d56bb35da7092800ebf1d0b5c4924298221e2eeed996d01187de869",
+    "docs/evidence/purchase-quality-v3-20261102/capture-report.json": "15d1b668ac2c398e7d586bdb7f4f7377efe1587b2c7085774a19bb74b7f200d0",
+    "docs/evidence/purchase-quality-v3-20261102/cloud-preflight.json": "c91def24def0fcbe1d8bf12bc7298d8b576de1103d662b0a81591fc3288948d2",
+    "docs/evidence/purchase-quality-v3-20261102/container-release.json": "e68a74f1e091fdc9883d48b036e9a946c9c862c1564bbb1d2470a9302a002d4c",
+    "docs/evidence/purchase-quality-v3-20261102/default-72h-recall.json": "5b435c5e026b39799f3303dba3d44e58b2ddf317f2cce0321a5141c10c278d14",
+    "docs/evidence/purchase-quality-v3-20261102/local-readiness.json": "2417ae279e937747c4a7cc51de3e9bcb0f700faf029f9e825b3797c95c2e4b94",
+    "docs/evidence/purchase-quality-v3-20261102/memory-reused.png": "6e575b5751216f6c210f5c0824459623be0111846f29696f2bd61c97222d5034",
+    "docs/evidence/purchase-quality-v3-20261102/memory-revoked.png": "923b7e697192c7b147783a27b4d59df7e2a605b20b0792269bb95380fc20723d",
+    "docs/evidence/purchase-quality-v3-20261102/native-preflight.json": "e90b7766b0eea543839238e898f1c0792030f9b8bd7a3a52c23f976d9e8c3341",
+    "docs/evidence/purchase-quality-v3-20261102/shared-before-clock-fix.json": "183f98c8fafe662cc060c622d91b18dcdf0c31389f9e93a1658ed0a81ce51c71",
+    "docs/evidence/purchase-quality-v3-20261102/shared-tests.json": "bf963d747822bb921c580423ce172c25c69e06fddcc406664fc144419025d874",
+    "docs/evidence/purchase-quality-v3-20261102/value-ab.json": "8b3ddb0c44105a62711b8b6ff5b43e1a7c93ea618eee5b02c9f3b962a37d1793"
+  }
+}

@@ -1,0 +1,149 @@
+[
+  {
+    "角色": "目标规划",
+    "回执状态": "SUCCEEDED",
+    "记忆快照ID": "gwm_74ca32d92b9b03a08f7e129bcfaa26d9ce2ed91ccb9cf66aab0acc1b88f66252",
+    "原始模型输出": {
+      "schema_version": "purchase-goal-plan-v1",
+      "title": "Reliable everyday phone under USD 180 incl. shipping (before tax)",
+      "category": "phone",
+      "requirements": [
+        {
+          "requirement_id": "battery",
+          "attribute": "battery_health_pct",
+          "operator": "gte",
+          "target": 90,
+          "unit": "",
+          "evidence_kind": "observation",
+          "buyer_quote": "battery health at least 90%"
+        },
+        {
+          "requirement_id": "storage",
+          "attribute": "storage_gb",
+          "operator": "gte",
+          "target": 128,
+          "unit": "",
+          "evidence_kind": "observation",
+          "buyer_quote": "At least 128 GB"
+        },
+        {
+          "requirement_id": "carrier",
+          "attribute": "carrier_unlocked",
+          "operator": "eq",
+          "target": true,
+          "unit": "",
+          "evidence_kind": "observation",
+          "buyer_quote": "unlocked"
+        },
+        {
+          "requirement_id": "activation",
+          "attribute": "activation_lock_disabled",
+          "operator": "eq",
+          "target": true,
+          "unit": "",
+          "evidence_kind": "observation",
+          "buyer_quote": "unlocked"
+        },
+        {
+          "requirement_id": "functions",
+          "attribute": "basic_functions_working",
+          "operator": "eq",
+          "target": true,
+          "unit": "",
+          "evidence_kind": "observation",
+          "buyer_quote": "for calls, maps, messaging and photos"
+        },
+        {
+          "requirement_id": "price",
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 180,
+          "unit": "",
+          "evidence_kind": "seller_statement",
+          "buyer_quote": "at most USD 180 including shipping before tax"
+        }
+      ],
+      "queries": [
+        "unlocked iPhone 11 128GB battery health 90% used under $180",
+        "used Samsung Galaxy S20 128GB unlocked 90% battery under $180",
+        "refurbished iPhone SE 2020 128GB unlocked battery 90% buy now"
+      ],
+      "model_options": [
+        "Apple iPhone 11",
+        "Apple iPhone SE (2nd generation)",
+        "Samsung Galaxy S20",
+        "Google Pixel 4",
+        "Google Pixel 4a"
+      ],
+      "model_basis_source_ids": [],
+      "clarifications": [],
+      "rationale": "Category is phone, kept general rather than assumed Apple; the Lightning/charger ownership is context, not a hard requirement. Requirements mirror the six supplied constraints verbatim with numeric targets as literal values (90, 128, 180). Budget was lowered from USD 200 to USD 180, and the recorded rejected candidate failed on price; prior searches only used the generic term 'used phone'. The next searches are materially different: they target current budget, 128GB+ storage, unlocked status, and 90% battery health across several sub-$180 families, without repeating the unchanged generic query. Model options are search hypotheses for candidate families and are not verified value or specification claims; model_basis_source_ids is empty because no supplied guidance sources were provided. No critical threshold is ambiguous and the strictly conditional 'including shipping before tax' is captured by total_price_usd <= 180 with seller_statement evidence."
+    },
+    "错误": null
+  },
+  {
+    "角色": "候选调查",
+    "回执状态": "SUCCEEDED",
+    "记忆快照ID": "gwm_db50fd04910a83a19237ba71edea8241cc26bbfb1ba6016bcc384bd3879c04fa",
+    "原始模型输出": {
+      "schema_version": "investigation-plan-v1",
+      "checks": [],
+      "assertions": [],
+      "assumptions": [],
+      "actions": [],
+      "disposition": "FINISH",
+      "reason": "All six explicit buyer requirements are met by current, offered-unit-specific evidence: battery 93% (>=90), storage 128 GB (>=128), carrier unlocked, activation lock disabled, basic functions working (calls/maps/messaging/cameras), and total price USD 160 (<=180). Material risks outside the checklist are also covered for this unit: screen intact, parts/service history clear, no liquid damage, current software working, ownership/IMEI clear, and acceptable return terms. The Apple spec source only confirms model-level specs and cannot prove unit condition, so no new unit-level checks are warranted. No genuine external gap remains; the case is ready for final review."
+    },
+    "错误": null
+  },
+  {
+    "角色": "独立审核",
+    "回执状态": "SUCCEEDED",
+    "记忆快照ID": "gwm_b5f7a44d1f2e3ad31160a6c4a0664e72dd1ea13a6caf361ce8c558104a14b09d",
+    "原始模型输出": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "reason": "All six original buyer requirements are covered by current, offered-unit-bound evidence with the correct evidence kinds: battery_health_pct 93 >= 90 (observation, battery-observed), storage_gb 128 >= 128 (observation), carrier_unlocked true (observation), activation_lock_disabled true (observation), basic_functions_working true with calls/data/GPS/cameras/Face ID/charging inspected (observation), and total_price_usd 160 <= 180 (seller_statement, platform-price-1f807d1855bdb4340c52, corroborated in related scope by buyer_confirmation price-confirmed). No superseded evidence is relied upon (superseded_evidence_ids empty), no failed required checks, and the prior PENDING seller question is historical (current_task_status NO_LONGER_ACTIVE), so it cannot support a duplicate inspection request. The intent phrase 'reliable everyday phone for calls, maps, messaging and photos' is satisfied by the unit-level basic_functions_working inspection covering calls, mobile data, GPS, both cameras and speaker/mic; the Lightning cable/charger the buyer already owns is not a purchase constraint. Additional out-of-checklist attributes (screen_intact, parts_history_clear, liquid_damage_absent, current_software_working, ownership_clear, return_terms_acceptable) add corroboration without inventing new blocking conditions. The Apple manufacturer spec source is correctly treated as model-level only and cannot assert unit condition; it is not cited as proof of unit state. Coverage is complete, evidence scope and kinds are correct, and no material uncovered buyer constraint or unsupported supporting fact remains, so the investigation is defensible. This approval concerns the supplied current unit evidence only and is not a guarantee of future delivery or lifetime reliability.",
+      "notes": [
+        "price check uses evidence kind seller_statement as required; the related buyer_confirmation price-confirmed is correctly listed only as corroboration, not as a substitute for the required kind.",
+        "Battery figure 93% is a same-offered-unit occurrence-level observation (battery-observed), not a model specification, so it correctly establishes the physical condition of this unit.",
+        "The manifest changes referenced by goal_working_memory (lower budget 200->180, requirements_revision 2) are reflected in the current check criteria and immutable_check_criteria, so no stale-revision criterion is being applied."
+      ]
+    },
+    "错误": null
+  },
+  {
+    "角色": "独立审核",
+    "回执状态": "SUCCEEDED",
+    "记忆快照ID": "gwm_aae36de3358f5b6b19a6e70d046887b25214cfcdf2822be9e53b8f161c3df5cf",
+    "原始模型输出": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "reason": "Audited against the ORIGINAL buyer intent at requirements_revision 2 (budget <= USD 180, battery >= 90). The current conclusion UNSUITABLE rests solely on failed required check check_9d7120376a6146221438251e (battery_health_pct 87 < 90), supported by battery-negative, a current same-subject ('v1|123456789010|0') observation that explicitly corrects the earlier battery-observed entry (93%) and supersedes it. battery-observed is correctly listed in superseded_evidence_ids and is not relied upon, so no stale or conflicting evidence supports the conclusion. A failed required check legitimately produces UNSUITABLE without needing to be rewritten as an unknown, so this is a well-supported rejection rather than an unresolved gap. The remaining five required checks are each backed by current, correct-kind, offered-unit-bound evidence: storage_gb 128 (observation), carrier_unlocked true (observation), activation_lock_disabled true (observation), basic_functions_working true covering calls/data/GPS/Wi-Fi/Bluetooth/cameras/Face ID/mic/speakers/touch/Lightning (observation, matching the 'calls, maps, messaging and photos' intent), and total_price_usd 160 <= 180 via platform-price-1f807d1855bdb4340c52 (seller_statement, the required kind), with price-confirmed correctly placed in related scope as corroboration only. No explicit or intent-stated constraint is left uncovered: minor scuffs are acceptable (screen intact), and the buyer-supplied Lightning cable/charger removes charging accessories as a constraint. The Apple manufacturer spec is correctly treated as model-level only and is not used to assert unit condition. The prior PENDING seller question is historical (candidate questions marked historical:true, awaiting_reply false, current_task_status NO_LONGER_ACTIVE) and the earlier planner decision is superseded by the current input, so it must not be resurrected; no duplicate or hypothetical inspection blocker is present. Surplus out-of-checklist observations (screen_intact, parts_history_clear, liquid_damage_absent, current_software_working, ownership_clear, return_terms_acceptable) add context without inventing blocking conditions, and coverage_reviewed=false is expected before this audit. History is bounded/truncated but the retained actions and reviews are consistent with the current revision, and no omitted material prevents a defensible review. The rejection is correctly grounded, coverage is complete, and the treatment of the evidence transition is sound.",
+      "notes": [
+        "Approval concerns only the supplied current unit evidence and is not a suitability-to-buy endorsement or a guarantee of future delivery/lifetime reliability.",
+        "Candidate gc_8f319065b01d685b2be3e6c46a55ccf5 (state REQUIRES_REASSESSMENT, historical rejection 'Known price exceeds explicit budget') is sibling navigation context, not evidence in this case; its reassessment is outside this focused review and does not affect this decision."
+      ]
+    },
+    "错误": null
+  },
+  {
+    "角色": "独立审核",
+    "回执状态": "SUCCEEDED",
+    "记忆快照ID": "gwm_3fede17d7f425f6bffa8d81124493c4dd1d7d4ebb5e65c1e886bf24f88d2d2be",
+    "原始模型输出": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "reason": "Audited the frozen packet against the original intent at requirements_revision 2 (budget <= USD 180 incl. shipping before tax; >=128 GB; unlocked; battery >=90%; activation lock off; core functions working). All six required checks are covered by current, same-subject ('v1|123456789010|0') evidence of the correct kind: battery_health_pct 94 via battery-corrected (observation, supersedes battery-negative), storage_gb 128 (observation), carrier_unlocked true (observation, 'No SIM restrictions; alternate carrier SIM works'), activation_lock_disabled true (observation), basic_functions_working true covering calls/mobile data/GPS/cameras/Face ID/mic/speakers/touch/Lightning charging (observation, matching the 'calls, maps, messaging and photos' use case), and total_price_usd 160 <= 180 via platform-price-1f807d1855bdb4340c52 (seller_statement, the required kind), with price-confirmed correctly in related/corroboration scope only. Supersession is handled properly: battery-observed and battery-negative are listed in superseded_evidence_ids and are not relied on, so no stale conflict supports the conclusion. The intent-stated constraints are honored: 'minor cosmetic scuffs fine' is consistent with the intact screen/back observation, and the buyer already owning a working Lightning cable/charger removes accessory completeness as a constraint. Out-of-checklist observations (screen intact, parts history clear, no liquid damage, current software working, ownership/IMEI clear, acceptable return terms) add corroboration without inventing new blockers. The Apple manufacturer spec is correctly treated as model-level only and cannot assert unit condition. The prior seller question is historical (current_task_status NO_LONGER_ACTIVE, awaiting_reply false), so it cannot justify a duplicate inspection request; no hypothetical future-guarantee blocker is present. No material missing inquiry, unsupported supporting fact, or uncovered buyer constraint remains. This approval concerns the supplied current unit evidence only and is not a guarantee of future delivery or lifetime reliability.",
+      "notes": [
+        "Passed checks: each requirement's check_id maps to a same-subject, current, correct-kind evidence_id; no evidence-kind substitution (e.g., model-level manufacturer spec is never used to prove unit condition).",
+        "Candidate gc_8f319065b01d685b2be3e6c46a55ccf5 remains sibling navigation context with a historical 'price exceeds budget' rejection; its reassessment is outside this focused review and does not affect this decision.",
+        "Approval is not a suitability-to-buy endorsement; purchase/messaging authority remains with the controller and explicit send approval is still required for any seller contact."
+      ]
+    },
+    "错误": null
+  }
+]

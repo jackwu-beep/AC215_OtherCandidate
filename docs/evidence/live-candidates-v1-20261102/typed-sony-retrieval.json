@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "query": "sony a7c2",
+  "real_search_results": 20,
+  "scope_counts": {
+    "MATCH": 16,
+    "UNCERTAIN": 1,
+    "MISMATCH": 3
+  },
+  "source_sha256": "5dda07e1e406e2cc95e0466993616c6a249d1c7f4d6a9fcc593ca0a8a4fed7b9",
+  "fetched_at": "2026-11-03T01:17:06.075585+00:00",
+  "model_requests": 0
+}

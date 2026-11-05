@@ -64,6 +64,21 @@ def reviewed(**changes):
 
 
 class InvestigatorTests(unittest.TestCase):
+    def test_grouped_numeric_intent_is_covered_by_its_full_threshold(self):
+        from inspectbeforebuy_api.staging import StagingModel
+        data=payload()
+        data['intent']={'use':'A camera with shutter count at most 50,000.', 'requirements':[
+            {'requirement_id':'count','attribute':'shutter_count','operator':'lte','target':50000,'evidence_kind':'observation'}]}
+        data['evidence'][0].update(attribute='shutter_count',value=12000,text='The offered camera shows shutter count 12,000.')
+        self.engine.model=StagingModel()
+        self.create(data)
+        self.engine.run_once()
+        self.assertEqual(self.current()['result']['uncovered_intent_constraints'],[])
+        self.assertEqual(self.current()['result']['suitability'],'SUITABLE')
+        record=self.current()
+        record['intent']['requirements'][0]['target']=50
+        self.assertIn('at most 50,000',assess(record)['uncovered_intent_constraints'])
+
     def setUp(self):
         self.env = patch.dict('os.environ', {'LLM_PROVIDER': 'offline', 'LLM_AUTH_MODE': 'api_key',
             'IBB_DATABASE_URL': '', 'IBB_GCS_BUCKET': '', 'IBB_PROVIDER_BUDGET_DB': ''})

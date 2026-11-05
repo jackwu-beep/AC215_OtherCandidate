@@ -1,0 +1,9 @@
+{
+  "suite": "api",
+  "total": 6,
+  "passed": 6,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "successful": true
+}

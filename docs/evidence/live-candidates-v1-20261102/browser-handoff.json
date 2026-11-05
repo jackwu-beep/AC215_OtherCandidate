@@ -1,0 +1,12 @@
+{
+  "browser_destination": "https://www.ebay.com/itm/336867335148",
+  "browser_item_identity_verified": true,
+  "click_events": [
+    {
+      "kind": "OUTBOUND_CLICK",
+      "at": "2026-11-03T01:20:03.814128+00:00"
+    }
+  ],
+  "purchase_outcome": "UNKNOWN",
+  "lifecycle_unchanged": true
+}

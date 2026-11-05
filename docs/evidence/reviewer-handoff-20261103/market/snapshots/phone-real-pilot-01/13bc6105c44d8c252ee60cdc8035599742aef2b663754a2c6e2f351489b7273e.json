@@ -1,0 +1,1091 @@
+{
+  "item": {
+    "item_id": "v1|147637018235|0",
+    "title": "(USED) Apple iPhone 15 Plus (A2847) 128GB - Black (Unlocked) Smartphone - H9759",
+    "seller": "aasieltd",
+    "description": "Description:\n- Up for sale is an Apple iPhone 15 Plus (A2847) 128GB (Unlocked) Smartphone.\u00a0The phone is fully functional and works as it should, though there are some easier to see marks & scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device.\n- The phone has some scratches / marks on the borders and back cover.\n- The screen has some scratches. Some are a little easier to see.\n- Please see the pictures to verify the condition of the phone.\n- We do NOT see the water damage indicator.\n- The Phone is NOT linked to iCloud Account! FMI is OFF on device!\nTESTING\nWhat Works / What We Test For:\n- Display Screen\n- Touchscreen\n- Charger Port\n- Front / Rear Camera\n- Wi-Fi & Bluetooth\n- Face ID\n- Loud Speaker\n- Haptics\n- All Buttons\nThe phone is fully functional and works as it should, though there are some easier to see marks & scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device.\nESN/IMEI Status:\n-\u00a0The device has a clean IMEI and device is network unlocked!\n- Please note that this is an eSIM only model device and that the phone does not have a physical SIM slot.\nWhat is NOT Included:\n- Charger\nWhat IS included:\n- Internal battery\n\nThe phone is fully functional and works as it should, though there are some easier to see marks & scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device. Please see all photos and read the full description.\n\nBrand: Apple\nColor: Black\nNetwork: Unlocked\nModel: Apple iPhone 15 Plus\nConnectivity: USB Type-C\nOperating System: iOS\nCharger Included: No\nStorage Capacity: 128 GB\nLock Status: Network Unlocked\nSIM Card Slot: eSIM\nCountry of Origin: China\nFCC ID: BCG-E8431A",
+    "condition": "Used",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Apple"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Apple iPhone 15 Plus"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "USB Type-C"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "iOS"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "eSIM"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "BCG-E8431A"
+      }
+    ],
+    "listing_facts": {
+      "model": "iPhone 15 Plus",
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 39099,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "model": [
+        "/localizedAspects/3/value"
+      ],
+      "storage_gb": [
+        "/localizedAspects/7/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/TjkAAeSwZ2hqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/C4QAAeSwkhlqxVPf/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/7MsAAeSw1MJqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Fj0AAeSwi0lqxVPf/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/LjcAAeSw585qxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/W3wAAeSwttBqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/-mgAAeSwlxpqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/9ZQAAeSwWsdqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/1hcAAeSwOJ1qxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/ScEAAeSw~u5qxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/IqwAAeSwgeNqxVPg/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Ea8AAeSwVg1qxVPg/s-l1600.jpg"
+    ],
+    "warnings": [],
+    "price_display": {
+      "value": "390.99",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "Standard Shipping",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED",
+        "cutOffDateUsedForEstimate": "2026-11-02T18:30:00.000Z"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|147637018235|0",
+    "title": "(USED) Apple iPhone 15 Plus (A2847) 128GB - Black (Unlocked) Smartphone - H9759",
+    "shortDescription": "Also, our technician did replace the battery of device. What is NOT Included - Display Screen. - All Buttons. - Loud Speaker.",
+    "price": {
+      "value": "390.99",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "Used",
+    "conditionId": "3000",
+    "conditionDescription": "The phone is fully functional and works as it should, though there are some easier to see marks & scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device. Please see all photos and read the full description.",
+    "itemLocation": {
+      "city": "Akron",
+      "stateOrProvince": "Ohio",
+      "postalCode": "443**",
+      "country": "US"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/TjkAAeSwZ2hqxVPg/s-l1600.jpg",
+      "width": 1600,
+      "height": 1200
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/C4QAAeSwkhlqxVPf/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/7MsAAeSw1MJqxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Fj0AAeSwi0lqxVPf/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/LjcAAeSw585qxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/W3wAAeSwttBqxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/-mgAAeSwlxpqxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/9ZQAAeSwWsdqxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/1hcAAeSwOJ1qxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/ScEAAeSw~u5qxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/IqwAAeSwgeNqxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Ea8AAeSwVg1qxVPg/s-l1600.jpg",
+        "width": 1600,
+        "height": 1200
+      }
+    ],
+    "color": "Black",
+    "brand": "Apple",
+    "itemCreationDate": "2026-10-15T12:44:46.000Z",
+    "seller": {
+      "username": "aasieltd",
+      "feedbackPercentage": "99.5",
+      "feedbackScore": 66812
+    },
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 1,
+        "estimatedSoldQuantity": 0,
+        "estimatedRemainingQuantity": 1
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "Standard Shipping",
+        "type": "Standard Shipping",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-04T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-06T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED",
+        "cutOffDateUsedForEstimate": "2026-11-02T18:30:00.000Z"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "French Polynesia",
+          "regionType": "COUNTRY",
+          "regionId": "PF"
+        },
+        {
+          "regionName": "Libya",
+          "regionType": "COUNTRY",
+          "regionId": "LY"
+        },
+        {
+          "regionName": "New Caledonia",
+          "regionType": "COUNTRY",
+          "regionId": "NC"
+        },
+        {
+          "regionName": "Guadeloupe",
+          "regionType": "COUNTRY",
+          "regionId": "GP"
+        },
+        {
+          "regionName": "Venezuela",
+          "regionType": "COUNTRY",
+          "regionId": "VE"
+        },
+        {
+          "regionName": "Reunion",
+          "regionType": "COUNTRY",
+          "regionId": "RE"
+        },
+        {
+          "regionName": "Barbados",
+          "regionType": "COUNTRY",
+          "regionId": "BB"
+        },
+        {
+          "regionName": "Martinique",
+          "regionType": "COUNTRY",
+          "regionId": "MQ"
+        },
+        {
+          "regionName": "French Guiana",
+          "regionType": "COUNTRY",
+          "regionId": "GF"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnShippingCostPayer": "SELLER",
+      "returnPeriod": {
+        "value": 30,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "Apple"
+      },
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "Apple iPhone 15 Plus"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "USB Type-C"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "iOS"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "No"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Network Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "eSIM"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "BCG-E8431A"
+      }
+    ],
+    "primaryProductReviewRating": {
+      "reviewCount": 17,
+      "averageRating": "4.12",
+      "ratingHistograms": [
+        {
+          "rating": "5",
+          "count": 12
+        },
+        {
+          "rating": "4",
+          "count": 1
+        },
+        {
+          "rating": "3",
+          "count": 1
+        },
+        {
+          "rating": "2",
+          "count": 0
+        },
+        {
+          "rating": "1",
+          "count": 3
+        }
+      ]
+    },
+    "topRatedBuyingExperience": true,
+    "buyingOptions": [
+      "FIXED_PRICE"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/147637018235?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde%2FpJahsx3Q7os%2BLCC%2FfoW5nAPceDEtcgt37EHASA%2BimKYBB3NnjtIPQ%2F%2B%2FC5nnBNMaDCqTLlrjbg%2BcoANKdHzFT%2BanDG2uU5A%2FJBZ7Z%2BV72i0Ah%2BRl6x5MeUCN3JeZzDQSvyIBBGpoXu6Qfnqteqz2u2zlUKLH8hb01PHTzthX178P3wrWwhnv5cVBfqqE2HZU%3D",
+    "description": "<font rwr=\"1\" style=\"\"><font rwr=\"1\" style=\"\"><font rwr=\"1\" style=\"\"><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"5\"><b><u>Description:</u></b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font size=\"4\"><br></font></div><div style=\"\"><font style=\"font-family: Arial; font-size: 14pt;\">- Up for sale is an Apple iPhone 15 Plus (A2847) 128GB (Unlocked) Smartphone.&nbsp;</font><font face=\"Arial\"><span style=\"font-size: 18.6667px;\">The phone is fully functional and works as it should, though there are some easier to see marks &amp; scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device.&nbsp;</span></font></div><div style=\"\"><br></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\">- The phone has some scratches / marks on the borders and back cover.&nbsp;</span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\"><br></span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\">- The screen has some scratches. Some are a little easier to see.</span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\"><br></span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\">- Please see the pictures to verify the condition of the phone.</span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\"><br></span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\"><span style=\"font-size: 14pt;\">- We do NOT see the water damage indicator.</span></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\"><br></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><b>- The Phone is NOT linked to iCloud Account! FMI is OFF on device!</b></div><div style=\"font-family: Arial; font-size: 14pt;\"><span style=\"font-size: 14pt;\"><br></span></div><div style=\"font-family: Arial; font-size: 14pt;\"><br></div><div style=\"font-family: Arial; font-size: 14pt;\"><font size=\"5\"><b style=\"\"><u>TESTING</u></b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"5\"><b><br></b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" style=\"\" size=\"5\"><b style=\"\"><u>What Works / What We Test For:</u></b></font></div><div style=\"font-family: Arial; font-size: large;\">- Display Screen</div><div style=\"font-family: Arial; font-size: large;\">- Touchscreen</div><div style=\"font-family: Arial; font-size: large;\">- Charger Port&nbsp;</div><div style=\"font-family: Arial; font-size: large;\">- Front / Rear Camera&nbsp;</div><div style=\"font-family: Arial; font-size: large;\">- Wi-Fi &amp; Bluetooth</div><div style=\"font-family: Arial; font-size: large;\">- Face ID</div><div style=\"font-family: Arial; font-size: large;\">- Loud Speaker</div><div style=\"font-family: Arial; font-size: large;\">- Haptics</div><div style=\"font-family: Arial; font-size: large;\">- All Buttons</div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"4\">&nbsp;</font></div><div style=\"\"><font face=\"Arial\" size=\"5\"><b>The phone is fully functional and works as it should, though there are some easier to see marks &amp; scratches on device. Some scratches are easier to see! Also, our technician did replace the battery of device.&nbsp;</b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><b style=\"font-size: x-large;\"><br></b></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"5\"><b><u>ESN/IMEI Status:</u></b></font></div><div style=\"\"><span style=\"font-family: Arial; font-size: 18.6667px;\">-&nbsp;</span><font face=\"Arial\" size=\"4\">The device has a clean IMEI and device is network unlocked!</font></div><div style=\"\"><font face=\"Arial\" size=\"4\"><br></font></div><div style=\"\"><font face=\"Arial\" size=\"4\"><i>- Please note that this is an eSIM only model device and that the phone does not have a physical SIM slot.</i></font></div><div style=\"\"><br></div><div style=\"\"><br></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"5\"><b><u>What is NOT Included:</u></b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\">- Charger</font></div><div style=\"font-family: Arial; font-size: 14pt;\"><b style=\"font-size: small;\"><br></b></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\" size=\"5\"><b><u>What IS included:</u></b></font></div><div style=\"font-family: Arial; font-size: 14pt;\"><font face=\"Arial\">- Internal battery&nbsp;</font></div></font></font></font>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "lotSize": 0,
+    "legacyItemId": "147637018235",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:19.943541+00:00",
+  "sha256": "4447b287adee10ad83d5a9ea65321a884b102baf0ade479eafbe4dba81e2fd8f"
+}

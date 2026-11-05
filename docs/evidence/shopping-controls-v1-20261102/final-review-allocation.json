@@ -1,0 +1,14 @@
+{
+  "approved_at": "2026-11-03T04:14:53.135576+00:00",
+  "global_max": 8,
+  "role_caps": {
+    "planner:gc_77fb73d49c695e4ce5211d0708ad8793": 2,
+    "reviewer:gc_77fb73d49c695e4ce5211d0708ad8793": 2,
+    "planner:gc_1c5c5edb02c650a5b23561f3e4c37832": 3,
+    "reviewer:gc_1c5c5edb02c650a5b23561f3e4c37832": 1
+  },
+  "before": {
+    "ebay": 3,
+    "model": 5
+  }
+}

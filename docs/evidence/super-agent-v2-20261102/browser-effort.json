@@ -1,0 +1,32 @@
+{
+  "scope": "Two scripted browser journeys with fixture model/marketplace/physical observations; not a human study or real purchase",
+  "new_goal_id": "pg_43789aa76a306229460a18e341af0eeb",
+  "detailed_goal_id": "pg_f2d38fac6b6f93e19ea37a1dbe90134c",
+  "common_create_operations": 3,
+  "common_record_external_outcome_operations": 2,
+  "detailed_operations": [
+    "open evidence form",
+    "enter 93",
+    "enter battery source quote",
+    "save battery",
+    "reopen form after reassessment",
+    "select storage",
+    "enter 128",
+    "enter storage source quote",
+    "save storage"
+  ],
+  "compact_operations": [
+    "enter Battery health 93%; storage 128 GB",
+    "save both facts"
+  ],
+  "detailed_total": 14,
+  "compact_total": 7,
+  "reduction": 0.5,
+  "both_ended_purchased": true,
+  "baseline_form_matches_commit": "f35f05c",
+  "difference_from_predeclared_protocol": "The form collapsed after the first reassessment, requiring one additional reopen. Field selection counts as one operation; page navigation, waiting and tooling recovery excluded.",
+  "negative_battery_87_not_recommended_in_compact_journey": true,
+  "source_edit_invalidated_preview": true,
+  "threshold": 0.5,
+  "passed": true
+}

@@ -1,2 +1,5 @@
 data/corpus/raw/iphone_guidance_v2/* -text -whitespace
 data/processed/iphone_guidance_v2/*.jsonl -text
+docs/evidence/reviewer-handoff-20261103/reviewer-agent-*/* -text -whitespace
+docs/evidence/reviewer-handoff-20261103/market/** -text
+docs/evidence/reviewer-handoff-20261103/maintainer-audit/** -text

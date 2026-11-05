@@ -41,7 +41,7 @@ class InvestigationRepository:
         data = InvestigationInput.model_validate(data).model_dump()
         limits = limits or {'model_requests': 6, 'search_requests': 4, 'read_requests': 6, 'turns': 8}
         if (set(limits) != {'model_requests', 'search_requests', 'read_requests', 'turns'}
-                or any(type(v) is not int or v < 1 for v in limits.values()) or limits['model_requests'] > 20
+                or any(type(v) is not int or v < 1 for v in limits.values()) or limits['model_requests'] > (60 if (metadata or {}).get('purchase_goal_id') else 20)
                 or limits['search_requests'] > 8 or limits['read_requests'] > 12 or limits['turns'] > 12):
             raise ValueError('investigation_limits_invalid')
         identity = 'inv_' + digest(event_id)[:32]
@@ -134,6 +134,8 @@ class InvestigationRepository:
                 and e['attribute'] in {c['attribute'] for c in record['checks'].values()} for e in entries)
             prior_scope = {'base_input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
                 'source_backend_fingerprint': record.get('source_backend_fingerprint')}
+            from .investigation_questions import archive_questions
+            archive_questions(record)
             indexed = {e['evidence_id']: e for e in record['evidence']}
             for entry in entries:
                 if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
@@ -161,7 +163,7 @@ class InvestigationRepository:
             self._queue(db, record, event_id)
         return record
 
-    def resume(self, identity, revision, event_id):
+    def resume(self, identity, revision, event_id, *, retry_not_dispatched=False):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', identity)
@@ -171,12 +173,19 @@ class InvestigationRepository:
             key = 'research_' + digest([record['case_id'], 'resume:' + event_id])[:32]
             if db.execute('SELECT 1 FROM research_jobs WHERE id=?', (key,)).fetchone():
                 return record
-            if record['status'] == 'RESPONSE_INCOMPLETE':
+            if retry_not_dispatched:
+                safe = ('goal_model_budget_exhausted', 'goal_review_request_reserved', 'daily_goal_model_budget_exhausted', 'model_provider_backoff', 'architecture_provider_budget_exhausted')
+                if record.get('last_error') not in safe or db.execute("SELECT 1 FROM research_requests WHERE run_id=? AND status IN ('STARTED','UNKNOWN','LATE_RESULT')", (identity,)).fetchone():
+                    raise Conflict('prior_model_outcome_requires_reconciliation')
+            uncertain=db.execute("SELECT 1 FROM research_requests WHERE run_id=? AND status IN ('STARTED','UNKNOWN','LATE_RESULT')",(identity,)).fetchone()
+            if (record['status'] in ('RESPONSE_INCOMPLETE','NEEDS_REVIEW') or retry_not_dispatched) and not uncertain:
                 count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
                 required = 1 if record.get('review_pending') else 2
                 if count + required > record['limits']['model_requests']:
                     raise ValueError('investigation_model_budget_exhausted')
                 record['response_attempt'] = record.get('response_attempt', 0) + 1
+                if record.get('last_error'):
+                    record['validation_feedback']=record['last_error']
             record.update(status='QUEUED', result_fresh=False, last_error=None)
             self._write(db, record)
             self._queue(db, record, 'resume:' + event_id)
@@ -197,12 +206,14 @@ class InvestigationRepository:
                 self._queue(db, record, 'unpause:' + str(record['revision']))
         return record
 
-    def claim(self, owner, lease_seconds=120):
+    def claim(self, owner, lease_seconds=120, *, only_case=None):
         with self.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             clock = db.clock()
             rows = db.execute("SELECT id,case_id,payload FROM research_jobs WHERE status='QUEUED' OR (status='RUNNING' AND lease_until<=?) ORDER BY rowid", (clock,)).fetchall()
             for identity, case_id, payload in rows:
+                if only_case is not None and case_id != only_case:
+                    continue
                 if not db.lock('research-case', case_id, wait=False):
                     continue
                 record = self.get(case_id)
@@ -219,7 +230,8 @@ class InvestigationRepository:
                 db.execute("UPDATE research_jobs SET status='RUNNING',owner=?,generation=?,lease_until=?,payload=? WHERE id=?", (owner, generation, clock + lease_seconds, json.dumps(metadata), identity))
                 db.execute("UPDATE research_jobs SET status='COALESCED' WHERE case_id=? AND id<>? AND status='QUEUED'", (case_id, identity))
                 return {'execution_id': identity, 'run_id': case_id, 'owner': owner, 'generation': generation,
-                    'revision': record['revision'], 'correlation': metadata.get('correlation', {}), 'queued_at': metadata.get('queued_at')}
+                    'revision': record['revision'], 'correlation': metadata.get('correlation', {}), 'queued_at': metadata.get('queued_at'),
+                    'lease_recovery': metadata.get('lease_recovery')}
         return None
 
     def workflow_live(self, job, revision, db=None):
@@ -253,6 +265,24 @@ class InvestigationRepository:
 
     def abandon(self, job):
         with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock('research-case', job['run_id'])
+            row = db.execute("SELECT lease_until FROM research_jobs WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
+                (job['execution_id'], job['owner'], job['generation'])).fetchone()
+            if not row:
+                return
+            record = self.get(job['run_id'])
+            valid = record['lifecycle'] == 'OPEN' and not record.get('paused') and record['revision'] == job['revision']
+            if record.get('purchase_goal_id'):
+                parent = db.execute('SELECT payload FROM purchase_goals WHERE id=?', (record['purchase_goal_id'],)).fetchone()
+                parent = json.loads(parent[0]) if parent else {}
+                valid = valid and parent.get('lifecycle') == 'OPEN' and parent.get('requirements_revision') == record.get('purchase_goal_requirements_revision')
+            if row[0] <= db.clock() and valid:
+                payload = json.loads(db.execute('SELECT payload FROM research_jobs WHERE id=?', (job['execution_id'],)).fetchone()[0])
+                payload['lease_recovery'] = {'input_revision': record['revision'], 'input_fingerprint': record['input_fingerprint']}
+                db.execute('UPDATE research_jobs SET payload=? WHERE id=? AND owner=? AND generation=?',
+                    (json.dumps(payload), job['execution_id'], job['owner'], job['generation']))
+                return
             db.execute("UPDATE research_jobs SET status='STALE',lease_until=0 WHERE id=? AND owner=? AND generation=? AND status='RUNNING'",
                 (job['execution_id'], job['owner'], job['generation']))
 

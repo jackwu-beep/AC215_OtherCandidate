@@ -1,0 +1,57 @@
+{
+  "handoff_status": "DOCUMENTED_PROTOTYPE_WITH_OPEN_ISSUES_NOT_PRODUCTION_RELEASE",
+  "branch": "agent-scratch",
+  "base_commit": "0dae54d4d9401861ecba3a2daead62fc5f606c5f",
+  "prepush_offline_checks": {
+    "focused": {
+      "run": 90,
+      "skipped": 19,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "710c7ba8b47afaf9142e83d03c362b7d71ba2236a0828dc1f36972cfb8204738"
+    },
+    "app": {
+      "run": 34,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "44995fed4016ea27236878ccad9eb7d93d5028fd32ea4841e0c4bba29bd1a06b"
+    },
+    "api": {
+      "run": 6,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "log_sha256": "a78c1f6ae20c2dc6de37d155b6ace2ea7ff67ee57a1eade120d69b88ccb8b899"
+    }
+  },
+  "last_full_regression": {
+    "run": 1135,
+    "passed": 1134,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "includes_postgresql": true,
+    "skip_note": "historical photo4 fixture unavailable"
+  },
+  "schemas_current": 18,
+  "compose_goal_config": "PASS_PARSE_ONLY_NO_CONTAINERS_STARTED",
+  "locked_app_dependency_export": "PASS_OFFLINE_NO_INSTALL",
+  "new_script_compile": "PASS",
+  "local_markdown_targets": "PASS",
+  "git_diff_check": "PASS_WITH_ARCHIVAL_RAW_BYTE_ATTRIBUTES",
+  "preserved_review_input_files": 51,
+  "source_bytes_and_staged_bytes_match": true,
+  "secret_pattern_findings": 0,
+  "known_open_failure": "G01: four simultaneous missing requirements exceed question binding limit; reproduced with zero paid calls",
+  "old_pool_recheck": "four explicit failures excluded; all details supplied, not end-to-end market recall",
+  "paid_model_calls_in_this_handoff": 0,
+  "model_calls_total_ledger": 14,
+  "external_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "excluded_preexisting_local_change": {
+    "path": "data/manifests/rag_index_v2.json",
+    "sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437"
+  },
+  "attribution": "existing configured user identity only; no additional authors or agent trailers"
+}

@@ -3,6 +3,20 @@
     "ReviewIssue": {
       "additionalProperties": false,
       "properties": {
+        "assumption_id": {
+          "anyOf": [
+            {
+              "maxLength": 180,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Assumption Id"
+        },
         "attribute": {
           "anyOf": [
             {

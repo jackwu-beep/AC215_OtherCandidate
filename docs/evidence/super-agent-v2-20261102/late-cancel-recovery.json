@@ -1,0 +1,12 @@
+{
+  "scenario": "late_cancel_recovery",
+  "fixture": false,
+  "checks": {
+    "root_reused_without_new_dispatch": true,
+    "explanation_shortened_only": true,
+    "late_planner_receipt_retained": true,
+    "cancelled_without_published_result": true
+  },
+  "passed": true,
+  "new_model_attempts": 1
+}

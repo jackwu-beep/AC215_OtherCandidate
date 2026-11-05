@@ -1,0 +1,81 @@
+{
+  "at": "2026-11-02T23:05:44.178229+00:00",
+  "branch": "agent-scratch",
+  "base_commit": "bad2e3f",
+  "provider_calls": 0,
+  "ebay_browse_api_calls": 0,
+  "tests": {
+    "shared": {
+      "suite": "shared",
+      "total": 1072,
+      "passed": 1071,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 30,
+      "passed": 30,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "total": 1108,
+  "passed": 1107,
+  "skipped": 1,
+  "postgres_included": true,
+  "ledgers": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "authorized": 5,
+      "used": 5,
+      "remaining": 0
+    }
+  ],
+  "app_image_build_passed": true,
+  "app_image": "sha256:a0c5ee595a0c98f4d097dbcc14c79c1b0efbd53035f30421e25724e77b32abd1",
+  "browser_preview_left_ready": true,
+  "user_goal_committed_by_agent": false,
+  "user_postal_code_and_full_form_screenshot_not_in_public_artifacts": true,
+  "source_sha256": {
+    "contracts/purchase_goals.py": "750b4ca69c4e68d6558c9c0b9c99e13862dd0a01ae727aacc947ed093b96e780",
+    "services/api/src/inspectbeforebuy_api/goal_input.py": "ee82e3090d20543dbf31a8b7e159c740efd96e2c9c7f95198dd27a5278fbdaf2",
+    "services/api/src/inspectbeforebuy_api/goal_planner.py": "588e3e70b49209cbee6fa93f301ed4adb456761e17b9a6858d1def3bbaa30907",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "bfb472cef05fb2b880e3df1812515839e92eedc92985ec511f8141c690333b34",
+    "test/test_goal_input.py": "5bf0395a1c166281a537b964311da03f5054f442d0bfdbc78aef5deb696ea049",
+    "test/test_goal_review.py": "e3ad2459e0fc313c370cad0105bc3f155d8cf5836d722ce2d728d7975d37674e",
+    "test/test_purchase_goal_api.py": "70d2993759e4b09358f12f096f4a4149db138a4feed38029953446e9580738a2"
+  },
+  "unrelated_rag_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+  "scope": "Zero-provider-cost budget-input/goal-update regression and actual browser preview. Fixture models; no new native quality acceptance."
+}

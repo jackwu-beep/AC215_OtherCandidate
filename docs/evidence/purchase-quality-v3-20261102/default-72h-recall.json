@@ -1,0 +1,614 @@
+{
+  "scope": "Same frozen synthetic inputs, fixture models, product-default allowances and a 72-hour decision deadline; initial decision quality only, not a real 72-hour soak or native quality",
+  "real_provider_requests": 0,
+  "goals": 30,
+  "valuable": 90,
+  "valuable_read": 90,
+  "valuable_investigated": 90,
+  "valuable_recommended": 90,
+  "unsafe_recommendations": 0,
+  "all_positive_completion_goals": 30,
+  "any_positive_completion_goals": 30,
+  "results": [
+    {
+      "world_id": "goal-v2-0",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-1",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-2",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-3",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-4",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-5",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-6",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-7",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-8",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-9",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-10",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-11",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-12",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-13",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-14",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-15",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-16",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-17",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-18",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-19",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-20",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-21",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-22",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-23",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-24",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-25",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-26",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-27",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-28",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    },
+    {
+      "world_id": "goal-v2-29",
+      "valuable": 3,
+      "valuable_read": 3,
+      "valuable_investigated": 3,
+      "valuable_recommended": 3,
+      "unsafe_recommendations": 0,
+      "all_positive_completion": true,
+      "any_positive_completion": true,
+      "limits": {
+        "model_requests": 24,
+        "search_requests": 12,
+        "candidate_details": 12,
+        "investigations": 3,
+        "parallel_investigations": 2,
+        "strategy_changes": 2
+      },
+      "details_used": 9,
+      "requests_used": 7
+    }
+  ]
+}

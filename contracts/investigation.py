@@ -9,22 +9,21 @@ class Contract(BaseModel):
 
 
 Value = str | int | float | bool | None
+Target = Value | list[int | float]
 
 
 class Requirement(Contract):
     requirement_id: str = Field(min_length=1, max_length=80)
     attribute: str = Field(min_length=1, max_length=100, pattern=r'^[a-z][a-z0-9_]*$')
-    operator: Literal['eq', 'gte', 'lte', 'known'] = 'known'
-    target: Value = None
+    operator: Literal['eq', 'gt', 'gte', 'lt', 'lte', 'between', 'known'] = 'known'
+    target: Target = None
     unit: str = Field(default='', max_length=40)
     evidence_kind: Literal['observation', 'seller_statement', 'manufacturer_spec', 'platform_policy', 'buyer_confirmation'] = 'observation'
 
     @model_validator(mode='after')
     def typed_target(self):
-        if self.operator in ('gte', 'lte') and (type(self.target) not in (int, float) or not math.isfinite(self.target)):
-            raise ValueError('numeric_requirement_target_required')
-        if self.operator != 'known' and self.target is None:
-            raise ValueError('requirement_target_required')
+        from .conditions import validate_target
+        validate_target(self.operator,self.target)
         return self
 
 
@@ -107,14 +106,15 @@ class Check(Contract):
     evidence_kind: Literal['observation', 'seller_statement', 'manufacturer_spec', 'platform_policy', 'buyer_confirmation'] = 'observation'
     expected_boolean: bool | None = Field(default=None,
         description='Immutable desired buyer condition, never the observed answer. If buyer needs compatibility, this stays true even when actual compatibility is false; put the observed false in assertions.value.')
-    operator: Literal['known', 'eq', 'gte', 'lte'] = 'known'
-    target: Value = Field(default=None, description='Desired buyer comparison target for eq/gte/lte, never an observed result; known checks use null.')
+    operator: Literal['known', 'eq', 'gt', 'gte', 'lt', 'lte', 'between'] = 'known'
+    target: Target = Field(default=None, description='Desired buyer target; between uses [lower, upper], inclusive. Known checks use null.')
     buyer_quote: str | None = Field(default=None, max_length=1500)
 
     @model_validator(mode='after')
     def numeric_target(self):
-        if self.operator in ('gte', 'lte') and type(self.target) not in (int, float):
-            raise ValueError('check_numeric_target_required')
+        if self.operator in ('gt','gte','lt','lte','between'):
+            from .conditions import validate_target
+            validate_target(self.operator,self.target)
         return self
 
 
@@ -178,6 +178,7 @@ class ReviewIssue(Contract):
     kind: Literal['coverage', 'evidence', 'conflict', 'assumption', 'action']
     check_ids: list[str] = Field(default_factory=list, max_length=20)
     source_ids: list[str] = Field(default_factory=list, max_length=20)
+    assumption_id: str | None = Field(default=None,min_length=1,max_length=180)
     attribute: str | None = Field(default=None, max_length=100, pattern=r'^[a-z][a-z0-9_]*$')
     reason: str = Field(min_length=1, max_length=2000)
     required_fix: str = Field(min_length=1, max_length=2000)

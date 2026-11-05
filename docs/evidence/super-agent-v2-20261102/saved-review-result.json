@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "same_case_and_evidence": true,
+    "only_one_new_role_request": true,
+    "fresh_independent_approval": true,
+    "corrected_candidate_recommended": true,
+    "admission_not_reset": true
+  },
+  "passed": true,
+  "fixture": false,
+  "maximum_new_requests": 1,
+  "actual_new_requests": 1,
+  "remaining_global_requests": 4
+}

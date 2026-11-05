@@ -1,0 +1,21 @@
+{
+  "scope": "Read-only runtime readiness; not hosted identity, soak, restore or actual send acceptance",
+  "model_requests_dispatched": 0,
+  "seller_messages_sent": 0,
+  "resources_created": 0,
+  "health": {
+    "service": "purchase-goals",
+    "status": "ok"
+  },
+  "ready": {
+    "ready": true,
+    "database": "sqlite",
+    "artifacts": "local"
+  },
+  "distinct_owners": 3,
+  "cross_owner_checks": 8,
+  "cross_owner_denied": true,
+  "authenticated_clients": 3,
+  "readiness_passed": true,
+  "hosted_acceptance_completed": false
+}

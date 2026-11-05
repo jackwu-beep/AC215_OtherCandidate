@@ -1,0 +1,22 @@
+{
+  "issue_id": "G01",
+  "status": "KNOWN_FAILURE_REPRODUCED",
+  "fixture_only": true,
+  "paid_model_calls": 0,
+  "external_messages": 0,
+  "missing_requirements": 4,
+  "question_binding_limit": 3,
+  "outcomes": [
+    {
+      "status": "NEEDS_REVIEW",
+      "last_error": "schema_array_limit",
+      "pending_tasks": 0
+    },
+    {
+      "status": "NEEDS_REVIEW",
+      "last_error": "schema_array_limit",
+      "pending_tasks": 0
+    }
+  ],
+  "is_passing_acceptance": false
+}

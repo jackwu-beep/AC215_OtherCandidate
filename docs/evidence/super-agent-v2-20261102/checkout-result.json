@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "unknown_total_withheld": true,
+    "positive_recommended": true,
+    "fresh_independent_approval": true,
+    "replay_without_new_dispatch": true,
+    "immediate_revocation": true,
+    "negative_without_new_dispatch": true,
+    "negative_unsuitable": true,
+    "same_case": true,
+    "admission_not_reset": true,
+    "parent_dispatch_count": true
+  },
+  "passed": true,
+  "fixture": false,
+  "maximum_new_requests": 2,
+  "actual_new_requests": 2,
+  "remaining_global_requests": 2
+}

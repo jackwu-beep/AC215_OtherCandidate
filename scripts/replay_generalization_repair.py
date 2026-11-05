@@ -20,7 +20,7 @@ from inspectbeforebuy_api.research_sources import FixtureSources
 from inspectbeforebuy_api.tracking_store import Store
 from scripts.check_generalization_live import load, score, seed
 
-HISTORY = Path(__file__).resolve().parents[1] / 'test/output/deepseek-generalization-20261028'
+HISTORY = Path(__file__).resolve().parents[1] / 'docs/evidence/generalization-baseline-20261028'
 
 
 class ReplayModel:

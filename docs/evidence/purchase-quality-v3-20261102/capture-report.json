@@ -1,0 +1,18 @@
+{
+  "cases_captured": 1,
+  "cases_requested": 1,
+  "real_model_requests": 0,
+  "http_requests": 42,
+  "http_limit": 44,
+  "independently_annotated": false,
+  "results": [
+    {
+      "case_id": "phone-real-pilot-01",
+      "status": "CAPTURED",
+      "detail_failures": [],
+      "source": "eBay Browse API",
+      "actual_unit_inspections": 0,
+      "real_model_requests": 0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "contracts/purchase_goals.py": "92e723bf069cd6a3b45875cbbca2c3dcdcf42e8be35621d4679dd3931077ad0e",
+  "scripts/run_live_purchase_goals.py": "95406f9c4c1ce71e45b39e871275ee578d8d7dc48221e9335b64c73fe8257488",
+  "services/api/src/inspectbeforebuy_api/goal_progress.py": "1f2120ccc4746ff8d95f9b34c1fdd2192962c4cc343bc251086e7e278151de26",
+  "services/api/src/inspectbeforebuy_api/goal_scope.py": "48f8690a242608644616b65a5edefb9f7c4f80227e19972713a7d34b2f1af305",
+  "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "744389c409c5156ce748b3b64637ab7dcd41f7289fcd20f09722c2ea0bb989d1",
+  "services/api/src/inspectbeforebuy_api/goal_planner.py": "5937e1cda5f84c2d2d2f0fcff767853f12b0603296ab3b10e856351e19857a27",
+  "services/app/src/inspectbeforebuy_app/views/goals.py": "86cd838477480920ec89e8065116335a74a320bcd312359ce8fc63fb7f842661",
+  "services/app/src/inspectbeforebuy_app/goal_board.py": "975ce36b56e4ca722b434a44c006a668187f7845ef573e6123c6d8d363f358e1",
+  "services/app/src/inspectbeforebuy_app/goal_design.py": "41d6749cf12bad5d535dc8d9ae390863bf7e065e47e76d1bd2a24f253404f878",
+  "docs/evidence/live-candidates-v1-20261102/browser-handoff.json": "f56d4b2d385a2262dcfb5db27ec81abd2a00d8bee790263023791a8f953dd12c",
+  "docs/evidence/live-candidates-v1-20261102/details.png": "ea1694625f53818fc7de09f5f3d01623f50e40dfe00121589e38cad7a4633be9",
+  "docs/evidence/live-candidates-v1-20261102/goal-response-replay.json": "8fdee7c7c0150e6a61a6d40087a71d86cbfd8d09e40befc155160970d6c9c1e0",
+  "docs/evidence/live-candidates-v1-20261102/headphones-retrieval.json": "98abc99beaf0fdbbee6ff62b27e4a14ce25bfef426c756a0d33a40b35ee7e04f",
+  "docs/evidence/live-candidates-v1-20261102/home.png": "c8e0d316f2ae577fe25d5479329b71fc69ecdc63c621b8aab30178b95b0e0802",
+  "docs/evidence/live-candidates-v1-20261102/native-workflow.json": "08d528513de641199409e48a98d4b5727f3a7bd5954b9a8f250cafbf0abde043",
+  "docs/evidence/live-candidates-v1-20261102/typed-sony-retrieval.json": "ec85c4ff6c5247dc23702a9dbf4a114aff1afc4505603a749ae85ae39fc5ba33",
+  "docs/evidence/live-candidates-v1-20261102/verification-summary.json": "b7c54d02567d1adb5589368b47715ae140f22198d0bfb7b5dd7e6222a6216d7f"
+}

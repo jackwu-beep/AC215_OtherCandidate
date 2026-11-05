@@ -24,6 +24,7 @@ from scripts.check_generalization_live import load, score, seed
 from scripts.check_investigator_live import Capture, write
 
 OUTPUT = ROOT / 'test/output/deepseek-generalization-retest-20261028'
+HISTORY = ROOT / 'docs/evidence/generalization-baseline-20261028'
 SOURCES = ['services/api/src/inspectbeforebuy_api/' + name for name in (
     'investigator.py', 'goal_pursuit.py', 'investigation_reconciliation.py', 'llm.py',
     'investigation_store.py', 'seller_message.py', 'provider_budget.py')]
@@ -144,6 +145,10 @@ def run(case_id):
     if report_path.exists():
         raise ValueError('existing_retest_report_preserved')
     case = next(c for c in cases if c['id'] == case_id)
+    baseline_path = HISTORY / (case_id + '.json')
+    baseline = json.loads(baseline_path.read_text())
+    baseline_score = baseline['score']
+    baseline_sha256 = hashlib.sha256(baseline_path.read_bytes()).hexdigest()
     round_id = manifest['case_order'].index(case_id) // 3 + 1
     model = PhaseModel(settings(), case_id, round_id)
     directory = OUTPUT / 'cases' / case_id
@@ -169,7 +174,6 @@ def run(case_id):
     shadow = raw_execution(case, received, gold[case_id])
     effective = parse_received(current['last_effective_decision'])[0] if current.get('last_effective_decision') else None
     effective_score = score(current, effective, gold[case_id], current.get('last_error'))
-    baseline = json.loads((ROOT / 'test/output/deepseek-generalization-20261028' / (case_id + '.json')).read_text())
     report = {'case': case_id, 'seed': case['seed'], 'round': round_id, 'origin': 'fresh_real_DeepSeek',
         'before': before, 'after': current, 'trace': trace,
         'raw_decision': received.model_dump() if received else None,
@@ -179,7 +183,8 @@ def run(case_id):
         'manual_semantic_review_required': True,
         'controller_action_changed': received is not None and effective is not None and received.actions != effective.actions,
         'controller_notes': current.get('decision_reconciliation', []),
-        'historical_raw_score': baseline['score'], 'provider_request_id': output.get('provider_request_id'),
+        'historical_raw_score': baseline_score, 'historical_report_sha256': baseline_sha256,
+        'provider_request_id': output.get('provider_request_id'),
         'usage': output.get('usage', {}), 'seconds': time.monotonic() - started,
         'fresh_requests_this_case': 1, 'phase_remaining': model.budget.remaining, 'real_platform_sends': 0}
     write(report_path, report)

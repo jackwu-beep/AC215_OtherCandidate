@@ -1,0 +1,1344 @@
+{
+  "item": {
+    "item_id": "v1|178463822989|477781645782",
+    "title": "2026 Unlocked Smartphone G17 128G 5G Mobile Phone Dual SIM Chaep Android 15",
+    "seller": "soulmobile",
+    "description": "\u2611\ufe0fSpecification:\n1.Model Number: GAMAKOO G17\n2.Standby: Dual sim dual standby\n3.Processor: snapdragon 8 Gen2, Deca Core Processor\n4.Operation System: Android OS 15.0\n5.Storage & RAM: 6GB+128GB\n6.Battery & Charging: 6800mAh Lithium-ion Battery & Charging\n7.Screen: 6.8\" HD Full Display\n8.Camera:16MP+32MP\n9.Expandable Storage & RAM:128GB micro SD(Do not include)\n10.Colors:Black/Blue/White\n11.Earphone jack:TYPE-C\n12.Multi Media:MP3/MP4/3GP/FM Radio/Bluetooth\n13.Multi Function: Full screen, Face recognition, Dual SlM, Wi-Fi, GPS,Gravity Sensor, Alarm ,Calendar ,Calculator ,Audio recorder .Video recorder, WAP/MMS/GPRS, lmage viewer,World clock\n14.Languages: Muti-language support\n\u2611\ufe0fPackage Contents:\n1 x  GAMAKOO\u00a0G17\u00a05G Smartphone\n1 x Charger ,\n1\u00a0x Type-C Cable,\n1 x Earphones,\n1 x User Manual,\n1 x Phone case,\n1 x Protection Screen\n\nColor: Black\nBrand: GAMAKOO\nCamera Resolution: 16MP+32MP\nCellular Band: GSM 850\nCharger Included: Yes\nChipset Model: Qualcomm Snapdragon 8 Gen 2\nColour: Black\nConnectivity: 4G, 5G, Bluetooth, Wi-Fi\nContract: Without Contract\nCountry of Origin: China\nFCC ID: 2BDI3-S\nFeatures: 3D Face Recognition, Bluetooth Enabled, Color Screen, FM Radio, GPS\nLock Status: Factory Unlocked\nManufacturer Warranty: 1 Year\nMemory Card Type: MicroSD\nModel: G17\nModel Number: GAMAKOO G17\nNetwork: Unlocked\nOperating System: Android 15\nProcessor: Deca Core\nRAM: 6 GB\nScreen Size: 6.8 in\nSIM Card Slot: Dual SIM (SIM + SIM/Memory Card)\nStorage Capacity: 128 GB\nStyle: Bar",
+    "condition": "New",
+    "aspects": [
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "GAMAKOO"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "16MP+32MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Cellular Band",
+        "value": "GSM 850"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "Yes"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Qualcomm Snapdragon 8 Gen 2"
+      },
+      {
+        "type": "STRING",
+        "name": "Colour",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "4G, 5G, Bluetooth, Wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "2BDI3-S"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "3D Face Recognition, Bluetooth Enabled, Color Screen, FM Radio, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "1 Year"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "MicroSD"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "G17"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "GAMAKOO G17"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android 15"
+      },
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Deca Core"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "6 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.8 in"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM/Memory Card)"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      }
+    ],
+    "listing_facts": {
+      "model": null,
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 13999,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 0,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "fact_sources": {
+      "storage_gb": [
+        "/localizedAspects/23/value"
+      ],
+      "shipping_price": [
+        "/shippingOptions/0/shippingCost"
+      ],
+      "item_price": [
+        "/price"
+      ],
+      "sale_type": [
+        "/buyingOptions"
+      ]
+    },
+    "gallery": [
+      "https://i.ebayimg.com/images/g/bF8AAeSwHO1qmSgk/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/g-4AAeSwzf9qmSgp/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Ro8AAeSwC0ZqmSg9/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/2LIAAeSwqX5qmShS/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/dV4AAeSw5bdqmShf/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/dQQAAeSwVzdqmShh/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/zFsAAeSwVZ5qmShj/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/f1IAAeSw0yNqmShl/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/baoAAeSwU~lqmShm/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/154AAeSwQe1qmSho/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/3y8AAeSwxKZqmShp/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/fsYAAeSw61RqmShr/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/Y4IAAeSwSUlqmShs/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/p8cAAeSwwTlqmShu/s-l1600.jpg",
+      "https://i.ebayimg.com/images/g/drIAAeSwIR1qmShv/s-l1600.jpg"
+    ],
+    "warnings": [
+      "Ambiguous model item specific retained without a typed value."
+    ],
+    "price_display": {
+      "value": "139.99",
+      "currency": "USD"
+    },
+    "shipping_options": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-09T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "unavailable_reason": null
+  },
+  "raw": {
+    "itemId": "v1|178463822989|477781645782",
+    "sellerItemRevision": "2",
+    "title": "2026 Unlocked Smartphone G17 128G 5G Mobile Phone Dual SIM Chaep Android 15",
+    "shortDescription": "Model Number: GAMAKOO G17. 1 xGAMAKOO G17 5G Smartphone. Standby: Dual sim dual standby. Earphone jack:TYPE-C. Operation System: Android OS 15.0. Processor: snapdragon 8 Gen2, Deca Core Processor. Video recorder, WAP/MMS/GPRS, lmage viewer,World clock.",
+    "price": {
+      "value": "139.99",
+      "currency": "USD"
+    },
+    "categoryPath": "Cell Phones & Accessories|Cell Phones & Smartphones",
+    "categoryIdPath": "15032|9355",
+    "condition": "New",
+    "conditionId": "1000",
+    "itemLocation": {
+      "city": "Shenzhen",
+      "country": "CN"
+    },
+    "image": {
+      "imageUrl": "https://i.ebayimg.com/images/g/bF8AAeSwHO1qmSgk/s-l1600.jpg",
+      "width": 1500,
+      "height": 1500
+    },
+    "additionalImages": [
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/g-4AAeSwzf9qmSgp/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Ro8AAeSwC0ZqmSg9/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/2LIAAeSwqX5qmShS/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/dV4AAeSw5bdqmShf/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/dQQAAeSwVzdqmShh/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/zFsAAeSwVZ5qmShj/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/f1IAAeSw0yNqmShl/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/baoAAeSwU~lqmShm/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/154AAeSwQe1qmSho/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/3y8AAeSwxKZqmShp/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/fsYAAeSw61RqmShr/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/Y4IAAeSwSUlqmShs/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/p8cAAeSwwTlqmShu/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      {
+        "imageUrl": "https://i.ebayimg.com/images/g/drIAAeSwIR1qmShv/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      }
+    ],
+    "marketingPrice": {
+      "originalPrice": {
+        "value": "149.99",
+        "currency": "USD"
+      },
+      "discountPercentage": "7.0",
+      "discountAmount": {
+        "value": "10.00",
+        "currency": "USD"
+      },
+      "priceTreatment": "MARKDOWN"
+    },
+    "color": "Black",
+    "brand": "GAMAKOO",
+    "itemCreationDate": "2026-09-03T07:57:37.000Z",
+    "seller": {
+      "username": "soulmobile",
+      "feedbackPercentage": "99.7",
+      "feedbackScore": 342
+    },
+    "gtin": "Does not apply",
+    "estimatedAvailabilities": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 3,
+        "estimatedSoldQuantity": 2,
+        "estimatedRemainingQuantity": 3
+      }
+    ],
+    "shippingOptions": [
+      {
+        "shippingServiceCode": "eBay SpeedPAK Standard",
+        "type": "Standard Shipping from outside",
+        "shippingCost": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "quantityUsedForEstimate": 1,
+        "minEstimatedDeliveryDate": "2026-11-09T10:00:00.000Z",
+        "maxEstimatedDeliveryDate": "2026-11-23T10:00:00.000Z",
+        "additionalShippingCostPerUnit": {
+          "value": "0.00",
+          "currency": "USD"
+        },
+        "shippingCostType": "FIXED"
+      }
+    ],
+    "shipToLocations": {
+      "regionIncluded": [
+        {
+          "regionName": "United States",
+          "regionType": "COUNTRY",
+          "regionId": "US"
+        }
+      ],
+      "regionExcluded": [
+        {
+          "regionName": "Alaska/Hawaii",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AH"
+        },
+        {
+          "regionName": "US Protectorates",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_PR"
+        },
+        {
+          "regionName": "APO/FPO",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "_AP"
+        },
+        {
+          "regionName": "Central America and Caribbean",
+          "regionType": "WORLD_REGION",
+          "regionId": "CENTRAL_AMERICA_AND_CARIBBEAN"
+        },
+        {
+          "regionName": "Europe",
+          "regionType": "WORLD_REGION",
+          "regionId": "EUROPE"
+        },
+        {
+          "regionName": "Oceania",
+          "regionType": "WORLD_REGION",
+          "regionId": "OCEANIA"
+        },
+        {
+          "regionName": "Middle East",
+          "regionType": "WORLD_REGION",
+          "regionId": "MIDDLE_EAST"
+        },
+        {
+          "regionName": "Greenland",
+          "regionType": "COUNTRY",
+          "regionId": "GL"
+        },
+        {
+          "regionName": "Canada",
+          "regionType": "COUNTRY",
+          "regionId": "CA"
+        },
+        {
+          "regionName": "Mexico",
+          "regionType": "COUNTRY",
+          "regionId": "MX"
+        },
+        {
+          "regionName": "Saint Pierre and Miquelon",
+          "regionType": "COUNTRY",
+          "regionId": "PM"
+        },
+        {
+          "regionName": "Bermuda",
+          "regionType": "COUNTRY",
+          "regionId": "BM"
+        },
+        {
+          "regionName": "Southeast Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTHEAST_ASIA"
+        },
+        {
+          "regionName": "Africa",
+          "regionType": "WORLD_REGION",
+          "regionId": "AFRICA"
+        },
+        {
+          "regionName": "South America",
+          "regionType": "WORLD_REGION",
+          "regionId": "SOUTH_AMERICA"
+        },
+        {
+          "regionName": "Asia",
+          "regionType": "WORLD_REGION",
+          "regionId": "ASIA"
+        },
+        {
+          "regionName": "PO Box",
+          "regionType": "COUNTRY_REGION",
+          "regionId": "PO_BOX"
+        },
+        {
+          "regionName": "Ukraine",
+          "regionType": "COUNTRY",
+          "regionId": "UA"
+        },
+        {
+          "regionName": "Russian Federation",
+          "regionType": "COUNTRY",
+          "regionId": "RU"
+        }
+      ]
+    },
+    "returnTerms": {
+      "returnsAccepted": true,
+      "refundMethod": "MONEY_BACK",
+      "returnMethod": "REPLACEMENT",
+      "returnShippingCostPayer": "SELLER",
+      "returnPeriod": {
+        "value": 30,
+        "unit": "CALENDAR_DAY"
+      }
+    },
+    "taxes": [
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alabama",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Alaska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arizona",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AZ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Arkansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "AR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "California",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Colorado",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CO"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Connecticut",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "CT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "District of Columbia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "DC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Florida",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "FL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Georgia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "GA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Hawaii",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "HI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Idaho",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ID"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Illinois",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IL"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Indiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Iowa",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "IA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kansas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Kentucky",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "KY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Louisiana",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "LA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maine",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ME"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Maryland",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Massachusetts",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Michigan",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Minnesota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Mississippi",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "MS"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nebraska",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NE"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Nevada",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Jersey",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NJ"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New Mexico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NM"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "New York",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "NC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "North Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "ND"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Ohio",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OH"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Oklahoma",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "OK"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Pennsylvania",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Puerto Rico",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "PR"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Rhode Island",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "RI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Carolina",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SC"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "South Dakota",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "SD"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Tennessee",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TN"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Texas",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "TX"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Utah",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "UT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Vermont",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VT"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "VA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Washington",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WA"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "West Virginia",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WV"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wisconsin",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WI"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      },
+      {
+        "taxJurisdiction": {
+          "region": {
+            "regionName": "Wyoming",
+            "regionType": "STATE_OR_PROVINCE"
+          },
+          "taxJurisdictionId": "WY"
+        },
+        "taxType": "STATE_SALES_TAX",
+        "shippingAndHandlingTaxed": true,
+        "includedInPrice": false,
+        "ebayCollectAndRemitTax": true
+      }
+    ],
+    "localizedAspects": [
+      {
+        "type": "STRING",
+        "name": "Color",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Brand",
+        "value": "GAMAKOO"
+      },
+      {
+        "type": "STRING",
+        "name": "Camera Resolution",
+        "value": "16MP+32MP"
+      },
+      {
+        "type": "STRING",
+        "name": "Cellular Band",
+        "value": "GSM 850"
+      },
+      {
+        "type": "STRING",
+        "name": "Charger Included",
+        "value": "Yes"
+      },
+      {
+        "type": "STRING",
+        "name": "Chipset Model",
+        "value": "Qualcomm Snapdragon 8 Gen 2"
+      },
+      {
+        "type": "STRING",
+        "name": "Colour",
+        "value": "Black"
+      },
+      {
+        "type": "STRING",
+        "name": "Connectivity",
+        "value": "4G, 5G, Bluetooth, Wi-Fi"
+      },
+      {
+        "type": "STRING",
+        "name": "Contract",
+        "value": "Without Contract"
+      },
+      {
+        "type": "STRING",
+        "name": "Country of Origin",
+        "value": "China"
+      },
+      {
+        "type": "STRING",
+        "name": "FCC ID",
+        "value": "2BDI3-S"
+      },
+      {
+        "type": "STRING",
+        "name": "Features",
+        "value": "3D Face Recognition, Bluetooth Enabled, Color Screen, FM Radio, GPS"
+      },
+      {
+        "type": "STRING",
+        "name": "Lock Status",
+        "value": "Factory Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Manufacturer Warranty",
+        "value": "1 Year"
+      },
+      {
+        "type": "STRING",
+        "name": "Memory Card Type",
+        "value": "MicroSD"
+      },
+      {
+        "type": "STRING",
+        "name": "Model",
+        "value": "G17"
+      },
+      {
+        "type": "STRING",
+        "name": "Model Number",
+        "value": "GAMAKOO G17"
+      },
+      {
+        "type": "STRING",
+        "name": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "type": "STRING",
+        "name": "Operating System",
+        "value": "Android 15"
+      },
+      {
+        "type": "STRING",
+        "name": "Processor",
+        "value": "Deca Core"
+      },
+      {
+        "type": "STRING",
+        "name": "RAM",
+        "value": "6 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Screen Size",
+        "value": "6.8 in"
+      },
+      {
+        "type": "STRING",
+        "name": "SIM Card Slot",
+        "value": "Dual SIM (SIM + SIM/Memory Card)"
+      },
+      {
+        "type": "STRING",
+        "name": "Storage Capacity",
+        "value": "128 GB"
+      },
+      {
+        "type": "STRING",
+        "name": "Style",
+        "value": "Bar"
+      }
+    ],
+    "topRatedBuyingExperience": false,
+    "buyingOptions": [
+      "FIXED_PRICE"
+    ],
+    "itemWebUrl": "https://www.ebay.com/itm/178463822989?var=477781645782&amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde%2By26BuHEJDrqbcHdvQsfWxfSzUboCvi38AxTgwQ2n7WhC%2FXT6WNquFORJz0AO1TiSU1Vhaoj%2F6K6qDQhTJEwo5xOTuCuRCnwcRMMojF9eTbkSYM56GGm11mOxL6gEJLCq3JiV10fCYqzVdIFs5OdOnnxvOltfr3%2FchgbIU6orN2xfjiVnyYvVomqu3TAE745A%3D",
+    "description": "<span><p style=\"text-wrap: wrap;\"><span style=\"background-color: rgb(251, 213, 181); font-size: 24px;\"></span></p><p><span style=\"background-color: rgb(251, 213, 181); font-size: 24px;\"></span></p><p><img id=\"pushauctioncounter\" src=\"https://counter.pushauction.com/00a8a22c-7016-4da8-bc7a-ef822e748671/f2d26d80-11b9-4a64-97bf-e940661a5c8c.jpg\"/><b style=\"font-family: &quot;arial black&quot;, &quot;avant garde&quot;; font-size: 24px;\">\u2611\ufe0fSpecification:</b><br/></p></span><span><p>1.Model Number: GAMAKOO G17</p><p>2.Standby: Dual sim dual standby</p><p>3.Processor: snapdragon 8 Gen2, Deca Core Processor</p><p>4.Operation System: Android OS 15.0</p><p>5.Storage &amp; RAM: 6GB+128GB</p><p>6.Battery &amp; Charging: 6800mAh Lithium-ion Battery &amp; Charging</p><p>7.Screen: 6.8&quot; HD Full Display</p><p>8.Camera:16MP+32MP</p><p>9.Expandable Storage &amp; RAM:128GB micro SD(Do not include)</p><p>10.Colors:Black/Blue/White</p><p>11.Earphone jack:TYPE-C</p><p>12.Multi Media:MP3/MP4/3GP/FM Radio/Bluetooth</p><p>13.Multi Function: Full screen, Face recognition, Dual SlM, Wi-Fi, GPS,Gravity Sensor, Alarm ,Calendar ,Calculator ,Audio recorder .Video recorder, WAP/MMS/GPRS, lmage viewer,World clock</p><p>14.Languages: Muti-language support</p><p style=\"text-wrap: wrap;\"><br/></p><p style=\"text-wrap: wrap;\"><span style=\"font-size: 24px; font-family: &quot;arial black&quot;, &quot;avant garde&quot;;\"><b>\u2611\ufe0fPackage Contents:</b></span></p><ul style=\"text-wrap: wrap;\"><li><p><span style=\"font-size: 24px;\">1 x <span style=\"text-wrap-mode: wrap;\"> <span style=\"text-wrap-mode: wrap;\"><span style=\"text-wrap-mode: wrap;\">GAMAKOO</span>&nbsp;</span></span><span style=\"text-wrap-mode: wrap;\">G17&nbsp;</span><span style=\"text-wrap-mode: wrap;\">5G</span> Smartphone&nbsp;</span></p></li><li><p><span style=\"font-size: 24px;\">1 x Charger ,</span></p></li><li><p><span style=\"font-size: 24px;\">1&nbsp;x Type-C Cable,<br/></span></p></li><li><p><span style=\"font-size: 24px;\">1 x Earphones,</span></p></li><li><p><span style=\"font-size: 24px;\">1 x User Manual,</span></p></li><li><p><span style=\"font-size: 24px;\">1 x Phone case,</span></p></li><li><p><span style=\"font-size: 24px;\">1 x Protection Screen</span></p></li></ul><p style=\"text-wrap: wrap;\"><span style=\"font-size: 24px;\"></span></p></span>",
+    "paymentMethods": [
+      {
+        "paymentMethodType": "OTHER"
+      },
+      {
+        "paymentMethodType": "WALLET",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "PAYPAL"
+          },
+          {
+            "paymentMethodBrandType": "APPLE_PAY"
+          },
+          {
+            "paymentMethodBrandType": "GOOGLE_PAY"
+          }
+        ]
+      },
+      {
+        "paymentMethodType": "CREDIT_CARD",
+        "paymentMethodBrands": [
+          {
+            "paymentMethodBrandType": "VISA"
+          },
+          {
+            "paymentMethodBrandType": "MASTERCARD"
+          },
+          {
+            "paymentMethodBrandType": "DISCOVER"
+          },
+          {
+            "paymentMethodBrandType": "DINERS_CLUB"
+          }
+        ]
+      }
+    ],
+    "immediatePay": true,
+    "primaryItemGroup": {
+      "itemGroupId": "178463822989",
+      "itemGroupType": "SELLER_DEFINED_VARIATIONS",
+      "itemGroupHref": "https://api.ebay.com/buy/browse/v1/item/get_items_by_item_group?item_group_id=178463822989",
+      "itemGroupTitle": "2026 Unlocked Smartphone G17 128G 5G Mobile Phone Dual SIM Chaep Android 15",
+      "itemGroupImage": {
+        "imageUrl": "https://i.ebayimg.com/images/g/bF8AAeSwHO1qmSgk/s-l1600.jpg",
+        "width": 1500,
+        "height": 1500
+      },
+      "itemGroupAdditionalImages": [
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/g-4AAeSwzf9qmSgp/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/Ro8AAeSwC0ZqmSg9/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/2LIAAeSwqX5qmShS/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/dV4AAeSw5bdqmShf/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/dQQAAeSwVzdqmShh/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/zFsAAeSwVZ5qmShj/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/f1IAAeSw0yNqmShl/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/baoAAeSwU~lqmShm/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/154AAeSwQe1qmSho/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/3y8AAeSwxKZqmShp/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/fsYAAeSw61RqmShr/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/Y4IAAeSwSUlqmShs/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/p8cAAeSwwTlqmShu/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        },
+        {
+          "imageUrl": "https://i.ebayimg.com/images/g/drIAAeSwIR1qmShv/s-l1600.jpg",
+          "width": 1500,
+          "height": 1500
+        }
+      ]
+    },
+    "enabledForGuestCheckout": true,
+    "eligibleForInlineCheckout": true,
+    "legacyItemId": "178463822989",
+    "priorityListing": true,
+    "adultOnly": false,
+    "categoryId": "9355",
+    "listingMarketplaceId": "EBAY_US"
+  },
+  "fetched_at": "2026-11-02T14:59:07.549567+00:00",
+  "sha256": "6c587ea73617184cecc247db480861b59a85d461a6a77225d2d246217632f4ca"
+}

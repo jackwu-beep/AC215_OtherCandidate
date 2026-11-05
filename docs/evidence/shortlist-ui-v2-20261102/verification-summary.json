@@ -1,0 +1,76 @@
+{
+  "at": "2026-11-02T22:12:12.850105+00:00",
+  "branch": "agent-scratch",
+  "base_commit": "f93d6ef",
+  "provider_calls": 0,
+  "ebay_browse_api_calls": 0,
+  "seller_sends": 0,
+  "purchases": 0,
+  "tests": {
+    "shared": {
+      "suite": "shared",
+      "total": 1055,
+      "passed": 1054,
+      "failures": [],
+      "errors": [],
+      "skipped": [
+        {
+          "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true
+    },
+    "app": {
+      "suite": "app",
+      "total": 30,
+      "passed": 30,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    },
+    "api": {
+      "suite": "api",
+      "total": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "successful": true
+    }
+  },
+  "total": 1091,
+  "passed": 1090,
+  "skipped": 1,
+  "postgres_included": true,
+  "app_image_build_passed": true,
+  "app_image": "sha256:71a18e2a8ca132cee11173353b57e0eaba5edee13fdb752ea500ed5a2f33ac8d",
+  "browser_exercises": [
+    "multi-reason rejection and goal memory",
+    "partial evidence remains unverified",
+    "remaining unit evidence creates third recommendation",
+    "specific P30 eBay listing actually opened",
+    "camera fields and rejection reasons",
+    "source labels and buttons remain within equal-height cards",
+    "empty experience and card capture boilerplate absent"
+  ],
+  "source_sha256": {
+    "contracts/purchase_goals.py": "b27900e53e3e9f624dbb5fc03ecfb9c2d1e9786757c32fab3ee97380fbb4daab",
+    "services/api/src/inspectbeforebuy_api/goal_handoff.py": "9d938a1183bad126271d2210aff933b3da268167249a22d30cb1c50d8e850748",
+    "services/api/src/inspectbeforebuy_api/goal_review.py": "6560fe84ebb1f9363e84b83e2b4a477f492ebbd19c9a0d84c0134bee67f88744",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "ac0d87aecca4ef67db1385144f58112b5bc2297586329fad2f407148cd899b69",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "5a5b69b1db3e75046dc1de0edac0d34ff845b2565700eec5f0f34eb194844bcd",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "34eece199758a957f999e17fcef3c05bab953cef7fc9a4480a38f206d61b2148",
+    "services/app/src/inspectbeforebuy_app/goal_board.py": "56056934bc48e3c93f288bb972731b8c109353434c93e1227e99538f02fc0eee",
+    "services/app/src/inspectbeforebuy_app/goal_design.py": "615facb6d6c972765a27f6cc490dc4d781141d3d89d30d3fb187a71be7b5bdea",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "093a6df13c33de3fac1c556ed68505488f2f6a8c92c44fe7da52581d2d55b223",
+    "services/app/tests/test_goal_board.py": "5f53511ffbd4acdcb2e8eb8aefa1cd876c7f43e257b335c0633c7bde998c170c",
+    "test/test_goal_handoff.py": "38b25c1c940261b80e7e77d8a7c0505c04f11ae2d233624cf93fd24cca6e45a0",
+    "test/test_goal_review.py": "e6a390a9003637124c48347accf5a9c0ca83d8503b2521deb403e81a2e4a34dd",
+    "test/test_investigator.py": "bf43c0cd8c02ef08c5e8a2aada7ac60d0f45d847640580b372e82dcd3ba0fc2e",
+    "scripts/run_interactive_review_demo.py": "c6b446ac2e551a98567b6342d54d64cf6facd6fe3a591124ef03e739c19abe84"
+  },
+  "unrelated_rag_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+  "scope": "Fixture model and simulated offered-unit walkthrough acceptance. Historical phone captures remain explicitly attributed; no real candidate quality or full mobile/assistive-device matrix claim."
+}

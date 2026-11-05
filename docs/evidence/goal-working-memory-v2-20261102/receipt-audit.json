@@ -1,0 +1,240 @@
+{
+  "passed": true,
+  "role_receipts": [
+    {
+      "role": "goal",
+      "status": "SUCCEEDED",
+      "request_id": "gr_982e5000b3081e1c122895d3b9e0ea3ed97f1376f6f4e08892106346eb6b2ae2",
+      "working_memory_id": "gwm_74ca32d92b9b03a08f7e129bcfaa26d9ce2ed91ccb9cf66aab0acc1b88f66252",
+      "requirements_revision": 2,
+      "current_budget_usd": 180,
+      "focus_candidate_id": null,
+      "prompt_equals_saved_memory": true,
+      "owner_and_goal_scope_verified": true,
+      "origin": "live_provider",
+      "dispatched": true,
+      "timeout_seconds": 90.0,
+      "max_output_tokens": 4096
+    },
+    {
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "request_id": "gr_d043311d37ec3667bd6d2e42bcfddc10878ca519e9c55f190233875eccbd3474",
+      "working_memory_id": "gwm_db50fd04910a83a19237ba71edea8241cc26bbfb1ba6016bcc384bd3879c04fa",
+      "requirements_revision": 2,
+      "current_budget_usd": 180,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943",
+      "prompt_equals_saved_memory": true,
+      "owner_and_goal_scope_verified": true,
+      "origin": "live_provider",
+      "dispatched": true,
+      "timeout_seconds": 180,
+      "max_output_tokens": 4096
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_9fdf68d4077dd07918477241943f2b44f0eb6211efa39ee4b1fae24997d724eb",
+      "working_memory_id": "gwm_b5f7a44d1f2e3ad31160a6c4a0664e72dd1ea13a6caf361ce8c558104a14b09d",
+      "requirements_revision": 2,
+      "current_budget_usd": 180,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943",
+      "prompt_equals_saved_memory": true,
+      "owner_and_goal_scope_verified": true,
+      "origin": "live_provider",
+      "dispatched": true,
+      "timeout_seconds": 90.0,
+      "max_output_tokens": 4096
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_05ad8ce0ef7f32cbc372472670c29f3119da379ad506c4267400e01f883f2428",
+      "working_memory_id": "gwm_aae36de3358f5b6b19a6e70d046887b25214cfcdf2822be9e53b8f161c3df5cf",
+      "requirements_revision": 2,
+      "current_budget_usd": 180,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943",
+      "prompt_equals_saved_memory": true,
+      "owner_and_goal_scope_verified": true,
+      "origin": "live_provider",
+      "dispatched": true,
+      "timeout_seconds": 90.0,
+      "max_output_tokens": 4096
+    },
+    {
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "request_id": "gr_3077fb4376c5b8b1acfc86f6471619c032bb67c764c6cf1577c046541779dd21",
+      "working_memory_id": "gwm_3fede17d7f425f6bffa8d81124493c4dd1d7d4ebb5e65c1e886bf24f88d2d2be",
+      "requirements_revision": 2,
+      "current_budget_usd": 180,
+      "focus_candidate_id": "gc_76bd44dbb57c1725b3734a5569346943",
+      "prompt_equals_saved_memory": true,
+      "owner_and_goal_scope_verified": true,
+      "origin": "live_provider",
+      "dispatched": true,
+      "timeout_seconds": 90.0,
+      "max_output_tokens": 4096
+    }
+  ],
+  "checkpoints": [
+    {
+      "checkpoint": "positive-case",
+      "suitability": "SUITABLE",
+      "battery_requirement_status": "MET",
+      "current_battery_evidence_ids": [
+        "battery-observed"
+      ],
+      "review_decision": "APPROVE",
+      "coverage_reviewed": true
+    },
+    {
+      "checkpoint": "negative-case",
+      "suitability": "UNSUITABLE",
+      "battery_requirement_status": "UNMET",
+      "current_battery_evidence_ids": [
+        "battery-negative"
+      ],
+      "review_decision": "APPROVE",
+      "coverage_reviewed": true
+    },
+    {
+      "checkpoint": "corrected-case",
+      "suitability": "SUITABLE",
+      "battery_requirement_status": "MET",
+      "current_battery_evidence_ids": [
+        "battery-corrected"
+      ],
+      "review_decision": "APPROVE",
+      "coverage_reviewed": true
+    }
+  ],
+  "dispatches": [
+    {
+      "index": 1,
+      "role": "goal",
+      "status": "SUCCEEDED",
+      "origin": "live_provider",
+      "dispatched": true,
+      "seconds": 17.276292583992472,
+      "usage": {
+        "completion_tokens": 770,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 3387,
+        "prompt_tokens_details": null,
+        "total_tokens": 4157
+      },
+      "response_sha256": "783a55e0cacf5aafa71ffd6aba4ec6c0f233d9f6fce973ccfc85b54af447aff8"
+    },
+    {
+      "index": 2,
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "origin": "live_provider",
+      "dispatched": true,
+      "seconds": 2.8599721669743303,
+      "usage": {
+        "completion_tokens": 183,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 16001,
+        "prompt_tokens_details": null,
+        "total_tokens": 16184
+      },
+      "response_sha256": "2dac94fb8aab854568ba0cf27ecc6ed25e93800515b134cc251f261921125406"
+    },
+    {
+      "index": 3,
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "origin": "live_provider",
+      "dispatched": true,
+      "seconds": 5.188672292017145,
+      "usage": {
+        "completion_tokens": 524,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 21085,
+        "prompt_tokens_details": null,
+        "total_tokens": 21609
+      },
+      "response_sha256": "ddd146159ef063d3a84e19f53db33f64871c8ce05f63ed2ebab9eaf797b7245b"
+    },
+    {
+      "index": 4,
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "origin": "live_provider",
+      "dispatched": true,
+      "seconds": 15.678310542018153,
+      "usage": {
+        "completion_tokens": 665,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 22023,
+        "prompt_tokens_details": null,
+        "total_tokens": 22688
+      },
+      "response_sha256": "b463d7331a28d0d811984f4edcea8b73cce7ee1cf27b32750795e09fa614e358"
+    },
+    {
+      "index": 5,
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "origin": "live_provider",
+      "dispatched": true,
+      "seconds": 11.5488170000026,
+      "usage": {
+        "completion_tokens": 597,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 22849,
+        "prompt_tokens_details": null,
+        "total_tokens": 23446
+      },
+      "response_sha256": "037645ce40fbab54787f2f46251bfb1cd14234348f8baf4b9666bce43abcaba0"
+    }
+  ],
+  "ledger_usage": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0,
+      "round_limit": 3
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0,
+      "round_limit": 3
+    },
+    {
+      "path": "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "authorized": 5,
+      "used": 5,
+      "remaining": 0,
+      "round_limit": 3
+    }
+  ],
+  "total_tokens": 88084,
+  "billing_verified": false,
+  "raw_private_directory": "test/output/goal-working-memory-v2/native/raw"
+}

@@ -1,0 +1,115 @@
+{
+  "scope": "Goal-scoped human review and visual decision-board prototype; new implementation has offline/local HTTP/browser evidence, no new native model or real seller acceptance",
+  "baseline_commit": "c60ad49",
+  "real_provider_requests": 0,
+  "seller_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "billing_implemented": false,
+  "provider_ledgers_unchanged": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "authorized": 5,
+      "used": 5,
+      "remaining": 0
+    }
+  ],
+  "full_shared_regression": {
+    "suite": "shared",
+    "total": 1018,
+    "passed": 1017,
+    "failures": [],
+    "errors": [],
+    "skipped": [
+      {
+        "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ],
+    "successful": true
+  },
+  "final_delta_verification": {
+    "total": 45,
+    "passed": 45,
+    "skipped": 0,
+    "successful": true,
+    "scope": "Final feedback/late-reply/revocation/storage-correction tests on SQLite and PostgreSQL, goal messaging/question memory and board presentation; mocks only",
+    "real_provider_requests": 0
+  },
+  "api_regression": {
+    "suite": "api",
+    "total": 6,
+    "passed": 6,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "successful": true
+  },
+  "app_regression": {
+    "suite": "app",
+    "total": 27,
+    "passed": 27,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "successful": true
+  },
+  "test_order_scope": "Full shared regression covered the routing fix; final feedback, late-reply and unit-storage correction changes were then verified by the 45-test focused suite. Counts overlap and are not summed. UI copy was visually verified.",
+  "http_browser_passed": true,
+  "real_pool_replay": {
+    "scope": "Current production screening/allocation over all 40 previously captured real listing snapshots; offline, no independent physical positives, not default-detail-budget end-to-end recall",
+    "captured_candidates": 40,
+    "excluded": 11,
+    "retained": 29,
+    "four_reviewed_hard_failures_excluded": true,
+    "selected": [
+      "v1|267798230452|0",
+      "v1|820304827252|0"
+    ],
+    "first_allocation_avoids_random_and_wifi_only": true,
+    "real_model_requests": 0
+  },
+  "code_sha256": {
+    "contracts/goal_working_memory.py": "f2f996a70c37938ca467c7b8889368abdd39ddbae6fa649833c2121ba2b9751e",
+    "contracts/purchase_goals.py": "7412ba9178b0797dc4b45e3d6d7324d0030ee8c80918da3df9fafac5d771433f",
+    "scripts/prepare_chinese_goal_review.py": "c446d045f677b3412f22add59917dc4a2a459b03e5655f01b633c556c54c2106",
+    "scripts/run_goal_review_demo.py": "26201bf35e1e2bef0bc0c33c3344f666a8a0fa2eef81116243b17d8439366f82",
+    "services/api/src/inspectbeforebuy_api/goal_allocation.py": "e15d5d68050ba165d84c8f73754dd6f7e13c0c74b61ef5b32617831199efaf7f",
+    "services/api/src/inspectbeforebuy_api/goal_candidates.py": "af659dc5d5075a98c80d5dff1f54309239c1d039c49825ceb18d18fb5c7b2d37",
+    "services/api/src/inspectbeforebuy_api/goal_messages.py": "f91bd4ce6a2f270b0467c8e472e4c0c0095783d58adcda2c8edcbb0935460b69",
+    "services/api/src/inspectbeforebuy_api/goal_planner.py": "bd27d1081463409bdc92ac4bf51942db47febb45dafbe7f7828350ae898ab214",
+    "services/api/src/inspectbeforebuy_api/goal_review.py": "cb179112ad88176a1e7b92c196f18fa36f04119ef1acb2525fa9e6668abb0529",
+    "services/api/src/inspectbeforebuy_api/goal_working_memory.py": "b09c2202fd3c5aca51a1b0f53e6ee3f3fbe2cd5f9c11904dce959b36b6a31ab4",
+    "services/api/src/inspectbeforebuy_api/goals_app.py": "27bc97aaf9cc1d2938e9ed689289c49cbace07de917c0a9ab71a3ddc19757fda",
+    "services/api/src/inspectbeforebuy_api/investigation_prompts.py": "721e21f597fa31bd4ce3e14e17f83408d2f65635c6d3309736ec1cbe85540cde",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "65dd003ae575e6fe3b0dc679cffc009958676905005ce05cddc6a3e4ad591ac0",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "0359a8e7b718974505caca5a69538303fae53b14cbe17dece4f9a9f036fb0947",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "afc10994ef0d8b8af077dad03702a2985da01608772f29601507d7ccc122ee06",
+    "services/app/src/inspectbeforebuy_app/goal_board.py": "99feed913ea074f16b703025eab7cc20d775e42999580385bdeb3dcd1b20cb8e",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "5ac074bcb052b024afd45c8b178210c445495ea9f201e7efaf3211202bb97785",
+    "services/app/tests/test_goal_board.py": "6db946577f6ff524f02347fd0f2301eff8bde117ff888a5cdf146d5ce8145243",
+    "test/test_goal_review.py": "6e07be0082c454a7d795cfcb79372f106188107ea754532a9d48a279f141186a"
+  },
+  "screenshots": [
+    "decision-board.png",
+    "reject-dialog.png"
+  ],
+  "remaining_gates": [
+    "New frozen native-model check for changed prompts and feedback flow requires fresh allowance",
+    "Independent actual-unit positive/negative evidence and adjudicated real-market labels",
+    "Default-budget end-to-end quality and camera acceptance",
+    "Hosted identities, multi-day operation, recovery and real seller communication"
+  ],
+  "original_reviews_and_native_freeze_preserved": true
+}

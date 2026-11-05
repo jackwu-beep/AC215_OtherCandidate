@@ -1,0 +1,162 @@
+{
+  "branch": "agent-scratch",
+  "scope": "local purchase workflow; not hosted deployment or representative real-market recommendation quality",
+  "full_regression": {
+    "run": 1126,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [
+      {
+        "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ],
+    "passed": true
+  },
+  "app_tests": {
+    "run": 34,
+    "passed": true
+  },
+  "api_tests": {
+    "run": 6,
+    "passed": true
+  },
+  "live_models": {
+    "calls": 8,
+    "call_limit": 20,
+    "remaining": 12,
+    "money_guard_usd": 0.5,
+    "reserved_upper_bound_usd": 0.20299259999999997,
+    "usage": {
+      "prompt_tokens": 146253,
+      "completion_tokens": 5139
+    },
+    "uncached_estimated_cost_usd": 0.0500427,
+    "pricing_source": "https://discuss.google.dev/t/deepseek-v4-1-flash-is-now-available-as-a-fully-managed-api-in-model-garden/405410",
+    "controlled_calls": 4,
+    "real_phone_calls": 3,
+    "real_camera_calls": 1,
+    "real_phone_rejected_plans_included": 2
+  },
+  "controlled_quality": {
+    "positive_examples": 1,
+    "negative_examples": 1,
+    "recall": 1.0,
+    "precision": 1.0,
+    "all_reviews": "APPROVE",
+    "data": "controlled device evidence with real planner and reviewer; not independent real-market labels"
+  },
+  "discovery": {
+    "phone": {
+      "goal_id": "pg_a5411426100b3177ee7f7ad065f5c6f8",
+      "retrieved": 40,
+      "matching": 5,
+      "photos": 5,
+      "hidden_mismatches": 33,
+      "investigated": 3
+    },
+    "camera": {
+      "goal_id": "pg_d9a284017bd97670c3ed086eb6fff199",
+      "retrieved": 40,
+      "matching": 34,
+      "photos": 34,
+      "hidden_mismatches": 6,
+      "investigated": 1
+    },
+    "computer": {
+      "goal_id": "pg_be23d702634f6c8b565530ba175eb9d8",
+      "retrieved": 40,
+      "matching": 5,
+      "photos": 5,
+      "hidden_mismatches": 9,
+      "investigated": 0
+    }
+  },
+  "browser_checks": {
+    "no_budget_or_deadline_camera_creation": true,
+    "real_phone_and_camera_investigate_clicked": true,
+    "comparison_links_available": true,
+    "real_ebay_redirect_item": "336876031147",
+    "outbound_click_recorded": true,
+    "click_not_purchase": true,
+    "controlled_93_to_87_correction_withdrew_recommendation": true,
+    "scrolling_close_button_visible": true,
+    "close_button_width_px": 32,
+    "investigation_dialog_does_not_show_comparison": true,
+    "final_page_logged_in": true
+  },
+  "new_seller_messages": 0,
+  "purchases": 0,
+  "speech_calls": 0,
+  "ebay_http_requests": 36,
+  "real_market_purchase_recall": null,
+  "real_market_purchase_precision": null,
+  "cloud_preflight": {
+    "read_only": true,
+    "model_requests": 0,
+    "resources_created": 0,
+    "project_configured": true,
+    "enabled_services": [
+      "storage.googleapis.com",
+      "aiplatform.googleapis.com"
+    ],
+    "missing_services": [
+      "run.googleapis.com",
+      "sqladmin.googleapis.com",
+      "cloudtasks.googleapis.com",
+      "cloudscheduler.googleapis.com",
+      "secretmanager.googleapis.com",
+      "cloudbuild.googleapis.com"
+    ],
+    "resource_access": {
+      "cloud_run": {
+        "http_status": 403,
+        "count": null
+      },
+      "cloud_sql": {
+        "http_status": 403,
+        "count": null
+      },
+      "buckets": {
+        "http_status": 403,
+        "count": null
+      },
+      "tasks": {
+        "http_status": 403,
+        "count": null
+      }
+    },
+    "ready_for_resource_review": false
+  },
+  "preserved_manifest_sha256": "78aa61092af94ac0e40fd7769c875834594b4980f3dc5cc17f981428b58ad437",
+  "test_log_sha256": {
+    "full": "92a359c95cda2f9cc4f46b0f12ebb552c6c8074e43af3dc525811aaf620501b7",
+    "app": "1595434f51419279a57240b55b39288e116b02e9efe3d2db202c06f30449c0b5",
+    "api": "25e57bef1fc26915179a5d5ae437b0eedf5ce8d81bb5650aad6a6aaae674b548",
+    "comparison_link": "6eec414b75d94ff592dd3a4873e72d381db6db8a33896ac8b6cd88dfc9748ad6"
+  },
+  "cleanup": {
+    "temporary_postgres_stopped": true,
+    "controlled_servers_stopped": true,
+    "live_service_kept": true
+  },
+  "delivery": {
+    "ready": {
+      "ready": true,
+      "database": "sqlite",
+      "artifacts": "local"
+    },
+    "investigation_enabled": true,
+    "analysis_allowance": {
+      "used": 8,
+      "remaining": 12,
+      "reserved_usd": 0.20299259999999997,
+      "max_usd": 0.5
+    },
+    "seller_send_enabled": false
+  },
+  "delivery_smoke": {
+    "run": 9,
+    "passed": true
+  }
+}

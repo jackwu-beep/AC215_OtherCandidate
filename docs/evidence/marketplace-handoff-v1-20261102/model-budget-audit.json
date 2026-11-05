@@ -1,0 +1,23 @@
+{
+  "provider_calls_this_increment": 0,
+  "ledgers": [
+    {
+      "path": "test/output/super-agent-v2/live/provider-budget.sqlite3",
+      "authorized": 30,
+      "used": 30,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v1/native-final/approved-extra-budget.sqlite3",
+      "authorized": 1,
+      "used": 1,
+      "remaining": 0
+    },
+    {
+      "path": "test/output/goal-working-memory-v2/provider-budget.sqlite3",
+      "authorized": 5,
+      "used": 5,
+      "remaining": 0
+    }
+  ]
+}

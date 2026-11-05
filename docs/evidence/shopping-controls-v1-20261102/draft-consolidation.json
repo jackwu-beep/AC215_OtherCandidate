@@ -1,0 +1,29 @@
+{
+  "case_id": "inv_6bc91081ce225ca718b7901d327dba95",
+  "new_model_calls": 0,
+  "pending_question_count": 1,
+  "consolidated": [
+    {
+      "task_id": "task_89d797f127250bf8fa08fe53",
+      "kind": "seller_contact",
+      "check_ids": [
+        "check_f8049097568246ffc857f426",
+        "check_b69160873cc42dbbb4b4c0a2",
+        "check_dd7bbbc36710a959727ad315",
+        "check_7c55f6fca57b5e2b5638a95e",
+        "check_26738f76fa7ae015aef4cbb9"
+      ],
+      "text": "For the exact unit you would supply: Does the offered unit have 256 GB of internal storage, as required? What is the battery health percentage of the offered unit, and is it at least 90%? Is the offered unit free of Activation Lock / Find My iPhone and signed out of the previous owner's Apple ID? Is the IMEI clean and not blacklisted/reported lost or stolen? Is the unit truly carrier-unlocked (usable on T-Mobile/AT&T/Verizon) as listed? Please send readable, current unit-specific screenshots, photos or inspection records supporting these checks.",
+      "status": "PENDING",
+      "input_fingerprint": "e95addba165aaebccea66b831d52a682ad88c4148a3628ce22bc28c78acf092b",
+      "memory_signature": "88a36a0cd9e051e4d0dbb651087c2a842ce6a63a1fd26cd6d10349e71f2ea514",
+      "requires_explicit_send_approval": true,
+      "choices": [],
+      "origin": "controller_consolidated_unsent_questions",
+      "source_task_ids": [
+        "task_1e9dc4356a58e8d630c2aed8",
+        "task_2644ca11a6ef7ab26a24c8cc"
+      ]
+    }
+  ]
+}

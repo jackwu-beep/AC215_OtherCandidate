@@ -23,14 +23,28 @@ PHRASING = {
 }
 
 
-def polish_seller_message(text, *, item_name=None, sent_before=False, replied_before=False):
+GOAL_MESSAGE_LIMIT = 300
+
+
+def polish_seller_message(text, *, item_name=None, sent_before=False, replied_before=False, limit=2000):
+    """Wrap questions in a short greeting. ``limit`` caps the final message; purchase-goal drafts pass
+    GOAL_MESSAGE_LIMIT and fall back to the bare greeting before the limit is treated as an error."""
+    message = _polish(text, item_name=item_name, sent_before=sent_before, replied_before=replied_before, limit=limit)
+    if len(message) > limit and item_name and not sent_before:
+        message = _polish(text, item_name=None, sent_before=sent_before, replied_before=replied_before, limit=limit)
+    if len(message) > limit:
+        raise ValueError('seller_message_text_limit')
+    return message
+
+
+def _polish(text, *, item_name, sent_before, replied_before, limit):
     questions = [re.sub(r'^\s*\d+[.)]\s+', '', line).strip() for line in text.splitlines() if line.strip()]
     if not questions:
         return ''
     for source, friendly in PHRASING.items():
         questions = [question.replace(source, friendly) for question in questions]
     item = re.sub(r'\s+', ' ', item_name).strip() if isinstance(item_name, str) else ''
-    subject = 'your ' + item if item and len(item) <= 80 else 'this listing'
+    subject = 'your ' + item if item and len(item) <= (30 if limit < 2000 else 80) else 'this listing'
     followup = sent_before and replied_before
     chinese = len(re.findall(r'[\u4e00-\u9fff]', ' '.join(questions))) >= 8
     if chinese:
@@ -45,6 +59,4 @@ def polish_seller_message(text, *, item_name=None, sent_before=False, replied_be
     message = opening + ('' if chinese else ' ') + body
     if not followup:
         message += ' 谢谢。' if chinese else ' Thanks.'
-    if len(message) > 2000:
-        raise ValueError('seller_message_text_limit')
     return message
