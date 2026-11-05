@@ -8,7 +8,8 @@ import tempfile
 import unittest
 
 from inspectbeforebuy_api.goal_messages import GoalMessages
-from inspectbeforebuy_api.investigation_questions import CONTROLLER_QUESTION_ORIGIN, key_check_ids
+from inspectbeforebuy_api.investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, QUESTION_BODY_BUDGET,
+    SELLER_MESSAGE_LIMIT, batch_missing_questions, compact_condition, key_check_ids, missing_evidence_question)
 from inspectbeforebuy_api.investigator import Question
 from inspectbeforebuy_api.purchase_goal_service import GoalService
 from inspectbeforebuy_api.purchase_goal_worker import GoalWorker
@@ -58,11 +59,32 @@ def requirements(count):
 
 
 class QuestionPolicyUnitTests(unittest.TestCase):
-    def test_question_contract_no_longer_limits_bound_checks(self):
-        schema = Question.model_json_schema()['properties']['check_ids']
-        self.assertNotIn('maxItems', schema)
+    def test_question_contract_limits_text_not_bound_checks(self):
+        schema = Question.model_json_schema()['properties']
+        self.assertNotIn('maxItems', schema['check_ids'])
+        self.assertEqual(schema['question']['maxLength'], SELLER_MESSAGE_LIMIT)
         ids = ['check_%02d' % i for i in range(20)]
         self.assertEqual(Question(check_ids=ids, question='Could you confirm these twenty conditions for the unit?').check_ids, ids)
+
+    def test_compact_wording_keeps_thresholds_and_units(self):
+        rows = [{'check_id': 'a', 'attribute': 'battery_health_pct', 'operator': 'gte', 'target': 90},
+            {'check_id': 'b', 'attribute': 'storage_gb', 'operator': 'gte', 'target': 256},
+            {'check_id': 'c', 'attribute': 'carrier_unlocked', 'operator': 'eq', 'target': True},
+            {'check_id': 'd', 'attribute': 'activation_lock_disabled', 'operator': 'eq', 'target': True}]
+        self.assertEqual([compact_condition(r) for r in rows], ['battery health ≥ 90%', 'storage ≥ 256 GB', 'carrier unlocked', 'activation lock disabled'])
+        self.assertEqual(compact_condition({'attribute': 'total_price_usd', 'operator': 'lte', 'target': 200}), 'total price ≤ 200 USD')
+        self.assertEqual(compact_condition({'attribute': 'face_id_working', 'operator': 'eq', 'target': False}), 'not face id working')
+        text = missing_evidence_question(rows)
+        self.assertLessEqual(len(text), QUESTION_BODY_BUDGET)
+        self.assertIn('battery health ≥ 90% (Battery Health screenshot)', text)
+        self.assertIn('storage ≥ 256 GB', text)
+        many = [{'check_id': 'c%02d' % i, 'attribute': 'custom_check_%02d' % i, 'operator': 'eq', 'target': True} for i in range(20)]
+        actions, deferred, reasons = batch_missing_questions(many, pending_tasks=[], planned_actions=[])
+        self.assertTrue(all(len(a['params']['question']) <= QUESTION_BODY_BUDGET for a in actions))
+        self.assertEqual(len(actions), PENDING_TASK_LIMIT)
+        self.assertEqual([i for a in actions for i in a['params']['check_ids']] + [f['check_id'] for f in deferred], [f['check_id'] for f in many])
+        self.assertIn('message_length_budget', reasons)
+        self.assertEqual(batch_missing_questions(rows, pending_tasks=[], planned_actions=[])[1:], ([], []))
 
     def test_key_checks_are_required_applicable_undeclined_and_unsupported(self):
         record = {'context': {'declined_attributes': ['imei']}, 'checks': {
@@ -127,7 +149,7 @@ class QuestionPolicyFlowTests(unittest.TestCase):
         self.drain()
         return self.service.cases.get(candidate['case_id'])
 
-    def test_one_draft_covers_every_open_requirement_for_any_gap_count(self):
+    def test_drafts_cover_open_requirements_within_the_message_limit(self):
         for count in (1, 3, 4, 9, 20):
             with self.subTest(gaps=count):
                 goal = self.run_goal(count, owner='owner-' + str(count))
@@ -137,31 +159,45 @@ class QuestionPolicyFlowTests(unittest.TestCase):
                     ids = self.check_ids(record)
                     self.assertEqual((record['status'], record['last_error']), ('WAITING', None))
                     drafts = self.drafts(record)
-                    self.assertEqual(len(drafts), 1)
-                    self.assertEqual(drafts[0]['check_ids'], ids)
-                    self.assertTrue(drafts[0]['requires_explicit_send_approval'])
-                    self.assertEqual(drafts[0]['origin'], CONTROLLER_QUESTION_ORIGIN)
-                    self.assertIn('90', drafts[0]['text'])
-                    if count >= 2:
-                        self.assertIn('≥ 256', drafts[0]['text'])
                     note = self.note(record)
-                    self.assertEqual((note['kind'], note['check_ids'], note['asked_check_ids']), ('missing_evidence_question_added', ids, ids))
+                    asked = [i for t in drafts for i in t['check_ids']]
+                    self.assertEqual(asked, ids[:len(asked)])
+                    self.assertEqual((note['kind'], note['check_ids'], note['asked_check_ids'], note['deferred_check_ids']),
+                        ('missing_evidence_question_added', ids, asked, ids[len(asked):]))
+                    self.assertLessEqual(len(drafts), PENDING_TASK_LIMIT)
+                    for draft in drafts:
+                        self.assertLessEqual(len(draft['text']), SELLER_MESSAGE_LIMIT)
+                        self.assertTrue(draft['requires_explicit_send_approval'])
+                        self.assertEqual(draft['origin'], CONTROLLER_QUESTION_ORIGIN)
+                    self.assertIn('battery health ≥ 90%', drafts[0]['text'])
+                    if count >= 2:
+                        self.assertIn('storage ≥ 256 GB', drafts[0]['text'])
+                    if count <= 4:
+                        self.assertEqual([t['check_ids'] for t in drafts], [ids])
+                        self.assertGreaterEqual(len(drafts[0]['text']), 100)
+                        self.assertEqual(note['deferred_reasons'], [])
+                    else:
+                        self.assertIn('message_length_budget', note['deferred_reasons'])
                     findings = {f['requirement_id']: f['requirement_status'] for f in record['result']['findings'] if f.get('requirement_id')}
                     self.assertEqual(sorted(findings), sorted(r['requirement_id'] for r in requirements(count)))
                     self.assertTrue(all(status == 'UNKNOWN' for status in findings.values()))
                     self.assertNotEqual(record['result']['suitability'], 'SUITABLE')
 
-    def test_repeated_rounds_keep_the_single_draft_without_duplicates(self):
+    def test_repeated_rounds_do_not_duplicate_drafts_and_keep_deferred_gaps_recorded(self):
         goal = self.run_goal(20)
         candidate = self.repo.candidates('alice', goal)[0]
         first = self.service.cases.get(candidate['case_id'])
         ids = self.check_ids(first)
+        self.assertEqual(len(self.drafts(first)), PENDING_TASK_LIMIT)
+        deferred = self.note(first)['deferred_check_ids']
+        self.assertTrue(deferred)
         second = self.rerun(goal, candidate, 'round-2')
         self.assertEqual((second['status'], second['last_error']), ('WAITING', None))
         self.assertEqual(self.drafts(second), self.drafts(first))
-        self.assertEqual([t['check_ids'] for t in self.drafts(second)], [ids])
-        self.assertIsNone(self.note(second))
-        self.assertEqual(len([t for t in second['pending_tasks'] if t['status'] == 'PENDING']), 1)
+        note = self.note(second)
+        self.assertEqual((note['kind'], note['check_ids'], note['deferred_check_ids']), ('missing_evidence_question_deferred', deferred, deferred))
+        self.assertEqual(note['deferred_reasons'], ['pending_task_limit'])
+        self.assertEqual([i for t in self.drafts(second) for i in t['check_ids']] + deferred, ids)
 
     def test_model_question_is_trimmed_to_buyer_requirements_without_evidence(self):
         self.build(CuriousModel())

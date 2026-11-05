@@ -5,18 +5,69 @@ import re
 from .agent.tools import digest
 
 # Seller questions are reserved for key information: buyer requirements (importance=required) that still have no
-# usable evidence. One question may bind every such requirement at once. A planning round carries at most
-# ROUND_ACTION_LIMIT actions and a case keeps at most PENDING_TASK_LIMIT unsent or awaiting tasks.
+# usable evidence. One question may bind every such requirement that fits one short message. A planning round
+# carries at most ROUND_ACTION_LIMIT actions and a case keeps at most PENDING_TASK_LIMIT unsent or awaiting tasks.
 ROUND_ACTION_LIMIT = 3
 PENDING_TASK_LIMIT = 3
 CONTROLLER_QUESTION_ORIGIN = 'controller_buyer_requirements'
+SELLER_MESSAGE_LIMIT = 300   # final seller message including greeting
+QUESTION_BODY_BUDGET = 200   # raw question text before greeting; matches the Question contract
+UNITS = {'_pct': '%', '_gb': ' GB', '_tb': ' TB', '_mm': ' mm', '_mp': ' MP', '_usd': ' USD'}
+
+
+def compact_condition(condition):
+    """Short label for one buyer condition: 'battery health ≥ 90%', 'storage ≥ 256 GB', 'carrier unlocked'."""
+    from contracts.conditions import describe, numeric
+    attribute = condition['attribute']
+    unit = next((u for suffix, u in UNITS.items() if attribute.endswith(suffix)), '')
+    label = attribute
+    for suffix in UNITS:
+        label = label.removesuffix(suffix)
+    label = label.replace('_', ' ')
+    operator = condition.get('operator', 'known')
+    target = condition.get('target')
+    if operator == 'known' or target is None and condition.get('expected_boolean') is None:
+        return label
+    if target is None:
+        target = condition.get('expected_boolean')
+    if isinstance(target, bool):
+        return label if target else 'not ' + label
+    if operator == 'eq' and not numeric(target):
+        return label + ' ' + str(target)
+    return label + ' ' + describe(condition).replace(' (inclusive)', '') + unit
 
 
 def missing_evidence_question(findings):
-    from contracts.conditions import describe
-    questions = [f['attribute'].replace('_', ' ') + ' ' + describe(f) for f in findings]
-    return ('For the exact unit you would ship, please confirm ' + '; '.join(questions)
-        + '. Please provide current, readable unit-specific screenshots or records supporting these conditions.')
+    labels = [compact_condition(f) for f in findings]
+    if any(f['attribute'] == 'battery_health_pct' for f in findings):
+        labels = [l + ' (Battery Health screenshot)' if l.startswith('battery health') else l for l in labels]
+    return "Please confirm for the exact unit you'd ship: " + ', '.join(labels) + '. Current screenshots or records would help.'
+
+
+def batch_missing_questions(missing, *, pending_tasks, planned_actions, budget=QUESTION_BODY_BUDGET):
+    """Fill one seller question with as many open buyer requirements as fit the character budget, in requirement
+    order, then the next. Returns (actions, deferred_findings, reasons); deferred gaps are reported, never dropped."""
+    chunks, current = [], []
+    for finding in missing:
+        if current and len(missing_evidence_question(current + [finding])) > budget:
+            chunks.append(current)
+            current = []
+        current.append(finding)
+    if current:
+        chunks.append(current)
+    task_room = max(0, PENDING_TASK_LIMIT - len(pending_tasks))
+    action_room = max(0, ROUND_ACTION_LIMIT - len(planned_actions))
+    slots = min(len(chunks), task_room, action_room)
+    reasons = ['message_length_budget'] if len(chunks) > 1 else []
+    if slots < len(chunks):
+        if task_room <= slots:
+            reasons.append('pending_task_limit')
+        if action_room <= slots:
+            reasons.append('round_action_limit')
+    actions = [{'tool': 'prepare_seller_question', 'params': {'check_ids': [f['check_id'] for f in chunk],
+        'question': missing_evidence_question(chunk)}} for chunk in chunks[:slots]]
+    deferred = [f for chunk in chunks[slots:] for f in chunk]
+    return actions, deferred, reasons
 
 
 def key_check_ids(record, findings, check_ids):
@@ -42,19 +93,10 @@ def grounded_question(record, checks, question, findings):
         'cpu_model': r'\bCPU\b|\bprocessor\b|处理器', 'lens_mount': r'\bmount\b|卡口', 'condition': r'\bcondition\b|成色'}
     if not any(re.search(patterns[a],question,re.I) for a in resolved):
         return question
-    from contracts.conditions import describe
-    clauses = []
-    for check in checks:
-        label = check['attribute'].replace('_gb','').replace('_pct','').replace('_',' ')
-        if check.get('operator','known')!='known':
-            suffix = ' GB' if check['attribute'].endswith('_gb') else '%' if check['attribute'].endswith('_pct') else ''
-            label += ' ' + describe(check) + suffix
-        elif check.get('expected_boolean') is not None:
-            label += ' = ' + ('yes' if check['expected_boolean'] else 'no')
-        clauses.append(label)
-    text = 'For the exact unit you would ship, please confirm ' + '; '.join(clauses) + '.'
-    if any(c['evidence_kind']=='observation' for c in checks):
-        text += ' Please send current, readable screenshots, photos or inspection records for these checks from that unit.'
+    text = missing_evidence_question([{**check, 'attribute': check['attribute'], 'operator': check.get('operator', 'known'),
+        'target': check.get('target'), 'expected_boolean': check.get('expected_boolean')} for check in checks])
+    if not any(c['evidence_kind'] == 'observation' for c in checks):
+        text = text.replace(' Current screenshots or records would help.', '')
     return text
 
 
@@ -105,12 +147,15 @@ def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
             from .seller_message import polish_seller_message
             text=missing_evidence_question([findings.get(c['check_id'],c) for c in checks])
             text=battery_question(record,checks,grounded_question(record,checks,text,findings))
-            text=polish_seller_message(text,item_name=record['product'].get('model') or None)
+            try:
+                text=polish_seller_message(text,item_name=record['product'].get('model') or None,limit=SELLER_MESSAGE_LIMIT)
+            except ValueError:
+                continue
         else:
             questions=' '.join(c['question'] for c in checks)
-            text='For the exact unit you would supply: '+questions+' Please send readable, current unit-specific screenshots, photos or inspection records supporting these checks.'
+            text="For the exact unit you'd supply: "+questions+' Current screenshots or records would help.'
             text=grounded_question(record,checks,text,findings)
-        if len(text)>2000:continue
+        if len(text)>SELLER_MESSAGE_LIMIT:continue
         ids=[c['check_id'] for c in checks]
         identity='task_'+digest([record['case_id'],'seller_contact',sorted(ids),record['input_fingerprint'],text])[:24]
         replacement={'task_id':identity,'kind':'seller_contact','check_ids':ids,'text':text,'status':'PENDING',

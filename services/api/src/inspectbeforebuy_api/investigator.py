@@ -12,8 +12,8 @@ from .agent.tools import CATALOG, ToolError, ToolRuntime, ToolSpec, UnknownOutco
 from .investigation_store import InvestigationRepository
 from .llm import JsonModel, ModelError, ModelSettings
 from .investigation_prompts import PLANNER_PROMPT_VERSION, REVIEWER_PROMPT_VERSION, planner_messages, reviewer_messages
-from .investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, ROUND_ACTION_LIMIT,
-    consolidate_pending_questions, deliveries, key_check_ids, missing_evidence_question, unchanged_wait)
+from .investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, QUESTION_BODY_BUDGET, ROUND_ACTION_LIMIT,
+    SELLER_MESSAGE_LIMIT, batch_missing_questions, consolidate_pending_questions, deliveries, key_check_ids, unchanged_wait)
 from .numeric_evidence import validate_numeric_anchor
 from .research_sources import SourceBackend, SourceError, source_card
 from .seller_message import polish_seller_message
@@ -49,8 +49,8 @@ def unsupported_photo_request(text):
 class Question(Contract):
     check_ids: list[str] = Field(default_factory=list)
     check_attributes: list[str] = Field(default_factory=list)
-    question: str = Field(min_length=6, max_length=2000,
-        description='One concise message covering every buyer requirement that still lacks evidence; ask the seller only for missing key information. Preserve thresholds, unit and evidence requirements. Request readable images or screenshots (JPEG/PNG/WebP), not RAW metadata files. No sales language or repeated explanations.')
+    question: str = Field(min_length=6, max_length=SELLER_MESSAGE_LIMIT,
+        description='One short message (under 200 characters) covering the buyer requirements that still lack evidence; ask the seller only for missing key information. Keep thresholds and units; ask for a current screenshot or record of the exact unit. No sales language, greetings or explanations.')
 
     @model_validator(mode='after')
     def bound_checks(self):
@@ -617,7 +617,7 @@ class Investigator:
             record['pending_tasks'] = retained
         researching = effective.disposition == 'CONTINUE' and any(a['tool'] in
             ('search_web', 'search_knowledge', 'search_community', 'read_source', 'read_comments', 'inspect_evidence') for a in actions)
-        fallback_note = {}
+        fallback_batch, fallback_note = [], {}
         for goal in progress['goals']:
             if not researching and goal['question'] and goal['check_ids'] and goal['requirement_id'] not in model_goals:
                 actions.insert(0, {'tool': 'prepare_seller_question', 'params': {'check_ids': goal['check_ids'], 'question': goal['question']}})
@@ -625,10 +625,14 @@ class Investigator:
             missing = [f for i, f in findings.items() if f.get('requirement_id') and f['requirement_status']=='UNKNOWN'
                 and f['evidence_status']!='CONFLICTING' and i not in covered and i in key_check_ids(record, findings, [i])]
             if missing:
-                fallback_note = {'kind': 'missing_evidence_question_added', 'origin': CONTROLLER_QUESTION_ORIGIN,
-                    'check_ids': [f['check_id'] for f in missing]}
-                actions.insert(0, {'tool': 'prepare_seller_question', 'params': {'check_ids': fallback_note['check_ids'],
-                    'question': missing_evidence_question(missing)}})
+                batches, deferred, reasons = batch_missing_questions(missing, pending_tasks=record['pending_tasks'], planned_actions=actions)
+                actions[:0] = batches
+                fallback_note = {'kind': 'missing_evidence_question_added' if batches else 'missing_evidence_question_deferred',
+                    'origin': CONTROLLER_QUESTION_ORIGIN, 'check_ids': [f['check_id'] for f in missing],
+                    'asked_check_ids': [i for a in batches for i in a['params']['check_ids']],
+                    'deferred_check_ids': [f['check_id'] for f in deferred], 'deferred_reasons': reasons,
+                    'questions': len(batches), 'message_limit': SELLER_MESSAGE_LIMIT}
+                fallback_batch = [a['params']['check_ids'] for a in batches]
                 notes.append(fallback_note)
         body = effective.model_dump()
         body['actions'] = actions[:ROUND_ACTION_LIMIT]
@@ -637,27 +641,28 @@ class Investigator:
         elif (progress['phase'] == 'COMPLETE' or record.get('purchase_goal_id') and not actions) and assess(record)['suitability'] == 'SUITABLE':
             body['disposition'] = 'FINISH'
         effective = PlannerDecision.model_validate(body)
-        fallback_task = None
+        fallback_tasks = []
         for action in effective.actions:
             output = runtime.call(action.tool, action.params, permissions={'research'})
             if action.tool == 'prepare_seller_question' and output.get('task_id'):
-                if fallback_note and action.params['check_ids'] == fallback_note['check_ids']:
-                    fallback_task = output['task_id']
+                if action.params['check_ids'] in fallback_batch:
+                    fallback_tasks.append(output['task_id'])
                 goal = next((g for g in progress['goals'] if g['check_ids'] and set(g['check_ids']) <= set(action.params['check_ids'])), None)
                 if goal:
                     task = next(t for t in record['pending_tasks'] if t['task_id'] == output['task_id'])
                     task.update(goal_signature=goal['goal_signature'], source_fingerprint=goal['source_fingerprint'],
                         path_ids=[p['path_id'] for p in goal['paths'] if p['status'] == 'OPEN'],
                         strategy_origin='model' if goal['requirement_id'] in model_goals else progress['origin'])
-        if fallback_task:
+        if fallback_tasks:
             findings = {f['check_id']: f for f in assess(copy.deepcopy(record))['findings']}
-            merged = consolidate_pending_questions(record, findings, linked_task_ids=[fallback_task])
+            merged = consolidate_pending_questions(record, findings, linked_task_ids=fallback_tasks)
             for task in record['pending_tasks']:
-                if task['task_id'] == fallback_task and task['status'] == 'PENDING':
+                if task['task_id'] in fallback_tasks and task['status'] == 'PENDING':
                     task['origin'] = CONTROLLER_QUESTION_ORIGIN
             drafted = {i for t in record['pending_tasks'] if t['status'] in ('PENDING', 'AWAITING_REPLY') for i in t['check_ids']}
-            fallback_note.update(task_ids=[t['task_id'] for t in merged] or [fallback_task], consolidated=bool(merged),
-                asked_check_ids=[i for i in fallback_note['check_ids'] if i in drafted])
+            fallback_note.update(task_ids=[t['task_id'] for t in merged] or fallback_tasks, consolidated=bool(merged),
+                asked_check_ids=[i for i in fallback_note['check_ids'] if i in drafted],
+                deferred_check_ids=[i for i in fallback_note['check_ids'] if i not in drafted])
         record['last_effective_decision'] = effective.model_dump()
         from .investigation_reconciliation import check_scope
         record['plan_scope'] = {'input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
@@ -759,7 +764,8 @@ class Investigator:
             from .investigation_questions import grounded_question
             question = grounded_question(record,checks,params['question'],findings) if kind=='seller_contact' and record.get('purchase_goal_id') else params['question']
             question = battery_question(record, checks, question) if kind == 'seller_contact' else question
-            text = polish_seller_message(question, item_name=record['product']['model'] or None) if kind == 'seller_contact' else question
+            text = polish_seller_message(question, item_name=record['product']['model'] or None,
+                limit=SELLER_MESSAGE_LIMIT if record.get('purchase_goal_id') else 2000) if kind == 'seller_contact' else question
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
             matching = [t for t in record['pending_tasks'] if t['kind'] == kind

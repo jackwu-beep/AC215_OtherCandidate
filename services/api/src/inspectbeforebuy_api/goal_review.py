@@ -134,5 +134,9 @@ def battery_question(record, checks, question):
     if not record.get('purchase_goal_id') or not battery:
         return question
     from contracts.conditions import describe
+    import re
     comparison='at least '+format(battery['target'],'g') if battery['operator']=='gte' else describe(battery)
-    return question + '\nCan you guarantee battery health of ' + comparison + '% for the exact unit I would receive, and send a current Battery Health screenshot for that unit? If stock varies, can you select a qualifying unit for this listing?'
+    number = format(battery['target'], 'g') if battery['operator'] != 'between' else None
+    if re.search(r'battery health', question, re.I) and (number is None or number in question) and re.search(r'screenshot', question, re.I):
+        return question
+    return question + '\nIs battery health ' + comparison + '% on the exact unit you would send? A current Battery Health screenshot of that unit would help.'
