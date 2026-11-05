@@ -36,17 +36,21 @@ services/api/.venv/bin/python scripts/reproduce_question_limit.py --output docs/
 
 全量零费用回归结果见下节；命令与交接说明一致。
 
-## 全量回归（本机，SQLite，无 PostgreSQL DSN，无 tesseract）
+## 全量回归
 
-| 套件 | 修复后 | 修复前（同一机器、`origin/agent-scratch` 干净 worktree） |
-| --- | --- | --- |
-| `unittest discover -s test` | 1,143 项：46 失败、7 错误、81 跳过 | 1,135 项：46 失败、7 错误、81 跳过 |
-| `services/app/tests` | 34 通过 | 未重跑 |
-| `services/api/tests` | 6 通过 | 未重跑 |
-| `scripts/export_schemas.py --check` | 18 份 schema 同步 | 未重跑 |
-| `git diff --check` | 通过 | 未重跑 |
+安装 `tesseract`（brew，含 eng）与 PostgreSQL 17（brew，`pg_ctl` 本地启动，`createdb ibb_test`），设置 `IBB_TEST_POSTGRES_URL=postgresql://<user>@localhost:5432/ibb_test` 后：
 
-修复前后失败/错误的用例名单逐项一致（`comm` 比对为空），全部是本机环境导致的既有失败/跳过（缺少 `tesseract` 使 OCR 读数停在 UNKNOWN；`test/output` 下的本机运行数据库与原始 photo4 不在 Git 中，出现 `unable to open database file`；无 PostgreSQL DSN），不是本次改动引入；新增的 8 项全部通过。交接记录的 1,135/1,134 结果是在有 tesseract 与临时 PostgreSQL 的机器上得到的，本机数字不能替代它。
+| 套件 | 结果 |
+| --- | --- |
+| `unittest discover -s test`（含 PostgreSQL 临时 schema 与 OCR） | 1,143 项：1,138 通过、4 错误、1 跳过 |
+| `services/app/tests` | 34 通过 |
+| `services/api/tests` | 6 通过 |
+| `scripts/export_schemas.py --check` | 18 份 schema 同步 |
+| `git diff --check` | 通过 |
+
+4 个错误与 1 个跳过都来自只存在于上一台机器、不在 Git 中的本地文件：`test_goal_memory_five` 两项读取 `test/output/super-agent-v2/live/provider-budget.sqlite3` 账本，`test_generalization_retest` 两项读取 `test/output/deepseek-generalization-20261028/g01.json` 冻结结果，跳过项是原始 photo4。按交接要求不创建空账本、不用替代图片，所以这 5 项在新机器上保持原样。新增的 8 项全部通过。
+
+未安装 tesseract / PostgreSQL 时同一套件为 46 失败、7 错误、81 跳过，且与干净的 `origin/agent-scratch` worktree 名单逐项一致，均为环境原因。
 
 ## 边界
 
