@@ -10,7 +10,7 @@ from test import test_goal_messages as fixtures
 
 class PendingQuestionTests(unittest.TestCase):
     def record(self):
-        checks={name:{'check_id':name,'attribute':name,'importance':'material','applicability':'APPLICABLE',
+        checks={name:{'check_id':name,'attribute':name,'importance':'required','applicability':'APPLICABLE',
             'question':'Please verify '+name+' for this unit.','operator':'known','evidence_kind':'observation'} for name in ('battery','storage','lock','imei','carrier')}
         task=lambda key,ids:{'task_id':key,'kind':'seller_contact','check_ids':ids,'input_fingerprint':'current','text':key,'status':'PENDING'}
         return {'case_id':'case','product':{'subject':'unit'},'intent':{'requirements':[]},'context':{},'evidence':[],

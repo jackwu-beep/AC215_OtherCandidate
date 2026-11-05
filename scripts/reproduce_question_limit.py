@@ -1,9 +1,9 @@
 """G01 acceptance: unresolved buyer requirements beyond one seller question's binding limit.
 
 Before the fix the controller merged every gap into one prepare_seller_question, the Question contract rejected more
-than three check ids (schema_array_limit) and the candidate ended in NEEDS_REVIEW with zero drafts. The fix splits the
-gaps along the question, round and pending-task limits, consolidates one controller batch into a single unsent draft
-and records anything that did not fit as deferred. Fixture only: no model spend, no seller messages, no network.
+than three check ids (schema_array_limit) and the candidate ended in NEEDS_REVIEW with zero drafts. The fix removes the
+per-question check limit, so one unsent draft covers every buyer requirement that still lacks evidence, and seller
+questions are reserved for exactly that key information. Fixture only: no model spend, no seller messages, no network.
 
 Exit 0 when every scenario passes, 1 when the original failure is reproduced or any coverage check fails."""
 import argparse
@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
 try:
-    from inspectbeforebuy_api.investigation_questions import PENDING_TASK_LIMIT, QUESTION_CHECK_LIMIT, ROUND_ACTION_LIMIT
-except ImportError:  # pre-fix tree: the limits were literals inside the contract and the handler
-    PENDING_TASK_LIMIT = QUESTION_CHECK_LIMIT = ROUND_ACTION_LIMIT = 3
+    from inspectbeforebuy_api.investigation_questions import PENDING_TASK_LIMIT
+except ImportError:  # pre-fix tree: the limit was a literal inside the handler
+    PENDING_TASK_LIMIT = 3
 from inspectbeforebuy_api.purchase_goal_service import GoalService
 from inspectbeforebuy_api.purchase_goal_worker import GoalWorker
 from inspectbeforebuy_api.research_sources import FixtureSources
@@ -57,7 +57,6 @@ def scenario(count):
                 break
         else:
             raise RuntimeError('worker_did_not_become_idle')
-        asked_limit = QUESTION_CHECK_LIMIT * ROUND_ACTION_LIMIT
         outcomes = []
         for candidate in worker.repo.candidates('handoff-audit', goal['goal_id']):
             record = service.cases.get(candidate['case_id'])
@@ -65,7 +64,7 @@ def scenario(count):
             ids = [next((c['check_id'] for c in record['checks'].values() if c['requirement_id'] == r), None) for r in order]
             drafts = [t for t in record['pending_tasks'] if t['kind'] == 'seller_contact' and t['status'] == 'PENDING']
             note = next((n for n in record.get('decision_reconciliation', []) if n['kind'].startswith('missing_evidence_question')), {})
-            expected_asked = ids[:min(count, asked_limit)]
+            expected_asked = ids
             findings = {f['requirement_id']: f['requirement_status'] for f in (record.get('result') or {}).get('findings', []) if f.get('requirement_id')}
             checks = {
                 'no_schema_error': record['last_error'] is None and record['status'] == 'WAITING',
@@ -73,14 +72,13 @@ def scenario(count):
                 'draft_covers_requirement_order': bool(drafts) and drafts[0]['check_ids'] == expected_asked,
                 'draft_requires_explicit_send': all(t['requires_explicit_send_approval'] for t in drafts),
                 'thresholds_preserved': bool(drafts) and '90' in drafts[0]['text'] and (count < 2 or '256' in drafts[0]['text']),
-                'deferred_recorded_not_dropped': note.get('deferred_check_ids') == ids[len(expected_asked):]
+                'every_requirement_asked_once': note.get('check_ids') == ids and note.get('asked_check_ids') == ids
                     and sorted(findings) == sorted(order) and all(v == 'UNKNOWN' for v in findings.values()),
                 'not_marked_suitable': (record.get('result') or {}).get('suitability') != 'SUITABLE',
             }
             outcomes.append({'status': record['status'], 'last_error': record['last_error'], 'pending_tasks': len(record['pending_tasks']),
                 'drafts': [{'check_ids': len(t['check_ids']), 'text_length': len(t['text']), 'origin': t.get('origin')} for t in drafts],
-                'asked': len(note.get('asked_check_ids', [])), 'deferred': len(note.get('deferred_check_ids', [])),
-                'deferred_reasons': note.get('deferred_reasons', []), 'checks': checks, 'passed': all(checks.values())})
+                'asked': len(note.get('asked_check_ids', [])), 'checks': checks, 'passed': all(checks.values())})
         return {'missing_requirements': count, 'outcomes': outcomes, 'passed': all(o['passed'] for o in outcomes)}
 
 
@@ -90,10 +88,10 @@ def reproduce():
     passed = all(s['passed'] for s in scenarios)
     return {'issue_id': 'G01', 'status': 'KNOWN_FAILURE_REPRODUCED' if reproduced else 'FIXED_ACCEPTANCE_PASSED' if passed else 'REQUIRES_REVIEW',
         'fixture_only': True, 'paid_model_calls': 0, 'external_messages': 0, 'gap_counts': list(GAP_COUNTS),
-        'limits': {'question_check_limit': QUESTION_CHECK_LIMIT, 'round_action_limit': ROUND_ACTION_LIMIT, 'pending_task_limit': PENDING_TASK_LIMIT},
+        'limits': {'question_check_limit': None, 'pending_task_limit': PENDING_TASK_LIMIT},
         'scenarios': scenarios, 'is_passing_acceptance': passed and not reproduced,
         'regression_suite': 'test.test_goal_question_limit',
-        'boundary': 'Fixture planner and fixture listings only; proves bounded question dispatch, not real seller replies or market recall.'}
+        'boundary': 'Fixture planner and fixture listings only; proves one draft per open buyer-requirement set, not real seller replies or market recall.'}
 
 
 if __name__ == '__main__':

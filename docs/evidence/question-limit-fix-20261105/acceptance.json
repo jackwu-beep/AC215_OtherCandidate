@@ -12,8 +12,7 @@
     20
   ],
   "limits": {
-    "question_check_limit": 3,
-    "round_action_limit": 3,
+    "question_check_limit": null,
     "pending_task_limit": 3
   },
   "scenarios": [
@@ -28,19 +27,17 @@
             {
               "check_ids": 1,
               "text_length": 402,
-              "origin": null
+              "origin": "controller_buyer_requirements"
             }
           ],
           "asked": 1,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -53,19 +50,17 @@
             {
               "check_ids": 1,
               "text_length": 402,
-              "origin": null
+              "origin": "controller_buyer_requirements"
             }
           ],
           "asked": 1,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -84,19 +79,17 @@
             {
               "check_ids": 3,
               "text_length": 445,
-              "origin": null
+              "origin": "controller_buyer_requirements"
             }
           ],
           "asked": 3,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -109,19 +102,17 @@
             {
               "check_ids": 3,
               "text_length": 445,
-              "origin": null
+              "origin": "controller_buyer_requirements"
             }
           ],
           "asked": 3,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -144,15 +135,13 @@
             }
           ],
           "asked": 4,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -169,15 +158,13 @@
             }
           ],
           "asked": 4,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -200,15 +187,13 @@
             }
           ],
           "asked": 9,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -225,15 +210,13 @@
             }
           ],
           "asked": 9,
-          "deferred": 0,
-          "deferred_reasons": [],
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -250,24 +233,19 @@
           "pending_tasks": 1,
           "drafts": [
             {
-              "check_ids": 9,
-              "text_length": 598,
+              "check_ids": 20,
+              "text_length": 862,
               "origin": "controller_buyer_requirements"
             }
           ],
-          "asked": 9,
-          "deferred": 11,
-          "deferred_reasons": [
-            "pending_task_limit",
-            "round_action_limit"
-          ],
+          "asked": 20,
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -278,24 +256,19 @@
           "pending_tasks": 1,
           "drafts": [
             {
-              "check_ids": 9,
-              "text_length": 598,
+              "check_ids": 20,
+              "text_length": 862,
               "origin": "controller_buyer_requirements"
             }
           ],
-          "asked": 9,
-          "deferred": 11,
-          "deferred_reasons": [
-            "pending_task_limit",
-            "round_action_limit"
-          ],
+          "asked": 20,
           "checks": {
             "no_schema_error": true,
             "single_unsent_draft": true,
             "draft_covers_requirement_order": true,
             "draft_requires_explicit_send": true,
             "thresholds_preserved": true,
-            "deferred_recorded_not_dropped": true,
+            "every_requirement_asked_once": true,
             "not_marked_suitable": true
           },
           "passed": true
@@ -306,5 +279,5 @@
   ],
   "is_passing_acceptance": true,
   "regression_suite": "test.test_goal_question_limit",
-  "boundary": "Fixture planner and fixture listings only; proves bounded question dispatch, not real seller replies or market recall."
+  "boundary": "Fixture planner and fixture listings only; proves one draft per open buyer-requirement set, not real seller replies or market recall."
 }

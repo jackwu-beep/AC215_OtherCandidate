@@ -9,10 +9,10 @@
 **已修复（2026-11-05，零模型费用）· 保留本节作为边界说明**
 
 - 原缺陷：同一商品四个及以上未确认硬条件、planner 返回 WAIT 且无追问时，控制器把全部缺口合成一个 `prepare_seller_question`；`Question.check_ids` 上限三个，触发 `schema_array_limit`，调查进入 NEEDS_REVIEW，零条可用追问。
-- 修复方式：`investigation_questions.batch_missing_questions` 按每条问题 3 个 check、每回合 3 个动作、每个 case 3 条待处理任务的既有上限分批；同一批草稿经 `consolidate_pending_questions(linked_task_ids=...)` 合并成一条未发送草稿（仍需逐次明确授权发送，正文保留阈值和单位证据要求）；放不下的缺口写入 `decision_reconciliation` 的 `deferred_check_ids`/`deferred_reasons`，结果中保持 UNKNOWN，不标 SUITABLE。后续回合在待处理任务有空位时继续追加到同一条控制器草稿。
-- 同步修正：已通过 outbox 发出且未回复、签名未变的问题，其 check 不再被控制器重新提问；handler 对已发送批次的子集提问同样返回 `already_awaiting_same_evidence`。
-- 验收：`PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline services/api/.venv/bin/python scripts/reproduce_question_limit.py`（1/3/4/9/20 个缺口，修复后退出 0，状态 `FIXED_ACCEPTANCE_PASSED`）；回归 `test.test_goal_question_limit`（缺口数量、后续回合推进、待处理上限、已有答案不重问、已发送批次不重问、拒绝材料排除、契约常量一致）。记录见 [evidence/question-limit-fix-20261105](evidence/question-limit-fix-20261105/README.md)。
-- 边界：fixture planner/fixture listing 证明的是有界追问分发，不是真实卖家回复或市场召回；20 个缺口一次只问 9 个，其余按回合推进，这是既有上限的产品决定，不是遗漏。
+- 修复方式（按项目负责人 2026-11-05 的决定）：取消每条问题绑定条件数的上限（`Question.check_ids` 不再限制，正文上限放宽到 2000 字符）；控制器兜底一条问题覆盖全部仍缺证据的买家硬条件，正文保留阈值和单位证据要求，仍需逐次明确授权发送；后续回合新出现的缺口合并进同一条未发送草稿（`consolidate_pending_questions(linked_task_ids=...)`）。
+- 追问策略：只有“买家硬条件（importance=required）、适用、未被拒绝、且尚无 MET/UNMET 支持证据”的 check 才能向卖家提问（`investigation_questions.key_check_ids`）。模型提出的追问若包含其他 check（material/preferred、已满足、已拒绝、已在等待回复），会被裁剪；全部不符合时整条撤回并记录 `seller_question_withheld`，不算模型错误。已通过 outbox 发出且未回复、签名未变的问题不再重问；handler 对已发送批次的子集提问返回 `already_awaiting_same_evidence`。Planner 提示词同步改为“仅在买家要求缺证据时联系卖家”。
+- 验收：`PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline services/api/.venv/bin/python scripts/reproduce_question_limit.py`（1/3/4/9/20 个缺口各一条草稿覆盖全部缺口，退出 0，状态 `FIXED_ACCEPTANCE_PASSED`）；回归 `test.test_goal_question_limit`（契约无上限、key check 判定、各缺口数一条草稿、重复回合无重复、模型非必要追问被裁剪/撤回、全部有证据时不问、已有答案/已发送/拒绝材料不重问）。记录见 [evidence/question-limit-fix-20261105](evidence/question-limit-fix-20261105/README.md)。
+- 边界：fixture planner/fixture listing 证明的是追问策略与一条草稿覆盖，不是真实卖家回复或市场召回；该策略只作用于 purchase goal 的调查，不改旧 `main:app` 跟踪流程。
 
 ## G02 实机证据获取仍不能全自动闭环
 
@@ -168,6 +168,6 @@ Google Speech入口、语言与大小/格式限制、转录后编辑确认已有
 | 不支持编辑条件、停止、移除目标或候选对比 | 已实现编辑、暂停/停止/归档及比较表；“移除”保留历史而非无回退硬删除 |
 | 预算/证据变化仍显示旧推荐 | 修订 fencing、即时失效、93→87→94更正与涨价撤回已有回归；G09是旧策略升级 |
 | 点eBay没有记录/错误跳转 | 正确商品/变体redirect＋点击回执；成交归因属于G13 |
-| 四个及以上缺失硬条件时兜底追问触发schema_array_limit、零追问 | 按问题/回合/待处理上限分批并合并为一条未发送草稿，剩余缺口记录为延后；1/3/4/9/20缺口、部分已答、已发送、拒绝、上限与重复执行均有回归；真实卖家回复仍属G02/G10 |
+| 四个及以上缺失硬条件时兜底追问触发schema_array_limit、零追问 | 取消每条问题的条件数上限，一条未发送草稿覆盖全部缺证据的硬条件；追问只针对缺关键证据的买家硬条件，模型的非必要追问被裁剪/撤回；1/3/4/9/20缺口、已答、已发送、拒绝与重复执行均有回归；真实卖家回复仍属G02/G10 |
 
 以上“已修复”均有指定边界，不等于本表G01–G17均已关闭。

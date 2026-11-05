@@ -80,7 +80,7 @@ def planner_messages(state, tools):
         'to bind unique checks proposed in this same decision; never invent check IDs. '
         'When review_feedback is present, repair its concrete omissions before proposing completion again. '
         'Read sources to discover material missing inquiries, then add source-linked checks and investigate them. '
-        'Prioritize the few unresolved issues that affect this purchase; prepare one concise seller message when external evidence is needed. '
+        'Prioritize the few unresolved issues that affect this purchase. Contact the seller only when a buyer requirement still lacks evidence, and then prepare one concise message covering every such requirement; do not ask the seller about other checks. '
         'Reuse completed current inspections, including ownership/IMEI confirmation, screen, parts, liquid damage and functions; '
         'do not ask for the same fact under a new attribute. Do not require proof of future shipment identity or indefinite sustained use '
         'unless the buyer explicitly requires it or actual evidence identifies a specific problem. '

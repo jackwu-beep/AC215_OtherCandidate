@@ -4,11 +4,9 @@ import re
 
 from .agent.tools import digest
 
-# Bounded question dispatch. The planner tool contract binds at most QUESTION_CHECK_LIMIT checks to one
-# prepare_seller_question call, one planning round carries at most ROUND_ACTION_LIMIT actions and one case keeps at
-# most PENDING_TASK_LIMIT unsent or awaiting tasks. Missing-evidence fallback questions are split along these limits;
-# whatever does not fit is reported as deferred, never dropped from the buyer requirements.
-QUESTION_CHECK_LIMIT = 3
+# Seller questions are reserved for key information: buyer requirements (importance=required) that still have no
+# usable evidence. One question may bind every such requirement at once. A planning round carries at most
+# ROUND_ACTION_LIMIT actions and a case keeps at most PENDING_TASK_LIMIT unsent or awaiting tasks.
 ROUND_ACTION_LIMIT = 3
 PENDING_TASK_LIMIT = 3
 CONTROLLER_QUESTION_ORIGIN = 'controller_buyer_requirements'
@@ -21,25 +19,18 @@ def missing_evidence_question(findings):
         + '. Please provide current, readable unit-specific screenshots or records supporting these conditions.')
 
 
-def batch_missing_questions(missing, *, pending_tasks, planned_actions, check_limit=QUESTION_CHECK_LIMIT):
-    """Split unresolved buyer-requirement findings into prepare_seller_question actions that respect every limit.
-
-    Returns (actions, deferred_findings, reasons). Order follows the findings order, so requirement order decides
-    which gaps are asked first when not all of them fit into this round."""
-    chunks = [missing[i:i + check_limit] for i in range(0, len(missing), check_limit)]
-    task_room = max(0, PENDING_TASK_LIMIT - len(pending_tasks))
-    action_room = max(0, ROUND_ACTION_LIMIT - len(planned_actions))
-    slots = min(len(chunks), task_room, action_room)
-    reasons = []
-    if slots < len(chunks):
-        if task_room <= slots:
-            reasons.append('pending_task_limit')
-        if action_room <= slots:
-            reasons.append('round_action_limit')
-    actions = [{'tool': 'prepare_seller_question', 'params': {'check_ids': [f['check_id'] for f in chunk],
-        'question': missing_evidence_question(chunk)}} for chunk in chunks[:slots]]
-    deferred = [f for chunk in chunks[slots:] for f in chunk]
-    return actions, deferred, reasons
+def key_check_ids(record, findings, check_ids):
+    """Keep only the checks a seller question may still be about: buyer-required, applicable, not declined and
+    without a supported MET/UNMET finding. Anything else is not key information and must not be asked."""
+    kept = []
+    for identity in check_ids:
+        check = record['checks'].get(identity)
+        finding = findings.get(identity, {})
+        if (check and check['importance'] == 'required' and check['applicability'] == 'APPLICABLE'
+                and check['attribute'] not in record['context'].get('declined_attributes', [])
+                and not (finding.get('requirement_status') in ('MET', 'UNMET') and finding.get('evidence_status') == 'SUPPORTED')):
+            kept.append(identity)
+    return kept
 
 
 def grounded_question(record, checks, question, findings):
@@ -85,10 +76,10 @@ def question_signature(record, kind, check_ids):
 def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
     """Merge unsent seller drafts for the current input into one draft per connected group.
 
-    Drafts are linked when their checks overlap. Drafts listed in ``linked_task_ids`` (one controller fallback
-    batch) are linked to each other and to an earlier unsent controller batch draft as well, so one seller message
-    carries the whole batch; a linked group only covers the checks its drafts already bind, an overlap group keeps
-    pulling in every unresolved required check as before."""
+    Drafts are linked when their checks overlap. Drafts listed in ``linked_task_ids`` (controller buyer-requirement
+    questions) are linked to each other and to an earlier unsent controller draft as well, so one seller message
+    carries every open buyer requirement; a linked group only covers the checks its drafts already bind, an overlap
+    group also pulls in every still-unknown buyer-required check."""
     pending=[t for t in record['pending_tasks'] if t['kind']=='seller_contact' and t['status']=='PENDING'
         and t.get('input_fingerprint')==record['input_fingerprint']]
     linked_ids=set(linked_task_ids)
@@ -106,7 +97,7 @@ def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
         if len(group)<2:continue
         controller=bool(linked_ids) and all(batch(t) for t in group)
         if not controller:
-            ids.update(i for i,c in record['checks'].items() if c['importance'] in ('required','material')
+            ids.update(i for i,c in record['checks'].items() if c['importance']=='required'
                 and c['applicability']=='APPLICABLE' and findings.get(i,{}).get('requirement_status','UNKNOWN')=='UNKNOWN')
         checks=[c for i,c in record['checks'].items() if i in ids]
         if controller:
