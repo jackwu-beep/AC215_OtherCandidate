@@ -1,0 +1,370 @@
+{
+  "verified_on": "2026-11-05",
+  "tested_commit": "df923268c95f32f9f9bcf64f109087623fdf8a0c",
+  "scope": "Clean-clone shared regression including all PostgreSQL-gated cases; no paid providers",
+  "new_paid_provider_calls": 0,
+  "seller_messages_sent": 0,
+  "isolated_database": true,
+  "ignored_runtime_files_copied": false,
+  "existing_python_environment_reused": true,
+  "postgresql_version": "15.15 (Homebrew)",
+  "exit_code": 0,
+  "run": 1139,
+  "seconds": 419.611,
+  "skipped": 1,
+  "skip_reason_counts": {
+    "Historical original photo 4 not restored; run python scripts/original_photo4.py check": 1
+  },
+  "postgresql_class_counts": {
+    "PostgreSQLCheckoutTests": 3,
+    "GoalHandoffPostgresTests": 10,
+    "PostgreSQLGoalMemoryTests": 10,
+    "GoalReviewPostgresTests": 19,
+    "PostgreSQLGoalWorkingMemoryTests": 3,
+    "PostgreSQLRuntimeTests": 8,
+    "PostgreSQLGoalStoreTests": 15,
+    "PostgreSQLGoalWorkerTests": 12
+  },
+  "postgresql_tests_run": 80,
+  "log_sha256": "9afed8b17ac79e47ee289cdf6c35e69c135d9c4b9719c6a2b00207762193db59",
+  "failures": 0,
+  "errors": 0,
+  "passed": 1138,
+  "test_schemas_remaining": [],
+  "isolated_postgresql_stopped": true,
+  "previously_skipped_postgresql_ids_all_exercised": true,
+  "postgresql_test_results": [
+    {
+      "test_id": "test_goal_checkout.PostgreSQLCheckoutTests.test_all_in_quote_can_complete_and_over_budget_quote_revokes_without_refund",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_checkout.PostgreSQLCheckoutTests.test_quote_binds_current_listing_and_location_and_cannot_undercut_known_minimum",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_checkout.PostgreSQLCheckoutTests.test_unscoped_claim_and_seller_text_cannot_become_checkout_proof",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_capability_is_not_stored_in_the_audit_database",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_click_redirects_to_exact_variant_and_freezes_evidence_context",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_display_version_conflict_does_not_prepare_a_mismatched_receipt",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_expired_tampered_and_changed_target_do_not_redirect",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_navigation_history_is_paginated_and_survives_replacement",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_owner_goal_and_receipt_isolation",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_preparation_head_and_prefetch_are_not_clicks_or_purchases",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_receipt_matches_the_displayed_versions",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_receipt_stays_immutable_when_listing_price_changes",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_handoff.GoalHandoffPostgresTests.test_url_validation_preserves_variant_and_never_invents_a_synthetic_link",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_category_owner_and_beneficiary_scope_do_not_leak",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_closure_alone_never_creates_experience_and_feedback_is_zero_inference",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_experiences_and_forget_receipts_survive_storage_migration",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_forget_invalidates_saved_context_and_is_idempotent_and_owner_scoped",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_history_only_expired_or_unrelated_topics_are_not_retrieved",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_old_budget_and_price_are_context_not_current_requirements_or_device_evidence",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_replay_and_invalid_outcomes_do_not_create_duplicate_memories",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_top_three_bound_and_twenty_paired_retrieval_journeys_keep_current_intent",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_unknown_category_is_not_a_shared_cross_category_memory_bucket",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_memory.PostgreSQLGoalMemoryTests.test_versioned_feedback_cannot_silently_replace_existing_goal_context",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_feedback_replay_and_stale_change_do_not_duplicate_or_override",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_followup_asks_for_threshold_exact_unit_and_screenshot",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_fresh_reviewed_unit_storage_can_correct_an_advertised_mismatch",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_goal_rule_survives_worker_replacement_and_is_owner_and_goal_scoped",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_known_storage_and_battery_failures_never_consume_investigation_slots",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_legacy_single_reason_receipt_can_be_replayed_after_upgrade",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_meaningless_feedback_does_not_become_a_preference",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_multiple_reasons_apply_atomically_and_can_be_removed_independently",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_ordinary_wifi_capability_does_not_become_wifi_only",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_reasons_derive_from_requirements_and_generic_notes_do_not_become_hard_rules",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_rejected_item_cannot_reappear_after_replan_or_receive_new_evidence",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_rejection_during_model_call_cannot_publish_a_late_recommendation",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_removing_one_custom_note_preserves_another_candidates_feedback",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_router_does_not_fill_spare_capacity_with_risky_items_while_a_good_option_is_viable",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_router_uses_risky_fallback_after_promising_options_fail",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_seller_floor_and_range_are_not_exact_negative_observations",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_unknown_or_duplicate_multiselect_codes_do_not_change_feedback",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_unset_budget_explores_without_price_rejection_and_can_be_added_or_removed",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_review.GoalReviewPostgresTests.test_waiting_on_promising_evidence_does_not_report_fallback_allowance_exhaustion",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_fourteen_day_history",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_parallel_context_snapshots",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_roles_consume_saved_contexts",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_cancelled_goal_cannot_start_or_finish_work",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_concurrent_creation_is_one_goal_and_job",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_create_replay_and_owner_scoping",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_expired_worker_is_fenced",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_goal_cutover_preserves_private_state_receipts_and_fences_jobs",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_goal_requires_aware_deadline_and_nonempty_request",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_mutation_conflict_rolls_back_event",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_notices_deduplicate_and_are_private",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_one_job_can_only_be_claimed_once",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_preferences_are_scoped_versioned_and_explicit",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_progress_does_not_change_requirements_revision",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_receipts_are_immutable_and_private",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_requirement_update_invalidates_and_fences_worker",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_shared_budget_is_not_reset_by_requirement_update",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_worker_pool_limits_and_owner_fairness",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_candidate_de_duplication_across_queries",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_discovery_two_candidates_use_one_shared_goal_budget",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_goal_budget_cannot_expand_through_candidate_parallelism",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_goal_plan_cannot_invent_quote_or_comparison",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_known_goal_receipt_recovers_child_crash_without_provider_redispatch",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_known_overbudget_rejected_without_investigation",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_model_timeout_is_not_automatically_redispatched",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_provider_cooldown_is_shared_across_worker_instances_and_owners",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_requirement_update_retains_evidence_and_lifetime_budget",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_review_packet_separates_seller_paths_from_observation_support",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_sources_cannot_become_user_preferences",
+      "status": "PASSED"
+    },
+    {
+      "test_id": "test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_unknown_tax_does_not_approve_all_in_budget",
+      "status": "PASSED"
+    }
+  ],
+  "prior_no_postgresql_report": "docs/evidence/test-portability-20261105/verification.json",
+  "runbook": {
+    "path": "docs/postgres-tests.md",
+    "native_bootstrap_connection_and_cleanup_smoke": "PASSED",
+    "bootstrap_smoke_log_sha256": "488f305a5e03e68ad4aafc79d62aa956acca8bb481f7c6027a3dc551e624e4c5"
+  },
+  "real_provider_ledgers_sha256_unchanged": {
+    "test/output/super-agent-v2/live/provider-budget.sqlite3": "75b419ddf5086c1ef364f7560e789451ec0de1f777c508f45c7c065ebdf58a6c",
+    "test/output/goal-working-memory-v2/provider-budget.sqlite3": "90c19dd44309459505fa5855d5bdb5892cf353cd67cbb7d88baacbb224043f40",
+    "test/output/workflow-completion-v1/budget/live_allowances.sqlite3": "6fae736d423a24222347735c3e9c8393ba45bb5acb14a79db3daa33cec015ec7"
+  },
+  "preexisting_local_rag_manifest_preserved": true
+}

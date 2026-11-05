@@ -37,7 +37,7 @@ Common entry points:
 
 - Shared .env/service-account/eBay preview contracts: `PYTHONPATH=services/api/src:. python -m unittest test.test_external_integrations -v`, with the pinned Google-auth add-on installed. `scripts/check_ebay_live.py --run` performs the separate real Production read.
 
-- Purchase storage V2: `PYTHONPATH=services/api/src:. python -m unittest test.test_agent_storage_v2 -v` in the API environment; see [setup, migration and verification](../docs/agent-v2.md). Real PostgreSQL requires the explicit `IBB_TEST_POSTGRES_URL` suite.
+- Purchase storage V2: `PYTHONPATH=services/api/src:. python -m unittest test.test_agent_storage_v2 -v` in the API environment; see [setup, migration and verification](../docs/agent-v2.md). Full shared acceptance must configure `IBB_TEST_POSTGRES_URL` and execute the real PostgreSQL suites. See [temporary database setup and full command](../docs/postgres-tests.md); PostgreSQL skips are not accepted as a database pass.
 
 - `make guided-check`: in-process API/evidence workflows using isolated storage;
   also includes the relocated API and presentation regressions.

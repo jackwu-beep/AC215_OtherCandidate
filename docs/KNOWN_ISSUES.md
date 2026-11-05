@@ -131,6 +131,8 @@ Google Speech入口、语言与大小/格式限制、转录后编辑确认已有
 
 2026-11-05同事发现的另四项换机错误已单独修复：fixture记忆验收不再读取本机真实账本，历史泛化基线改为读取已提交的原始证据。见 [干净克隆验收](evidence/test-portability-20261105/verification.json)。不能把此前本机全量结果当作当时已经做过干净克隆检查；photo4和原生SIGBUS仍未解决。
 
+同日已补齐真实PostgreSQL完整换机回归：1,139运行，1,138通过，仅photo4跳过，0错误/失败；此前跳过的80项数据库用例逐一对应且全部通过。临时schema已清理，独立PostgreSQL实例已停止，新增模型调用为0。见 [完整结果与80项清单](evidence/postgres-regression-20261105/verification.json) 和 [复现说明](postgres-tests.md)。这关闭本轮数据库覆盖缺口，不代表photo4、SIGBUS或其他产品问题已解决。
+
 ## G16 审阅材料和评测命名仍需更新
 
 **P1 · 历史材料保留，新的完整评测包待补**

@@ -52,12 +52,13 @@ Streamlit看板
 
 ## 已经完成的检查
 
-2026-11-05换机补验：此前的1,135项结果来自保留历史文件的本机，不代表干净克隆可直接复现。同事报告的四项错误已在干净Git克隆中重现，原因是fixture读取真实预算账本、复测读取忽略目录的历史g01。模拟记忆流程现已与真实账本隔离；六份历史报告及g01截断返回已原样归档到 [共享基线](evidence/generalization-baseline-20261028/README.md)，保留历史失败。修复后的干净克隆验证结果另见 [换机验收](evidence/test-portability-20261105/verification.json)。这项修复不关闭G01或其他产品缺口。
+2026-11-05换机补验：此前的1,135项结果来自保留历史文件的本机，不代表干净克隆可直接复现。同事报告的四项错误已在干净Git克隆中重现，原因是fixture读取真实预算账本、复测读取忽略目录的历史g01。模拟记忆流程现已与真实账本隔离；六份历史报告及g01截断返回已原样归档到 [共享基线](evidence/generalization-baseline-20261028/README.md)，保留历史失败。最初的 [无数据库换机检查](evidence/test-portability-20261105/verification.json) 跳过了80项PostgreSQL用例；现已在新克隆＋独立真实PostgreSQL中补齐，最新 [完整共享回归](evidence/postgres-regression-20261105/verification.json) 为1,139运行、1,138通过、仅photo4跳过。测试通过不关闭G01或其他产品缺口。
 
 | 层级 | 最近结果 | 能说明什么 / 不能说明什么 |
 | --- | --- | --- |
 | 上一轮本机全量共享回归 | 1,135运行，1,134通过，1项photo4原始图片缺失而跳过；含临时PostgreSQL | 契约、故障/并发/隔离、记忆、预算、证据和界面机制；不证明换机可复现或真实市场推荐质量 |
-| 2026-11-05换机共享回归 | 1,139运行，1,058通过，81跳过，0错误/失败；其中80项需PostgreSQL、1项缺photo4 | 新克隆＋待提交tracked文件，无本机忽略数据；复用了已准备的Python依赖环境，本轮未配置PostgreSQL |
+| 2026-11-05完整换机共享回归 | 1,139运行，1,138通过，仅photo4跳过，0错误/失败；80项PostgreSQL全部通过 | 新克隆＋临时原生PostgreSQL 15.15，无本机忽略数据；复用已准备的Python环境，schema清理完毕、测试实例已停止 |
+| 同日先前无PG换机检查 | 1,139运行，1,058通过，81跳过，0错误/失败；其中80项需PostgreSQL、1项缺photo4 | 历史记录保留；不再作为完整数据库验收结论 |
 | App/API独立套件 | App34通过；API6通过 | 服务/呈现回归；不代替真实用户测试 |
 | 契约与差异 | 18份schema同步；diff空白检查通过 | 生成契约同步 |
 | 真实eBay手机目标 | 当前五件可用匹配候选，容量MET，缺电池证据则追问≥90%和截图；问题绑定＋正文均不问已知容量 | 真实listing接入与原生模型首轮；没有真实购买正例或成交 |
@@ -104,7 +105,7 @@ PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/export_schem
 git diff --check
 ```
 
-要重现“含PostgreSQL”的完整结果，另外设置 `IBB_TEST_POSTGRES_URL` 指向**独立测试库**；测试会建立/移除临时schema，不可指向真实业务库。缺少DSN会多跳过PostgreSQL用例，不能仍报告只有一个skip。恢复历史photo4可先运行 `python3 scripts/original_photo4.py check`，按提示安装原始字节，不接受替代图片。Vision/RAG与Docker完整资产链另见 [测试指南](../test/README.md) 和 [setup](setup.md)。
+完整交接验收必须设置 `IBB_TEST_POSTGRES_URL` 指向**独立测试库**；没有现成实例时按 [PostgreSQL测试说明](postgres-tests.md) 启动临时本机库。测试会建立/移除随机schema，不可指向真实业务库。不配置DSN的快速运行仍允许skip，但不能当作完整数据库验收。恢复历史photo4可先运行 `python3 scripts/original_photo4.py check`，按提示安装原始字节，不接受替代图片。Vision/RAG与Docker完整资产链另见 [测试指南](../test/README.md) 和 [setup](setup.md)。
 
 干净克隆不需要从另一台机器复制历史预算SQLite来运行单元测试。以下两组必须直接运行；fixture不读取/创建真实campaign账本，复测mock使用临时账本和已提交的历史基线：
 
