@@ -1,0 +1,310 @@
+{
+  "issue_id": "G01",
+  "status": "FIXED_ACCEPTANCE_PASSED",
+  "fixture_only": true,
+  "paid_model_calls": 0,
+  "external_messages": 0,
+  "gap_counts": [
+    1,
+    3,
+    4,
+    9,
+    20
+  ],
+  "limits": {
+    "question_check_limit": 3,
+    "round_action_limit": 3,
+    "pending_task_limit": 3
+  },
+  "scenarios": [
+    {
+      "missing_requirements": 1,
+      "outcomes": [
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 1,
+              "text_length": 402,
+              "origin": null
+            }
+          ],
+          "asked": 1,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        },
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 1,
+              "text_length": 402,
+              "origin": null
+            }
+          ],
+          "asked": 1,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "missing_requirements": 3,
+      "outcomes": [
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 3,
+              "text_length": 445,
+              "origin": null
+            }
+          ],
+          "asked": 3,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        },
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 3,
+              "text_length": 445,
+              "origin": null
+            }
+          ],
+          "asked": 3,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "missing_requirements": 4,
+      "outcomes": [
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 4,
+              "text_length": 478,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 4,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        },
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 4,
+              "text_length": 478,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 4,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "missing_requirements": 9,
+      "outcomes": [
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 9,
+              "text_length": 598,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 9,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        },
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 9,
+              "text_length": 598,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 9,
+          "deferred": 0,
+          "deferred_reasons": [],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "missing_requirements": 20,
+      "outcomes": [
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 9,
+              "text_length": 598,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 9,
+          "deferred": 11,
+          "deferred_reasons": [
+            "pending_task_limit",
+            "round_action_limit"
+          ],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        },
+        {
+          "status": "WAITING",
+          "last_error": null,
+          "pending_tasks": 1,
+          "drafts": [
+            {
+              "check_ids": 9,
+              "text_length": 598,
+              "origin": "controller_buyer_requirements"
+            }
+          ],
+          "asked": 9,
+          "deferred": 11,
+          "deferred_reasons": [
+            "pending_task_limit",
+            "round_action_limit"
+          ],
+          "checks": {
+            "no_schema_error": true,
+            "single_unsent_draft": true,
+            "draft_covers_requirement_order": true,
+            "draft_requires_explicit_send": true,
+            "thresholds_preserved": true,
+            "deferred_recorded_not_dropped": true,
+            "not_marked_suitable": true
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "is_passing_acceptance": true,
+  "regression_suite": "test.test_goal_question_limit",
+  "boundary": "Fixture planner and fixture listings only; proves bounded question dispatch, not real seller replies or market recall."
+}

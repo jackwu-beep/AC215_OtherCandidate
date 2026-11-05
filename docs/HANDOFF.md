@@ -1,6 +1,6 @@
 # Agent Scratch 交接说明
 
-这是给下一位开发同事的开始入口。当前分支 **`agent-scratch`**，本次推送不合并 `milestone3`。GitHub规范仓库为 `https://github.com/jackwu-beep/AC215_OtherCandidate`；本机origin里的 `InspectBeforeBuy.git` 是重定向到同一仓库的旧别名。克隆命令显式使用本地目录名 `InspectBeforeBuy`，与运行说明一致。先按本文跑通一条零费用流程，再接 [已知问题 G01–G17](KNOWN_ISSUES.md)。不要先换agent框架、做收费系统或批量跑付费模型。
+这是给下一位开发同事的开始入口。当前分支 **`agent-scratch`**，本次推送不合并 `milestone3`。GitHub规范仓库为 `https://github.com/jackwu-beep/AC215_OtherCandidate`；本机origin里的 `InspectBeforeBuy.git` 是重定向到同一仓库的旧别名。克隆命令显式使用本地目录名 `InspectBeforeBuy`，与运行说明一致。先按本文跑通一条零费用流程，再接 [已知问题 G01–G17](KNOWN_ISSUES.md)（G01 已于 2026-11-05 修复，验收命令见下文）。不要先换agent框架、做收费系统或批量跑付费模型。
 
 ## 现在交付的到底是什么
 
@@ -15,13 +15,13 @@
 | 顺序 | 工作包 | 建议负责人 | 做到什么算完成 |
 | --- | --- | --- | --- |
 | 0 | 克隆本分支、跑README的零provider demo、读一条goal trace | 接手开发者 | 创建→候选→调查/缺口→比较→编辑/拒绝→查看listing的点击链跑完，清楚哪些数据是fixture |
-| 1 | 修G01：四个缺失条件的兜底追问超上限 | Backend/agent | 复现脚本不再产生schema_array_limit；新增多缺口/已回答/等待回复/重放回归；不重问已知规格、不丢硬条件、不增预算 |
+| 1 | ~~修G01：四个缺失条件的兜底追问超上限~~ 已完成（2026-11-05） | Backend/agent | 验收脚本退出0、状态FIXED_ACCEPTANCE_PASSED；`test.test_goal_question_limit` 覆盖1/3/4/9/20缺口、已回答、已发送、拒绝、上限与重复执行；不重问已知规格、不丢硬条件、不增预算 |
 | 2 | 做G09旧目标迁移＋G02真实补证闭环 | Backend + UX | 明确保留用户要求截图的旧goal，安全迁移旧默认；一个真实候选拿到对应材料后能重评并在UI显示，旧推荐立即失效 |
 | 3 | 建有真实正例的冻结质量集并验收G03/G04 | Eval + 产品负责人 | 有独立标签/证据、冻结资源、Recall/Precision/nDCG/价值差距及每次漏推原因；未达标不改标签迎合 |
 | 4 | 完成G07交互回归、G06云端、G10真实账号 | UX + Infra/Backend | 移动端/可达性通过，浏览器关闭仍推进，真实用户隔离、队列/恢复和日志有证据；发送逐次授权 |
 | 独立推进 | G14课程Vision训练、预测服务、ML pipeline与展示 | Vision + Infra | 对照课程正式要求提交运行ID、模型hash、部署URL/镜像digest、pipeline及监控证据 |
 
-第一项可以完全零模型费用完成，不依赖云账号。不要把额外买几次token当作G01、真实标签或云权限的替代方案。
+第一项已零模型费用完成，不依赖云账号。不要把额外买几次token当作G01、真实标签或云权限的替代方案。
 
 ## 当前结构与主要代码入口
 
@@ -65,7 +65,7 @@ Streamlit看板
 | 本轮原生模型 | 新增6次，usage估算$0.0599028；之后整理草稿复用旧返回，新增0次 | 不是6次都证明一件商品最终可以买；包含后续确定排除的错误变体 |
 | 两位评审旧池复核 | 同一40条冻结快照，四件79%/16GB/64GB失败均排除；当前首批不再是原随机/Wi-Fi-only组合 | 该复算输入已经提供全部详情，不是默认预算端到端或新盲测 |
 | 受控购买正例/撤回 | 已有93→87→94更正、涨价撤回、owner/goal隔离、worker/容器恢复 | 数据/观察是受控输入；真实模型、fixture、回放和容器测试范围分别保留 |
-| 新交接边界复现 | G01已复现：四缺口→NEEDS_REVIEW/schema_array_limit/无追问 | **当前未修复，不能计作“全部测试通过所以无bug”** |
+| 新交接边界复现 | G01原复现：四缺口→NEEDS_REVIEW/schema_array_limit/无追问；2026-11-05修复后同一脚本1/3/4/9/20缺口均WAITING＋一条未发送草稿，退出0 | 修复只证明fixture下的有界追问分发；真实卖家回复仍属G02/G10 |
 
 最新记录：[自动调查验收](evidence/automatic-listing-v1-20261103/verification.json)、[页面截图及说明](evidence/automatic-listing-v1-20261103/验收说明.md)、[旧真实/受控工作流](evidence/workflow-completion-v1-20261103/verification.json)、[两位评审原件与复核](evidence/reviewer-handoff-20261103/README.md)。新交接检查的命令、计数和哈希见同目录 `prepush-checks.json`。
 
@@ -123,7 +123,7 @@ PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
 services/api/.venv/bin/python scripts/check_handoff_snapshot.py
 ```
 
-G01的已知失败复现（修复前预期退出1，详见KNOWN_ISSUES）：
+G01验收（修复前退出1并报 KNOWN_FAILURE_REPRODUCED；修复后退出0并报 FIXED_ACCEPTANCE_PASSED，详见KNOWN_ISSUES）：
 
 ```sh
 PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
@@ -165,7 +165,7 @@ services/api/.venv/bin/python scripts/reproduce_question_limit.py
 | 原范围 | 当前交接判断 |
 | --- | --- |
 | 0 冻结/评测口径 | 工具与历史冻结有；独立真实正例和完整30/15目标数据未齐（G03/G16） |
-| 1 有界推进 | 执行/恢复/预算实现且有测试；四缺口兜底Bug与超额度产品说明待做（G01/G05） |
+| 1 有界推进 | 执行/恢复/预算实现且有测试；四缺口兜底Bug已修（G01）；超额度产品说明待做（G05） |
 | 2 搜索/比较/资源分配 | 真实搜索、变体、表格和规则分配有；真实排序价值和完整泛化未验（G04/G08） |
 | 3 输入/记忆/语音 | 可编辑范围条件与goal记忆有；旧策略迁移、真实转录未完成（G09/G12） |
 | 4 watchdog/监督 | 共享持久化调度、无模型空转、故障与容器恢复有；真实云端长期运行未验（G06/G15） |
@@ -183,4 +183,4 @@ services/api/.venv/bin/python scripts/reproduce_question_limit.py
 
 ## 开始下次工作前的最小确认
 
-核对分支与最新提交 → 用隔离目录跑fixture → 复现G01 → 选一个工作包并冻结验收 → 改一个可审核的小范围 → 跑对应零费用回归 → 如涉及真实模型/卖家/云资源，分别确认场景和权限 → 记录证据再合并。完整未完成项以 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) 为准。
+核对分支与最新提交 → 用隔离目录跑fixture → 跑G01验收脚本确认退出0 → 选一个工作包并冻结验收 → 改一个可审核的小范围 → 跑对应零费用回归 → 如涉及真实模型/卖家/云资源，分别确认场景和权限 → 记录证据再合并。完整未完成项以 [KNOWN_ISSUES.md](KNOWN_ISSUES.md) 为准。

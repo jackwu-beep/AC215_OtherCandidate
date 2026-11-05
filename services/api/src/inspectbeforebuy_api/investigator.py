@@ -12,6 +12,8 @@ from .agent.tools import CATALOG, ToolError, ToolRuntime, ToolSpec, UnknownOutco
 from .investigation_store import InvestigationRepository
 from .llm import JsonModel, ModelError, ModelSettings
 from .investigation_prompts import PLANNER_PROMPT_VERSION, REVIEWER_PROMPT_VERSION, planner_messages, reviewer_messages
+from .investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, QUESTION_CHECK_LIMIT, ROUND_ACTION_LIMIT,
+    batch_missing_questions, consolidate_pending_questions, deliveries, unchanged_wait)
 from .numeric_evidence import validate_numeric_anchor
 from .research_sources import SourceBackend, SourceError, source_card
 from .seller_message import polish_seller_message
@@ -45,8 +47,8 @@ def unsupported_photo_request(text):
 
 
 class Question(Contract):
-    check_ids: list[str] = Field(default_factory=list, max_length=3)
-    check_attributes: list[str] = Field(default_factory=list, max_length=3)
+    check_ids: list[str] = Field(default_factory=list, max_length=QUESTION_CHECK_LIMIT)
+    check_attributes: list[str] = Field(default_factory=list, max_length=QUESTION_CHECK_LIMIT)
     question: str = Field(min_length=6, max_length=600,
         description='At most two short direct questions. Preserve thresholds, unit and evidence requirements. Request readable images or screenshots (JPEG/PNG/WebP), not RAW metadata files. No sales language or repeated explanations.')
 
@@ -601,36 +603,56 @@ class Investigator:
             record['pending_tasks'] = retained
         researching = effective.disposition == 'CONTINUE' and any(a['tool'] in
             ('search_web', 'search_knowledge', 'search_community', 'read_source', 'read_comments', 'inspect_evidence') for a in actions)
+        fallback_batch, fallback_note = [], {}
         for goal in progress['goals']:
             if not researching and goal['question'] and goal['check_ids'] and goal['requirement_id'] not in model_goals:
                 actions.insert(0, {'tool': 'prepare_seller_question', 'params': {'check_ids': goal['check_ids'], 'question': goal['question']}})
         if record.get('purchase_goal_id') and not researching and effective.disposition=='WAIT' and not any(a['tool']=='prepare_seller_question' for a in actions):
             covered = {i for t in record['pending_tasks'] if t['status'] in ('PENDING','AWAITING_REPLY') for i in t['check_ids']}
+            covered.update(i for t in record.get('task_history', []) if t['kind'] == 'seller_contact' and unchanged_wait(record, t) for i in t['check_ids'])
+            with self.repo.store.connect() as db:
+                sent = deliveries(db, record)
+            covered.update(i for d in sent if d['status'] in ('DISPATCHING', 'UNKNOWN') or d['status'] == 'SENT' and not d['replied'] and d['awaiting_current'] for i in d['check_ids'])
             covered.update(i for g in progress['goals'] if g['phase'] in ('EXHAUSTED','SATISFIED','WAITING_SELLER') for i in g['check_ids'])
             missing = [f for f in assess(copy.deepcopy(record))['findings'] if f.get('requirement_id') and f['requirement_status']=='UNKNOWN'
                 and f['evidence_status']!='CONFLICTING' and f['check_id'] not in covered and f['attribute'] not in record['context']['declined_attributes']]
             if missing:
-                from contracts.conditions import describe
-                questions = [f['attribute'].replace('_',' ')+' '+describe(f) for f in missing]
-                actions.insert(0,{'tool':'prepare_seller_question','params':{'check_ids':[f['check_id'] for f in missing],
-                    'question':'For the exact unit you would ship, please confirm '+ '; '.join(questions) + '. Please provide current, readable unit-specific screenshots or records supporting these conditions.'}})
-                notes.append({'kind':'missing_evidence_question_added','origin':'controller_buyer_requirements','check_ids':[f['check_id'] for f in missing]})
+                batches, deferred, reasons = batch_missing_questions(missing, pending_tasks=record['pending_tasks'],
+                    planned_actions=actions, check_limit=QUESTION_CHECK_LIMIT)
+                actions[:0] = batches
+                fallback_note = {'kind': 'missing_evidence_question_added' if batches else 'missing_evidence_question_deferred',
+                    'origin': CONTROLLER_QUESTION_ORIGIN, 'check_ids': [f['check_id'] for f in missing],
+                    'asked_check_ids': [i for a in batches for i in a['params']['check_ids']],
+                    'deferred_check_ids': [f['check_id'] for f in deferred], 'deferred_reasons': reasons,
+                    'questions': len(batches), 'check_limit': QUESTION_CHECK_LIMIT}
+                fallback_batch = [a['params']['check_ids'] for a in batches]
+                notes.append(fallback_note)
         body = effective.model_dump()
-        body['actions'] = actions[:3]
+        body['actions'] = actions[:ROUND_ACTION_LIMIT]
         if not researching and (any(g['question'] for g in progress['goals']) or progress['closure_eligible'] or any(t['status'] == 'AWAITING_REPLY' for t in record['pending_tasks'])):
             body['disposition'] = 'WAIT'
         elif (progress['phase'] == 'COMPLETE' or record.get('purchase_goal_id') and not actions) and assess(record)['suitability'] == 'SUITABLE':
             body['disposition'] = 'FINISH'
         effective = PlannerDecision.model_validate(body)
+        fallback_tasks = []
         for action in effective.actions:
             output = runtime.call(action.tool, action.params, permissions={'research'})
             if action.tool == 'prepare_seller_question' and output.get('task_id'):
+                if action.params['check_ids'] in fallback_batch:
+                    fallback_tasks.append(output['task_id'])
                 goal = next((g for g in progress['goals'] if g['check_ids'] and set(g['check_ids']) <= set(action.params['check_ids'])), None)
                 if goal:
                     task = next(t for t in record['pending_tasks'] if t['task_id'] == output['task_id'])
                     task.update(goal_signature=goal['goal_signature'], source_fingerprint=goal['source_fingerprint'],
                         path_ids=[p['path_id'] for p in goal['paths'] if p['status'] == 'OPEN'],
                         strategy_origin='model' if goal['requirement_id'] in model_goals else progress['origin'])
+        if fallback_tasks:
+            findings = {f['check_id']: f for f in assess(copy.deepcopy(record))['findings']}
+            merged = consolidate_pending_questions(record, findings, linked_task_ids=fallback_tasks)
+            drafted = {i for t in record['pending_tasks'] if t['status'] in ('PENDING', 'AWAITING_REPLY') for i in t['check_ids']}
+            fallback_note.update(task_ids=[t['task_id'] for t in merged] or fallback_tasks, consolidated=bool(merged),
+                asked_check_ids=[i for i in fallback_note['check_ids'] if i in drafted],
+                deferred_check_ids=[i for i in fallback_note['check_ids'] if i not in drafted])
         record['last_effective_decision'] = effective.model_dump()
         from .investigation_reconciliation import check_scope
         record['plan_scope'] = {'input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
@@ -719,7 +741,8 @@ class Investigator:
                 with self.repo.store.connect() as db:
                     sent = deliveries(db, record)
                 blocked = next((r for r in sent if r['status'] in ('DISPATCHING', 'UNKNOWN')
-                    or r['status'] == 'SENT' and not r['replied'] and signature and r['memory_signature'] == signature), None)
+                    or r['status'] == 'SENT' and not r['replied'] and (signature and r['memory_signature'] == signature
+                        or r['awaiting_current'] and set(params['check_ids']) <= set(r['check_ids']))), None)
                 if blocked:
                     return {'available': False, 'reason': 'prior_send_outcome_unknown' if blocked['status'] != 'SENT' else 'already_awaiting_same_evidence',
                         'delivery_id': blocked['delivery_id']}
@@ -747,7 +770,7 @@ class Investigator:
             record['pending_tasks'] = [t for t in record['pending_tasks'] if t not in matching or t is existing]
             if existing:
                 return existing
-            if len(record['pending_tasks']) >= 3:
+            if len(record['pending_tasks']) >= PENDING_TASK_LIMIT:
                 raise ToolError('research_action_limit')
             task = {'task_id': identity, 'kind': kind, 'check_ids': params['check_ids'], 'text': text,
                 'status': 'PENDING', 'input_fingerprint': record['input_fingerprint'],
@@ -757,7 +780,6 @@ class Investigator:
                 task['choices'].append('cannot_judge')
             record['pending_tasks'].append(task)
             if kind=='seller_contact':
-                from .investigation_questions import consolidate_pending_questions
                 merged=consolidate_pending_questions(record,findings)
                 task=next((t for t in merged if identity in t['source_task_ids']),task)
             return task

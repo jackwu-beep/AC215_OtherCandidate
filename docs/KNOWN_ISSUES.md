@@ -1,19 +1,18 @@
 # 已知问题与未完成验收
 
-本表是本次 `agent-scratch` 交接的当前待办。依据用户历次反馈、两位评审的原始输出、当前代码和已保存验收记录整理。历史计划中的勾选表示当时对应实现/测试，不表示下面的发布条件已全部完成。
+本表是本次 `agent-scratch` 交接的当前待办（G01 已于 2026-11-05 修复，见该节）。依据用户历次反馈、两位评审的原始输出、当前代码和已保存验收记录整理。历史计划中的勾选表示当时对应实现/测试，不表示下面的发布条件已全部完成。
 
 状态：**已复现缺陷**＝当前代码可重现；**部分实现**＝路径存在但有缺口；**待真实验收**＝不能用 fixture 或响应回放代替；**后续产品项**＝按用户要求暂缓。
 
 ## G01 同时缺失超过三个硬条件时兜底追问失败
 
-**P0 · 已复现缺陷 · 建议同事接手后的第一个修复**
+**已修复（2026-11-05，零模型费用）· 保留本节作为边界说明**
 
-- 条件：同一商品有四个或更多未确认的用户硬条件，planner 返回 WAIT 且没有生成追问。
-- 现象：控制器把全部缺口合成一个 `prepare_seller_question`，但 `Question.check_ids` 最多三个，触发 `schema_array_limit`；调查进入 NEEDS_REVIEW，零条可用追问。
-- 本次零模型费用复现：两个候选都出现上述结果。之前五个真实候选的电池场景没有覆盖这个组合；不能将那次通过扩大成全场景通过。
-- 位置：`services/api/src/inspectbeforebuy_api/investigator.py` 的缺失证据兜底与 `Question` 契约。
-- 复现：`PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline services/api/.venv/bin/python scripts/reproduce_question_limit.py`。修复前预期退出 1；这不是正式回归套件里的通过项。
-- 建议：按既有每条问题/每回合上限分组，保留其余缺口与后续推进状态；不要直接移除全部限制。修复后验证 1/3/4/9/20 个缺口、部分已有答案、已发问题、拒绝材料、预算不足及重复执行。不能重问已满足容量，也不能丢掉未处理的要求。
+- 原缺陷：同一商品四个及以上未确认硬条件、planner 返回 WAIT 且无追问时，控制器把全部缺口合成一个 `prepare_seller_question`；`Question.check_ids` 上限三个，触发 `schema_array_limit`，调查进入 NEEDS_REVIEW，零条可用追问。
+- 修复方式：`investigation_questions.batch_missing_questions` 按每条问题 3 个 check、每回合 3 个动作、每个 case 3 条待处理任务的既有上限分批；同一批草稿经 `consolidate_pending_questions(linked_task_ids=...)` 合并成一条未发送草稿（仍需逐次明确授权发送，正文保留阈值和单位证据要求）；放不下的缺口写入 `decision_reconciliation` 的 `deferred_check_ids`/`deferred_reasons`，结果中保持 UNKNOWN，不标 SUITABLE。后续回合在待处理任务有空位时继续追加到同一条控制器草稿。
+- 同步修正：已通过 outbox 发出且未回复、签名未变的问题，其 check 不再被控制器重新提问；handler 对已发送批次的子集提问同样返回 `already_awaiting_same_evidence`。
+- 验收：`PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline services/api/.venv/bin/python scripts/reproduce_question_limit.py`（1/3/4/9/20 个缺口，修复后退出 0，状态 `FIXED_ACCEPTANCE_PASSED`）；回归 `test.test_goal_question_limit`（缺口数量、后续回合推进、待处理上限、已有答案不重问、已发送批次不重问、拒绝材料排除、契约常量一致）。记录见 [evidence/question-limit-fix-20261105](evidence/question-limit-fix-20261105/README.md)。
+- 边界：fixture planner/fixture listing 证明的是有界追问分发，不是真实卖家回复或市场召回；20 个缺口一次只问 9 个，其余按回合推进，这是既有上限的产品决定，不是遗漏。
 
 ## G02 实机证据获取仍不能全自动闭环
 
@@ -169,5 +168,6 @@ Google Speech入口、语言与大小/格式限制、转录后编辑确认已有
 | 不支持编辑条件、停止、移除目标或候选对比 | 已实现编辑、暂停/停止/归档及比较表；“移除”保留历史而非无回退硬删除 |
 | 预算/证据变化仍显示旧推荐 | 修订 fencing、即时失效、93→87→94更正与涨价撤回已有回归；G09是旧策略升级 |
 | 点eBay没有记录/错误跳转 | 正确商品/变体redirect＋点击回执；成交归因属于G13 |
+| 四个及以上缺失硬条件时兜底追问触发schema_array_limit、零追问 | 按问题/回合/待处理上限分批并合并为一条未发送草稿，剩余缺口记录为延后；1/3/4/9/20缺口、部分已答、已发送、拒绝、上限与重复执行均有回归；真实卖家回复仍属G02/G10 |
 
 以上“已修复”均有指定边界，不等于本表G01–G17均已关闭。
