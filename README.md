@@ -97,7 +97,9 @@ This exposes UI **18590** and API **18090**; models default to offline. It is se
 
 ## Checks and evidence
 
-Latest full local regression: **1,135 tests, 1,134 passed, 1 skipped** because the historical original photo4 is unavailable, including the temporary PostgreSQL suites. App tests: **34 passed**; API service tests: **6 passed**; **18 schemas current**. The original skipped image is not counted as passed. This is source/runtime verification, not a market-quality score.
+Previously recorded local regression: **1,135 tests, 1,134 passed, 1 skipped** because the historical original photo4 is unavailable, including the temporary PostgreSQL suites. App tests: **34 passed**; API service tests: **6 passed**; **18 schemas current**. The original skipped image is not counted as passed. This is source/runtime verification, not a market-quality score.
+
+That full run used the original developer's local files. The subsequent clean-clone audit found and fixed four errors caused by hidden historical-file dependencies. The tracked-only candidate regression ran **1,139 tests: 1,058 passed, 81 skipped, 0 errors/failures**; 80 skips require PostgreSQL and one requires original photo4. Memory fixtures now avoid live budget ledgers, and generalization baselines are committed with original-byte hashes. See [portable-test verification](docs/evidence/test-portability-20261105/verification.json); runtime budget databases remain private and are not required for unit tests.
 
 Latest bounded real-listing check: **5 available matching candidates**, all with automatic first-pass investigation, 256GB satisfied, an explicit ≥90% battery-evidence question, and no repeated capacity request in either task bindings or displayed draft text. **6 new native model calls, estimated $0.0599028** from reported usage. Stored-response reconciliation afterwards added no model calls. No seller message or purchase occurred. [Result and screenshots](docs/evidence/automatic-listing-v1-20261103/验收说明.md).
 

@@ -36,8 +36,9 @@ def freeze(folder, *, fixture=False):
         ROOT / 'test/test_purchase_goal_worker.py']
     world, observed, _ = scenario()
     source = ROOT / 'test/output/purchase-goals-live-20261101-r2/official-source.json'
+    budget = None if fixture else allowance()
     data = {'maximum_provider_requests': 3, 'role_caps': {'goal': 1, 'planner': 1, 'reviewer': 1}, 'fixture': fixture,
-        'automatic_retries': False, 'budget_before': allowance(), 'additional_requests_needed': max(0, 3 - allowance()['remaining']),
+        'automatic_retries': False, 'budget_before': budget, 'additional_requests_needed': 0 if fixture else max(0, 3 - budget['remaining']),
         'scope': 'Fresh native coordinator/planner/reviewer on a controlled restored goal. Listings, same-unit inspection observations and time are fixtures; not live-market recall or a real multi-week soak.',
         'scenario': {'old_budget_usd': 200, 'new_budget_usd': 180, 'positive_price_usd': 160,
             'excluded_price_usd': 250, 'later_price_usd': 190, 'positive_battery_pct': 93,
@@ -172,7 +173,7 @@ def run(folder, *, fixture, approved_extra=0, campaign=None, frozen=None, before
     report = {'passed': all(checks.values()), 'checks': checks, 'fixture': fixture, 'scope': frozen['scope'],
         'recommendation_recall': 1.0 if positive else 0.0, 'precision': 1.0 if positive and checks['excluded_candidate_never_recommended'] else None,
         'provider_requests': 0 if fixture else campaign.provider_requests if hasattr(campaign, 'provider_requests') else allowance()['used'] - frozen['budget_before']['used'] + 1 - campaign.extra.remaining, 'role_calls': campaign.used,
-        'original_allowance_after': allowance(),
+        'original_allowance_after': None if fixture else allowance(),
         'role_receipts': [{'role': r['config']['role'], 'status': r['status'], 'request_id': r['request_id']}
             for r in requests if r['config']['requirements_revision'] == 2],
         'memory_contexts_consumed': campaign.packets, 'seller_messages': 0,

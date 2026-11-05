@@ -38,7 +38,8 @@ def freeze(folder, *, fixture):
     frozen['world']['evidence'] = [r for r in frozen['world']['evidence']
         if not (r['attribute'] == 'battery_health_pct' and r['kind'] == 'seller_statement')]
     frozen.update(campaign_version='goal-memory-five-v2', maximum_provider_requests=5, role_caps=CAPS,
-        budget_before=budget_status(), additional_requests_needed=0, ledger=str(LEDGER.relative_to(ROOT)),
+        budget_before=None if fixture else budget_status(), additional_requests_needed=0,
+        ledger=None if fixture else str(LEDGER.relative_to(ROOT)),
         prior_ledgers_are_immutable=True,
         roles={r: goal_role_settings(r).execution_config() for r in CAPS},
         source_policy='This controlled correction case uses same-unit observations; the optional seller battery claim is absent. Conflicting-source acceptance remains separate.',

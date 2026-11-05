@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,10 +13,16 @@ from scripts import check_goal_memory_five as runner
 
 class GoalMemoryFiveTests(unittest.TestCase):
     def test_five_call_fixture_checks_rejection_correction_recall_and_price_revocation(self):
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(runner.base, 'allowance', side_effect=AssertionError('fixture_read_live_ledger')), \
+                patch.object(runner, 'budget_status', side_effect=AssertionError('fixture_read_live_ledger')):
             report = runner.run(Path(folder), fixture=True)
+            frozen = json.loads((Path(folder) / 'freeze.json').read_text())
         self.assertTrue(report['passed'], report['checks'])
         self.assertEqual(report['provider_requests'], 0)
+        self.assertIsNone(report['original_allowance_after'])
+        self.assertIsNone(frozen['budget_before'])
+        self.assertIsNone(frozen['ledger'])
         self.assertEqual(report['role_calls'], {'goal': 1, 'planner': 1, 'reviewer': 3})
         self.assertTrue(report['checks']['negative_observation_withheld'])
         self.assertTrue(report['checks']['correction_recalled'])
@@ -24,6 +31,22 @@ class GoalMemoryFiveTests(unittest.TestCase):
         self.assertEqual(report['recommendation_recall'], 1.0)
         self.assertEqual(len(report['role_receipts']), 5)
         self.assertTrue(all(r['status'] == 'SUCCEEDED' for r in report['role_receipts']))
+
+    def test_three_call_fixture_does_not_read_a_live_ledger(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(runner.base, 'allowance', side_effect=AssertionError('fixture_read_live_ledger')):
+            report = runner.base.run(Path(folder), fixture=True)
+            frozen = json.loads((Path(folder) / 'freeze.json').read_text())
+        self.assertTrue(report['passed'], report['checks'])
+        self.assertEqual(report['provider_requests'], 0)
+        self.assertIsNone(report['original_allowance_after'])
+        self.assertIsNone(frozen['budget_before'])
+
+    def test_missing_live_ledger_still_fails_closed(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(runner.base, 'GLOBAL_LEDGER', Path(folder) / 'missing.sqlite3'):
+            with self.assertRaisesRegex(sqlite3.OperationalError, 'unable to open database'):
+                runner.base.allowance()
+            self.assertFalse(runner.base.GLOBAL_LEDGER.exists())
 
     def test_goal_role_timeout_profile_preserves_explicit_overrides_and_offline(self):
         with patch.dict(os.environ, {'IBB_ENV_FILE': '/dev/null', 'LLM_PROVIDER': 'offline', 'LLM_TIMEOUT_SECONDS': '90'}, clear=True):

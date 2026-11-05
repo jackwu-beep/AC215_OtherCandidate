@@ -1,0 +1,19 @@
+{
+  "source_directory": "test/output/deepseek-generalization-20261028",
+  "source_run_date": "2026-10-28",
+  "archived_on": "2026-11-05",
+  "origin": "historical_real_provider_responses_on_controlled_scenarios",
+  "files": {
+    "g01.json": "1b46a81a60987e38c59debfb31e96ff7b400ae106f5093b7160eca85c80c0393",
+    "g02.json": "cbb766e8aad94a9b0119040b92e841bd723061fd17fd868547b0b7b6a382639a",
+    "g03.json": "a2956d4e6f480eaef88c6ff4d055029dcf04b0bb78741fc382b75138609b3143",
+    "g04.json": "4e93d4b1beccf05e936d14e5346c0c46d85aa5463dae846f25000797a6541416",
+    "g05.json": "16eac05ef52833f2fa8f871713ae8726829e1371ab4ac92447ec92166197bce6",
+    "g06.json": "2ba145a2ead57aaf92355267091524ab2fb232fc042515ad813d97fbf6255728",
+    "raw/1-response.json": "136e6615d357b26c1de0245a52a75487154d74972f10583579074de6855ae46c"
+  },
+  "provider_budget_included": false,
+  "new_provider_requests": 0,
+  "historical_failures_preserved": true,
+  "scope": "Immutable baseline reports, not current acceptance results or evidence of real marketplace recall"
+}

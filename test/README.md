@@ -2,6 +2,13 @@
 
 Current `agent-scratch` purchase-workflow setup and exact zero-provider commands are in [the handoff](../docs/HANDOFF.md#零费用验证命令). The known four-missing-requirement failure is documented separately in [G01](../docs/KNOWN_ISSUES.md#g01-同时缺失超过三个硬条件时兜底追问失败); its explicit reproduction is not counted as a passing regression.
 
+Unit tests must work without another machine's ignored `test/output/` files.
+Memory fixtures never read live provider ledgers; mocked generalization retests
+create temporary ledgers and read [committed historical baselines](../docs/evidence/generalization-baseline-20261028/README.md).
+Those historical reports preserve failures and are not new live acceptance.
+See the [clean-clone check](../docs/evidence/test-portability-20261105/verification.json).
+Missing original photo4 is still an explicit skip, not a passing image check.
+
 
 Application service suites live beside their source:
 

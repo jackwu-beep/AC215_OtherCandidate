@@ -52,9 +52,12 @@ Streamlit看板
 
 ## 已经完成的检查
 
+2026-11-05换机补验：此前的1,135项结果来自保留历史文件的本机，不代表干净克隆可直接复现。同事报告的四项错误已在干净Git克隆中重现，原因是fixture读取真实预算账本、复测读取忽略目录的历史g01。模拟记忆流程现已与真实账本隔离；六份历史报告及g01截断返回已原样归档到 [共享基线](evidence/generalization-baseline-20261028/README.md)，保留历史失败。修复后的干净克隆验证结果另见 [换机验收](evidence/test-portability-20261105/verification.json)。这项修复不关闭G01或其他产品缺口。
+
 | 层级 | 最近结果 | 能说明什么 / 不能说明什么 |
 | --- | --- | --- |
-| 全量共享回归 | 1,135运行，1,134通过，1项photo4原始图片缺失而跳过；含临时PostgreSQL | 契约、故障/并发/隔离、记忆、预算、证据和界面机制；不证明真实市场推荐质量 |
+| 上一轮本机全量共享回归 | 1,135运行，1,134通过，1项photo4原始图片缺失而跳过；含临时PostgreSQL | 契约、故障/并发/隔离、记忆、预算、证据和界面机制；不证明换机可复现或真实市场推荐质量 |
+| 2026-11-05换机共享回归 | 1,139运行，1,058通过，81跳过，0错误/失败；其中80项需PostgreSQL、1项缺photo4 | 新克隆＋待提交tracked文件，无本机忽略数据；复用了已准备的Python依赖环境，本轮未配置PostgreSQL |
 | App/API独立套件 | App34通过；API6通过 | 服务/呈现回归；不代替真实用户测试 |
 | 契约与差异 | 18份schema同步；diff空白检查通过 | 生成契约同步 |
 | 真实eBay手机目标 | 当前五件可用匹配候选，容量MET，缺电池证据则追问≥90%和截图；问题绑定＋正文均不问已知容量 | 真实listing接入与原生模型首轮；没有真实购买正例或成交 |
@@ -103,6 +106,15 @@ git diff --check
 
 要重现“含PostgreSQL”的完整结果，另外设置 `IBB_TEST_POSTGRES_URL` 指向**独立测试库**；测试会建立/移除临时schema，不可指向真实业务库。缺少DSN会多跳过PostgreSQL用例，不能仍报告只有一个skip。恢复历史photo4可先运行 `python3 scripts/original_photo4.py check`，按提示安装原始字节，不接受替代图片。Vision/RAG与Docker完整资产链另见 [测试指南](../test/README.md) 和 [setup](setup.md)。
 
+干净克隆不需要从另一台机器复制历史预算SQLite来运行单元测试。以下两组必须直接运行；fixture不读取/创建真实campaign账本，复测mock使用临时账本和已提交的历史基线：
+
+```sh
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
+services/api/.venv/bin/python -m unittest test.test_goal_memory_five test.test_generalization_retest -v
+```
+
+真实付费campaign的账本仍必须通过下述运行数据交接恢复，不能把测试临时账本或Git中的历史报告当成新额度。
+
 同一旧评审池的零费用复核：
 
 ```sh
@@ -131,6 +143,7 @@ services/api/.venv/bin/python scripts/reproduce_question_limit.py
 | `test/output/automatic-listing-v1/before.sqlite3` | 本次目标修复前备份 | 否 |
 | `.env`、`.env.collab-test`、`secrets/` | provider/eBay/账号配置 | 否，不能通过公开仓库交接 |
 | `docs/evidence/reviewer-handoff-20261103/` | 两位评审原件、旧40条池和有限离线复核 | 是 |
+| `docs/evidence/generalization-baseline-20261028/` | 六份历史泛化失败报告、g01原始截断返回及SHA256 | 是；不包含真实预算账本 |
 
 **Git不携带原运行数据库、余额、账号和图片上传。** 同事不能通过复制URL/共享token获得另一个后端的数据。要接续本机任务，应先停相应worker/写入、使用一致性数据库备份并连同artifacts和原预算账本安全转移，再校验数量/哈希/owner作用域后恢复；云切换按正式迁移流程。不要把SQLite原文件在运行中随便拷走，不要创建空预算账本来逃过旧计数，也不要运行新worker同时修改原库做“测试”。
 

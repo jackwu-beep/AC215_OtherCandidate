@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -45,6 +46,9 @@ class GeneralizationRetestTests(unittest.TestCase):
         self.assertEqual(report['phase_remaining'], 5)
         self.assertEqual(len(report['trace']['model_requests']), 1)
         self.assertEqual(report['real_platform_sends'], 0)
+        baseline = runner.HISTORY / 'g01.json'
+        self.assertEqual(report['historical_report_sha256'], hashlib.sha256(baseline.read_bytes()).hexdigest())
+        self.assertEqual(report['historical_raw_score'], json.loads(baseline.read_text())['score'])
         with self.assertRaisesRegex(ValueError, 'existing_retest_report'):
             runner.run('g01')
 
@@ -63,6 +67,23 @@ class GeneralizationRetestTests(unittest.TestCase):
         self.assertEqual(report['after']['pending_tasks'], [])
         self.assertEqual(report['phase_remaining'], 5)
         self.assertEqual(report['provider_request_id'], 'fixture-length')
+
+    def test_missing_baseline_blocks_before_reserving_or_dispatching(self):
+        with patch.object(runner, 'settings', side_effect=self.configured):
+            runner.prepare()
+            with patch.object(runner, 'HISTORY', self.root / 'missing'), \
+                    patch.object(runner.JsonModel, '_complete', side_effect=AssertionError('unexpected_dispatch')) as model:
+                with self.assertRaises(FileNotFoundError):
+                    runner.run('g01')
+        self.assertEqual(model.call_count, 0)
+        self.assertEqual(runner.ProviderBudget(self.root / 'provider-budget.sqlite3').remaining, 6)
+
+    def test_committed_baselines_preserve_original_bytes(self):
+        manifest = json.loads((runner.HISTORY / 'source-hashes.json').read_text())
+        self.assertEqual(set(manifest['files']), {'g01.json', 'g02.json', 'g03.json', 'g04.json', 'g05.json', 'g06.json', 'raw/1-response.json'})
+        for name, checksum in manifest['files'].items():
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256((runner.HISTORY / name).read_bytes()).hexdigest(), checksum)
 
     def test_round_limit_blocks_a_fourth_request_even_after_failures(self):
         with patch.object(runner.JsonModel, '_complete', side_effect=ModelError('model_timeout')) as model:
