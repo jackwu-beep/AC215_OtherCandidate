@@ -69,7 +69,7 @@
     "cloud_iam_boundary": "mocked service identity transport, not real deployed IAM",
     "screenshot": "browser-after-ebay.png"
   },
-  "deployment_plan": "example-deployment-plan.json",
+  "deployment_plan": "deployment-plan.json",
   "cloud_preflight": "cloud-preflight.json",
   "status": "LOCAL_RELEASE_PREPARATION_PASSED_CLOUD_ACCEPTANCE_PENDING",
   "remaining": [
@@ -86,14 +86,14 @@
     "config/goals.models.example.json": "46fe4765c94e7888acbbe7e7f0703e809e0a9f94f1525ce9fa0d568134eb8998",
     "config/goals.vision.example.json": "f02882c41a762d4c5dbdc425cc1e40caeb089bbb23acb63a7c6e1887d8be3594",
     "docs/agent-autonomy-todo.md": "dd79113982ce6ccc2d1208f333532563281fad09f952d991427ae476a9a668bf",
-    "docs/cloud-release.md": "bba8c6dbf035655d42c1c36b72b5402a43dd5ac77c18fc4436290c7413f42daa",
+    "docs/cloud-release.md": "e5e979059d9ef969058bfcdc87a0c63e92cb9fc9afdf19193c8e9462ab6c02fd",
     "docs/postgres-tests.md": "c816b888f391589704f3584b9eb934132aed1ae2200e7d198cfa56a2aa511cd0",
     "docs/purchase-goals-deployment.md": "4571be51de5464610fa2273ae66ef8eb15bb2b223b6f6121be3289a42c560b52",
     "docs/setup.md": "67c35d28648072b87a208b65d8ea44a9e379004b50bede0392a30617f4a281c3",
     "docs/super-agent-execution-plan.md": "1a6871ee2efb62efdd78cbcf619aa2274d348371360a782592d18c6e679d7eb2",
     "docs/system-limitations.md": "25d74db38f455bb38e1def43807f5f22c489d97875ca6a2dfa92ec8424f63d94",
     "scripts/check_goal_deployment.py": "2487ba523d4ee7b8e8550b7c432d52935c9c5f06f0fa284c2698bf39ab3d57ea",
-    "scripts/deploy_purchase_goals.py": "463ce8cc28cf77b58ae9bbdf084eb2411c7465dac730246ba84381d13dd5e31a",
+    "scripts/deploy_purchase_goals.py": "f87973f68432df3a5f390a3ec502a5e3c52c75c05f778dfd6285198909236c8f",
     "scripts/goal_cloud_preflight.py": "1d4cdf523272e8d47aa352fde411182459eb089d598bc7f09988a400d8ce3f25",
     "services/api/src/inspectbeforebuy_api/cloud_identity.py": "aa4772fd0963c4b1707123ce0a3e6e132c2957fee45232683ac21a2db5214ec5",
     "services/api/src/inspectbeforebuy_api/goal_redirect_app.py": "b0cf8be077d40cf24cc0c677475b635fad89419c83dd21b80040d9042417605b",
@@ -104,10 +104,18 @@
     "services/app/src/inspectbeforebuy_app/views/goals.py": "992589f0abeff180b579b47ec93819dd75d3eaed1707ad7c2b9729010b860d75",
     "test/README.md": "aa566d27c9d2bd22e3e81d0ae9135853ab328b489fb34c822df7f8516ea1f693",
     "test/test_goal_cloud_checks.py": "cf8a7592b4364297c70283db49b96cfcc1026f9d47776877f7be9170e933fccb",
-    "test/test_goal_cloud_deploy.py": "60a93d9d60c139ae43b5ccbe3868323f65d953f9bc1f46cd48053c2544194fb9",
+    "test/test_goal_cloud_deploy.py": "a83259d9254bb80c28d2dacaf93e28d865db6a0a749e762b1f865ac0a2e93850",
     "test/test_goal_cloud_redirect.py": "6c9101515f54a5e85093c01e358a64178262ba61071fcafd1a0a4707b96bdf87",
     "test/test_goal_cloud_vision.py": "4d6c10596d68af98ef47e0ab21797c503b2d12f664ed885c1cefde3ff9e9edf5",
     "test/test_purchase_goal_api.py": "e8317767ff27b5fdda00809218e11a38235fba72d7402f2e7bfbec5167e28a9c",
     "docs/evidence/reviewer-handoff-20261103/README.md": "b36a8375cd0edf6571c806eac81f56896aeb4b809c510a772485967c89cd6d74"
-  }
+  },
+  "post_regression_checks": [
+    {
+      "scope": "UI WebSocket timeout/session affinity deployment configuration",
+      "tests": 5,
+      "passed": 5,
+      "paid_model_requests": 0
+    }
+  ]
 }

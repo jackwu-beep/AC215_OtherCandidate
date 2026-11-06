@@ -78,6 +78,8 @@ The plan preserves the commands and nonsecret environment configuration. Review 
 
 Scheduler invokes `/internal/tick` each minute. Cloud Tasks invokes `/internal/step`; each step checkpoints before returning. API and UI requests do not hold an ongoing model investigation. `IBB_GOAL_LOCAL_WORKERS=0` is required for this external-worker deployment, not an instruction to disable the queue.
 
+The UI deployment sets a 3,600-second request timeout and session affinity for Streamlit's WebSocket. Cloud Run connections remain bounded and affinity is best effort; verify reconnection after timeout or instance replacement. Goal/evidence state comes from the database, rather than depending on a live browser session. See [Cloud Run WebSocket guidance](https://docs.cloud.google.com/run/docs/triggering/websockets).
+
 Record the resulting `ibb-goals-app`, `ibb-goals-api`, `ibb-goals-worker` and `ibb-goals-redirect` URLs. The UI's `GOALS_PUBLIC_API_URL` is the public redirect URL, not the private API URL. The deployment script wires this automatically. For rollback, redeploy previously accepted image digests and their model/manifest configuration; preserve PostgreSQL state and reconcile unknown provider outcomes instead of retrying blindly.
 
 ## Model configuration

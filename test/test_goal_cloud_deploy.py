@@ -41,6 +41,9 @@ class CloudDeployTests(unittest.TestCase):
             self.assertIn('--allow-unauthenticated',redirect)
             self.assertNotIn('--set-secrets',redirect)
             self.assertNotIn('--add-cloudsql-instances',redirect)
+            app=next(c for c in commands if c[3:6]==['run','deploy','ibb-goals-app'])
+            self.assertEqual(app[app.index('--timeout')+1],'3600')
+            self.assertIn('--session-affinity',app)
             self.assertNotIn('run_live_purchase_goals.py',json.dumps(plan))
             self.assertFalse(plan['applied'])
 

@@ -125,6 +125,7 @@ def deploy(args):
             'GOALS_PUBLIC_API_URL':url('ibb-goals-redirect'),'IBB_GOAL_REDIRECT_FRAGMENT':'1','IBB_CODE_REF':environment['IBB_CODE_REF']}))
         run(prefix + ['run', 'deploy', 'ibb-goals-app', '--image', args.app_image, '--service-account', args.ui_account,
             '--region', args.region, '--port', '8501', '--allow-unauthenticated', '--max-instances', '1',
+            '--timeout','3600','--session-affinity',
             '--env-vars-file', str(app_env)])
         for service, account in [('ibb-goals-api', args.ui_account), ('ibb-goals-worker', args.task_account)]:
             run(prefix + ['run', 'services', 'add-iam-policy-binding', service, '--region', args.region,
