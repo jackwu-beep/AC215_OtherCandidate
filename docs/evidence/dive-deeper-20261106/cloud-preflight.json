@@ -1,0 +1,37 @@
+{
+  "read_only": true,
+  "model_requests": 0,
+  "resources_created": 0,
+  "project_configured": true,
+  "enabled_services": [
+    "storage.googleapis.com",
+    "aiplatform.googleapis.com"
+  ],
+  "missing_services": [
+    "run.googleapis.com",
+    "sqladmin.googleapis.com",
+    "cloudtasks.googleapis.com",
+    "cloudscheduler.googleapis.com",
+    "secretmanager.googleapis.com",
+    "cloudbuild.googleapis.com"
+  ],
+  "resource_access": {
+    "cloud_run": {
+      "http_status": 403,
+      "count": null
+    },
+    "cloud_sql": {
+      "http_status": 403,
+      "count": null
+    },
+    "buckets": {
+      "http_status": 403,
+      "count": null
+    },
+    "tasks": {
+      "http_status": 403,
+      "count": null
+    }
+  },
+  "ready_for_resource_review": false
+}

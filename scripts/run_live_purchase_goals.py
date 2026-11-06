@@ -30,6 +30,27 @@ class TrialBudget:
             db.execute('CREATE TABLE IF NOT EXISTS calls(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,path TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP)')
             db.execute('CREATE TABLE IF NOT EXISTS costs(call_id INTEGER PRIMARY KEY,reserved_usd REAL NOT NULL,payload TEXT NOT NULL)')
 
+    def spend(self, db):
+        reserved, completed, pending = 0.0, 0.0, 0.0
+        for hold, raw in db.execute('SELECT reserved_usd,payload FROM costs'):
+            reserved += hold
+            try:
+                receipt = json.loads(raw)
+                usage = receipt.get('usage') or {}
+                prompt, output = usage.get('prompt_tokens'), usage.get('completion_tokens')
+                total = usage.get('total_tokens', prompt + output if type(prompt) is int and type(output) is int else None)
+                valid = (receipt.get('status') == 'SUCCEEDED' and type(prompt) is int and type(output) is int
+                    and prompt >= 0 and output >= 0 and prompt + output > 0
+                    and type(total) is int and total == prompt + output)
+            except (ValueError, AttributeError, TypeError):
+                valid = False
+            if valid and hold > 0:
+                completed += (prompt * .30 + output * 1.20) / 1000000
+            else:
+                pending += hold
+        return {'reserved_usd': reserved, 'estimated_completed_usd': completed,
+            'unresolved_reserved_usd': pending, 'committed_usd': completed + pending}
+
     def take(self, kind, path, reserved_usd=0):
         with sqlite3.connect(self.path,timeout=30) as db:
             db.execute('BEGIN IMMEDIATE')
@@ -39,7 +60,7 @@ class TrialBudget:
                 if kind == 'model':
                     raise ModelError('architecture_provider_budget_exhausted')
                 raise EbayError(429,'ebay_trial_allowance_exhausted','The live test search allowance has been reached. Saved listings remain available.')
-            if self.max_usd is not None and db.execute('SELECT COALESCE(SUM(reserved_usd),0) FROM costs').fetchone()[0]+reserved_usd>self.max_usd:
+            if kind == 'model' and self.max_usd is not None and self.spend(db)['committed_usd'] + reserved_usd > self.max_usd:
                 raise ModelError('architecture_provider_budget_exhausted')
             identity=db.execute('INSERT INTO calls(kind,path) VALUES(?,?)',(kind,path)).lastrowid
             if kind=='model':
@@ -49,7 +70,10 @@ class TrialBudget:
     def status(self):
         with sqlite3.connect(self.path) as db:
             count=db.execute("SELECT COUNT(*) FROM calls WHERE kind='model'").fetchone()[0]
-            return {'used':count,'remaining':max(0,self.limits['model']-count),'reserved_usd':db.execute('SELECT COALESCE(SUM(reserved_usd),0) FROM costs').fetchone()[0],'max_usd':self.max_usd}
+            spend = self.spend(db)
+            return {'used':count,'remaining':max(0,self.limits['model']-count),**spend,'max_usd':self.max_usd,
+                'remaining_usd':None if self.max_usd is None else max(0,self.max_usd-spend['committed_usd']),
+                'accounting':'uncached_usage_estimate_with_unresolved_reservations'}
 
 
 class BudgetMarket(EbayClient):

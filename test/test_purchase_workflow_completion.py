@@ -169,6 +169,77 @@ class WorkflowCompletionTests(unittest.TestCase):
 
 
 class CostGuardTests(unittest.TestCase):
+    def receipt(self, budget, identity, payload):
+        with sqlite3.connect(budget.path) as db:
+            db.execute('UPDATE costs SET payload=? WHERE call_id=?',(json.dumps(payload),identity))
+
+    def test_completed_usage_releases_excess_hold_without_resetting_history(self):
+        with tempfile.TemporaryDirectory() as root:
+            budget=TrialBudget(root,{'model':2,'ebay':1},max_usd=.05)
+            identity=budget.take('model','planner',.04)
+            payload={'status':'SUCCEEDED','usage':{'prompt_tokens':30000,'completion_tokens':1000,'total_tokens':31000}}
+            self.receipt(budget,identity,payload)
+            restored=TrialBudget(root,{'model':2,'ebay':1},max_usd=.05)
+            restored.take('model','reviewer',.03)
+            status=restored.status()
+            self.assertEqual(status['used'],2)
+            self.assertAlmostEqual(status['reserved_usd'],.07)
+            self.assertAlmostEqual(status['estimated_completed_usd'],.0102)
+            self.assertAlmostEqual(status['unresolved_reserved_usd'],.03)
+            self.assertAlmostEqual(status['committed_usd'],.0402)
+            self.assertAlmostEqual(status['remaining_usd'],.0098)
+            with sqlite3.connect(budget.path) as db:
+                hold,raw=db.execute('SELECT reserved_usd,payload FROM costs WHERE call_id=?',(identity,)).fetchone()
+            self.assertEqual(hold,.04)
+            self.assertEqual(json.loads(raw),payload)
+            with self.assertRaises(ModelError):
+                restored.take('model','planner',.001)
+
+    def test_unknown_failed_and_invalid_usage_keep_the_entire_hold(self):
+        valid={'prompt_tokens':30000,'completion_tokens':1000,'total_tokens':31000}
+        payloads=[{},None,[],{'status':'UNKNOWN','usage':valid},{'status':'FAILED','usage':valid}]
+        for usage in [None,{}, {'prompt_tokens':30000}, {'prompt_tokens':True,'completion_tokens':0},
+            {'prompt_tokens':-1,'completion_tokens':1000}, {'prompt_tokens':0,'completion_tokens':0},
+            {**valid,'total_tokens':30000}, {**valid,'total_tokens':31000.0}]:
+            payloads.append({'status':'SUCCEEDED','usage':usage})
+        for payload in payloads:
+            with self.subTest(payload=payload),tempfile.TemporaryDirectory() as root:
+                budget=TrialBudget(root,{'model':4,'ebay':1},max_usd=.05)
+                identity=budget.take('model','planner',.04)
+                self.receipt(budget,identity,payload)
+                self.assertAlmostEqual(budget.status()['committed_usd'],.04)
+                with self.assertRaises(ModelError):
+                    budget.take('model','planner',.02)
+
+    def test_parallel_workers_reserve_atomically_after_usage_settlement(self):
+        from concurrent.futures import ThreadPoolExecutor
+        with tempfile.TemporaryDirectory() as root:
+            budget=TrialBudget(root,{'model':10,'ebay':1},max_usd=.05)
+            identity=budget.take('model','planner',.04)
+            self.receipt(budget,identity,{'status':'SUCCEEDED','usage':{'prompt_tokens':30000,'completion_tokens':1000}})
+            workers=[TrialBudget(root,{'model':10,'ebay':1},max_usd=.05) for _ in range(2)]
+            def take(worker):
+                try:
+                    worker.take('model','reviewer',.03)
+                    return True
+                except ModelError:
+                    return False
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                self.assertEqual(sum(pool.map(take,workers)),1)
+            self.assertEqual(budget.status()['used'],2)
+            self.assertAlmostEqual(budget.status()['committed_usd'],.0402)
+
+    def test_usage_above_reservation_blocks_models_without_blocking_listing_reads(self):
+        with tempfile.TemporaryDirectory() as root:
+            budget=TrialBudget(root,{'model':10,'ebay':1},max_usd=.05)
+            identity=budget.take('model','planner',.01)
+            self.receipt(budget,identity,{'status':'SUCCEEDED','usage':{'prompt_tokens':200000,'completion_tokens':1000}})
+            self.assertAlmostEqual(budget.status()['committed_usd'],.0612)
+            self.assertEqual(budget.status()['remaining_usd'],0)
+            with self.assertRaises(ModelError):
+                budget.take('model','reviewer',.001)
+            budget.take('ebay','/detail')
+
     def test_durable_money_limit_and_request_limit_both_stop_dispatch(self):
         with tempfile.TemporaryDirectory() as root:
             budget=TrialBudget(root,{'model':20,'ebay':1},max_usd=.05)

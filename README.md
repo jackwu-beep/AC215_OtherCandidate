@@ -99,6 +99,8 @@ PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/run_live_pur
 
 Export the same authentication settings as for the demo. The frontend command above is unchanged. With `--model-call-limit 0`, actual listings can load but model investigation is explicitly paused. To enable paid investigation, remove any demo-only `LLM_PROVIDER=offline` override, configure the provider and a finite allowance, choose `--analysis-goal-id` or `--all-goals`, and set a cost ceiling; do not reset or replace the persistent ledger to regain allowance. The guarded monetary estimate currently supports the configured Vertex DeepSeek Flash model only. [Model configuration](docs/llm-vertex.md) and [handoff instructions](docs/HANDOFF.md) explain the current trial settings.
 
+The local trial settles successful requests using returned input/output usage at uncached prices; unfinished, failed or invalid-usage requests retain their full reservation. Original reservations and every attempted call remain in the ledger. `reserved_usd` is the historical reservation sum, while `committed_usd` controls the test ceiling; neither is a provider invoice. This trial wrapper is absent from the Cloud Run entry points. See [allowances and deployment readiness](docs/purchase-goals-deployment.md#allowances-and-deployment-readiness) and the [2026-11-06 real button test](docs/evidence/dive-deeper-20261106/verification.json).
+
 For the PostgreSQL Docker goal workspace, configure private `IBB_GOAL_DB_PASSWORD` and `IBB_GOAL_USER_TOKENS`, then:
 
 ```sh

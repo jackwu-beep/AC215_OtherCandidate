@@ -1,0 +1,94 @@
+{
+  "verified_at": "2026-11-06T14:58:54.390529+00:00",
+  "source_branch": "agent-scratch",
+  "source_base": "cd608ba11dab06905c39359fac7847c0e2541a69",
+  "browser_click_submitted": true,
+  "original_block": "architecture_provider_budget_exhausted",
+  "resume_clicked_in_browser": true,
+  "candidate_id": "gc_3a1ac0a86d51fdab042a01b4aa006eb7",
+  "candidate_status": "WAITING",
+  "candidate_error": null,
+  "case_status": "WAITING",
+  "pending_tasks": [
+    {
+      "kind": "seller_contact",
+      "status": "PENDING",
+      "text": "Hi, What is the total shutter actuation count of this exact a7C II body? Please send a readable photo of the count from the camera or an EXIF reading. Need under 50,000. Thanks.",
+      "requires_explicit_send_approval": true,
+      "check_ids": [
+        "check_aea46f9de1de61b9294c78e5"
+      ]
+    }
+  ],
+  "purchase_recommended": false,
+  "goal_phase": "NEEDS_ATTENTION",
+  "goal_error": "goal_investigation_budget_exhausted",
+  "accounting": {
+    "used": 17,
+    "remaining": 11,
+    "reserved_usd": 0.5338995,
+    "estimated_completed_usd": 0.1372389,
+    "unresolved_reserved_usd": 0.0,
+    "committed_usd": 0.1372389,
+    "max_usd": 0.5,
+    "remaining_usd": 0.3627611,
+    "accounting": "uncached_usage_estimate_with_unresolved_reservations"
+  },
+  "new_calls_this_turn": [
+    {
+      "call_id": 64,
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "input_tokens": 23534,
+      "output_tokens": 234,
+      "estimated_uncached_usd": 0.007341
+    },
+    {
+      "call_id": 65,
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "input_tokens": 30381,
+      "output_tokens": 887,
+      "estimated_uncached_usd": 0.010178699999999999
+    },
+    {
+      "call_id": 66,
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "input_tokens": 31327,
+      "output_tokens": 313,
+      "estimated_uncached_usd": 0.009773700000000001
+    }
+  ],
+  "new_calls_estimated_uncached_usd": 0.027293400000000002,
+  "unfixed_code_used_before_calls": 2,
+  "patched_code_used_new_calls": 1,
+  "original_allowance_reset": false,
+  "seller_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "tests": [
+    {
+      "scope": "live candidate flow, purchase workflow, goal board",
+      "count": 42,
+      "result": "PASS",
+      "paid_calls": 0
+    },
+    {
+      "scope": "all app tests",
+      "count": 35,
+      "result": "PASS",
+      "paid_calls": 0
+    }
+  ],
+  "test_count_note": "Suites overlap; not a full-repository run",
+  "scope": "Real model flow reaches evidence waiting with an unsent question; not seller-send, device pass, market quality, or cloud deployment acceptance",
+  "prices": {
+    "currency": "USD",
+    "per_million_input": 0.3,
+    "per_million_output": 1.2,
+    "cached_discount_included": false,
+    "source": "https://cloud.google.com/model-garden/partner-models/pricing"
+  },
+  "billing_scope": "This ledger only; estimates are not a GCP invoice or total project spend/account balance",
+  "screenshot": "investigation-restored.png"
+}

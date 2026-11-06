@@ -2,6 +2,8 @@
 
 这是给下一位开发同事的开始入口。当前分支 **`agent-scratch`**，本次推送不合并 `milestone3`。GitHub规范仓库为 `https://github.com/jackwu-beep/AC215_OtherCandidate`；本机origin里的 `InspectBeforeBuy.git` 是重定向到同一仓库的旧别名。克隆命令显式使用本地目录名 `InspectBeforeBuy`，与运行说明一致。先按本文跑通一条零费用流程，再接 [已知问题 G01–G17](KNOWN_ISSUES.md)（G01 已于 2026-11-05 修复，验收命令见下文）。不要先换agent框架、做收费系统或批量跑付费模型。
 
+2026-11-06更新：`agent-scratch`先同步至`milestone3`的`cd608ba`，再修复本地试跑费用误拦截。成功请求用返回usage估算并释放多余预留，失败/未知用量保留预留，原账本与次数不重置。浏览器实际点击调查，复现费用阻塞，修复后同一相机候选新增一次原生planner调用并生成未发送的快门数追问，进入WAITING；不是购买推荐通过。累计本账本17次、估算$0.1372389，不是项目总账单；仍按原28次/$0.50上限。42项相关测试及App全35项通过（有重叠，未重跑全仓）。[验证记录](evidence/dive-deeper-20261106/verification.json)与[部署限制说明](purchase-goals-deployment.md#allowances-and-deployment-readiness)已补齐。该旧相机goal仍有自身3个累计调查名额及40次详情读取限制；不代表所有候选已深查，也没有完成线上可续额度/自动恢复策略。Cloud Run入口不使用本地试跑费用封装，云端真实验收仍未完成。
+
 ## 现在交付的到底是什么
 
 一个可本地运行、已经接真实eBay的购买调查原型。用户创建长期goal；worker从共享池领取短任务；候选先展示，再读取详情、检查规格、整理缺口、推进调查，结果回写原看板。用户可以编辑条件、比较、拒绝并给理由、补证、更正和打开真实listing。

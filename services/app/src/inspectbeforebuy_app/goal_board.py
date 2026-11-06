@@ -35,6 +35,14 @@ def display_label(attribute):
     return LABELS.get(attribute, attribute.replace('_', ' ').capitalize())
 
 
+def analysis_error_message(code):
+    return {
+        'architecture_provider_budget_exhausted': 'This local test reached its model allowance. Saved evidence is retained. The test allowance must be available before investigation can continue.',
+        'daily_goal_model_budget_exhausted': 'The daily model allowance has been reached. Saved evidence is retained; investigation needs available daily allowance to continue.',
+        'goal_model_budget_exhausted': 'This purchase goal reached its model allowance. Saved evidence is retained; increase the goal allowance to continue.',
+    }.get(code, 'The latest analysis needs another pass before a conclusion can be accepted. Saved evidence is retained.')
+
+
 def evidence_value(text, requirement):
     value = text.strip()
     attribute, target = requirement['attribute'], requirement.get('target')

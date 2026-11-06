@@ -490,7 +490,8 @@ def candidate_details(goal, candidate, record,focus='findings'):
             needed=[check['attribute'] for check in missing] if investigation['checks'] else [r['attribute'] for r in (goal.get('intent') or {}).get('requirements',goal['requirements'])]
             st.caption('Still needed: '+', '.join(display_label(attribute) for attribute in needed) if needed else 'Required checks have reviewed evidence. You can add new facts or corrections below.')
             if investigation.get('last_error'):
-                st.warning('The latest analysis needs another pass before a conclusion can be accepted. Saved evidence is retained.')
+                from inspectbeforebuy_app.goal_board import analysis_error_message
+                st.warning(analysis_error_message(investigation['last_error']))
                 with st.expander('Analysis diagnostic'):
                     st.code(investigation['last_error'],language=None)
             if (candidate.get('user_feedback') or {}).get('decision')=='reject':

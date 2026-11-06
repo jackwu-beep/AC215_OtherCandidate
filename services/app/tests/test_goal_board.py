@@ -1,9 +1,18 @@
 import unittest
 
-from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value, suggest_query
+from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value, suggest_query, analysis_error_message
 
 
 class GoalBoardTests(unittest.TestCase):
+    def test_model_allowance_errors_explain_the_block_instead_of_requesting_another_analysis(self):
+        for code,scope in [('architecture_provider_budget_exhausted','local test'),
+            ('daily_goal_model_budget_exhausted','daily'),('goal_model_budget_exhausted','purchase goal')]:
+            message=analysis_error_message(code)
+            self.assertIn(scope,message)
+            self.assertIn('allowance',message)
+            self.assertNotIn('another pass',message)
+        self.assertIn('another pass',analysis_error_message('model_response_invalid'))
+
     def test_failed_requirement_is_not_presented_as_missing_evidence(self):
         goal={'recommendations':[],'requirements':[{'attribute':'battery_health_pct'}]}
         candidate={'candidate_id':'one','case_id':'case','result_fresh':True}

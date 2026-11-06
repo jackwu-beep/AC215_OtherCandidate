@@ -69,6 +69,31 @@ Cloud configuration is not evidence of an actual deployment. Preserve the hosted
 
 The course training deliverables remain a separate team workstream: a reproducible logged training run, an automated preprocessing/training/evaluation pipeline, the trained prediction artifact, a functioning hosted prediction API and the required screenshots. An agent runtime queue does not satisfy a Vertex AI ML pipeline requirement. No new training run or public cloud deployment is claimed by this prototype document.
 
+## Allowances and deployment readiness
+
+The shared local test allowance means all workers, roles and selected goals use one durable test ledger, rather than each worker receiving its own spending limit. It is configured only in `scripts/run_live_purchase_goals.py`, using `--model-call-limit`, `--ebay-http-limit`, `--max-usd` and `--budget-root`. A `$0.50` setting is a test stop limit, not money already spent or a provider account balance. Do not deploy this script as the Cloud Run entry point.
+
+Successful test requests settle against returned prompt/completion usage at the configured uncached Vertex DeepSeek rates. Unknown/failed requests and missing or invalid usage retain the full pre-dispatch reservation. Concurrent reservations remain transactional; neither restarts nor settlement reset request or role caps. Original receipt bytes and reserved amounts are retained. The estimate excludes cache discounts, infrastructure and other test campaigns; actual Vertex-hosted model charges are in GCP Billing. Pricing reference: [Google partner model pricing](https://cloud.google.com/model-garden/partner-models/pricing).
+
+The 2026-11-06 browser test reproduced a false monetary exhaustion: 16 successful calls were estimated at `$0.1274652`, but historical reservations totalled `$0.4937211` against the `$0.50` ceiling. After fixing settlement, the same candidate resumed through the actual UI, used one further planner request (`$0.0097737` estimated), and reached `WAITING` with an unsent shutter-count evidence question. The original ledger and `$0.50`/28-call limits were preserved. This verifies investigation and question preparation, not a completed seller interaction or purchase recommendation. Related tests: 42 focused tests and all 35 app tests passed; these suites overlap and are not a new full-repository run.
+
+Production uses `goals_entry:app` and `goal_worker_app:build_app`, without this local trial wrapper. Production limits still exist:
+
+| Scope | Current default | Configuration / boundary |
+| --- | --- | --- |
+| Each goal | 24 model requests, 12 searches, 40 detail reads, 8 distinct investigations, 2 parallel investigations | Typed `GoalLimits` at goal creation; existing goals keep their saved limits |
+| Each user | 3 active goals, 72 daily model requests | `IBB_GOAL_MAX_ACTIVE`, `IBB_GOAL_USER_DAILY_REQUESTS` |
+| Whole service | 1,000 daily model requests; 4 concurrent steps, at most 2 per user/goal | `IBB_GOAL_GLOBAL_DAILY_REQUESTS`; database admission control |
+| Cloud worker | 4 instances, one concurrent request each | Deployment script |
+
+The deployment script currently supplies 72/1,000 daily requests explicitly. These are daily quotas, not a complete per-minute rate limiter. Lifetime goal limits can still stop a multi-day goal; detail refresh is capped too. A rejected request currently needs an explicit continuation after allowance becomes available, rather than promising automatic next-day resumption. Production policy should separate short scheduling limits from renewable allowances, surface the reason and recovery time, and retain read/compare/history access. This policy upgrade and deployed acceptance remain outstanding; deleting every guard is not a validated fix.
+
+Other deployment blockers are configuration and infrastructure: `LLM_PROVIDER=vertex` with model access, real eBay credentials, private API/worker invoker permissions, PostgreSQL/GCS, and working Cloud Tasks plus Scheduler. `IBB_GOAL_LOCAL_WORKERS=0` is intentional in Cloud Run; without the external dispatcher no work advances. Keep owner isolation, duplicate-request receipts, unknown-outcome protection, evidence/revision checks and recommendation freshness checks. None should be removed to make a button appear to succeed.
+
+For a first deployment, use this order: project/billing and permissions → enable APIs → create SQL/bucket/queue/secrets/service identities → build the two images with `config/cloudbuild.goals.yaml` → review the deployment script's dry run → apply → verify a real hosted create/investigate/update/compare flow, separate users, closed-browser progress, worker replacement and Cloud Logging. The fresh read-only preflight on 2026-11-06 still returned 403 for resource listing and reported required services missing; resource existence was not established. Cloud deployment is not yet accepted.
+
+GitHub Actions is optional for the first deployment. Cloud Build builds the images; Cloud Run runs them. After manual acceptance, CI can test the `milestone3` branch (including PostgreSQL), authenticate using Workload Identity Federation, submit the image build, deploy and run a smoke check. GitHub Actions does not require a separately managed VM. See [GitHub Actions Google authentication](https://github.com/google-github-actions/auth) and [Cloud Build deployment to Cloud Run](https://docs.cloud.google.com/build/docs/deploying-builds/deploy-cloud-run).
+
 ## V2 delivery and remaining external gates
 
 The typed instruction path is `/v1/input/preview` then `/v1/input/commit`. Editing input invalidates the displayed preview. Previewed revisions expire after fifteen minutes. Current-goal changes, future preferences and beneficiary preferences are distinct operations. Existing buyer profiles can be explicitly uploaded to `/v1/preferences/import-profile` as private optional context; legacy unscoped profile files are never read by the goal API.
