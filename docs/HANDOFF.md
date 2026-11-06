@@ -19,7 +19,7 @@
 | 2 | 做G09旧目标迁移＋G02真实补证闭环 | Backend + UX | 明确保留用户要求截图的旧goal，安全迁移旧默认；一个真实候选拿到对应材料后能重评并在UI显示，旧推荐立即失效 |
 | 3 | 建有真实正例的冻结质量集并验收G03/G04 | Eval + 产品负责人 | 有独立标签/证据、冻结资源、Recall/Precision/nDCG/价值差距及每次漏推原因；未达标不改标签迎合 |
 | 4 | 完成G07交互回归、G06云端、G10真实账号 | UX + Infra/Backend | 移动端/可达性通过，浏览器关闭仍推进，真实用户隔离、队列/恢复和日志有证据；发送逐次授权 |
-| 独立推进 | G14课程Vision训练、预测服务、ML pipeline与展示 | Vision + Infra | 对照课程正式要求提交运行ID、模型hash、部署URL/镜像digest、pipeline及监控证据 |
+| 独立推进 | G14课程Vision训练、预测服务、ML pipeline与展示 | Vision + Infra | 对照课程正式要求提交运行ID、模型hash、部署URL/镜像digest、pipeline及监控证据；预测服务与云端日志已于2026-11-06完成（见[部署说明](vision_deployment.md)），训练、W&B和pipeline仍待完成 |
 
 第一项已零模型费用完成，不依赖云账号。不要把额外买几次token当作G01、真实标签或云权限的替代方案。
 

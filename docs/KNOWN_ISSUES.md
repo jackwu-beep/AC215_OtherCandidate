@@ -122,6 +122,8 @@ Google Speech入口、语言与大小/格式限制、转录后编辑确认已有
 
 需要训练/实验跟踪记录、serverless训练作业、可复现模型artifact、自动预处理/训练/评估pipeline、hosted prediction API、云端监控与课程要求截图/访问。RAG/agent运行图不能替代ML训练pipeline。具体当前进展由Vision/infra同事对照课程正式要求确认；本交接没有新增训练、云部署或最终提交分支合并。
 
+**2026-11-06进展（Yuan）：** hosted prediction API与云端日志已完成。`ibb-vision` 以私有方式部署在Cloud Run（us-east1，修订 `ibb-vision-00001-hmf`，镜像digest `sha256:21d9ed75…`），未带令牌的请求返回403；线上13项契约检查全部通过；结构化JSON请求日志已进入Cloud Logging。见 [部署说明](vision_deployment.md)、[API文档](prediction_api.md) 和 [证据](evidence/ms3-vision-cloudrun-20261106/)。仍待完成：W&B实验跟踪、Vertex AI serverless训练、Vertex AI Pipelines、Logs Explorer截图与TF访问权限。
+
 ## G15 历史缺失测试与原生故障成因
 
 **P1 · 环境/诊断待补**
