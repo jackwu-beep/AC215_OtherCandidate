@@ -1,0 +1,54 @@
+{
+  "__task__": {
+    "text": "商品类型：iPhone 13；可接受轻微外观磕碰和划痕。",
+    "source_quote": "I want an iPhone 13 with exactly 128GB and battery health at least 90%. Budget is not set. Minor cosmetic nicks are acceptable."
+  },
+  "v1|377626849476|0": {
+    "seller_notes": [
+      {
+        "text": "卖家标题和说明都写了：iPhone 13、128GB、电池健康度 89%。",
+        "source_quote": "Apple iPhone 13 128GB A2482 Black 89% Battery Health UNLOCKED"
+      },
+      {
+        "text": "卖家称手机已解锁、iCloud 已关闭、IMEI 干净；这些是卖家声明。",
+        "source_quote": "The device is unlocked, has iCloud Off, and features a Clean IMEI."
+      },
+      {
+        "text": "卖家称蓝牙、扬声器、Wi-Fi、摄像头、Face ID、按钮和触摸均正常。",
+        "source_quote": "Functionality has been checked and the Bluetooth, speakers, WiFi, cameras, Face ID, external buttons, and touch screen digitizer are all fully functional."
+      },
+      {
+        "text": "外框和背面有明显使用痕迹，屏幕有轻微划痕。",
+        "source_quote": "Cosmetically, the device shows visible wear on the bezel and back, along with light scratches on the screen."
+      },
+      {
+        "text": "不附充电器。",
+        "source_quote": "Charger is not included."
+      }
+    ],
+    "unknowns": [
+      "本包未提供独立整机检验报告；卖家功能声明尚未由我们实际测试。",
+      "结算时的税费和最终到手价仍需确认。"
+    ]
+  },
+  "v1|860119405240|0": {
+    "seller_notes": [
+      {
+        "text": "商品页标注 iPhone 13、128GB、出厂解锁；卖家将成色描述为很好。",
+        "source_quote": "Apple iPhone 13 128GB Factory Unlocked (Midnight)  - Very Good Condition"
+      },
+      {
+        "text": "卖家说明写电池健康度 99%，有少量轻微磕碰，戴壳后不明显。",
+        "source_quote": "99% Battery health A few Very minor nicks hidden with case  very good phone"
+      },
+      {
+        "text": "下面保存的是该 listing 的第 4 张图片，画面能看到 Maximum Capacity 99%；请自行核对。",
+        "source_quote": "Maximum Capacity 99%"
+      }
+    ],
+    "unknowns": [
+      "运费未在抓取资料中明确提供；225 美元是商品单价，不是已确认的到手总价。",
+      "没有现场整机检验记录；若你还想核实激活锁或功能，可以把问题写在意见里。这些不是本轮新增的硬条件。"
+    ]
+  }
+}

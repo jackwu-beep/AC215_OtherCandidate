@@ -19,12 +19,63 @@ def scenario():
         {'candidate_id': 'unknown', 'eligibility': 'UNKNOWN', 'worth_investigating': True, 'value_grade': None, 'source_ids': [], 'reason': 'Actual-unit condition unavailable'}]
     gold = QualityGold(case_id='one', annotator_ids=['person-a', 'person-b'], labels=labels).model_dump()
     trace = QualityTrace(case_id='one', model_mode='fixture', discovered=['good', 'ordinary', 'bad', 'unknown'],
-        detailed=['good', 'ordinary', 'bad'], investigated=['good', 'ordinary', 'bad'], ranked=['good', 'ordinary', 'unknown', 'bad'],
+        screened=['good','ordinary','unknown'],screening_exclusions={'bad':'Known price exceeds budget'},
+        detailed=['good', 'ordinary', 'bad'], investigated=['good', 'ordinary'], ranked=['good', 'ordinary', 'unknown'],
         recommended=['good', 'ordinary'], model_requests=7, search_requests=1, detail_requests=3).model_dump()
     return case, gold, trace
 
 
 class QualityScorerTests(unittest.TestCase):
+    def test_obvious_negative_only_case_does_not_have_to_spend_money_to_pass_native_campaign(self):
+        case,gold,trace=scenario();trace['model_mode']='native'
+        other,other_gold,other_trace=copy.deepcopy((case,gold,trace))
+        other['case_id']=other_gold['case_id']=other_trace['case_id']='all-negative'
+        for label in other_gold['labels']:
+            label.update(eligibility='FAIL',worth_investigating=False,value_grade=0,source_ids=['listing:'+label['candidate_id']])
+        other_trace.update(screened=[],investigated=[],ranked=[],recommended=[],model_requests=0,model_mode='fixture',screening_exclusions={})
+        report=evaluate([case,other],[gold,other_gold],[trace,other_trace],require_native=True)
+        self.assertTrue(report['passed'],report['gates'])
+
+    def test_twenty_eight_worthwhile_candidates_can_pass_with_only_five_ranked(self):
+        case,gold,trace=scenario()
+        extras=['worth-'+str(n) for n in range(25)]
+        for identity in extras:
+            case['candidates'].append({'candidate_id':identity,'snapshot_sha256':'a'*64,'seller_group':identity,'snapshot_file':identity+'.json'})
+            gold['labels'].append({'candidate_id':identity,'eligibility':'UNKNOWN','worth_investigating':True,'value_grade':None,'source_ids':[],'reason':'Worth obtaining unit evidence'})
+        trace['discovered']+=extras;trace['screened']+=extras;trace['ranked']+=extras[:2]
+        report=evaluate([case],[gold],[trace])
+        self.assertTrue(report['passed'],report['gates'])
+        self.assertEqual(report['summary']['screening_recall_micro'],1)
+        self.assertEqual(report['summary']['investigation_precision'],1)
+        self.assertEqual(report['summary']['candidate_recall_at_5_micro'],5/28)
+        self.assertEqual(report['cases'][0]['top5_recall_upper_bound'],5/28)
+
+    def test_screening_is_explicit_and_cannot_be_inferred_from_a_good_ranking(self):
+        case,gold,trace=scenario();trace['screened']=None
+        report=evaluate([case],[gold],[trace])
+        self.assertFalse(report['gates']['screening_trace_present'])
+        self.assertIsNone(report['summary']['screening_recall_micro'])
+
+    def test_filtering_a_good_item_keeps_it_in_recall_and_identifies_the_stage(self):
+        case,gold,trace=scenario()
+        trace.update(screened=['ordinary','unknown'],screening_exclusions={'good':'Wrong model rule','bad':'Over budget'},
+            investigated=['ordinary'],ranked=['ordinary','unknown'],recommended=['ordinary'])
+        report=evaluate([case],[gold],[trace])
+        self.assertFalse(report['gates']['screening_recall'])
+        self.assertEqual(report['summary']['recommendation_recall_micro'],.5)
+        self.assertEqual(report['cases'][0]['misses'][0]['primary_reason'],'screened_out')
+
+    def test_spending_on_unworthy_items_and_impossible_stage_traces_fail(self):
+        case,gold,trace=scenario();trace['investigated'].append('bad')
+        report=evaluate([case],[gold],[trace])
+        self.assertFalse(report['gates']['investigation_precision'])
+        self.assertFalse(report['gates']['protocol_valid'])
+
+    def test_correct_recommendations_report_requests_per_actual_success(self):
+        case,gold,trace=scenario();summary=evaluate([case],[gold],[trace])['summary']
+        self.assertEqual(summary['requests_per_successful_goal'],7)
+        self.assertEqual(summary['requests_per_correct_recommendation'],3.5)
+
     def test_positive_recommendation_and_value_ranking_are_required(self):
         case, gold, trace = scenario()
         report = evaluate([case], [gold], [trace])

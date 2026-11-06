@@ -1,0 +1,22 @@
+{
+  "scope": "Chinese asynchronous review materials; labels are blank and not yet accepted gold",
+  "real_candidates": 2,
+  "model_report_passed": null,
+  "real_model_requests_for_packaging": 0,
+  "files": {
+    "00_中文评审说明.html": "714096fce51f7844175213056ac7abb1ca1a44b61cd9b5299b760c533ffdd5d3",
+    "00_先看这页_中文买家版.html": "826aafe00317831d5e14e78fbccdccb56adb5be899b6532c80e5d96bc044f578",
+    "01_候选标注表.csv": "2007b5a6b3de9d021c3025be2762fdbb59accd6dcac2494e98f77027e5da5c10",
+    "01_原始候选_先独立判断.html": "8f6e33d4df0ff8aab9e484a5b7b779071794aea4394bf4f4b46906a3c23ef774",
+    "01_来源与价格证据.json": "8afbcd92bcd921b1abb5c900a9e82ee6b82c84edfba51d22b5d7c08395536f2d",
+    "02_规则初筛输出.csv": "78ae1c73bf215482008f4febb9ed656eb3829f9fdf4ce102d9df21eaf4773ece",
+    "02_规则初筛输出_后看.html": "54764840739b159b5b7a256235ca010b1fe564c4c5499409bde1b6c7b265781b",
+    "03_模型流程输出与评审.html": "a3282bef8427519d8a1ca04d3f9df6ae0dd869ab29e1bf75eeb08b0d3ca0e934",
+    "03_真实模型原始输出.json": "2a4526b5ad263b02fd3dd17331b20e65865adbc5aab01522e87604cabb45932b",
+    "04_结果评审表.csv": "7e92886291ca8d1002f2bae4f53af2902e83da4bbc60b92f47ce1765621e3452",
+    "04_评审者信息.csv": "87c415f2288cb5149f8249f421a6282bb52e47dd72277483a3647de636b33243",
+    "assets/dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881.jpg": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+    "模型验收原始报告.json": "9e26dd503d5cf8d76f5c8bc52562ba85e6a85ea3e7f9d9370125252fde246a76",
+    "给评审填写.csv": "64d532005db8a5a49127bbf8cebfe0804691e41f2d5d3920879a676041f0e6b0"
+  }
+}

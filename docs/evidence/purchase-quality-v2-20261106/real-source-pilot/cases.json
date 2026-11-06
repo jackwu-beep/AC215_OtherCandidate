@@ -1,0 +1,80 @@
+[
+  {
+    "schema_version": "purchase-quality-case-v1",
+    "case_id": "real-iphone13-remote-positive",
+    "category": "phone",
+    "split": "development",
+    "cohort": "core",
+    "source_mode": "marketplace_snapshot",
+    "collected_at": "2026-11-06T22:47:42.434578+00:00",
+    "request": "I want an iPhone 13 with exactly 128GB and battery health at least 90%. Budget is not set. Minor cosmetic nicks are acceptable.",
+    "search_query": "iPhone 13 128GB",
+    "deadline_seconds": 259200,
+    "budget_scope": "before_tax",
+    "requirements": [
+      {
+        "requirement_id": "storage",
+        "attribute": "storage_gb",
+        "operator": "eq",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "battery",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "value_priorities": [],
+    "limits": {
+      "model_requests": 8,
+      "search_requests": 12,
+      "candidate_details": 4,
+      "investigations": 2,
+      "parallel_investigations": 2,
+      "strategy_changes": 2
+    },
+    "candidates": [
+      {
+        "candidate_id": "v1|377626849476|0",
+        "snapshot_sha256": "dc637dcb4edfa0b8f96631249081b56c9a2a09c5ca927941710c02483dfe928e",
+        "seller_group": "36c6856c3fc931bc4dc6699e86eb815468864dc9863b5a3182610ba51663105c",
+        "snapshot_file": "9394a8be147c145feb70dbafcc0ae0c53a63c82e5ab7f398b8e640cf655b5ad0.json"
+      },
+      {
+        "candidate_id": "v1|860119405240|0",
+        "snapshot_sha256": "b3c969ddf58c4cd16699d8e87e385fb115496cf3c21f8f2bea02f30ee2f7250c",
+        "seller_group": "d51715d562cf207fc10284c942b52cff64287abd25d045a3334f9e30afed3663",
+        "snapshot_file": "cfe7aca585b9c0592a440e6df03eed1675861ec3a550a339cdd8bbd837dc24e8.json"
+      }
+    ],
+    "evidence_schedule": [
+      {
+        "candidate_id": "v1|860119405240|0",
+        "source_id": "listing-photo-battery99",
+        "available_after_seconds": 0,
+        "action": "read_source",
+        "artifact_sha256": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+        "artifact_file": "battery99.jpg",
+        "binding_reviewed": true,
+        "observations": [
+          {
+            "evidence_id": "reviewed-listing-battery99",
+            "attribute": "battery_health_pct",
+            "value": 99,
+            "kind": "observation",
+            "text": "Reviewed photo #4 attached to this current single-phone eBay listing displays \"Maximum Capacity 99%\". Source: https://i.ebayimg.com/images/g/mEQAAeSwpU9q7gPn/s-l1600.jpg. This is a listing-photo observation, not an in-person hardware inspection.",
+            "subject": "v1|860119405240|0",
+            "time": "current",
+            "certainty": "asserted",
+            "supersedes": []
+          }
+        ]
+      }
+    ]
+  }
+]

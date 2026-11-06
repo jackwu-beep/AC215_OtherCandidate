@@ -43,14 +43,15 @@ def run_one(kind, improved):
             {'requirement_id': 'storage', 'attribute': 'storage_gb', 'operator': 'gte', 'target': 128, 'evidence_kind': 'observation'},
             {'requirement_id': 'battery', 'attribute': 'battery_health_pct', 'operator': 'gte', 'target': 90, 'evidence_kind': 'observation'}]
         request = 'A phone at most USD 200 before tax, storage at least 128 GB, battery at least 90%. Prefer more storage.'
-        goal = repo.create('fixture-owner', {'event_id': kind, 'request': request, 'category': 'phone', 'budget_scope': 'before_tax', 'requirements': requirements, 'is_simulated': True})
+        goal = repo.create('fixture-owner', {'event_id': kind, 'request': request, 'category': 'phone', 'budget_scope': 'before_tax',
+            'requirements': requirements, 'is_simulated': True,'limits':{'investigations':2,'parallel_investigations':2}})
         drain(worker)
         initial = service.view('fixture-owner', goal['goal_id'])
         labels = []
         identities = list(market.items)
         for n, identity in enumerate(identities):
             good = kind == 'value' or n == 3
-            labels.append({'candidate_id': identity, 'eligibility': 'PASS' if good else 'FAIL', 'worth_investigating': good,
+            labels.append({'candidate_id': identity, 'eligibility': 'PASS' if good else 'FAIL', 'worth_investigating': True,
                 'value_grade': (3 if n == len(identities) - 1 else 1) if good else 0,
                 'source_ids': ['fixture-inspection-' + str(n)], 'reason': 'Controlled synthetic value and same-unit condition, never market truth'})
         for candidate in initial['candidates']:
@@ -80,8 +81,9 @@ def run_one(kind, improved):
         gold = QualityGold(case_id=kind, annotator_ids=['fixture-label-a', 'fixture-label-b'], labels=labels).model_dump()
         ranked = sorted(final['candidates'], key=lambda c: priority(final, c)[0])
         trace = QualityTrace(case_id=kind, model_mode='fixture', discovered=[c['item_id'] for c in final['candidates']],
+            screened=[c['item_id'] for c in initial['candidates'] if c['status'] not in ('REJECTED','OUT_OF_SCOPE','UNAVAILABLE')],
             detailed=[c['item_id'] for c in final['candidates'] if c.get('snapshot')],
-            investigated=[c['item_id'] for c in final['candidates'] if c.get('case_id')], ranked=[c['item_id'] for c in ranked], recommended=recommended,
+            investigated=[c['item_id'] for c in final['candidates'] if c.get('case_id')], ranked=[c['item_id'] for c in ranked if c['status'] not in ('REJECTED','OUT_OF_SCOPE','UNAVAILABLE')], recommended=recommended,
             miss_reasons={c['item_id']: 'budget_exhausted' for c in final['candidates'] if not c.get('case_id')},
             model_requests=final['model_requests_used'], search_requests=final['search_count'], detail_requests=final['detail_count']).model_dump()
         return case, gold, trace, {'investigations_used': final['allowances']['investigations_used'],

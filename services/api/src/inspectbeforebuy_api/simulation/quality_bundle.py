@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 
 from contracts.purchase_quality import AnnotationSheet, QualityCase, QualityGold
+from contracts.conditions import matches
 
 
 def sha256(data):
@@ -58,10 +59,21 @@ def merge_annotations(case, sheets, *, adjudication=None, developer_ids=()):
         if any(set(row['source_ids']) - source_ids for row in sheet['labels']):
             raise ValueError('quality_annotation_source_unknown')
         for row in sheet['labels']:
-            if row['eligibility'] == 'PASS' and any(r['evidence_kind'] in ('observation', 'buyer_confirmation') for r in case['requirements']):
-                eligible_sources = {e['source_id'] for e in case['evidence_schedule'] if e['candidate_id'] == row['candidate_id'] and e['action'] == 'inspect_unit'}
-                if not eligible_sources & set(row['source_ids']):
-                    raise ValueError('quality_listing_alone_cannot_prove_actual_unit')
+            if row['eligibility'] == 'PASS':
+                events = [e for e in case['evidence_schedule'] if e['candidate_id']==row['candidate_id']
+                    and e['source_id'] in row['source_ids'] and e['binding_reviewed']
+                    and e['available_after_seconds']<=case['deadline_seconds']]
+                entries = [entry for event in events for entry in event['observations']]
+                superseded = {identity for entry in entries for identity in entry['supersedes']}
+                for requirement in case['requirements']:
+                    kind = requirement['evidence_kind']
+                    if kind not in ('observation','buyer_confirmation'):
+                        continue
+                    current = [e for e in entries if e['evidence_id'] not in superseded
+                        and e['attribute']==requirement['attribute'] and e['subject']==row['candidate_id']
+                        and e['kind']==kind and e['time']=='current' and e['certainty']=='asserted']
+                    if not current or any(matches(e['value'],requirement) is not True for e in current):
+                        raise ValueError('quality_actual_unit_attribute_not_proven:'+requirement['attribute'])
     one, two = [{r['candidate_id']: r for r in s['labels']} for s in sheets]
     final = {r['candidate_id']: r for r in adjudication['labels']} if adjudication else {}
     disputed, labels = [], []

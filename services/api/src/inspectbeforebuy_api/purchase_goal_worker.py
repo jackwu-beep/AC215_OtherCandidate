@@ -473,8 +473,11 @@ class GoalWorker:
         item = snapshot['item']
         total = snapshot_total(snapshot)
         price_text = '\nPlatform listed item price plus known shipping before tax: USD ' + str(total / 100) if total is not None else '\nDelivered price is unknown.'
+        money=lambda value:value['currency']+' '+format(value['amount_minor']/100,'.2f') if value else 'unknown'
+        facts=item['listing_facts']
+        price_context='Listing price components before tax: item '+money(facts.get('item_price'))+'; shipping '+money(facts.get('shipping_price'))+'; sale type '+facts.get('sale_type','unknown')+'.'
         product = Product(title=item['title'], category=goal['category'], model=item['listing_facts'].get('model') or '',
-            subject=candidate['item_id'], description=(item['description'] + price_text)[:10000], listing_url=candidate['url'])
+            subject=candidate['item_id'], description=(price_context+price_text+'\n'+item['description'])[:10000], listing_url=candidate['url'])
         evidence = copy.deepcopy(candidate.get('seed_evidence', [])) + seed_evidence(candidate)
         if total is not None:
             evidence.append({'evidence_id': 'platform-price-' + snapshot['sha256'][:20], 'attribute': 'total_price_usd', 'value': total / 100,

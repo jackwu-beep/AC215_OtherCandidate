@@ -235,6 +235,7 @@ class Investigator:
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
         state['validation_feedback']=record.get('validation_feedback')
         if record.get('purchase_goal_id'):
+            state['scope_policy_notes']=copy.deepcopy(record.get('scope_policy_notes',[]))
             from .purchase_goal_store import GoalRepository
             from .goal_working_memory import GoalWorkspace
             repo = GoalRepository(self.repo.store)
@@ -461,6 +462,12 @@ class Investigator:
             if row['check_id'] and row['check_id'] != identity:
                 raise ValueError('research_check_identity_mismatch')
             previous = record['checks'].get(identity)
+            buyer_anchor=row['buyer_quote'] and record['intent']['use'].count(row['buyer_quote'])==1
+            if (record.get('purchase_goal_id') and record['intent']['requirements'] and not req and not previous
+                    and row['importance']=='material' and not row['source_ids'] and not buyer_anchor):
+                row['importance']='preferred'
+                record.setdefault('scope_policy_notes',[]).append({'attribute':row['attribute'],
+                    'reason':'Unanchored category risk retained as a non-blocking caution; buyer criteria were not expanded'})
             if previous and (previous['importance'] != 'preferred' and row['importance'] == 'preferred'
                     or previous.get('expected_boolean') is not None and row['expected_boolean'] != previous['expected_boolean']
                     or previous.get('operator', 'known') != 'known' and any(row[k] != previous[k] for k in ('operator', 'target'))):

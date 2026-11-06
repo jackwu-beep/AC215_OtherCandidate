@@ -1,0 +1,7 @@
+{
+  "source": "Four real eBay HTTP calls and four image downloads; no seller messages",
+  "candidate_selection": "First two exact model/storage matches; one advertises 89%, the other 99% with a matching gallery photo",
+  "evidence_review": "Developer visual review plus local OCR; independent labels not supplied",
+  "budget_policy": "New explicitly unbudgeted goal; historical USD 200 goal and original annotations unchanged",
+  "not_market_wide_quality": true
+}

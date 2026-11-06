@@ -1,0 +1,81 @@
+[
+  {
+    "role": "planner",
+    "status": "SUCCEEDED",
+    "output": {
+      "data": {
+        "schema_version": "investigation-plan-v1",
+        "checks": [],
+        "assertions": [],
+        "assumptions": [],
+        "actions": [
+          {
+            "tool": "prepare_seller_question",
+            "params": {
+              "question": "For this exact iPhone 13 128GB unit, please send a current screenshot of Settings > Battery > Battery Health showing the maximum capacity percentage (your listing states 99%).",
+              "check_attributes": [
+                "battery_health_pct"
+              ]
+            }
+          }
+        ],
+        "disposition": "WAIT",
+        "reason": "Storage requirement is met by the listing's unambiguous seller statement (128 GB). The battery requirement uses evidence_kind=observation, but only a seller statement (99%) exists, so it remains unverified; the seller statement cannot substitute for observation-kind evidence. One concise seller question requesting a current battery-health screenshot for the exact unit is the outstanding evidence path. Waiting on that external reply."
+      },
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "usage": {
+        "completion_tokens": 207,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 8898,
+        "prompt_tokens_details": null,
+        "total_tokens": 9105
+      },
+      "request_id": "9a35818b-3470-4f74-bd35-47a364b0dea1",
+      "telemetry": {
+        "model_call_id": "a29e933a73cc400e8d61a19202e0d0a1",
+        "dispatched": true,
+        "origin": "live_provider"
+      }
+    }
+  },
+  {
+    "role": "reviewer",
+    "status": "SUCCEEDED",
+    "output": {
+      "data": {
+        "schema_version": "investigation-review-v1",
+        "decision": "APPROVE",
+        "issues": [],
+        "reason": "Both explicit buyer requirements are covered with qualifying evidence scopes. Storage (eq 128 GB) is supported by the seller statement 'Storage Capacity: 128 GB' (listing_11e5ec5a375f6e9c4f4c5190), which matches the buyer-designated seller_statement evidence_kind. Battery (gte 90%) is supported by observation-kind evidence 'reviewed-listing-battery99' quoting the listing photo displaying 'Maximum Capacity 99%' on the correct subject v1|860119405240|0, satisfying the observation evidence requirement; the earlier seller-statement battery evidence (listing_2bd23e665fef6e8682035396) is correctly retained only as corroboration (related_evidence_ids), not as the supporting fact. No superseded evidence is relied upon (superseded_evidence_ids empty), and the historic PENDING seller-question task is NO_LONGER_ACTIVE, so it is not an open blocker. Buyer accepted minor nicks, so the disclosed cosmetic wear is a permitted trade-off, not a blocker. No numeric boundaries were altered: eq 128 and gte 90 are preserved exactly. No uncovered buyer constraint, unresolved conflict, invalid supporting fact, or unnecessary repeat action was found.",
+        "notes": [
+          "The previous plan's WAIT/UNKNOWN status for battery was resolved by the trusted current-unit observation; candidate_assessment.coverage_reviewed=false is expected before this audit and is not itself an issue.",
+          "Only storage and battery are explicit buyer requirements; no budget, network-lock, or other constraints were stated, so no additional checks are owed."
+        ]
+      },
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "usage": {
+        "completion_tokens": 369,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10162,
+        "prompt_tokens_details": null,
+        "total_tokens": 10531
+      },
+      "request_id": "9ce6dbac-e4c3-4773-96df-983864cf7d2a",
+      "telemetry": {
+        "model_call_id": "fdcdf3ef62be4019925204a84a9cf19b",
+        "dispatched": true,
+        "origin": "live_provider"
+      }
+    }
+  }
+]

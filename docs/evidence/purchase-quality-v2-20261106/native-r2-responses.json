@@ -1,0 +1,137 @@
+[
+  {
+    "role": "planner",
+    "status": "SUCCEEDED",
+    "output": {
+      "data": {
+        "schema_version": "investigation-plan-v1",
+        "checks": [
+          {
+            "attribute": "imei_clean_ownership",
+            "question": "Is the offered unit's IMEI reported clean and free of activation lock (not blacklisted, not reported lost/stolen), and is ownership clear?",
+            "why_material": "A locked or blacklisted IMEI would make the iPhone unusable on any network, which defeats the purpose of the factory-unlocked purchase even though both stated requirements pass.",
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "known",
+            "target": null,
+            "expected_boolean": null,
+            "buyer_quote": null
+          },
+          {
+            "attribute": "activation_lock_disabled",
+            "question": "Has the seller confirmed that Find My iPhone / Activation Lock has been turned off so the unit can be activated on the buyer's Apple ID?",
+            "why_material": "An iPhone still tied to the previous owner's iCloud account cannot be set up, which would render the unit unusable despite passing the battery and storage checks.",
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "known",
+            "target": null,
+            "expected_boolean": null,
+            "buyer_quote": null
+          },
+          {
+            "attribute": "screen_and_functionality",
+            "question": "Is the screen, Face ID, cameras, buttons and charging port fully functional with no known repairs, cracks or touch issues?",
+            "why_material": "Minor cosmetic nicks are accepted by the buyer, but hidden functional defects or unmentioned screen/parts repairs would be a material surprise on a used phone of this age.",
+            "importance": "material",
+            "applicability": "APPLICABLE",
+            "origin": "model_prior",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "known",
+            "target": null,
+            "expected_boolean": null,
+            "buyer_quote": null
+          }
+        ],
+        "assertions": [],
+        "assumptions": [],
+        "actions": [
+          {
+            "tool": "prepare_seller_question",
+            "params": {
+              "check_attributes": [
+                "imei_clean_ownership",
+                "activation_lock_disabled",
+                "screen_and_functionality"
+              ],
+              "question": "Can you confirm this iPhone 13: (1) IMEI is clean/not blacklisted and ownership clear, (2) Find My iPhone/Activation Lock is off so I can activate it, (3) screen, Face ID, cameras and ports work with no repairs? A screenshot of the IMEI check and an unlocked state would help."
+            }
+          }
+        ],
+        "disposition": "CONTINUE",
+        "reason": "Both explicit buyer requirements are currently supported for the offered unit (storage 128GB via seller statement; battery 99% via listing-photo observation and seller statement). Before this used phone can be recommended, I am adding grounded material checks around IMEI cleanliness/ownership, Activation Lock, and core functionality/screen condition — these are the few unresolved issues that materially affect usability. No source packets exist yet for these product-specific risks; the pending seller message covers exactly these requirement gaps."
+      },
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "usage": {
+        "completion_tokens": 772,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 9056,
+        "prompt_tokens_details": null,
+        "total_tokens": 9828
+      },
+      "request_id": "4d5e0987-86e4-4381-94df-d337140cb1f1",
+      "telemetry": {
+        "model_call_id": "b91396031e684b5aa0e39abd1feb671f",
+        "dispatched": true,
+        "origin": "live_provider"
+      }
+    }
+  },
+  {
+    "role": "planner",
+    "status": "SUCCEEDED",
+    "output": {
+      "data": {
+        "schema_version": "investigation-plan-v1",
+        "checks": [],
+        "assertions": [],
+        "assumptions": [],
+        "actions": [
+          {
+            "tool": "prepare_seller_question",
+            "params": {
+              "check_ids": [
+                "check_4ece782ceb110ab96020059e",
+                "check_92dce4e95d6446a772ddb506",
+                "check_ac3bc7bee579a5410075d698"
+              ],
+              "question": "Before I buy: is the IMEI clean/unblacklisted and ownership clear? Is Find My iPhone / Activation Lock off? Any cracks, touch issues, repairs or non-working Face ID, cameras, buttons, or charging port?"
+            }
+          }
+        ],
+        "disposition": "WAIT",
+        "reason": "Both explicit buyer requirements are met by current evidence (128GB seller statement; 99% battery listing-photo observation ≥ 90). Material condition checks remain unresolved: clean/clear IMEI and ownership, Activation Lock disabled, and full screen/Face ID/camera/port functionality with no undisclosed repairs. These cannot be resolved from the listing text alone; one concise seller question has been prepared covering all three. Waiting for the seller's reply."
+      },
+      "provider": "vertex",
+      "model": "deepseek-ai/deepseek-v4.1-flash-maas",
+      "usage": {
+        "completion_tokens": 277,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 9876,
+        "prompt_tokens_details": null,
+        "total_tokens": 10153
+      },
+      "request_id": "48b982d3-9b53-48ba-8ddd-bf15bde94da4",
+      "telemetry": {
+        "model_call_id": "f1f4183b464e429a979db1d8e158b10b",
+        "dispatched": true,
+        "origin": "live_provider"
+      }
+    }
+  }
+]

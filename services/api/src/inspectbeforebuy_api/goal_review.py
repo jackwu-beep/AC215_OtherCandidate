@@ -56,13 +56,9 @@ def signals(candidate):
 
 
 def explicit_battery(candidate):
-    text = ((candidate.get('snapshot') or {}).get('item') or {}).get('description', '')
-    pattern = r'\bbattery\s+(?:is\s+at\s+|health(?:\s+level)?\s*[:=]\s*)(\d+(?:\.\d+)?)\s*%'
-    matches = list(re.finditer(pattern, text, re.I))
-    if any(re.match(r'\s*(?:\+|minimum|(?:or|to)\s+(?:\d|higher|above|more)|[-–/]\s*\d)', text[m.end():], re.I) for m in matches):
-        return None, ''
-    values = {float(m[1]) for m in matches}
-    return (next(iter(values)), matches[0].group(0)) if len(values) == 1 and all(0 <= v <= 100 for v in values) else (None, '')
+    from .goal_listing_assessment import listing_claims
+    claim=listing_claims(candidate).get('battery_health_pct') or {}
+    return (claim['value'],claim['entries'][0]['quote']) if claim.get('state')=='CLAIM' else (None,'')
 
 
 def policy_block(goal, candidate):

@@ -9,6 +9,26 @@ METADATA = {'model', 'storage_gb', 'memory_gb', 'lens_mount', 'cpu_model', 'cond
 VERSION = 'listing-assessment-v1'
 
 
+def numeric_claims(title,description,attribute):
+    battery=attribute=='battery_health_pct'
+    label=r'(?:battery(?:\s+health(?:\s+level)?|\s+capacity)?|maximum capacity|电池健康(?:度)?)' if battery else r'(?:shutter(?: count| actuations)?|快门(?:数|次数)?)'
+    number=r'(\d[\d,]*(?:\.\d+)?)'
+    suffix=r'\s*(?:%|percent|％)' if battery else r'(?:\s*(?:actuations|shots|次))?\b'
+    patterns=[label+r'\s*(?:(?:is\s+(?:at\s+)?)|[:=为])?\s*'+number+suffix]
+    if battery:patterns.append(number+suffix+r'\s*'+label)
+    entries=[]
+    for text,source in ((title,'eBay title'),(description,'eBay description')):
+        for clause in re.split(r'[\n;。；]|(?<=[.!?])\s+',text):
+            if re.search(r'minimum|at least|at most|up to|guarantee|between|around|approx|\bover\b|\bor\b|[<>≥≤]|\d\s*[%％]?\s*(?:to|[-–/])\s*\d|%\s*\+|example|other unit|old phone|\bnot\b|\bno\b|每|至少|以上|以下|示例|另一台|保证',clause,re.I):
+                continue
+            for pattern in patterns:
+                for match in re.finditer(pattern,clause,re.I):
+                    value=float(match[1].replace(',',''))
+                    if not battery or 0<=value<=100:
+                        entries.append({'value':value,'quote':clause.strip(),'source':source})
+    return entries
+
+
 def title_capacities(title, attribute):
     values = set()
     for m in re.finditer(r'(\d+(?:\.\d+)?)\s*(GB|TB)\b', title, re.I):
@@ -61,15 +81,7 @@ def listing_claims(candidate):
             elif not selected:
                 entries.extend({'value': v, 'quote': title, 'source': 'eBay title; variant not selected'} for v in capacities)
         if attribute in ('battery_health_pct', 'shutter_count'):
-            label = r'(?:battery(?:\s+health|\s+capacity)?|maximum capacity|电池健康(?:度)?)' if attribute == 'battery_health_pct' else r'(?:shutter(?: count| actuations)?|快门(?:数|次数)?)'
-            suffix = r'\s*(?:%|percent|％)' if attribute == 'battery_health_pct' else r'(?:\s*(?:actuations|shots|次))?\b'
-            for line in item.get('description', '').splitlines():
-                if re.search(r'minimum|at least|at most|up to|guarantee|between|around|approx|\bover\b|\bor\b|[<>≥≤]|\d\s*[-–/]\s*\d|%\s*\+|example|other unit|old phone|not |no |每|至少|以上|以下|示例|另一台|保证', line, re.I):
-                    continue
-                for m in re.finditer(label + r'\s*[:=为]?\s*(\d[\d,]*(?:\.\d+)?)' + suffix, line, re.I):
-                    value = float(m[1].replace(',', ''))
-                    if attribute != 'battery_health_pct' or 0 <= value <= 100:
-                        entries.append({'value': value, 'quote': line.strip(), 'source': 'eBay description'})
+            entries.extend(numeric_claims(title,item.get('description',''),attribute))
         if entries:
             values = {json.dumps(e['value'], sort_keys=True) for e in entries}
             claims[attribute] = {'value': entries[0]['value'] if len(values) == 1 else None,

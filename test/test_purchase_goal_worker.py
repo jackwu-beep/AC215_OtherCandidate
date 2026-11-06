@@ -53,6 +53,17 @@ class MarketFixture:
 
 
 class GoalWorkerTests(unittest.TestCase):
+    def test_known_item_price_is_not_hidden_by_unknown_shipping_or_long_descriptions(self):
+        for snapshot in self.market.items.values():
+            snapshot['item']['listing_facts']['shipping_price']=None
+            snapshot['item']['description']='Long seller text. '*1000
+        goal=self.goal();self.drain()
+        candidate=self.repo.candidates('alice',goal['goal_id'])[0]
+        record=self.worker.engine({}).repo.get(candidate['case_id'])
+        self.assertIn('item USD 160.00; shipping unknown; sale type fixed_price',record['product']['description'])
+        self.assertIn('Delivered price is unknown',record['product']['description'])
+        self.assertLessEqual(len(record['product']['description']),10000)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.store = Store(self.temp.name)

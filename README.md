@@ -127,6 +127,8 @@ docs/               Architecture, deployment instructions and evaluation evidenc
 
 ## Validation and limitations
 
+Purchase quality uses [the v2 evaluation protocol](docs/purchase-quality-v2.md): full-pool screening recall, investigation precision, purchase recommendation recall/precision, value ranking and requests per successful goal. Known prices remain visible when shipping or totals are unknown. Natural search pools and positive/negative challenge sets are evaluated separately.
+
 Run the [shared and service tests](test/README.md), including the [isolated PostgreSQL suite](docs/postgres-tests.md). The [Milestone 3 predeployment report](docs/evidence/predeployment-final-20261106/verification.json) distinguishes local tests, real baseline Vision inference, container builds and uncompleted cloud acceptance. Uploaded originals, credentials and runtime budget databases are not required test fixtures and are not committed.
 
 A model prediction concerns its submitted image; it does not verify the entire device, battery health or unit identity. Missing seller evidence remains unresolved. A listing visit is not a completed purchase. Real-market recommendation Recall/Precision needs independently labelled positive examples; local workflow tests do not establish that quality. See [evaluation scope](docs/system-limitations.md).

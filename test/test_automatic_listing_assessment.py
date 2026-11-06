@@ -27,6 +27,20 @@ def goal():
 
 
 class ListingAssessmentTests(unittest.TestCase):
+    def test_natural_battery_disclosures_are_read_without_confusing_ranges_or_guarantees(self):
+        from inspectbeforebuy_api.goal_review import explicit_battery,exclusion
+        for title,description,value in (
+            ('iPhone 15 Pro 256GB 89% Battery Health','',89),
+            ('iPhone 15 Pro 256GB','Battery health is 89%. Charger is not included.',89),
+            ('iPhone 15 Pro 256GB','99% Battery health. A few minor nicks.',99),
+            ('iPhone 15 Pro 256GB','Battery Health Level: 79%',79)):
+            c=candidate(title,description=description)
+            self.assertEqual(explicit_battery(c)[0],value)
+            self.assertEqual(listing_claims(c)['battery_health_pct']['value'],value)
+            self.assertEqual(bool(exclusion(goal(),c)),value<90)
+        for title in ('iPhone 15 Pro 256GB 80% to 89% Battery Health','iPhone 15 Pro 256GB 80%+ Battery Health'):
+            self.assertIsNone(explicit_battery(candidate(title))[0])
+
     def test_capacity_from_title_is_usable_but_battery_proof_is_not_invented(self):
         c = candidate()
         assessment = assess_listing(goal(), c)

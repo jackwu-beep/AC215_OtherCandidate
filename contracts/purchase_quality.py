@@ -3,12 +3,12 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from .investigation import Contract, Requirement
+from .investigation import Contract, Evidence, Requirement
 from .purchase_goals import GoalLimits, GoalValuePriority
 
 
 Eligibility = Literal['PASS', 'FAIL', 'UNKNOWN']
-MissReason = Literal['not_discovered', 'detail_not_read', 'not_allocated', 'evidence_unavailable', 'evidence_misread', 'review_blocked', 'budget_exhausted', 'deadline_reached', 'execution_failed', 'unexplained']
+MissReason = Literal['not_discovered', 'screened_out', 'detail_not_read', 'not_allocated', 'evidence_unavailable', 'evidence_misread', 'review_blocked', 'budget_exhausted', 'deadline_reached', 'execution_failed', 'unexplained']
 
 
 class QualityCandidate(Contract):
@@ -25,6 +25,8 @@ class QualityEvidenceEvent(Contract):
     action: Literal['read_source', 'ask_seller', 'inspect_unit', 'refresh_listing']
     artifact_sha256: str = Field(pattern=r'^[a-f0-9]{64}$')
     artifact_file: str = Field(min_length=1, max_length=500)
+    binding_reviewed: bool = False
+    observations: list[Evidence] = Field(default_factory=list, max_length=30)
 
 
 class QualityCase(Contract):
@@ -36,6 +38,7 @@ class QualityCase(Contract):
     source_mode: Literal['synthetic', 'marketplace_snapshot']
     collected_at: str
     request: str = Field(min_length=3, max_length=3000)
+    search_query: str | None = Field(default=None,min_length=2,max_length=300)
     deadline_seconds: int = Field(gt=0, le=2592000)
     budget_scope: Literal['before_tax', 'all_in']
     requirements: list[Requirement] = Field(min_length=1, max_length=20)
@@ -117,6 +120,8 @@ class QualityTrace(Contract):
     case_id: str = Field(min_length=1, max_length=160)
     model_mode: Literal['fixture', 'native', 'stored_response', 'mixed']
     discovered: list[str] = Field(default_factory=list, max_length=100)
+    screened: list[str] | None = Field(default=None, max_length=100)
+    screening_exclusions: dict[str, str] = Field(default_factory=dict, max_length=100)
     detailed: list[str] = Field(default_factory=list, max_length=100)
     investigated: list[str] = Field(default_factory=list, max_length=100)
     ranked: list[str] = Field(default_factory=list, max_length=100)
@@ -130,8 +135,8 @@ class QualityTrace(Contract):
 
     @model_validator(mode='after')
     def unique(self):
-        for key in ('discovered', 'detailed', 'investigated', 'ranked', 'recommended'):
+        for key in ('discovered', 'screened', 'detailed', 'investigated', 'ranked', 'recommended'):
             ids = getattr(self, key)
-            if len(ids) != len(set(ids)):
+            if ids is not None and len(ids) != len(set(ids)):
                 raise ValueError('quality_duplicate_trace_candidate')
         return self

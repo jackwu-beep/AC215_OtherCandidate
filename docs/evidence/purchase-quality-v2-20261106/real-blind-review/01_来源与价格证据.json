@@ -1,0 +1,183 @@
+[
+  {
+    "candidate_id": "v1|377626849476|0",
+    "source_id": "listing:v1|377626849476|0",
+    "snapshot_sha256": "dc637dcb4edfa0b8f96631249081b56c9a2a09c5ca927941710c02483dfe928e",
+    "snapshot_file": "9394a8be147c145feb70dbafcc0ae0c53a63c82e5ab7f398b8e640cf655b5ad0.json",
+    "captured_at": "2026-11-06T22:47:41.820762+00:00",
+    "listing_url": "https://www.ebay.com/itm/377626849476",
+    "title": "Apple iPhone 13 128GB A2482 Black 89% Battery Health UNLOCKED",
+    "listing_facts": {
+      "model": null,
+      "storage_gb": null,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 20999,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 495,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price"
+    },
+    "price_evidence": {
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 20999,
+        "currency": "USD"
+      },
+      "shipping_price": {
+        "schema_version": "1.0",
+        "amount_minor": 495,
+        "currency": "USD"
+      },
+      "sale_type": "fixed_price",
+      "item_price_display": "USD 209.99",
+      "shipping_display": "USD 4.95",
+      "known_lower_bound": {
+        "amount_minor": 21494,
+        "currency": "USD"
+      },
+      "known_lower_bound_display": "USD 214.94",
+      "before_tax_total": {
+        "amount_minor": 21494,
+        "currency": "USD"
+      },
+      "before_tax_total_display": "USD 214.94",
+      "sale_type_display": "固定价格",
+      "tax_status": "未含税；到手总价尚需税费确认",
+      "shipping_status": "已知",
+      "currency_status": "原币种；未换汇"
+    },
+    "requirements": [
+      {
+        "requirement_id": "storage",
+        "attribute": "storage_gb",
+        "operator": "eq",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "battery",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "budget_scope": "before_tax",
+    "evidence_schedule": [],
+    "availability": [
+      {
+        "deliveryOptions": [
+          "SHIP_TO_HOME",
+          "SELLER_ARRANGED_LOCAL_PICKUP"
+        ],
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 1,
+        "estimatedSoldQuantity": 0,
+        "estimatedRemainingQuantity": 1
+      }
+    ],
+    "listing_created_at": "2026-11-06T17:57:13.000Z"
+  },
+  {
+    "candidate_id": "v1|860119405240|0",
+    "source_id": "listing:v1|860119405240|0",
+    "snapshot_sha256": "b3c969ddf58c4cd16699d8e87e385fb115496cf3c21f8f2bea02f30ee2f7250c",
+    "snapshot_file": "cfe7aca585b9c0592a440e6df03eed1675861ec3a550a339cdd8bbd837dc24e8.json",
+    "captured_at": "2026-11-06T22:47:42.434578+00:00",
+    "listing_url": "https://www.ebay.com/itm/860119405240?amdata=enc%3AAQALAAAAoCHNgUiiE%2FjQhlDTaMiAde%2BCpIh7jtEABhJZBYkd8AzE5x5EXJ6BuOaQ73ltmhef5pF%2F5yEPwi8Er%2FG1gb%2F6dxxGVU6eWBDBTrDs%2BdbIBq9ZzYIzm2jXvErCgCiC1LGk6ihpO9s8ZOm2wKi%2B7BuiHqimVodimhbh1gdh2GqsMquS0X5tUvjQt3Q%2BWkEDyejEywO%2FXHppYPFnWzbC3fdaXXY%3D",
+    "title": "Apple iPhone 13 128GB Factory Unlocked (Midnight)  - Very Good Condition",
+    "listing_facts": {
+      "model": "iPhone 13",
+      "storage_gb": 128,
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 22500,
+        "currency": "USD"
+      },
+      "shipping_price": null,
+      "sale_type": "fixed_price"
+    },
+    "price_evidence": {
+      "item_price": {
+        "schema_version": "1.0",
+        "amount_minor": 22500,
+        "currency": "USD"
+      },
+      "shipping_price": null,
+      "sale_type": "fixed_price",
+      "item_price_display": "USD 225.00",
+      "shipping_display": "未知",
+      "known_lower_bound": {
+        "schema_version": "1.0",
+        "amount_minor": 22500,
+        "currency": "USD"
+      },
+      "known_lower_bound_display": "USD 225.00",
+      "before_tax_total": null,
+      "before_tax_total_display": "未知",
+      "sale_type_display": "固定价格",
+      "tax_status": "未含税；到手总价尚需税费确认",
+      "shipping_status": "运费未知，已知商品价仍须展示",
+      "currency_status": "原币种；未换汇"
+    },
+    "requirements": [
+      {
+        "requirement_id": "storage",
+        "attribute": "storage_gb",
+        "operator": "eq",
+        "target": 128,
+        "unit": "",
+        "evidence_kind": "seller_statement"
+      },
+      {
+        "requirement_id": "battery",
+        "attribute": "battery_health_pct",
+        "operator": "gte",
+        "target": 90,
+        "unit": "",
+        "evidence_kind": "observation"
+      }
+    ],
+    "budget_scope": "before_tax",
+    "evidence_schedule": [
+      {
+        "candidate_id": "v1|860119405240|0",
+        "source_id": "listing-photo-battery99",
+        "available_after_seconds": 0,
+        "action": "read_source",
+        "artifact_sha256": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+        "artifact_file": "battery99.jpg",
+        "binding_reviewed": true,
+        "observations": [
+          {
+            "evidence_id": "reviewed-listing-battery99",
+            "attribute": "battery_health_pct",
+            "value": 99,
+            "kind": "observation",
+            "text": "Reviewed photo #4 attached to this current single-phone eBay listing displays \"Maximum Capacity 99%\". Source: https://i.ebayimg.com/images/g/mEQAAeSwpU9q7gPn/s-l1600.jpg. This is a listing-photo observation, not an in-person hardware inspection.",
+            "subject": "v1|860119405240|0",
+            "time": "current",
+            "certainty": "asserted",
+            "supersedes": []
+          }
+        ]
+      }
+    ],
+    "availability": [
+      {
+        "estimatedAvailabilityStatus": "IN_STOCK",
+        "estimatedAvailableQuantity": 1,
+        "estimatedSoldQuantity": 0,
+        "estimatedRemainingQuantity": 1
+      }
+    ],
+    "listing_created_at": "2026-11-06T16:45:01.000Z"
+  }
+]

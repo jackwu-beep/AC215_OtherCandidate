@@ -232,7 +232,10 @@ class QuestionPolicyFlowTests(unittest.TestCase):
         self.assertEqual(self.drafts(after), [])
         self.assertIsNone(self.note(after))
         withheld = self.note(after, 'seller_question_withheld')
-        self.assertEqual(withheld['kept_check_ids'], [])
+        self.assertEqual(withheld,self.note(before,'seller_question_withheld'))
+        self.assertTrue(after.get('evidence_review_transition'))
+        self.assertEqual(after['result']['suitability'],'SUITABLE')
+        self.assertTrue(after['result']['coverage_reviewed'])
         battery = next(f for f in after['result']['findings'] if f.get('requirement_id') == 'battery_health_pct')
         self.assertEqual((battery['requirement_status'], battery['evidence_status']), ('MET', 'SUPPORTED'))
 

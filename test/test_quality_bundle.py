@@ -15,6 +15,41 @@ from test.test_purchase_quality import scenario
 
 
 class QualityBundleTests(unittest.TestCase):
+    def remote(self,attribute='battery_health_pct',value=93,subject='good',kind='observation',reviewed=True):
+        return {'candidate_id':'good','source_id':'remote-battery','available_after_seconds':0,'action':'ask_seller',
+            'artifact_sha256':'a'*64,'artifact_file':'battery.png','binding_reviewed':reviewed,
+            'observations':[{'evidence_id':'battery-proof','attribute':attribute,'value':value,'kind':kind,
+                'subject':subject,'text':'Reviewed exact offered unit screenshot shows '+str(value)+'%',
+                'time':'current','certainty':'asserted'}]}
+
+    def physical_sheets(self):
+        case,sheets=self.sheets()
+        case['requirements'].append({'requirement_id':'battery','attribute':'battery_health_pct','operator':'gte','target':90,'evidence_kind':'observation'})
+        for sheet in sheets:
+            sheet['labels']=[sheet['labels'][0]]
+            sheet['labels'][0]['source_ids'].append('remote-battery')
+        case['candidates']=case['candidates'][:1]
+        return case,sheets
+
+    def test_attributable_remote_screenshot_can_support_a_positive_without_an_onsite_action(self):
+        case,sheets=self.physical_sheets();case['evidence_schedule']=[self.remote()]
+        gold=merge_annotations(case,sheets)
+        self.assertEqual(gold['labels'][0]['eligibility'],'PASS')
+
+    def test_wrong_unit_seller_claim_unreviewed_binding_and_below_threshold_cannot_pass(self):
+        for change in ({'subject':'another-unit'},{'kind':'seller_statement'},{'reviewed':False},{'value':89}):
+            case,sheets=self.physical_sheets();case['evidence_schedule']=[self.remote(**change)]
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'actual_unit'):
+                merge_annotations(case,sheets)
+
+    def test_every_observation_attribute_and_evidence_deadline_must_be_satisfied(self):
+        case,sheets=self.physical_sheets();case['evidence_schedule']=[self.remote()]
+        case['requirements'].append({'requirement_id':'storage','attribute':'storage_gb','operator':'gte','target':128,'evidence_kind':'observation'})
+        with self.assertRaisesRegex(ValueError,'storage_gb'):merge_annotations(case,sheets)
+        case,sheets=self.physical_sheets();event=self.remote();event['available_after_seconds']=case['deadline_seconds']+1
+        case['evidence_schedule']=[event]
+        with self.assertRaisesRegex(ValueError,'actual_unit'):merge_annotations(case,sheets)
+
     def sheets(self):
         case, gold, _ = scenario()
         return case, [{'case_id': case['case_id'], 'annotator_id': i, 'attests_independent': True,

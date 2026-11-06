@@ -1,0 +1,3 @@
+﻿candidate_id,商品单价或当前报价,运费,报价类型,已知价格下界,预算上限,source_id,snapshot_sha256,原两位标注,补充裁决_eligibility,补充裁决_worth_investigating,裁决理由,裁决者
+v1|235272916954|535311898159,USD 209.99,未知,固定价格,USD 209.99,USD 200.00 before tax,listing:v1|235272916954|535311898159,53327e35457859f9c04f18ea8630d33aa1675e3caf2dc8a5816c51abd3eb8192,UNKNOWN / worth investigating,,,,
+v1|327435353682|0,USD 212.50,USD 12.00,竞拍当前报价，不是最终成交价,USD 224.50,USD 200.00 before tax,listing:v1|327435353682|0,63543ee671b5d5dc59a7e37b564eacd8f9d67b261cc4933852c598d7b4d0df69,UNKNOWN / worth investigating,,,,

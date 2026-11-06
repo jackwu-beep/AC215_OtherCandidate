@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "checks": {
+    "negative_filtered_before_investigation": true,
+    "positive_recommended": true,
+    "separate_reviewer_approved": true,
+    "no_redundant_storage_question": true,
+    "no_seller_question_with_complete_frozen_evidence": true,
+    "price_context_has_known_item_and_unknown_shipping": true,
+    "hard_battery_and_storage_criteria_unchanged": true,
+    "whole_round_within_eight_calls": true,
+    "whole_round_within_estimated_eight_cents": true
+  },
+  "expected_positive": "v1|860119405240|0",
+  "expected_negative": "v1|377626849476|0",
+  "developer_source_review": "Current single-unit listing; listed storage 128GB; gallery photo #4 visibly shows Maximum Capacity 99%; no independent physical inspection",
+  "case_scope": "New unbudgeted iPhone 13 128GB / battery >=90 goal; historical USD 200 case unchanged",
+  "actual_marketplace_http_requests": 4,
+  "image_downloads": 4,
+  "seller_messages_sent": 0,
+  "paid_model_calls_total": 6,
+  "estimated_usd_total": 0.0196635,
+  "latest_calls": 2,
+  "latest_estimated_usd": 0.006315899999999999,
+  "independent_gold_status": "Awaiting two external blind annotation sheets; native reviewer is not a gold annotator",
+  "large_pool_recommendation_recall": null,
+  "large_pool_recommendation_precision": null,
+  "scope": "Developer-checked real-source native workflow acceptance; separate independent quality scoring follows annotation"
+}

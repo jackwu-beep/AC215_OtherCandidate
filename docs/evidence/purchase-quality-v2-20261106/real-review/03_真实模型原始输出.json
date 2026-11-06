@@ -1,0 +1,36 @@
+[
+  {
+    "角色": "候选调查",
+    "回执状态": "SUCCEEDED",
+    "要求版本": 1,
+    "记忆快照ID": "gwm_a0177e46be3f0c4b13147d95c651f74142fa45588d2af6e7772f6fdff9f22d5e",
+    "原始模型输出": {
+      "schema_version": "investigation-plan-v1",
+      "checks": [],
+      "assertions": [],
+      "assumptions": [],
+      "actions": [],
+      "disposition": "FINISH",
+      "reason": "Both explicit buyer requirements are supported on the current offered unit. Storage: listing_11e5ec5a375f6e9c4f4c5190 states 'Storage Capacity: 128 GB' (seller_statement, eq 128 -> MET). Battery: reviewed-listing-battery99 records photo #4 of this current single-phone eBay listing displaying 'Maximum Capacity 99%' (observation, gte 90 -> MET). No grounded material blocker remains: minor cosmetic nicks are explicitly acceptable to the buyer, condition is disclosed as Used, and no source-grounded product-specific risk or conflicting evidence exists. Prior sibling candidate with 89% battery was already rejected and is unchanged history. Candidate suits the stated criteria; submitting for review."
+    },
+    "错误": null
+  },
+  {
+    "角色": "独立审核",
+    "回执状态": "SUCCEEDED",
+    "要求版本": 1,
+    "记忆快照ID": "gwm_5ea1e0c33ad020d504b2e8054df8db538c5b45b880d52c4056f9ad4f168a1fc9",
+    "原始模型输出": {
+      "schema_version": "investigation-review-v1",
+      "decision": "APPROVE",
+      "issues": [],
+      "reason": "Both explicit buyer requirements are properly covered against the current offered unit (subject v1|860119405240|0) with correct evidence scope. Storage (eq 128): listing_11e5ec5a375f6e9c4f4c5190 seller_statement 'Storage Capacity: 128 GB' — seller_statement is exactly the buyer-accepted evidence kind, value equals target, listed as MET/SUPPORTED. Battery (gte 90): the buyer required physical-condition evidence kind 'observation'; reviewed-listing-battery99 is a listing-photo observation of photo #4 on this same single-phone listing reading 'Maximum Capacity 99%', which is >= 90 and qualifies as an observation with correct subject, time=current, certainty=asserted and no supersession. The corroborating seller_statement (listing_2bd23e665fef6e8682035396, 99%) appears in related_evidence_ids without being the sole support, correctly avoiding reliance on self-reported health. Price/budget was explicitly unset by the buyer, so the unknown delivered price is not a blocker. Minor cosmetic nicks were explicitly declared acceptable, and the Used-condition disclosure matches that. No grounded product-specific risk or missing ordinary inspection was left unaddressed for the stated criteria; the sibling 89% candidate was rejected on its own disclosure and is not re-litigated. The prior web search returned no candidates, a processing outcome and not a device fact. Current evidence and candidate_assessment support the SUITABLE conclusion, and no material inquiry, conflict, assumption or unsupported assertion remains to correct.",
+      "notes": [
+        "Coverage review confirms candidate_assessment explicitly maps storage_gb and battery_health_pct to the original buyer requirements; uncovered_requirement_ids and uncovered_intent_constraints are empty.",
+        "No evidence_review_transition was present; the current conclusion's superseded_evidence_ids is empty, so no historical supporting fact was improperly relied upon.",
+        "Seller statement and photo observation were treated as distinct evidence scopes; the battery check correctly relies on the observation rather than the seller's own 99% claim, satisfying the buyer's evidence_kind requirement."
+      ]
+    },
+    "错误": null
+  }
+]

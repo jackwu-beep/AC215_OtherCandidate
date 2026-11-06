@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>评审填写说明</title><style>body{font:17px/1.8 system-ui;max-width:900px;margin:40px auto;padding:0 24px}td,th{padding:10px;border:1px solid #ddd}table{border-collapse:collapse}</style>
+<h1>先看商品，再独立填写意见</h1>
+<p>打开 <a href="00_先看这页_中文买家版.html">中文商品页面</a>。先看价格、运费、卖家说明和照片，需要时点 eBay 链接查看原商品。</p>
+<p>这份包只包含商品材料和空白表格，不包含系统筛选、排名或推荐结果。请不要参考另一位评审的答案。</p>
+<h2>最简单的回复方式</h2><p>商品 1：值得／不值得／不确定；理由；还想确认什么。商品 2 同样填写。请附评审者代号，以及你是人工还是 agent、是否参与开发、此前是否看过系统结果。</p>
+<p>也可以填写 <a href="给评审填写.csv">中文意见表</a>。“不确定”会保留为需要复核，不会自动算作“不值得”。</p>
+<h2>如需填写正式候选表</h2><p>打开 <a href="01_候选标注表.csv">正式候选表</a>，按下面的对应关系填写。先判断是否值得调查，再按明确条件和证据判断目前能否推荐购买；两者是不同的问题。</p>
+<table><tr><th>字段</th><th>怎样理解</th></tr>
+<tr><td>eligibility</td><td>已满足本轮全部明确条件填 PASS；有证据证明至少一项不满足填 FAIL；资料不足填 UNKNOWN。不要因为没提供证据就猜通过或猜失败。</td></tr>
+<tr><td>worth_investigating</td><td>值得继续调查填 true；不值得填 false；如果看不准，先在中文意见表写“不确定”，留待复核。</td></tr>
+<tr><td>value_grade</td><td>只有 PASS 才评性价比：明显优先考虑 3，普通选择 2，勉强考虑 1。FAIL 填 0；UNKNOWN 留空。不了解行情时先留空并说明，不必猜。</td></tr>
+<tr><td>source_ids</td><td>填写你核对过的材料编号。商品 1 的商品页是 listing:v1|377626849476|0；商品 2 是 listing:v1|860119405240|0；保存的电池图是 listing-photo-battery99。多个编号用英文分号隔开。</td></tr>
+<tr><td>reason</td><td>写出判断依据，例如你看到了什么、它与本轮要求怎样对应、还缺什么。不要只写“好”或“不行”。</td></tr></table>
+<p>本轮没有预算上限。存储容量可以使用商品页明确规格；电池要求对应出售设备的图片或检查证据。轻微磕碰可以接受。用户没有要求的事项可以作为风险或追问意见，不要自行加成新的硬条件。</p>
+<p>最后填写 <a href="04_评审者信息.csv">评审者信息</a>。看过系统结果的人仍可以提供反馈，但要如实注明，不能作为未看过结果的独立盲评。</p></html>

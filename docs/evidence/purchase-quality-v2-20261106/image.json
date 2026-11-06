@@ -1,0 +1,11 @@
+{
+  "image": "sha256:aa7835d59425e05d420fd565e1b7b968adff54c06ca2e92fba8648cd8152be78",
+  "platform": "linux/amd64",
+  "user": "app",
+  "smoke_passed": true,
+  "prompt_versions": [
+    "research-planner-v10",
+    "research-reviewer-v10"
+  ],
+  "deployed_to_cloud": false
+}
