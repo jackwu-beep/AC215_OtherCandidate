@@ -9,6 +9,13 @@ from scripts.check_goal_deployment import check
 
 
 class CloudCheckTests(unittest.TestCase):
+    def test_403_distinguishes_disabled_service_from_a_missing_permission(self):
+        disabled=httpx.Response(403,json={'error':{'status':'PERMISSION_DENIED','details':[{'@type':'type.googleapis.com/google.rpc.ErrorInfo',
+            'reason':'SERVICE_DISABLED','metadata':{'service':'run.googleapis.com'}}]}})
+        denied=httpx.Response(403,json={'error':{'message':"Permission 'storage.buckets.list' denied on resource"}})
+        self.assertEqual(preflight.error_detail(disabled)['reasons'],['SERVICE_DISABLED'])
+        self.assertEqual(preflight.error_detail(denied)['missing_permissions'],['storage.buckets.list'])
+
     def test_service_inventory_follows_pagination_and_honors_region(self):
         seen=[]
         def handle(request):

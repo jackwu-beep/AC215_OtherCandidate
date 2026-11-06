@@ -418,6 +418,8 @@ class GoalService:
                     db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,))
                     self.repo.notice(db, goal, 'deadline', 'The decision deadline has arrived. Review the saved candidates or create a new goal; requirements were not relaxed.')
                 else:
+                    from .goal_quota import resume_daily
+                    resume_daily(self.repo,db,goal,clock)
                     self.worker.aggregate(db, goal)
                     active = db.execute("SELECT 1 FROM purchase_goal_jobs WHERE goal_id=? AND status IN ('QUEUED','RUNNING')", (identity,)).fetchone()
                     from .goal_supervision import supervise

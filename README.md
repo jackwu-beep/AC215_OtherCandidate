@@ -24,7 +24,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 | Serverless deployment | [Cloud Build configuration](config/cloudbuild.goals.yaml), [Cloud Run deployment](scripts/deploy_purchase_goals.py), [deployment guide](docs/cloud-release.md) | Linux/amd64 images and local tests are checked separately from actual hosted acceptance; no new hosted URL is claimed here |
 | Automated ML workflow | [Pipeline runner](scripts/run_pipeline.py), separate Vision preprocessing/training/evaluation | New Vertex AI Pipeline specification and execution evidence must accompany the Vision submission; the agent task queue is not an ML training pipeline |
 | Production monitoring | Structured request/job/model logs, service revision, latency, usage and errors | [Log access and queries](docs/cloud-release.md#monitoring); hosted log screenshots and TF access are required after deployment |
-| Working API | Authenticated goal and image-prediction endpoints, OpenAPI, integration tests | [API examples](docs/cloud-release.md#api), [verification](docs/evidence/cloud-release-20261106/verification.json); real cloud IAM/queue behavior remains a deployment acceptance step |
+| Working API | Authenticated goal and image-prediction endpoints, OpenAPI, integration tests | [API examples](docs/cloud-release.md#api), [verification](docs/evidence/predeployment-final-20261106/verification.json); real cloud IAM/queue behavior remains a deployment acceptance step |
 
 ## Changes since Milestone 2
 
@@ -103,7 +103,7 @@ The full Vision/RAG development stack uses [Docker Compose](compose.yaml); the P
 | `PUT /v1/goals/{id}/specification` | Edit product and numeric/range conditions |
 | `POST /v1/goals/{id}/candidates/{candidate}/feedback` | Prioritize investigation or record rejection |
 | `POST /v1/goals/{id}/candidates/{candidate}/evidence` | Add/correct attributable evidence |
-| `GET /v1/goals/{id}/comparison` | Compare saved candidate findings |
+| `POST /v1/goals/{id}/comparison` | Compare saved candidate findings |
 | `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo` | Provisional Vision prediction for an uploaded image |
 | `GET /v1/goals/{id}/working-memory`, `GET /v1/goals/{id}/trace` | Scoped memory and execution audit |
 
@@ -127,7 +127,7 @@ docs/               Architecture, deployment instructions and evaluation evidenc
 
 ## Validation and limitations
 
-Run the [shared and service tests](test/README.md), including the [isolated PostgreSQL suite](docs/postgres-tests.md). The [deployment verification report](docs/evidence/cloud-release-20261106/verification.json) distinguishes local tests, container builds, browser checks and uncompleted cloud acceptance. Uploaded originals, credentials and runtime budget databases are not required test fixtures and are not committed.
+Run the [shared and service tests](test/README.md), including the [isolated PostgreSQL suite](docs/postgres-tests.md). The [Milestone 3 predeployment report](docs/evidence/predeployment-final-20261106/verification.json) distinguishes local tests, real baseline Vision inference, container builds and uncompleted cloud acceptance. Uploaded originals, credentials and runtime budget databases are not required test fixtures and are not committed.
 
 A model prediction concerns its submitted image; it does not verify the entire device, battery health or unit identity. Missing seller evidence remains unresolved. A listing visit is not a completed purchase. Real-market recommendation Recall/Precision needs independently labelled positive examples; local workflow tests do not establish that quality. See [evaluation scope](docs/system-limitations.md).
 

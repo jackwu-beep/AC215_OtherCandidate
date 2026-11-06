@@ -1,0 +1,23 @@
+{
+  "quota_and_documentation": {
+    "tests": 25,
+    "passed": 25,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "app": {
+    "tests": 35,
+    "passed": 35,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "api": {
+    "tests": 6,
+    "passed": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

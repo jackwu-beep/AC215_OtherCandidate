@@ -15,7 +15,9 @@ This guide covers the agent application. Vision training/Vertex AI Pipelines are
 | Build and redeployment | Linux/amd64 images, dry-run plan and scheduler update tests | Image digests, live service revisions and smoke check |
 | Monitoring | Structured metadata-only application logs | Cloud Logging access and successful/error request screenshots |
 
-Current local results, cloud inventory and explicit uncompleted checks: [release verification](evidence/cloud-release-20261106/verification.json).
+The earlier release check, including the actual eBay new-tab browser journey, remains preserved in [release verification](evidence/cloud-release-20261106/verification.json).
+
+Final submission-branch checks are recorded in [Milestone 3 predeployment verification](evidence/predeployment-final-20261106/verification.json). They include actual PostgreSQL/HTTP worker replacement and baseline Vision inference, without claiming execution on Cloud Run.
 
 ## Runtime topology
 
@@ -47,9 +49,19 @@ The four application services reuse two images: API/worker/redirect use the API 
 3. Create an Artifact Registry Docker repository, Cloud SQL PostgreSQL instance/database, private GCS bucket and regional Tasks queue. Configure SQL backups/PITR and bucket retention.
 4. Store the PostgreSQL DSN, distinct end-user tokens and eBay Production application credentials in Secret Manager. The SQL DSN uses `/cloudsql/PROJECT:REGION:INSTANCE` as its socket host. Keep secret values out of files committed to Git.
 5. Assign runtime identity scoped database/object/secret access, Tasks enqueue and configured Vertex model permissions. It must be allowed to attach the task-delivery account. The task account invokes the private worker; the UI identity invokes the private API and is also used by the narrow redirect. Preserve Google-managed Scheduler/Tasks service-agent permissions for OIDC delivery.
-6. Grant the deployment identity the required resource/deployment permissions. A 403 is an access failure, not evidence that a resource does not exist.
+6. Grant the deployment identity the required resource/deployment permissions. A 403 can indicate a disabled API or a missing permission; it is not evidence that a resource does not exist.
 
-The deployment script assumes those resources exist. It creates/updates Run services, invoker bindings and the Scheduler job only when `--apply` is explicitly supplied. A dry run makes no cloud changes. The latest inventory still reports required APIs missing and resource-list access denied; resolve that before applying.
+The deployment script assumes those resources exist. It creates/updates Run services, invoker bindings and the Scheduler job only when `--apply` is explicitly supplied. A dry run makes no cloud changes. The latest deployment-identity preflight can list SQL instances and buckets, both empty, but Run and Tasks return `SERVICE_DISABLED`. The API inventory also reports other required services missing. Resolve these prerequisites before applying.
+
+Use the deployment identity explicitly for infrastructure preflight, rather than inheriting the model-only ADC service account:
+
+```sh
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/goal_cloud_preflight.py \
+  --project "$IBB_PROJECT" --region us-central1 --auth-mode gcloud_user \
+  --account "$IBB_DEPLOY_ACCOUNT" --output /tmp/ibb-deployer-preflight.json
+```
+
+`--auth-mode adc` instead checks application credentials. `--show-identity` includes the principal and should be saved privately. Reports distinguish `SERVICE_DISABLED` from a denied permission such as `storage.buckets.list`. A deployment account may list infrastructure while a model-only account correctly cannot. Do not give the model account Owner to make inventory pass. API enablement and resource creation remain separate explicit deployment actions.
 
 ## Build and deploy
 
@@ -88,7 +100,7 @@ Record the resulting `ibb-goals-app`, `ibb-goals-api`, `ibb-goals-worker` and `i
 
 Cloud Vertex authentication uses workload metadata identity. For key-based providers, pass Secret Manager names using `--llm-api-key-secret`, `--goal-api-key-secret`, `--planner-api-key-secret` or `--reviewer-api-key-secret`. Plaintext keys in the model JSON are rejected. Changing provider clears inherited incompatible endpoint/key/auth settings. Deployment validates all three roles without making model calls. After a switch, run a bounded real-provider acceptance before sending user traffic.
 
-`--max-active-goals`, `--user-daily-requests` and `--global-daily-requests` configure admission/daily quotas. Per-goal limits remain typed and bounded. These settings are not a complete renewable allowance/per-minute rate-limiting system; automatic quota recovery and multi-week product acceptance remain [documented limitations](system-limitations.md). The local test runner's one-off total-dollar/request cap is absent from cloud entry points.
+`--max-active-goals`, `--user-daily-requests` and `--global-daily-requests` configure admission/daily quotas. Daily-quota pauses persist and automatically resume eligible work when allowance becomes available. Repeated ticks do not duplicate work; unknown outcomes require reconciliation, and paused/closed goals or superseded requirements do not resume. Stale listings are refreshed and filtered before another model call. Per-goal cumulative limits are never refunded or silently expanded. This remains a bounded prototype policy, not unlimited multi-week execution or a complete per-minute limiter; see [evaluation scope](system-limitations.md). The local test runner's one-off total-dollar/request cap is absent from cloud entry points.
 
 ## Vision integration
 

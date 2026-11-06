@@ -619,7 +619,7 @@ def workspace(identity):
         st.warning('This search needs attention. Your saved options and evidence are retained.')
     progress = goal.get('progress')
     if progress:
-        state = 'running' if progress['busy'] else 'error' if progress['stage'] == 'PAUSED' else 'complete'
+        state = 'running' if progress['busy'] or progress['stage'] == 'RATE_LIMITED' else 'error' if progress['stage'] == 'PAUSED' else 'complete'
         status=st.status(progress['message'],state=state,expanded=False)
         status.caption(str(progress['discovered']) + ' candidates · ' + str(progress.get('listings_checked',progress['details_loaded'])) + ' listings checked · ' + str(progress['reviewed']) + ' agent investigations updated')
         status.caption('This page updates automatically every 5 seconds.')

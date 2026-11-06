@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "database": "postgres",
+  "two_owner_isolation": true,
+  "private_worker_rejects_public_calls": true,
+  "duplicate_step_no_second_execution": true,
+  "worker_replaced_between_steps": true,
+  "http_steps_delivered": 28,
+  "positive_recommendations": [
+    2,
+    1
+  ],
+  "controlled_quality": {
+    "positive_denominator": 3,
+    "recall": 1.0,
+    "precision": 1.0,
+    "missed_candidates": [],
+    "false_recommendations": [],
+    "scope": "Synthetic fixed-price fixtures only; not real-market recommendation quality"
+  },
+  "real_vision_prediction": {
+    "finding": "crack",
+    "model_version": "resnet18-head-v2",
+    "image_hash_matches": true,
+    "purchase_evidence_unchanged": true
+  },
+  "original_preserved": true,
+  "other_owner_photo_rejected": true,
+  "vision_failure_503_text_workflow_retained": true,
+  "paid_llm_requests": 0,
+  "real_marketplace_requests": 0,
+  "seller_messages_sent": 0,
+  "cloud_resources_created": 0,
+  "scope": "Local Docker/PostgreSQL HTTP integration with synthetic goal/marketplace/LLM fixtures and actual frozen Vision inference; not real Cloud Tasks, IAM, GCS or market quality acceptance"
+}

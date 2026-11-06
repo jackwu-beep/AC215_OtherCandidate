@@ -64,6 +64,34 @@ dependencies and integration prerequisites.
 
 - Frozen purchase benchmark: `test.test_purchase_benchmark` validates the independent scorer, family split, oracle isolation and persistent call budgets. `scripts/benchmark_purchase.py` runs 24 frozen cases, rescores existing SQLite traces without model calls, and compares paired runs. The six-call live representative selection is fixed in the manifest; benchmark quality failures are retained separately from test-framework failures. See [baseline results and metric definitions](../docs/purchase-benchmark-v1.md).
 
+## Isolated predeployment HTTP acceptance
+
+`config/compose.predeploy.yaml` runs separate API and worker processes against real PostgreSQL, plus the frozen Vision model. Language-model and marketplace responses are explicit offline fixtures. No cloud resources or paid model calls are needed. Existing model assets must match the committed Vision/backbone manifests.
+
+Build the existing Vision service and fetch its manifest-pinned backbone first. This uses the committed trained head and does not retrain it. The model download requires internet access once; later runs reuse `data/cache/vision/`. The baseline Vision image is local test infrastructure; a cloud release needs a Cloud Run-compatible image from the final Vision workstream.
+
+```sh
+docker compose build vision
+make vision-models
+```
+
+Build the API with PostgreSQL/IAP add-ons and use a unique disposable Compose project:
+
+```sh
+docker build --platform linux/amd64 -f services/api/Dockerfile \
+  --build-arg IBB_WITH_POSTGRES=1 --build-arg IBB_WITH_IAP=1 \
+  -t ibb-goals-api:ms3-final-20261106 .
+export IBB_PREDEPLOY_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')"
+export IBB_PREDEPLOY_ASSET_ROOT="$PWD"
+export IBB_PREDEPLOY_PROJECT="ibb-predeploy-$(python3 -c 'import secrets; print(secrets.token_hex(5))')"
+docker compose -p "$IBB_PREDEPLOY_PROJECT" -f config/compose.predeploy.yaml up -d --wait
+services/api/.venv/bin/python scripts/check_predeploy_runtime.py \
+  --project "$IBB_PREDEPLOY_PROJECT" --output /tmp/ibb-predeployment-runtime.json
+docker compose -p "$IBB_PREDEPLOY_PROJECT" -f config/compose.predeploy.yaml down --volumes
+```
+
+The checker covers independent users, private worker access, duplicate delivery, restart between persisted steps, a fixed positive/negative recommendation oracle, actual baseline Vision inference, image ownership and a stopped Vision service returning 503 without changing recommendations. Recall/Precision apply only to this synthetic pool. This is not actual Cloud Tasks/IAM/GCS or live-market acceptance. Ports 18110/18111/18113 must be free; test credentials and volumes are disposable.
+
 ## Native test environment
 
 Use Python 3.11 and the locked API/App environments. Install cross-service dependencies only in a disposable test environment:

@@ -359,10 +359,8 @@ class GoalRepository:
                 if goal['limits']['model_requests'] - count - 1 < len(outstanding):
                     raise ValueError('goal_review_request_reserved')
             db.lock('goal-daily-budget', 'provider')
-            day = now()[:10]
-            daily = db.execute('SELECT g.owner_id,r.payload FROM purchase_goal_requests r JOIN purchase_goals g ON g.id=r.goal_id').fetchall()
-            daily = [owner for owner, payload in daily if json.loads(payload)['reserved_at'].startswith(day)]
-            if len(daily) >= int(os.getenv('IBB_GOAL_GLOBAL_DAILY_REQUESTS', '1000')) or daily.count(job['owner_id']) >= int(os.getenv('IBB_GOAL_USER_DAILY_REQUESTS', '72')):
+            from .goal_quota import daily_remaining
+            if not daily_remaining(db,job['owner_id'],db.clock()):
                 raise ValueError('daily_goal_model_budget_exhausted')
             db.execute('INSERT INTO purchase_goal_requests VALUES(?,?,?,?)',
                 (identity, job['goal_id'], 'STARTED', json.dumps({'messages': messages, 'config': config, 'reserved_at': now()})))

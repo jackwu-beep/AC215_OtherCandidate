@@ -1,0 +1,66 @@
+{
+  "checked_at": "2026-11-06T21:00:36.779271+00:00",
+  "region": "us-central1",
+  "read_only": true,
+  "model_requests": 0,
+  "resources_created": 0,
+  "project_configured": true,
+  "inventory_checked": true,
+  "enabled_services": [
+    "storage.googleapis.com",
+    "aiplatform.googleapis.com",
+    "logging.googleapis.com"
+  ],
+  "missing_services": [
+    "run.googleapis.com",
+    "sqladmin.googleapis.com",
+    "cloudtasks.googleapis.com",
+    "cloudscheduler.googleapis.com",
+    "secretmanager.googleapis.com",
+    "cloudbuild.googleapis.com",
+    "artifactregistry.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com"
+  ],
+  "resource_access": {
+    "cloud_run": {
+      "http_status": 403,
+      "count": null,
+      "status": "PERMISSION_DENIED",
+      "reasons": [
+        "SERVICE_DISABLED"
+      ],
+      "services": [
+        "run.googleapis.com"
+      ],
+      "missing_permissions": []
+    },
+    "cloud_sql": {
+      "http_status": 200,
+      "count": 0
+    },
+    "buckets": {
+      "http_status": 200,
+      "count": 0
+    },
+    "tasks": {
+      "http_status": 403,
+      "count": null,
+      "status": "PERMISSION_DENIED",
+      "reasons": [
+        "SERVICE_DISABLED"
+      ],
+      "services": [
+        "cloudtasks.googleapis.com"
+      ],
+      "missing_permissions": []
+    }
+  },
+  "ready_for_resource_review": false,
+  "project_id": "ac215-508614",
+  "authentication": {
+    "mode": "gcloud_user",
+    "source": "cloud_sdk_account",
+    "identity_label": "Personal deployment account; project Owner verified read-only"
+  }
+}

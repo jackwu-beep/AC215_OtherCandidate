@@ -42,7 +42,9 @@ def supervise(repo, db, goal, clock, deadline):
         and c['status'] not in ('REJECTED','UNAVAILABLE','OUT_OF_SCOPE') for c in candidates)
     if not jobs and not goal['recommendations'] and not viable and len(repo.admitted(db, goal)) >= goal['limits']['investigations']:
         exhausted.append('candidate investigations')
-    if goal.get('provider_retry_after', 0) > clock:
+    if goal.get('quota_wait'):
+        reason = 'daily_allowance_wait'
+    elif goal.get('provider_retry_after', 0) > clock:
         reason = 'provider_backoff'
     elif expired:
         reason = 'expired_lease'

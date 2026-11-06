@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: predeployment
+      POSTGRES_USER: predeployment
+      POSTGRES_PASSWORD: ${IBB_PREDEPLOY_PASSWORD:?set an isolated test password}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U predeployment]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    image: ${IBB_PREDEPLOY_API_IMAGE:-ibb-goals-api:ms3-final-20261106}
+    environment: &runtime
+      IBB_ENV_FILE: /dev/null
+      IBB_PREDEPLOY_FIXTURES: '1'
+      LLM_PROVIDER: offline
+      IBB_GOAL_AUTH_MODE: token
+      IBB_GOAL_USER_TOKENS: '{"alice":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bob":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'
+      IBB_DATABASE_URL: postgresql://predeployment:${IBB_PREDEPLOY_PASSWORD}@db/predeployment
+      TRACKING_ROOT: /app/runtime
+      PYTHONPATH: /app/src:/app:/validation
+      IBB_GOAL_LOCAL_WORKERS: '0'
+      IBB_GOAL_SELLER_CONNECTOR: disabled
+      IBB_GOAL_TASK_QUEUE: ''
+      IBB_GOAL_INTERNAL_AUTH: secret
+      IBB_GOAL_INTERNAL_SECRET: predeployment-internal-fixture-secret-only
+      VISION_URL: http://vision:8002
+      IBB_GOAL_VISION_IAM: '0'
+    volumes: &files
+      - ../test:/validation/test:ro
+      - originals:/app/runtime
+    command: [uvicorn, test.predeploy_runtime:api, --factory, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    ports:
+      - 127.0.0.1:18110:8000
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    image: ${IBB_PREDEPLOY_API_IMAGE:-ibb-goals-api:ms3-final-20261106}
+    environment: *runtime
+    volumes: *files
+    command: [uvicorn, test.predeploy_runtime:internal_worker, --factory, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    ports:
+      - 127.0.0.1:18111:8000
+    depends_on:
+      db:
+        condition: service_healthy
+  vision:
+    image: ${IBB_PREDEPLOY_VISION_IMAGE:-inspectbeforebuy-vision:latest}
+    environment:
+      VISION_ROOT: /model
+    volumes:
+      - ${IBB_PREDEPLOY_ASSET_ROOT:?set the existing model asset root}/data/cache/vision:/model/data/cache/vision:ro
+      - ../data/manifests/vision_backbone_v1.json:/model/data/manifests/vision_backbone_v1.json:ro
+      - ../artifacts/vision:/model/artifacts/vision:ro
+    ports:
+      - 127.0.0.1:18113:8002
+volumes:
+  database:
+  originals:

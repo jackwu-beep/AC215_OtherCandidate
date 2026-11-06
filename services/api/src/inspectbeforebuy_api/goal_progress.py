@@ -12,6 +12,8 @@ def progress(repo, goal, candidates):
     error = goal.get('last_error')
     if goal['lifecycle'] != 'OPEN':
         stage, text = 'STOPPED', 'This search is ' + goal['lifecycle'].lower() + '.'
+    elif goal.get('quota_wait') and not active:
+        stage, text = 'RATE_LIMITED', 'Daily analysis allowance reached. Saved work will resume automatically when allowance is available. Reset: ' + goal['quota_wait']['resume_after'] + '.'
     elif active:
         stage = 'SEARCHING' if active['SEARCH'] else 'READING_LISTINGS' if active['DETAIL'] else 'INVESTIGATING' if active['INVESTIGATE'] or active['REFINE'] else 'PREPARING'
         text = {'SEARCHING':'Searching eBay for matching listings…' if live else 'Searching the demo catalogue…',

@@ -87,6 +87,8 @@ class GoalWorker:
                 emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=type(error).__name__, error_code=code)
                 def failed(db, goal):
                     goal.update(phase='NEEDS_ATTENTION', last_error=code)
+                    if code == 'daily_goal_model_budget_exhausted' and job['kind'] in ('PLAN','REFINE'):
+                        goal['daily_quota_step'] = {'kind':job['kind'],'payload':job['payload'],'requirements_revision':job['requirements_revision']}
                     if job.get('candidate_id'):
                         row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (job['candidate_id'],goal['goal_id'])).fetchone()
                         if row:
@@ -340,6 +342,7 @@ class GoalWorker:
                 from .goal_review import exclusion
                 reason = exclusion(goal, candidate)
                 if reason:
+                    candidate.pop('daily_resume_pending',None)
                     candidate.update(status='REJECTED', exclusion_reason=reason, requirements_revision=goal['requirements_revision'])
                     db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
                         (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
@@ -373,9 +376,10 @@ class GoalWorker:
                 candidate.setdefault('allocation_reason', allocation_reason)
                 self.repo.admit(db, goal, candidate)
                 candidate.update(status='INVESTIGATING', requirements_revision=goal['requirements_revision'])
+                resume_case = candidate.pop('daily_resume_pending',False)
                 db.execute('UPDATE purchase_goal_candidates SET requirements_revision=?,payload=? WHERE id=?',
                     (goal['requirements_revision'], json.dumps(candidate), candidate['candidate_id']))
-                self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'])
+                self.repo.enqueue(db, goal, 'INVESTIGATE', [job['job_id'], candidate['candidate_id'], candidate['version']], candidate_id=candidate['candidate_id'],payload={'resume_case':True} if resume_case else None)
             actionable = bool(allocate(goal, ready, candidates, 1, capacity)) if capacity else False
             if ready and not selected and slots == 0 and capacity and actionable:
                 self.repo.notice(db, goal, 'investigation_allowance', 'The candidate investigation allowance is exhausted. Promising uninvestigated candidates remain saved; expanding the allowance requires your explicit choice.')
@@ -502,7 +506,7 @@ class GoalWorker:
             if record.get('_goal_rebased_from') == expected:
                 expected = record['revision']
             record = engine.repo.evidence(record['case_id'], expected, job['payload']['event_id'], job['payload']['evidence'])
-        if record['status'] == 'NEEDS_CONTINUATION' or job['payload'].get('resume_case'):
+        if record['status'] == 'NEEDS_CONTINUATION' or job['payload'].get('resume_case') and record['status'] not in ('QUEUED','RESEARCHING','COMPLETE'):
             not_dispatched = job['payload'].get('resume_case') and record.get('last_error') in (
                 'goal_model_budget_exhausted', 'goal_review_request_reserved', 'daily_goal_model_budget_exhausted', 'model_provider_backoff', 'architecture_provider_budget_exhausted')
             record = engine.repo.resume(record['case_id'], record['revision'], job['job_id'], retry_not_dispatched=bool(not_dispatched))
