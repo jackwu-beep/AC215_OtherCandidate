@@ -1,0 +1,21 @@
+flowchart TB
+    POOL["Shared worker pool"]
+    POOL --> GOAL_PLANNER["Goal Planner · LLM<br/>Product selection and search strategy"]
+    POOL --> DISCOVERY["Search, read listing details<br/>and rank candidates"]
+    POOL --> PLANNER["Candidate Planner · LLM<br/>Plan and advance the investigation"]
+    USER["User input<br/>Text or confirmed speech transcript"] --> ENTRY["Unified Investigate entry"]
+    ENTRY --> COORD["Goal Coordinator · code<br/>Identity, command routing, lifecycle and budgets"]
+    MEMORY["Scoped preferences<br/>User / category / beneficiary"] --> COORD
+    COORD --> GOALS[("Persistent goals and working memory<br/>Phone, camera and other purchase goals")]
+    GOAL_PLANNER --> GOALS
+    DISCOVERY --> GOALS
+    PLANNER <--> TOOLS["Tool execution<br/>and evidence logging"]
+    PLANNER --> REVIEWER["Independent Reviewer · LLM<br/>Read-only audit"]
+    REVIEWER --> CONTROL["Deterministic Controller · code<br/>Validate evidence, revisions, price and review"]
+    CONTROL --> GOALS
+    CONTROL -->|REVISE: queue a correction| QUEUE
+    GOALS --> WATCH["Watchdog · code policy<br/>Stalls, deadlines, freshness and recovery"]
+    GOALS --> RESULTS["Recommendations, alternatives,<br/>missing evidence and stop reasons"]
+    GOALS --> QUEUE[("Persistent task queue<br/>Revisions, leases and execution receipts")]
+    WATCH --> QUEUE
+    QUEUE -->|Asynchronously claim one short step| POOL

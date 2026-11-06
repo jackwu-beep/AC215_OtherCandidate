@@ -21,22 +21,34 @@ Default per-goal limits are **40 detail reads, 8 distinct deep investigations, 2
 ## How the agent works
 
 ```mermaid
-flowchart TD
-    UI[Purchase board: input, progress, evidence, comparison] --> API[Authenticated goal API]
-    API --> COORD[Goal coordinator: requirements and bounded search strategy]
-    COORD --> STATE[(Durable goals, shared working memory, jobs and receipts)]
-    STATE --> POOL[Shared workers claim short leased steps]
-    POOL --> EBAY[eBay search and full listing reads]
-    EBAY --> FACTS[Listing assessment: facts, scope and evidence gaps]
-    FACTS --> PLANNER[Candidate planner and source tools]
-    PLANNER --> REVIEW[Reviewer: coverage, support, conflicts and actions]
-    REVIEW --> GATE[Deterministic eligibility gate]
-    GATE --> STATE
-    STATE --> API
-    WATCH[Watchdog: deadlines, stalls, recovery and budgets] --> STATE
+flowchart TB
+    POOL["Shared worker pool"]
+    POOL --> GOAL_PLANNER["Goal Planner · LLM<br/>Product selection and search strategy"]
+    POOL --> DISCOVERY["Search, read listing details<br/>and rank candidates"]
+    POOL --> PLANNER["Candidate Planner · LLM<br/>Plan and advance the investigation"]
+    USER["User input<br/>Text or confirmed speech transcript"] --> ENTRY["Unified Investigate entry"]
+    ENTRY --> COORD["Goal Coordinator · code<br/>Identity, command routing, lifecycle and budgets"]
+    MEMORY["Scoped preferences<br/>User / category / beneficiary"] --> COORD
+    COORD --> GOALS[("Persistent goals and working memory<br/>Phone, camera and other purchase goals")]
+    GOAL_PLANNER --> GOALS
+    DISCOVERY --> GOALS
+    PLANNER <--> TOOLS["Tool execution<br/>and evidence logging"]
+    PLANNER --> REVIEWER["Independent Reviewer · LLM<br/>Read-only audit"]
+    REVIEWER --> CONTROL["Deterministic Controller · code<br/>Validate evidence, revisions, price and review"]
+    CONTROL --> GOALS
+    CONTROL -->|REVISE: queue a correction| QUEUE
+    GOALS --> WATCH["Watchdog · code policy<br/>Stalls, deadlines, freshness and recovery"]
+    GOALS --> RESULTS["Recommendations, alternatives,<br/>missing evidence and stop reasons"]
+    GOALS --> QUEUE[("Persistent task queue<br/>Revisions, leases and execution receipts")]
+    WATCH --> QUEUE
+    QUEUE -->|Asynchronously claim one short step| POOL
 ```
 
-A goal is a saved long-running purchase objective, not a dedicated process. Workers execute short steps and return to the shared pool. The goal coordinator, candidate planner and reviewer have separate prompts/contracts and independently configurable model settings; they may use the same underlying model. This is a custom persisted controller and tool loop, not a copied DeepSeek agent framework. See [implementation](docs/purchase-goals-prototype.md), [working memory](docs/goal-working-memory.md) and [historical execution plan](docs/super-agent-execution-plan.md).
+[PNG](docs/figures/agent-workflow-en.png) · [SVG](docs/figures/agent-workflow-en.svg) · [Editable Mermaid source](docs/figures/agent-workflow-en.mmd)
+
+A goal is a saved long-running purchase objective. The code coordinator routes commands and manages lifecycle and budgets; shared workers claim short leased steps. Goal Planner, Candidate Planner and Reviewer have separate prompts, output contracts and independently configurable model settings. All three receive owner/goal-scoped working memory, with a candidate focus for investigation and review.
+
+The reviewer has no tools or write authority. The controller validates and persists results; a REVISE outcome queues a bounded correction. Waiting and watchdog scans do not require model calls without a new actionable event. See [implementation](docs/purchase-goals-prototype.md), [working memory](docs/goal-working-memory.md) and [historical execution plan](docs/super-agent-execution-plan.md).
 
 ## Run a zero-provider demo
 
