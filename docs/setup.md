@@ -1,7 +1,6 @@
 # Setup
 
-Current purchase-agent handoff development uses `agent-scratch`; start with
-[the current README](../README.md) and [handoff](HANDOFF.md). This page describes
+For the current purchase-goal application, start with [the README](../README.md) and [cloud deployment guide](cloud-release.md). This page describes
 the full historical Vision/RAG stack, not the separate goal UI. Historical MS2
 instructions and acceptance remain available on `milestone2`. The runtime includes App, API,
 RAG, Vision, Qdrant and the purchase Agent worker. Each Python service has its own `pyproject.toml` and `uv.lock`.

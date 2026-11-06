@@ -12,7 +12,7 @@ import json
 from typing import Annotated, Literal, Self
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 from contracts.vision_evidence import VisionEvidenceObservation, VisionModelProvenance
 
@@ -59,8 +59,8 @@ class PredictionResponse(BaseModel):
         return value
 
     @model_validator(mode='after')
-    def consistent(self) -> Self:
-        for key, value in EXPECTED_MODEL.items():
+    def consistent(self, info: ValidationInfo) -> Self:
+        for key, value in (info.context or {}).get('expected_model', EXPECTED_MODEL).items():
             if getattr(self, key) != value:
                 raise ValueError('Vision response does not match the supported frozen model')
         if self.finding == 'abstain':

@@ -1,8 +1,8 @@
 # 包含 PostgreSQL 的完整共享回归
 
-完整交接验收必须提供真实、隔离的 PostgreSQL 测试库，不能把数据库用例的 skip 算作通过。不配置数据库的快速检查可以保留，但必须单独报告跳过数量。
+完整数据库验收必须提供真实、隔离的 PostgreSQL 测试库，不能把数据库用例的 skip 算作通过。不配置数据库的快速检查可以保留，但必须单独报告跳过数量。
 
-先完成 [交接中的测试依赖安装](HANDOFF.md#零费用验证命令)，包括 `services/api/requirements-postgres.txt`、App依赖、认证附加依赖和本机Tesseract。数据库使用 PostgreSQL 15+；下方本机方式与本轮验收使用同类临时原生实例，不启动业务API或worker。
+先完成 [测试依赖安装](../test/README.md#native-test-environment)，包括 `services/api/requirements-postgres.txt`、App依赖、认证附加依赖和本机Tesseract。数据库使用 PostgreSQL 15+；下方本机方式与本轮验收使用同类临时原生实例，不启动业务API或worker。
 
 ## 已有独立测试库
 

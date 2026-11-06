@@ -243,7 +243,13 @@ class GoalAPITests(unittest.TestCase):
         image = BytesIO()
         Image.new('RGB', (12, 12), 'white').save(image, format='PNG')
         with patch('inspectbeforebuy_api.goals_app.httpx.Client') as factory:
-            factory.return_value.__enter__.return_value.post.return_value = httpx.Response(200, json={'finding': 'abstain'}, request=httpx.Request('POST', 'http://vision/predict'))
+            from inspectbeforebuy_api.vision_evidence import EXPECTED_MODEL
+            import hashlib
+            def prediction(url, **values):
+                return httpx.Response(200,json={**EXPECTED_MODEL,'image_id':values['json']['image_id'],
+                    'image_sha256':hashlib.sha256(image.getvalue()).hexdigest(),'scope':'image','finding':'abstain','reason':'unsupported image',
+                    'model_score':None,'score_type':None,'probabilities':None,'independent_device_verification':False},request=httpx.Request('POST',url))
+            factory.return_value.__enter__.return_value.post.side_effect = prediction
             response = self.client.post(path + '/inspect-photo', json={'data_base64': base64.b64encode(image.getvalue()).decode()})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['evidence_scope'], 'provisional_image_signal')

@@ -1,6 +1,6 @@
 # Shared tests and acceptance checks
 
-Current `agent-scratch` purchase-workflow setup and exact zero-provider commands are in [the handoff](../docs/HANDOFF.md#零费用验证命令). The known four-missing-requirement failure is documented separately in [G01](../docs/KNOWN_ISSUES.md#g01-同时缺失超过三个硬条件时兜底追问失败); its explicit reproduction is not counted as a passing regression.
+Purchase-goal startup is documented in the [README](../README.md). Cloud adapter checks and deployed acceptance are described in the [deployment guide](../docs/cloud-release.md).
 
 Unit tests must work without another machine's ignored `test/output/` files.
 Memory fixtures never read live provider ledgers; mocked generalization retests
@@ -63,3 +63,31 @@ dependencies and integration prerequisites.
 - Repeatable purchase episodes: `PYTHONPATH=services/api/src:. services/api/.venv/bin/python -m unittest test.test_purchase_simulation -v` covers both worlds, response orders, actual OCR, replay/conflicts, model-input isolation, limits and recovery. `scripts/simulate_purchase.py` runs the same fixtures offline by default; `--live` enables real Vertex planning with a shared three-call round limit. It prints results and reuses native agent traces instead of writing another report. See [simulation contract and setup](../docs/agent-v2.md#可重复购买仿真).
 
 - Frozen purchase benchmark: `test.test_purchase_benchmark` validates the independent scorer, family split, oracle isolation and persistent call budgets. `scripts/benchmark_purchase.py` runs 24 frozen cases, rescores existing SQLite traces without model calls, and compares paired runs. The six-call live representative selection is fixed in the manifest; benchmark quality failures are retained separately from test-framework failures. See [baseline results and metric definitions](../docs/purchase-benchmark-v1.md).
+
+## Native test environment
+
+Use Python 3.11 and the locked API/App environments. Install cross-service dependencies only in a disposable test environment:
+
+```sh
+uv sync --locked --project services/api
+uv sync --locked --project services/app
+ibb_test_deps="$(mktemp /tmp/ibb-test-deps.XXXXXX)"
+uv export --project services/app --locked --no-dev --no-hashes --no-emit-project \
+  --format requirements.txt --output-file "$ibb_test_deps"
+uv pip install --python services/api/.venv/bin/python -r "$ibb_test_deps" \
+  -r services/api/requirements-google-auth.txt -r services/api/requirements-postgres.txt \
+  -r services/api/requirements-iap.txt
+rm "$ibb_test_deps"
+```
+
+Full shared OCR checks also require Tesseract with English data. Use an isolated PostgreSQL database as described in [database tests](../docs/postgres-tests.md); missing database coverage must not be counted as passing.
+
+```sh
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
+services/api/.venv/bin/python -m unittest discover -s test -v
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
+services/api/.venv/bin/python -m unittest discover -s services/app/tests -v
+PYTHONPATH=services/api/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline \
+services/api/.venv/bin/python -m unittest discover -s services/api/tests -v
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/export_schemas.py --check
+```

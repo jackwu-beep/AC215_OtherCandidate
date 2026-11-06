@@ -1,6 +1,6 @@
 # Super agent execution plan
 
-> 历史计划：保留原始状态、额度与验收范围。当前接手顺序和未完成项以 [交接说明](HANDOFF.md) 及 [已知问题](KNOWN_ISSUES.md) 为准；旧勾选不代表全部真实产品验收完成。
+> Historical implementation plan. Current evaluation boundaries are documented in [evaluation scope](system-limitations.md); historical checkmarks do not establish real-market or hosted acceptance.
 
 Status: phases 0–4 implemented and offline-tested; phase 5 local runtime/communication implemented, hosted gates pending; phase 6 representative provider campaign finished; full live/hosted gates pending
 

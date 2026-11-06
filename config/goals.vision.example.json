@@ -1,0 +1,9 @@
+{
+  "model_version": "resnet18-head-v2",
+  "dataset_version": "screen_crack_v1",
+  "head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "preprocessing_version": "rgb-letterbox-imagenet-v1",
+  "threshold": 0.5,
+  "execution_mode": "live"
+}

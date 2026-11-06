@@ -359,7 +359,8 @@ def marketplace_handoff(goal, candidate, record, prefix=''):
             raise
         cache[key] = saved
     public_api = os.getenv('GOALS_PUBLIC_API_URL', os.getenv('API_URL', 'http://127.0.0.1:8000')).rstrip('/')
-    st.link_button('View on eBay', public_api + saved['redirect_path'], type='secondary', width='stretch',
+    path = saved['redirect_path'].replace('?token=', '#token=', 1) if os.getenv('IBB_GOAL_REDIRECT_FRAGMENT') == '1' else saved['redirect_path']
+    st.link_button('View on eBay', public_api + path, type='secondary', width='stretch',
         key=prefix + 'ebay_' + candidate['candidate_id'], help='Opens this specific listing and variant. A visit is recorded; it does not confirm a purchase.')
 
 

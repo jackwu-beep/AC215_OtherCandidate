@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from contracts.purchase_goals import AddGoalCandidate, ChangeGoal, CommitGoalInput, CreateGoal, GoalAction, GoalAllowanceChange, GoalEvidence, GoalInputRequest, GoalObservationInput, PreferenceChange
 
 from .goal_auth import GoalAuth
+from .goal_vision import GoalVision
 from .agent.tools import digest
 from .observability import RequestLogging, configure
 from .observability import emit
@@ -122,6 +123,10 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         if status == 204:
             return Response(status_code=204, headers=headers)
         return RedirectResponse(target, status_code=status, headers=headers) if target else Response('This listing link is unavailable or expired. Return to your purchase board and try again.', status_code=status, headers=headers)
+    from .goal_redirect_app import HandoffToken
+    @app.post('/outbound')
+    def outbound_post(payload: HandoffToken, request: Request):
+        return outbound(payload.token, request)
     from contracts.purchase_goals import GoalHandoffInput
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/handoff')
     def prepare_handoff(identity: str, candidate_id: str, payload: GoalHandoffInput | None = None, user=Depends(owner)):
@@ -143,6 +148,8 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         from .goal_conditions import schema
         allowance=worker.planner_model.budget.status() if hasattr(worker.planner_model,'budget') else None
         return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
+            'model_roles': {role: model.settings.public() for role, model in [('goal',worker.goal_model),('planner',worker.planner_model),('reviewer',worker.reviewer_model)]},
+            'vision': GoalVision().public(),
             'analysis_allowance':allowance,
             'structured_conditions':True,'condition_schema':schema(),
             'investigation_enabled':worker.planner_model.settings.configured and worker.reviewer_model.settings.configured and (allowance is None or allowance['remaining']>0),
@@ -308,18 +315,9 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         reference = store.artifacts.put(raw)
         with store.connect() as db:
             store.artifacts.bind(db, 'goal_photo', identity + ':' + candidate_id, reference['sha256'])
-        target = os.getenv('VISION_URL', 'http://vision:8002').rstrip('/')
-        headers = {}
-        if os.getenv('IBB_GOAL_VISION_IAM') == '1':
-            token = httpx.get('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity',
-                params={'audience': target}, headers={'Metadata-Flavor': 'Google'}, timeout=5, trust_env=False)
-            token.raise_for_status()
-            headers['Authorization'] = 'Bearer ' + token.text
         try:
-            with httpx.Client(timeout=30, trust_env=False) as client:
-                response = client.post(target + '/predict', json={**payload.model_dump(), 'image_id': 'goal_' + digest([identity, candidate_id, payload.data_base64])[:24]}, headers=headers)
-                response.raise_for_status()
-                return {**response.json(), 'artifact_sha256': reference['sha256'], 'evidence_scope': 'provisional_image_signal'}
+            result = GoalVision().predict(payload.model_dump(), 'goal_' + digest([identity, candidate_id, payload.data_base64])[:24], reference['sha256'])
+            return {**result, 'artifact_sha256': reference['sha256'], 'evidence_scope': 'provisional_image_signal'}
         except (httpx.HTTPError, ValueError):
             raise HTTPException(503, 'Photo model is unavailable. No purchase evidence was changed.') from None
     @app.get('/v1/goals/{identity}/candidates/{candidate_id}/photos/{sha}')

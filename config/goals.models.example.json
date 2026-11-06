@@ -1,0 +1,13 @@
+{
+  "LLM_PROVIDER": "vertex",
+  "LLM_AUTH_MODE": "metadata",
+  "LLM_GOOGLE_REGION": "global",
+  "LLM_MODEL": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "LLM_GOAL_MODEL": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "LLM_PLANNER_MODEL": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "LLM_REVIEWER_MODEL": "deepseek-ai/deepseek-v4.1-flash-maas",
+  "LLM_PLANNER_TIMEOUT_SECONDS": "180",
+  "LLM_REVIEWER_TIMEOUT_SECONDS": "90",
+  "LLM_MAX_OUTPUT_TOKENS": "4096",
+  "LLM_JSON_MODE": "1"
+}

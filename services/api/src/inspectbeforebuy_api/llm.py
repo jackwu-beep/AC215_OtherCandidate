@@ -52,8 +52,8 @@ class ModelSettings:
         return f'https://{host}/v1/projects/{self.google_project}/locations/{self.google_region}/endpoints/openapi'
 
     @classmethod
-    def from_env(cls, role=None):
-        env = runtime_env()
+    def from_env(cls, role=None, *, env=None):
+        env = dict(runtime_env() if env is None else env)
         if role not in (None, 'planner', 'reviewer', 'goal'):
             raise ModelError('unsupported_model_role')
         if role and env.get('LLM_PROVIDER', 'offline').lower() != 'offline':
