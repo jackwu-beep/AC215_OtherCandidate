@@ -1,0 +1,134 @@
+# Vision API on Cloud Run
+
+How the screen-crack prediction API ([reference](prediction_api.md)) is packaged, deployed, redeployed
+and monitored on Cloud Run.
+
+## What gets deployed
+
+| Item | Value |
+|---|---|
+| Service | `ibb-vision` (Cloud Run, region `us-central1` by default) |
+| Image | `REGION-docker.pkg.dev/PROJECT/inspectbeforebuy/vision:MODEL_VERSION` |
+| Dockerfile | `services/vision/Dockerfile.cloudrun` |
+| Model | Whatever `artifacts/vision/current.json` points to (now `resnet18-head-v2`) |
+| Resources | 2 vCPU, 2 GiB, concurrency 4, 0–2 instances, 60 s request timeout, startup CPU boost |
+| Access | Private by default (IAM `roles/run.invoker`); `--public` makes it unauthenticated |
+
+The local Compose image mounts `data/`, `config/` and `artifacts/` from the laptop. Cloud Run has no
+such mounts, so `scripts/deploy_vision.py` stages a small build context (about 130 KB):
+
+```text
+Dockerfile                       ← services/vision/Dockerfile.cloudrun
+pyproject.toml, uv.lock, .python-version, src/
+model/artifacts/vision/current.json
+model/artifacts/vision/<active model>/manifest.json, classifier_head.pt
+model/data/manifests/vision_backbone_v1.json
+```
+
+Staging refuses to continue if the head's SHA-256 differs from its manifest or the manifest disagrees
+with the backbone lock. During the build the pinned ImageNet backbone (`resnet18-f37072fd.pth`, 46.8 MB)
+is downloaded from `download.pytorch.org`, checked against the frozen hash, and the full model is loaded
+once, so a bad asset fails the build rather than the first request. No raw data, other experiments,
+`.env` files or credentials enter the image.
+
+## One-time GCP setup
+
+Run once per project by someone with Owner or equivalent access:
+
+```bash
+PROJECT=ac215-507917
+REGION=us-central1
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com logging.googleapis.com --project $PROJECT
+gcloud artifacts repositories create inspectbeforebuy --repository-format=docker --location=$REGION --project $PROJECT
+```
+
+The deployer needs `roles/run.admin`, `roles/iam.serviceAccountUser`, `roles/cloudbuild.builds.editor`
+and `roles/artifactregistry.writer`. The service needs no secrets and no extra runtime permissions.
+
+## Deploy
+
+Dry run (stages the context and prints the commands, changes nothing):
+
+```bash
+python3 scripts/deploy_vision.py --project $PROJECT --region $REGION
+```
+
+Deploy privately and let the teaching staff and the goal API call it:
+
+```bash
+python3 scripts/deploy_vision.py --project $PROJECT --region $REGION --apply \
+  --invoker user:TF_EMAIL \
+  --invoker serviceAccount:API_RUNTIME_SA@$PROJECT.iam.gserviceaccount.com
+```
+
+`--public` deploys with `--allow-unauthenticated` instead. Agree that with the TF first.
+
+The script runs `gcloud builds submit` (build in Cloud Build, push to Artifact Registry),
+`gcloud run deploy`, one `add-iam-policy-binding` per `--invoker`, and prints the service URL.
+
+Verify the deployment and keep the output as evidence:
+
+```bash
+python3 scripts/check_vision_deployment.py --url "$(gcloud run services describe ibb-vision --region $REGION --project $PROJECT --format='value(status.url)')" --gcloud-token
+```
+
+Point the agent at it with `VISION_URL=<service URL>` and `IBB_GOAL_VISION_IAM=1`
+(`scripts/deploy_purchase_goals.py --vision-url` sets both).
+
+## Redeploy
+
+| Change | Steps |
+|---|---|
+| Vision code | Re-run the deploy command. Cloud Run creates a new revision and shifts traffic once it starts |
+| New model | Train and evaluate, activate it (`make vision-activate MODEL_ID=…`, which updates `current.json` after the API's provenance checks), then deploy with `--tag <model version>` |
+| Roll back | `gcloud run services update-traffic ibb-vision --to-revisions=REVISION=100 --region $REGION`, or redeploy an older image tag |
+
+List revisions with `gcloud run revisions list --service ibb-vision --region $REGION`.
+
+## Monitoring and logs
+
+The service writes one JSON object per line to stdout. Cloud Run sends stdout to Cloud Logging, which
+reads `severity` and `message` and indexes the other fields under `jsonPayload`.
+
+| `message` | When | Fields |
+|---|---|---|
+| `model.loaded` | Each instance start | `model_version` |
+| `model.unavailable` | Model files missing or failed hash checks (`/ready` returns 503) | `exception_type` |
+| `request.completed` | Every request except successful `/health` and `/ready` probes | `request_id`, `method`, `route`, `http_status`, `duration_ms`; for predictions also `finding`, `reason`, `view_type`, `model_version`, `image_bytes` |
+| `request.failed` | Unhandled exception | `request_id`, `route`, `exception_type`, `duration_ms` |
+
+All events carry `service: vision`, `time` and `revision_name`. Severity is `INFO` for success,
+`WARNING` for 4xx and `ERROR` for 5xx and startup failures. Image bytes, image IDs and probabilities are
+never logged.
+
+Open **Logs Explorer** (console → Logging → Logs Explorer, project `ac215-507917`) and paste a query:
+
+```text
+resource.type="cloud_run_revision" AND resource.labels.service_name="ibb-vision"
+jsonPayload.message="request.completed"
+```
+
+| Question | Query lines to add |
+|---|---|
+| Errors | `severity>=ERROR` |
+| Slow predictions | `jsonPayload.route="/predict" AND jsonPayload.duration_ms>2000` |
+| Abstentions and why | `jsonPayload.finding="abstain"` (group by `jsonPayload.reason`) |
+| One request | `jsonPayload.request_id="<X-Request-ID value>"` |
+
+From a terminal:
+
+```bash
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="ibb-vision" AND severity>=WARNING' \
+  --project $PROJECT --limit 20 --format json
+```
+
+Cloud Run's **Metrics** tab shows request count, latency percentiles, 4xx/5xx rates, instance count,
+CPU and memory without extra setup. To alert on errors, create a log-based metric on
+`severity>=ERROR` for this service and attach an alerting policy to it. Teaching staff need
+`roles/logging.viewer` (and `roles/run.viewer` for the Metrics tab) on the project to see these.
+
+## Status
+
+The image, deploy script, logging and checks are implemented and unit-tested. An actual Cloud Run
+deployment, its URL, `check_vision_deployment.py` output and Logs Explorer screenshots still need to be
+produced by a teammate with GCP access and recorded under `docs/evidence/`.

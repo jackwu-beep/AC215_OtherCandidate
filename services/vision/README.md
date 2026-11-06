@@ -55,11 +55,19 @@ with `make vision-activate MODEL_ID=resnet18-head-v2` and matching API/config as
 `make vision-compare` creates the offline MobileNet comparison; its existing v1
 report is immutable and the command refuses to overwrite it.
 
+## Cloud Run
+
+`Dockerfile.cloudrun` builds a self-contained image with the active model baked in;
+`scripts/deploy_vision.py` stages its build context and deploys it. See
+[deployment](../../docs/vision_deployment.md) and the [API reference](../../docs/prediction_api.md).
+Requests are logged as one JSON line each for Cloud Logging.
+
 ## Test
 
 ```sh
 make vision-check      # Discover ingestion and model tests in this service.
 make vision-smoke      # Read-only API -> live Vision checks; requires the stack.
+python3 scripts/check_vision_deployment.py --url URL [--gcloud-token]  # Any running instance.
 ```
 
 Real-checkpoint cases need the pinned backbone, raw images and delivered head.
