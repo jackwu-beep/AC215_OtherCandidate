@@ -155,7 +155,7 @@ This project is for Harvard AC215. Continue this handoff on **`agent-scratch`**;
 
 The Vision training run/experiment record, hosted prediction API, automated ML pipeline, real Cloud Logging/TF access and final submission evidence still need team verification. An agent's runtime job graph does not satisfy the course ML-training pipeline requirement. Dates and submission rules must be checked against the course's current instructions.
 
-The hosted prediction API is prepared but not yet deployed: [Vision API on Cloud Run](docs/vision_deployment.md) covers the self-contained image, deploy/redeploy script, Cloud Logging fields and queries; [Vision prediction API](docs/prediction_api.md) documents endpoints, request/response formats, examples and tests.
+The Vision prediction API is deployed privately on Cloud Run (us-east1; access with `roles/run.invoker`, evidence in [docs/evidence/ms3-vision-cloudrun-20261106](docs/evidence/ms3-vision-cloudrun-20261106/)). [Vision API on Cloud Run](docs/vision_deployment.md) covers the self-contained image, deploy/redeploy script, Cloud Logging fields and queries; [Vision prediction API](docs/prediction_api.md) documents endpoints, request/response formats, examples and tests.
 
 <a id="submission-checklist"></a>
 <a id="prepare-train-and-activate"></a>

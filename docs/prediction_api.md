@@ -58,7 +58,7 @@ Local (`make run` exposes Vision only inside Compose; call it through the API's 
 forwards the same body) or a deployed URL:
 
 ```bash
-URL=https://ibb-vision-xxxxxxxx-uc.a.run.app
+URL=https://ibb-vision-721196866177.us-east1.run.app
 TOKEN=$(gcloud auth print-identity-token)   # omit the header if the service is public
 IMAGE=$(base64 < services/app/src/inspectbeforebuy_app/demo_assets/screen_cracked.jpg | tr -d '\n')
 curl -s -X POST "$URL/predict" \

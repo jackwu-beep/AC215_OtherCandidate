@@ -78,7 +78,7 @@ def commands(args, context, manifest):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', required=True)
-    parser.add_argument('--region', default='us-central1')
+    parser.add_argument('--region', default='us-east1', help='same region as the team artifacts bucket')
     parser.add_argument('--repository', default='inspectbeforebuy', help='Artifact Registry Docker repository')
     parser.add_argument('--service', default='ibb-vision')
     parser.add_argument('--tag', help='image tag; defaults to the active model version')

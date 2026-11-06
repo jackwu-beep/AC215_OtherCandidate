@@ -7,7 +7,7 @@ and monitored on Cloud Run.
 
 | Item | Value |
 |---|---|
-| Service | `ibb-vision` (Cloud Run, region `us-central1` by default) |
+| Service | `ibb-vision` (Cloud Run, region `us-east1`, the same region as the team artifacts bucket) |
 | Image | `REGION-docker.pkg.dev/PROJECT/inspectbeforebuy/vision:MODEL_VERSION` |
 | Dockerfile | `services/vision/Dockerfile.cloudrun` |
 | Model | Whatever `artifacts/vision/current.json` points to (now `resnet18-head-v2`) |
@@ -37,7 +37,7 @@ Run once per project by someone with Owner or equivalent access:
 
 ```bash
 PROJECT=ac215-507917
-REGION=us-central1
+REGION=us-east1
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com logging.googleapis.com --project $PROJECT
 gcloud artifacts repositories create inspectbeforebuy --repository-format=docker --location=$REGION --project $PROJECT
 ```
@@ -127,8 +127,26 @@ CPU and memory without extra setup. To alert on errors, create a log-based metri
 `severity>=ERROR` for this service and attach an alerting policy to it. Teaching staff need
 `roles/logging.viewer` (and `roles/run.viewer` for the Metrics tab) on the project to see these.
 
-## Status
+## Current deployment (November 6, 2026)
 
-The image, deploy script, logging and checks are implemented and unit-tested. An actual Cloud Run
-deployment, its URL, `check_vision_deployment.py` output and Logs Explorer screenshots still need to be
-produced by a teammate with GCP access and recorded under `docs/evidence/`.
+| Item | Value |
+|---|---|
+| URL | https://ibb-vision-721196866177.us-east1.run.app (alias https://ibb-vision-rkftlu6lmq-ue.a.run.app) |
+| Revision | `ibb-vision-00001-hmf`, 100% of traffic |
+| Image | `us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision:resnet18-head-v2`, digest `sha256:21d9ed75aeb5c05224659a64606c00d43b5aafa5d4cb5aed790c9bbff2518351` |
+| Cloud Build | `df6b2f98-39d3-4ddc-85dc-1230304bfc24`, SUCCESS in 2 min 39 s |
+| Access | Private: unauthenticated requests get `403`; no `allUsers` binding. Project Owners can call it; add others with `--invoker` |
+
+Evidence in [docs/evidence/ms3-vision-cloudrun-20261106/](evidence/ms3-vision-cloudrun-20261106/):
+`deployment.json` (configuration and access), `deployed-check.json` (13/13 live contract checks) and
+`cloud-logging-sample.json` (selected fields of the service's Cloud Logging entries).
+
+Measured from a home connection: an 11 KB photo returns in about 1.7 s end to end. The 2.4 MB demo
+photo took about 49 s end to end because of upload speed (about 48 KB/s), while the service logged
+1.4 s of processing. The first request after idling also waits for an instance to start (min instances 0).
+Predictions match the local model (`screen_intact.jpeg` → `no_crack` 0.996, `screen_cracked.jpg` →
+`crack` 0.958).
+
+**Troubleshooting:** the first `gcloud builds submit` right after enabling the Cloud Build API failed with
+`PERMISSION_DENIED: The caller does not have permission`. The same command succeeded a few minutes later
+without any IAM change; newly enabled APIs take a few minutes to propagate.

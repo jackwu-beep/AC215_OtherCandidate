@@ -75,7 +75,10 @@ def run_checks(url, token=None):
     check('never claims device verification', body.get('independent_device_verification') is False)
     check('model version matches /ready', body.get('model_version') == model_version, body.get('model_version'))
     check('request ID is echoed for log lookup', headers.get('X-Request-ID') == request_id, headers.get('X-Request-ID'))
-    check('prediction latency under 10 s', ms < 10000, ms)
+    # Time a small front-screen photo so the check measures the service, not the caller's upload speed
+    # (the cracked demo photo is a 2.4 MB request body).
+    status, body, _, ms = call(url, '/predict', token, {'data_base64': image('screen_intact.jpeg'), 'view_type': 'front_screen'})
+    check('small-photo prediction under 10 s', status == 200 and body.get('finding') in ('crack', 'no_crack') and ms < 10000, ms)
 
     status, body, _, _ = call(url, '/predict', token, {'data_base64': image('screen_intact.jpeg'), 'view_type': 'back'})
     check('non-front view abstains', status == 200 and body.get('finding') == 'abstain'
