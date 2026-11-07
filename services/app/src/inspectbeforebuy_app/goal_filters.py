@@ -79,5 +79,7 @@ def comparison_rows(report):
             state=cell.get('condition_status')
             states={'MET':'✓ Meets condition','UNMET':'✗ Outside condition','UNKNOWN':'? Not verified'}
             record[names[item['candidate_id']]]=shown+'\n'+cell['source']+('\n'+states.get(state,state) if state else '')
+            if cell.get('accepted_exception'):
+                record[names[item['candidate_id']]]+='\nAccepted for this item only: '+cell['accepted_exception']
         rows.append(record)
     return rows

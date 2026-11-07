@@ -105,7 +105,7 @@ class GoalWorkspace:
         reviewed = bool(current and result.get('coverage_reviewed'))
         stale = candidate['requirements_revision'] != goal['requirements_revision'] or candidate.get('evidence_pending') or bool(record and (
             record.get('purchase_goal_requirements_revision') != goal['requirements_revision'] or record['revision'] != candidate.get('case_revision')))
-        state = ('CLOSED' if goal['lifecycle'] != 'OPEN' else 'REQUIRES_REASSESSMENT' if stale else 'UNAVAILABLE' if candidate['status'] in ('UNAVAILABLE', 'OUT_OF_SCOPE')
+        state = ('CLOSED' if goal['lifecycle'] != 'OPEN' else 'UNAVAILABLE' if candidate['status'] in ('UNAVAILABLE', 'OUT_OF_SCOPE') or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason') else 'REQUIRES_REASSESSMENT' if stale
             else 'REJECTED' if candidate['status'] == 'REJECTED' or reviewed and result.get('suitability') == 'UNSUITABLE'
             else 'NEEDS_REFRESH' if reviewed and result.get('suitability') == 'SUITABLE' and not listing_current
             else 'RECOMMENDABLE' if reviewed and result.get('suitability') == 'SUITABLE' and goal['budget_scope'] == 'before_tax'
@@ -128,7 +128,9 @@ class GoalWorkspace:
         blockers = [{'attribute': c['attribute'], 'status': c.get('requirement_status', 'UNKNOWN'),
             'requirement_id': c.get('requirement_id'), 'evidence_ids': c.get('evidence_ids', [])[:3]}
             for c in findings if c.get('requirement_status') != 'MET']
+        from .goal_exceptions import active
         return {'candidate_id': candidate['candidate_id'], 'subject': candidate['item_id'], 'case_id': candidate.get('case_id'),
+            'accepted_listing_exceptions':active(goal,candidate),
             'title_excerpt': candidate['title'][:120], 'state': state, 'record_status': candidate['status'],
             'requirements_revision': candidate['requirements_revision'], 'case_revision': record.get('revision'),
             'snapshot_sha256': (candidate.get('snapshot') or {}).get('sha256'), 'listing_fetched_at': (candidate.get('snapshot') or {}).get('fetched_at'),

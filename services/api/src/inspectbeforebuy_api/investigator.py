@@ -147,12 +147,14 @@ def assess(record):
     constraints = re.findall(r'(at least|minimum|at most|maximum|under|less than|more than|>=|<=|≥|≤|至少|不少于|最多|不超过|小于|大于|低于|高于)\s*\$?\s*(' + NUMBER + ')',
         record['intent']['use'], re.I)
     uncovered_intent = []
+    accepted_originals=[e['original'] for e in record.get('purchase_goal_exceptions',[]) if record.get('purchase_goal_id')
+        and requirements.get(e['requirement_id'])==e['accepted']]
     for direction, amount in constraints:
         value = float(amount.replace(',', ''))
         operator = 'gte' if direction.lower() in ('at least', 'minimum', '>=', '≥', '至少', '不少于') else 'lte' if direction.lower() in ('at most', 'maximum', '<=', '≤', '最多', '不超过') else 'lt' if direction.lower() in ('under','less than','小于','低于') else 'gt' if direction.lower() in ('more than','大于','高于') else None
         if not operator or not any(c.get('operator') == operator and c.get('target') == value
                 and c.get('buyer_quote') and direction in c['buyer_quote'] and amount in c['buyer_quote'] for c in findings
-            ) and not any(r['operator'] == operator and r['target'] == value for r in requirements.values()):
+            ) and not any(r['operator'] == operator and r['target'] == value for r in [*requirements.values(),*accepted_originals]):
             uncovered_intent.append(direction + ' ' + amount)
     blockers = [c for c in findings if c['importance'] != 'preferred' and c['applicability'] != 'NOT_APPLICABLE']
     failed = any(c['requirement_status'] == 'UNMET' for c in blockers)
@@ -235,6 +237,7 @@ class Investigator:
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
         state['validation_feedback']=record.get('validation_feedback')
         if record.get('purchase_goal_id'):
+            state['accepted_listing_exceptions']=copy.deepcopy(record.get('purchase_goal_exceptions',[]))
             state['scope_policy_notes']=copy.deepcopy(record.get('scope_policy_notes',[]))
             from .purchase_goal_store import GoalRepository
             from .goal_working_memory import GoalWorkspace

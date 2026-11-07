@@ -1,0 +1,117 @@
+{
+  "branch": "milestone3",
+  "base_commit": "9d475284eaaa094a19b246c0a7752b30df12f0aa",
+  "engineering_checks_passed": true,
+  "shared_regression": {
+    "tests": 1249,
+    "passed": 1248,
+    "failures": [],
+    "errors": [],
+    "skipped": [
+      {
+        "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ]
+  },
+  "database_backend": "isolated native PostgreSQL",
+  "app_after_final_badge_change": {
+    "tests": 36,
+    "passed": 36,
+    "failures": 0,
+    "errors": 0
+  },
+  "api_regression": {
+    "tests": 6,
+    "passed": 6,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  },
+  "final_binding_and_offline_runner_checks": {
+    "tests": 17,
+    "passed": 17
+  },
+  "schemas_current": 18,
+  "actual_ebay_http_requests": 2,
+  "actual_paid_model_calls": 0,
+  "seller_messages_sent": 0,
+  "purchases": 0,
+  "cloud_deployments": 0,
+  "actual_sold_response": "ebay-sold-response.json",
+  "actual_response_worker_replay": "actual-response-replay.json",
+  "browser_checks": {
+    "unconfirmed_accept_disabled": true,
+    "explicit_accept_enabled": true,
+    "exception_saved_for_one_listing": true,
+    "original_goal_battery_target": 90,
+    "accepted_case_battery_target": 89,
+    "seller_question_uses_accepted_target": true,
+    "missing_unit_proof_not_recommended": true,
+    "cosmetic_disclosures_visible": true,
+    "undo_exception_exercised": true,
+    "sold_listing_unavailable": true
+  },
+  "browser_scope": "Isolated real-source replay with fixture models; no business goal changed; fixture-only refresh allowance extended for repeated UI checks",
+  "shared_ledger_calls": {
+    "ebay": 55,
+    "model": 23
+  },
+  "independent_review": {
+    "reviewers_received": 1,
+    "type": "agent",
+    "frozen_eligibility": [
+      "FAIL",
+      "PASS"
+    ],
+    "value_grade_for_pass": null,
+    "original_labels_unchanged": true,
+    "second_review_and_value_ranking_pending": true
+  },
+  "audit_followup": {
+    "missing_snapshot_files": "original hash-verified snapshots supplied separately in source-supplement",
+    "return_terms_conflict": "retained as an unresolved seller-terms clarification; it is not an additional eligibility requirement"
+  },
+  "availability_limitations": "Periodic/preflight checks, not instant sale notifications. Refresh caps pause work; already dispatched model fees cannot be reversed.",
+  "source_sha256": {
+    ".gitattributes": "5e91cb66fa985bdf48fe0752089850b921bf29c6576241350f9f8133c5106bdc",
+    "README.md": "d4e86b7e5b3e43e82d8bff74425e5bd18f500e244d83068c5a0392eccd390f24",
+    "contracts/purchase_goals.py": "fe575ee1797fe98824995b9ade986b6f9da4a4518a67cf0fd0a2b95fcd0ffb48",
+    "docs/candidate-lifecycle.md": "4b97fb9de927cff19ab2e53e387f427b7c5eddcfaa988025293ca6f96375fc0e",
+    "services/api/src/inspectbeforebuy_api/ebay.py": "a6da4681f781cfbe0c1a4688aa6f28a0e5f50742c8079c700a1264f21106e26c",
+    "services/api/src/inspectbeforebuy_api/goal_comparison.py": "05c8982e3fef36d2cb6519b0abcbc83937345cadb2958eb5696db37152196ef8",
+    "services/api/src/inspectbeforebuy_api/goal_exceptions.py": "c59c124c07dd2445e53d7f6930c413f7bb934fb3d0486c0bb2437fcdb597883b",
+    "services/api/src/inspectbeforebuy_api/goal_listing_assessment.py": "85f650ed49f6975ce88f9e19638e728155d075699a17e168a8fa5acf361a9a92",
+    "services/api/src/inspectbeforebuy_api/goal_messages.py": "dfd46685b6508204e09e7dee3a7cd9a6fdf74d4db4bf8a89584fb3783ca48b28",
+    "services/api/src/inspectbeforebuy_api/goal_review.py": "014a7a7537ab682af7b26b194edbbd1ace103935ab798bd5648a2fbddfe0eb13",
+    "services/api/src/inspectbeforebuy_api/goal_working_memory.py": "22828b3518ae516b6a00dff847721651d7acc7d10c74ab5e3a7a12635563325f",
+    "services/api/src/inspectbeforebuy_api/goals_app.py": "3a1a66e913520fad231c387f40edf602eafd69b7e879c26c7a643b0b341352c6",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "20e8fb4ae559b38008763f8355ffeae28acf9afc89668d1b549dda1666be5218",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "dca81a8dc2e9758cca84b27831be6209cd0e21c2ab1a5a3de493b606c706b31e",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "212ae7d0b433b1518f623e724025328b9df19a889b48f3c61ebc6b599092f7f5",
+    "services/app/src/inspectbeforebuy_app/goal_board.py": "d1b071903ed2638104b529e88197735a0050924c9f2ac5a9925e4967d0b770e7",
+    "services/app/src/inspectbeforebuy_app/goal_filters.py": "697de03879c1b43f26ca95546ec9c1f09a5bbbe7923c02ed2965d821ed22dc3e",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "852be8da8190bc71ebedff56a44937616ee294a8d6ed4646620d7738a517d911",
+    "services/app/tests/test_goal_board.py": "ce216ea252a2acf078193c4ddd347114732175f3c557aedad4e5a56d0868cd1f",
+    "test/test_goal_availability_exceptions.py": "8b2a9341faec9ea57f0b08c09f20744acfb778cb3df19c67ec87f59dae990e23",
+    "test/test_live_candidate_flow.py": "e701b05d8e81e27dff023da811695393d36b0cf0391bf6c2dbd2bd18c452cb55"
+  },
+  "evidence_sha256": {
+    "README.md": "d97135d42df946cd6a24469779bd3d422885f8efc41f88df5d8d375e9a9f126b",
+    "accepted-exception-evidence.png": "b661af0e55c9da89247a6a204dadae3c02e5f01714f3c06c65208e6fa2162963",
+    "actual-response-replay.json": "6b9042adbb12fedba6236239bf4f9410f43956e6c4c7d57ddc05c5e19549f82b",
+    "ebay-sold-response.json": "f211866cf6975f1fe895d94bfe7dd1e4177be6e4b442e17eec4008f0e6ac4100",
+    "full-regression.json": "1e43e152e0c37dd45e846a17bfa52dff3d524ccaf50b902abbfd8ea088e6ba47",
+    "independent-review/01_候选标注表.csv": "a79a60e1d976ebd62d75a161a916ec1229728fc06c4b62b58742580e32e31d16",
+    "independent-review/04_评审者信息.csv": "67e8f3d317bbfc0fef2d266e58c591eeb413ee7b7825bac9f11827834c27f653",
+    "independent-review/integrity-check.json": "8f19d201d91442fc0e2c85d37237813366153aa187bfdf170cf0bcb864509dba",
+    "independent-review/result-manifest.json": "f499753f5c40d7dc5a7f1906570849afdc947c3fb888f5224fdbe38f8fd4392a",
+    "independent-review/审计报告.md": "bd811b4b169f2744b0318d1d09351c31ae7d8437462395de9b7626a43ce3c687",
+    "independent-review/给评审填写.csv": "52c382aab0a619328f8d8b09d4310384edcd9d4689bad14d4a719a9efbb894c1",
+    "near-match-confirmation.png": "01000cbdef7342510bafa8a5d4354dcf1c801c42c15b3716f193f8f84e1507fe",
+    "source-supplement/9394a8be147c145feb70dbafcc0ae0c53a63c82e5ab7f398b8e640cf655b5ad0.json": "dc637dcb4edfa0b8f96631249081b56c9a2a09c5ca927941710c02483dfe928e",
+    "source-supplement/battery99.jpg": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+    "source-supplement/cfe7aca585b9c0592a440e6df03eed1675861ec3a550a339cdd8bbd837dc24e8.json": "b3c969ddf58c4cd16699d8e87e385fb115496cf3c21f8f2bea02f30ee2f7250c",
+    "source-supplement/manifest.json": "ec589ca4e7529e1597077203dc4aa217d73bcca841445b34ed4306e4a05ddace"
+  }
+}

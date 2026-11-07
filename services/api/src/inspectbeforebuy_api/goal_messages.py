@@ -51,6 +51,8 @@ class GoalMessages:
             raise ValueError('exact_message_confirmation_required')
         detail = self.service.detail(owner, goal_id, candidate_id)
         goal = self.repo.get(owner, goal_id)
+        if detail['candidate'].get('status')=='UNAVAILABLE' or (detail['candidate'].get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
+            raise Conflict('listing_unavailable_no_further_messages')
         from .goal_review import policy_block
         if policy_block(goal, detail['candidate']):
             raise Conflict('restore_rejected_option_before_sending')
@@ -79,6 +81,8 @@ class GoalMessages:
                 raise Conflict('review_current_goal_before_sending')
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, goal_id)).fetchone()
             candidate = json.loads(row[0])
+            if candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
+                raise Conflict('listing_unavailable_no_further_messages')
             if policy_block(current, candidate):
                 raise Conflict('restore_rejected_option_before_sending')
             db.lock('research-case', candidate['case_id'])
@@ -112,6 +116,9 @@ class GoalMessages:
     def poll(self, owner, goal_id, candidate_id):
         if not self.enabled():
             raise ValueError('seller_connector_disabled')
+        candidate=self.repo.candidate(owner,goal_id,candidate_id)
+        if candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
+            raise Conflict('listing_unavailable_no_further_messages')
         messages = self.list(owner, goal_id, candidate_id)
         client = self.client_factory(owner)
         if hasattr(client, 'request'):
@@ -148,6 +155,9 @@ class GoalMessages:
             rows = db.execute("SELECT o.id,o.owner_id,o.goal_id,o.candidate_id,o.payload FROM purchase_goal_outbox o JOIN purchase_goals g ON g.id=o.goal_id WHERE o.status='SENT' AND g.status='OPEN' ORDER BY o.rowid").fetchall()
         count, selected = 0, set()
         for identity, owner, goal_id, candidate_id, raw in rows:
+            candidate=self.repo.candidate(owner,goal_id,candidate_id)
+            if candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
+                continue
             value = json.loads(raw)
             key = (owner, goal_id, candidate_id)
             if key in selected or value.get('next_poll', 0) > time.time() or count >= 3:

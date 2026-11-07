@@ -232,6 +232,16 @@ class GoalCandidateFeedback(Contract):
         return self
 
 
+class GoalCandidateException(Contract):
+    event_id: str = Field(min_length=1,max_length=160)
+    expected_revision: int = Field(ge=1)
+    candidate_version: int = Field(ge=1)
+    action: Literal['accept','revoke']
+    requirement_id: str = Field(min_length=1,max_length=100)
+    proposal_id: str | None = Field(default=None,pattern=r'^[a-f0-9]{64}$')
+    confirmed: Literal[True]
+
+
 class GoalHandoffInput(Contract):
     requirements_revision: int = Field(ge=1)
     candidate_version: int = Field(ge=1)

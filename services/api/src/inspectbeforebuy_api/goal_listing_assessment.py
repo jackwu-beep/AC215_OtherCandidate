@@ -114,7 +114,8 @@ def seed_evidence(candidate):
 def assess_listing(goal, candidate):
     claims = listing_claims(candidate)
     rows = []
-    for requirement in (goal.get('intent') or {}).get('requirements', goal.get('requirements', [])):
+    from .goal_exceptions import requirements
+    for requirement in requirements(goal,candidate):
         attribute = requirement['attribute']
         if attribute == 'total_price_usd':
             continue

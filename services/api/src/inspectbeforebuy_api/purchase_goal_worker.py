@@ -11,7 +11,7 @@ from uuid import uuid4
 from contracts.investigation import Product
 
 from .agent.tools import digest
-from .ebay import EbayClient
+from .ebay import EbayClient, EbayError
 from .goal_planner import GoalModel, messages, price_ceiling, validate_plan
 from .goal_candidates import priority
 from .investigator import Investigator
@@ -300,7 +300,14 @@ class GoalWorker:
 
     def detail(self, job, goal):
         candidate = self.repo.candidate(goal['owner_id'], goal['goal_id'], job['candidate_id'])
-        snapshot = self.market.detail(candidate['item_id'])
+        try:
+            snapshot = self.market.detail(candidate['item_id'])
+        except EbayError as error:
+            if error.code != 'ebay_item_unavailable':
+                raise
+            snapshot = copy.deepcopy(candidate.get('snapshot') or {'item': {}})
+            snapshot['item']['unavailable_reason'] = 'eBay can no longer return this listing or selected variant; it is unavailable for investigation.'
+            snapshot.update(fetched_at=now(), availability_error={'code':error.code,'status':error.status})
         def apply(db, goal):
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
             current = json.loads(row[0])
@@ -315,10 +322,27 @@ class GoalWorker:
             if snapshot.get('raw', {}).get('itemWebUrl'):
                 current['url'] = snapshot['raw']['itemWebUrl']
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(current), current['candidate_id']))
+            if snapshot['item'].get('unavailable_reason'):
+                self.stop_unavailable(db, goal, current, job)
+            elif job['payload'].get('resume_investigation') is not None:
+                current['status']='INVESTIGATING'
+                db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(current),current['candidate_id']))
+                self.repo.enqueue(db,goal,'INVESTIGATE',['availability-checked',job['job_id']],candidate_id=current['candidate_id'],payload=job['payload']['resume_investigation'])
             if not unchanged or snapshot['item'].get('unavailable_reason'):
                 goal['recommendations'] = [c for c in goal['recommendations'] if c != current['candidate_id']]
             self.repo.enqueue(db, goal, 'RANK', job['job_id'])
         self.repo.finish(job, apply)
+
+    def stop_unavailable(self, db, goal, candidate, job):
+        candidate.update(status='UNAVAILABLE',result_invalidated=True,result_fresh=False,version=candidate['version']+1,
+            exclusion_reason=candidate['snapshot']['item']['unavailable_reason'],updated_at=now())
+        db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(candidate),candidate['candidate_id']))
+        db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE candidate_id=? AND id<>? AND status IN ('QUEUED','RUNNING')",(candidate['candidate_id'],job['job_id']))
+        if candidate.get('case_id'):
+            db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')",(candidate['case_id'],))
+        goal['recommendations']=[c for c in goal['recommendations'] if c!=candidate['candidate_id']]
+        self.repo.notice(db,goal,'listing-unavailable:'+candidate['candidate_id'],'A listing is no longer available. Its recommendation and pending investigation were stopped; saved evidence remains available.')
+        self.aggregate(db,goal,exclude_job=job['job_id'])
 
     def rank(self, job, goal):
         def apply(db, goal):
@@ -401,6 +425,12 @@ class GoalWorker:
         from .goal_listing_assessment import seed_evidence, VERSION
         engine = self.engine(job)
         intent = case_intent(goal)
+        from .goal_exceptions import requirements,active
+        intent['requirements']=requirements(goal,candidate)
+        exceptions=active(goal,candidate)
+        if exceptions:
+            quotes='; '.join(e['confirmation_text'] for e in exceptions)+'; Review listing photos for disclosed wear or scratches; ask for close-ups if their severity is unclear.'
+            intent['use']=intent['use'][:max(0,1498-len(quotes))]+'; '+quotes
         checkout_id = candidate['checkout_total']['evidence_id'] if checked_quote(goal, candidate) else None
         if candidate.get('case_id'):
             record = engine.repo.get(candidate['case_id'])
@@ -414,7 +444,7 @@ class GoalWorker:
             scope_changed = (goal['budget_scope'] == 'all_in' and record.get('purchase_goal_budget_scope') != 'all_in'
                 or record.get('price_evidence_scopes', {}) != candidate.get('price_evidence_scopes', {})
                 or record.get('active_checkout_evidence_id') != checkout_id)
-            if record.get('purchase_goal_requirements_revision') != goal['requirements_revision'] or record.get('purchase_goal_snapshot') != digest(candidate['snapshot']['item']) or scope_changed or record.get('listing_assessment_version') != VERSION:
+            if record.get('intent')!=intent or record.get('purchase_goal_requirements_revision') != goal['requirements_revision'] or record.get('purchase_goal_snapshot') != digest(candidate['snapshot']['item']) or scope_changed or record.get('listing_assessment_version') != VERSION:
                 with self.repo.store.connect() as db:
                     db.execute('BEGIN IMMEDIATE')
                     db.lock('research-case', record['case_id'])
@@ -425,6 +455,7 @@ class GoalWorker:
                     from .investigation_questions import archive_questions
                     archive_questions(record)
                     record.update(intent=intent, revision=record['revision'] + 1, turn=0, checks={}, assertions=[],
+                        purchase_goal_exceptions=exceptions,
                         assumptions={}, pending_tasks=[], result_fresh=False, review_pending=False, status='QUEUED',
                         purchase_goal_requirements_revision=goal['requirements_revision'], purchase_goal_budget_scope=goal['budget_scope'],
                         active_checkout_evidence_id=checkout_id,
@@ -489,6 +520,7 @@ class GoalWorker:
                 'purchase_goal_budget_scope': goal['budget_scope'], 'price_evidence_scopes': candidate.get('price_evidence_scopes', {}),
                 'active_checkout_evidence_id': checkout_id,
                 'purchase_goal_requirements_revision': goal['requirements_revision'], 'purchase_goal_snapshot': digest(snapshot['item']),
+                'purchase_goal_exceptions':exceptions,
                 'listing_assessment_version': VERSION, 'listing_evidence_ids': [e['evidence_id'] for e in seed_evidence(candidate)]})
         with self.repo.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -503,6 +535,26 @@ class GoalWorker:
 
     def investigate(self, job, goal):
         candidate = self.repo.candidate(goal['owner_id'], goal['goal_id'], job['candidate_id'])
+        if candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
+            self.repo.finish(job,lambda db,current:self.stop_unavailable(db,current,candidate,job))
+            return
+        try:
+            age=time.time()-datetime.fromisoformat(candidate['snapshot']['fetched_at'].replace('Z','+00:00')).timestamp()
+        except (KeyError,ValueError,TypeError):
+            age=float('inf')
+        if not 0<=age<300 or candidate.get('status')=='DETAIL_FAILED':
+            def refresh(db,current):
+                candidate.update(result_invalidated=True,version=candidate['version']+1,status='CHECKING_AVAILABILITY')
+                current['recommendations']=[c for c in current['recommendations'] if c!=candidate['candidate_id']]
+                if current['detail_count']>=current['limits']['candidate_details']:
+                    candidate.update(status='ANALYSIS_PAUSED',analysis_reason='availability_refresh_allowance_exhausted')
+                    current.update(phase='NEEDS_ATTENTION',last_error='goal_detail_budget_exhausted')
+                else:
+                    current['detail_count']+=1
+                    self.repo.enqueue(db,current,'DETAIL',['before-investigation',job['job_id']],candidate_id=candidate['candidate_id'],payload={'resume_investigation':job['payload']})
+                db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(candidate),candidate['candidate_id']))
+            self.repo.finish(job,refresh)
+            return
         engine, record = self.case(job, goal, candidate)
         if job['payload'].get('evidence'):
             expected = job['payload']['case_revision']

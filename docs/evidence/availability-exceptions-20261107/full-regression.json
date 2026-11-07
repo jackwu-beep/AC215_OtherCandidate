@@ -1,0 +1,28 @@
+{
+  "shared": {
+    "tests": 1249,
+    "passed": 1248,
+    "failures": [],
+    "errors": [],
+    "skipped": [
+      {
+        "test": "test_original_photo4_local_regression (test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression)",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ]
+  },
+  "app": {
+    "tests": 35,
+    "passed": 35,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  },
+  "api": {
+    "tests": 6,
+    "passed": 6,
+    "failures": [],
+    "errors": [],
+    "skipped": []
+  }
+}

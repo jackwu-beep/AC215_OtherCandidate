@@ -166,11 +166,15 @@ def presentation(goal, candidate, record=None):
         and candidate.get('result_fresh') and not candidate.get('result_invalidated'))
     tasks = [t for t in record.get('pending_tasks', []) if t['status'] in ('PENDING', 'AWAITING_REPLY')]
     unavailable = (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason')
+    near=bool(candidate.get('near_match_options')) and feedback.get('decision')!='reject' and not unavailable
+    if near:rejected=False
     label = 'Listing unavailable' if unavailable else 'Rejected by you' if feedback.get('decision') == 'reject' else 'Does not meet your requirements' if rejected else '#' + str(position) + ' · Ready to compare' if recommended else (
         'Investigating…' if candidate.get('active_step') == 'INVESTIGATE' else 'Reading listing…' if candidate.get('active_step') == 'DETAIL' else
         'Could not load listing' if candidate.get('status') == 'DETAIL_FAILED' else 'Listing unavailable' if candidate.get('status') == 'UNAVAILABLE' else
         'Investigation paused' if candidate.get('status') in ('ANALYSIS_PAUSED','ANALYSIS_FAILED','MODEL_UNAVAILABLE','BUDGET_EXHAUSTED','NEEDS_REVIEW','RESPONSE_INCOMPLETE') else
         'Evidence needed' if candidate.get('case_id') else 'Investigation queued' if candidate.get('queued_step')=='INVESTIGATE' else 'Listing checked' if candidate.get('snapshot') else 'Found on eBay' if candidate.get('source_mode') == 'live_marketplace' else 'Worth investigating')
+    if near:label='Near match · needs your approval'
+    elif candidate.get('accepted_exceptions'):label='Ready with your accepted exception' if recommended else 'Exception accepted · evidence needed'
     facts = (candidate.get('display_item') or (candidate.get('snapshot') or {}).get('item', {})).get('listing_facts', {})
     price, shipping = facts.get('item_price') or {}, facts.get('shipping_price') or {}
     price_value = '$' + format(price['amount_minor'] / 100, ',.2f') if price.get('currency') == 'USD' else 'Unconfirmed'

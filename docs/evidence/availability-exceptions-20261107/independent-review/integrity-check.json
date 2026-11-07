@@ -1,0 +1,53 @@
+{
+  "archive_sha256": "880a21434e1335a3812fad40128ee81a3fcc9cee14474c8a567005f38b1aa39b",
+  "checks": [
+    {
+      "file": "00_中文评审说明.html",
+      "expected_sha256": "3d241fe5c8c1a13954d1fc85a8daa2c9b7d9ed5c504d97f40e14c3c86c234c64",
+      "actual_sha256": "3d241fe5c8c1a13954d1fc85a8daa2c9b7d9ed5c504d97f40e14c3c86c234c64",
+      "matches": true
+    },
+    {
+      "file": "00_先看这页_中文买家版.html",
+      "expected_sha256": "826aafe00317831d5e14e78fbccdccb56adb5be899b6532c80e5d96bc044f578",
+      "actual_sha256": "826aafe00317831d5e14e78fbccdccb56adb5be899b6532c80e5d96bc044f578",
+      "matches": true
+    },
+    {
+      "file": "01_候选标注表.csv",
+      "expected_sha256": "2007b5a6b3de9d021c3025be2762fdbb59accd6dcac2494e98f77027e5da5c10",
+      "actual_sha256": "2007b5a6b3de9d021c3025be2762fdbb59accd6dcac2494e98f77027e5da5c10",
+      "matches": true
+    },
+    {
+      "file": "01_原始候选_先独立判断.html",
+      "expected_sha256": "8f6e33d4df0ff8aab9e484a5b7b779071794aea4394bf4f4b46906a3c23ef774",
+      "actual_sha256": "8f6e33d4df0ff8aab9e484a5b7b779071794aea4394bf4f4b46906a3c23ef774",
+      "matches": true
+    },
+    {
+      "file": "01_来源与价格证据.json",
+      "expected_sha256": "8afbcd92bcd921b1abb5c900a9e82ee6b82c84edfba51d22b5d7c08395536f2d",
+      "actual_sha256": "8afbcd92bcd921b1abb5c900a9e82ee6b82c84edfba51d22b5d7c08395536f2d",
+      "matches": true
+    },
+    {
+      "file": "04_评审者信息.csv",
+      "expected_sha256": "87c415f2288cb5149f8249f421a6282bb52e47dd72277483a3647de636b33243",
+      "actual_sha256": "87c415f2288cb5149f8249f421a6282bb52e47dd72277483a3647de636b33243",
+      "matches": true
+    },
+    {
+      "file": "assets/dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881.jpg",
+      "expected_sha256": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+      "actual_sha256": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+      "matches": true
+    },
+    {
+      "file": "给评审填写.csv",
+      "expected_sha256": "64d532005db8a5a49127bbf8cebfe0804691e41f2d5d3920879a676041f0e6b0",
+      "actual_sha256": "64d532005db8a5a49127bbf8cebfe0804691e41f2d5d3920879a676041f0e6b0",
+      "matches": true
+    }
+  ]
+}

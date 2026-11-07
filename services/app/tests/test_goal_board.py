@@ -4,6 +4,13 @@ from inspectbeforebuy_app.goal_board import presentation, image_source, evidence
 
 
 class GoalBoardTests(unittest.TestCase):
+    def test_accepted_exception_remains_distinct_from_purchase_approval(self):
+        candidate={'candidate_id':'one','accepted_exceptions':[{'attribute':'battery_health_pct'}]}
+        card=presentation({'recommendations':[]},candidate)
+        self.assertEqual(card['label'],'Exception accepted · evidence needed')
+        self.assertFalse(card['recommended'])
+        self.assertEqual(presentation({'recommendations':['one']},candidate)['label'],'Ready with your accepted exception')
+
     def test_model_allowance_errors_explain_the_block_instead_of_requesting_another_analysis(self):
         for code,scope in [('architecture_provider_budget_exhausted','local test'),
             ('daily_goal_model_budget_exhausted','daily'),('goal_model_budget_exhausted','purchase goal')]:

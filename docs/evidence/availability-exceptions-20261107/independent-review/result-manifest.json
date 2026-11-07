@@ -1,0 +1,15 @@
+{
+  "input_archive_sha256": "880a21434e1335a3812fad40128ee81a3fcc9cee14474c8a567005f38b1aa39b",
+  "reviewer_id": "codex-agent-blind-20261106",
+  "reviewer_type": "agent",
+  "saw_system_outputs_before_labeling": false,
+  "live_marketplace_verified": false,
+  "files": {
+    "01_候选标注表.csv": "a79a60e1d976ebd62d75a161a916ec1229728fc06c4b62b58742580e32e31d16",
+    "04_评审者信息.csv": "67e8f3d317bbfc0fef2d266e58c591eeb413ee7b7825bac9f11827834c27f653",
+    "assets/dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881.jpg": "dcd85e45a4d59d77094d926411118977b278d1cc537c47d674980b0259898881",
+    "integrity-check.json": "8f19d201d91442fc0e2c85d37237813366153aa187bfdf170cf0bcb864509dba",
+    "审计报告.md": "bd811b4b169f2744b0318d1d09351c31ae7d8437462395de9b7626a43ce3c687",
+    "给评审填写.csv": "52c382aab0a619328f8d8b09d4310384edcd9d4689bad14d4a719a9efbb894c1"
+  }
+}

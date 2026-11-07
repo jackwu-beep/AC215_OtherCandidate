@@ -1,0 +1,3 @@
+﻿candidate_id,eligibility,worth_investigating,value_grade,source_ids,reason
+v1|377626849476|0,FAIL,false,0,listing:v1|377626849476|0,商品标题、正文及参数均明确为 iPhone 13 128GB，满足容量条件；卖家反复标注电池健康度 89%，低于至少 90% 的要求，故本轮标 FAIL、不值得继续调查。此处依据卖家明确披露的不达标信息排除，并未把它当作独立验机结果。商品价 USD 209.99 + 运费 USD 4.95 = 税前 USD 214.94；价格不能弥补硬条件失败。
+v1|860119405240|0,PASS,true,,listing:v1|860119405240|0;listing-photo-battery99,商品页明确 iPhone 13、128GB；实际查看包内 listing-photo-battery99 图片，Maximum Capacity 为 99%，不是右上角的当前电量。冻结页面将同一图片 URL 列为此单台在售商品第 4 张照片，按本轮允许的 listing 图片观察证据判 PASS，值得继续调查。归属采信冻结包中的来源映射，未独立验证序列号或现场验机。USD 225.00 仅为商品价，运费和含税到手价未知；没有同等条件市场比较，不猜测性价比分数，value_grade 留空。

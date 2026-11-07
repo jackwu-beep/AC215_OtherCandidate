@@ -331,7 +331,7 @@ def normalize_item(raw):
         warnings.append('The listing end time could not be interpreted.')
     availability = raw.get('estimatedAvailabilities') or []
     if availability and all(a.get('estimatedAvailabilityStatus') == 'OUT_OF_STOCK'
-            or a.get('estimatedAvailableQuantity') == 0 for a in availability):
+            or a.get('estimatedAvailableQuantity') == 0 or a.get('estimatedRemainingQuantity') == 0 for a in availability):
         unavailable = 'eBay reports this item or variant out of stock.'
     if unavailable:
         warnings.append(unavailable)

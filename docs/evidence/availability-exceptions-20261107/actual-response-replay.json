@@ -1,0 +1,10 @@
+{
+  "goal_id": "pg_a7c5db8040070bfca016b8aaaa45f9be",
+  "before_refresh_recommendations": [
+    "gc_6526f36162ecc7fa31afcd5d73481c70"
+  ],
+  "after_refresh_recommendations": [],
+  "extra_model_calls_on_sold_refresh": 0,
+  "native_model_calls": 0,
+  "source": "Actual Nov 7 eBay sold response replayed through the real worker; models are fixtures"
+}

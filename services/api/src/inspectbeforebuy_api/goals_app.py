@@ -273,6 +273,11 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/feedback')
     def candidate_feedback(identity: str, candidate_id: str, payload: GoalCandidateFeedback, user=Depends(owner)):
         return service.feedback(user, identity, candidate_id, payload.model_dump())
+    from contracts.purchase_goals import GoalCandidateException
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/exceptions')
+    def candidate_exception(identity: str,candidate_id: str,payload: GoalCandidateException,user=Depends(owner)):
+        service.exception(user,identity,candidate_id,payload.model_dump())
+        return service.view(user,identity)
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/evidence')
     def evidence(identity: str, candidate_id: str, payload: GoalEvidence, user=Depends(owner)):
         service.evidence(user, identity, candidate_id, payload.model_dump())

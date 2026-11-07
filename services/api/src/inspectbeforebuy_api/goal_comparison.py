@@ -82,6 +82,9 @@ def compare(service,owner,identity,candidate_ids):
             if finding['attribute'] not in attributes:
                 attributes.append(finding['attribute'])
         cells={}
+        from .goal_exceptions import active,requirements as listing_requirements
+        exceptions=active(goal,candidate)
+        effective={r['requirement_id']:r for r in listing_requirements(goal,candidate)}
         facts=advertised(candidate)
         for attribute in dict.fromkeys(attributes):
             if attribute in ('item_price','shipping_price','listed_total'):
@@ -108,6 +111,10 @@ def compare(service,owner,identity,candidate_ids):
             requirement=next((r for r in requirements if r['attribute']==attribute),None)
             finding=next((f for f in result.get('findings',[]) if f.get('requirement_id')==(requirement or {}).get('requirement_id') and requirement),None)
             cell['condition_status']=finding.get('requirement_status') if finding else 'UNKNOWN' if requirement else None
+            exception=next((e for e in exceptions if e['attribute']==attribute),None)
+            if exception:
+                cell['accepted_exception']=exception['accepted_condition']
+                cell['effective_condition']=effective[exception['requirement_id']]
             if requirement and numeric(cell.get('value')):
                 cell['advertised_match']=matches(cell['value'],requirement)
             cells[attribute]=cell
@@ -130,7 +137,7 @@ def compare(service,owner,identity,candidate_ids):
         if any(c['state']=='CONFLICT' for c in cells.values()):
             cautions.append('Conflicting evidence')
         columns.append({'candidate_id':candidate['candidate_id'],'title':candidate['title'],'status':candidate['status'],'investigated':bool(result),
-            'eligible':eligible,'cells':cells,'cautions':cautions,'badges':[],'review_status':review_status,
+            'eligible':eligible,'cells':cells,'cautions':cautions,'badges':['Buyer accepted '+e['attribute']+' '+e['accepted_condition']+' for this item only' for e in exceptions],'review_status':review_status,
             'updated_at':candidate.get('updated_at'),'listing_fetched_at':(candidate.get('snapshot') or {}).get('fetched_at')})
         statuses=[cells[r['attribute']].get('condition_status') for r in requirements]
         missed=[r for r in requirements if cells[r['attribute']].get('condition_status')=='UNMET']

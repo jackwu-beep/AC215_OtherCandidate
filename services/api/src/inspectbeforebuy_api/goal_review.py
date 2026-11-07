@@ -97,7 +97,8 @@ def exclusion(goal, candidate):
         battery = saved['facts']['battery_health_pct']['value']
     if trusted and saved.get('facts', {}).get('storage_gb'):
         storage = saved['facts']['storage_gb']['value']
-    requirements = (goal.get('intent') or {}).get('requirements') or goal.get('requirements', [])
+    from .goal_exceptions import requirements as candidate_requirements
+    requirements = candidate_requirements(goal,candidate)
     from contracts.conditions import matches,exceeds_upper
     for row in requirements:
         attribute = row['attribute']

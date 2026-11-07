@@ -372,6 +372,7 @@ def candidate_card(goal, candidate, record):
         active=candidate.get('active_step') or candidate.get('queued_step')
         has_result=bool(record)
         label='View investigation progress' if active=='INVESTIGATE' else 'Review investigation' if has_result else 'View listing checks' if candidate.get('snapshot') else 'Investigate this item'
+        if candidate.get('near_match_options'):label='Review near match'
         can_investigate=st.session_state.get('goal_investigation_enabled',False)
         disabled=bool(active) and not candidate.get('snapshot')
         if st.button(label,key='investigate_'+candidate['candidate_id'],type='primary',width='stretch',disabled=disabled,
@@ -405,7 +406,24 @@ def candidate_details(goal, candidate, record,focus='findings'):
     card = presentation(goal, candidate, record)
     recommended, snapshot = card['recommended'], candidate.get('snapshot')
     st.subheader(candidate['title'])
-    st.write(card['price'] + ' · ' + card['price_note'])
+    st.text(card['price'] + ' · ' + card['price_note'])
+    for exception in candidate.get('accepted_exceptions',[]):
+        st.warning('You accepted '+display_label(exception['attribute'])+' '+exception['accepted_condition']+exception['unit']+' for this item only. Your search still requires '+exception['original_condition']+exception['unit']+'.')
+        if st.button('Undo this exception',key='revoke_exception_'+candidate['candidate_id']+'_'+exception['requirement_id'],disabled=goal['lifecycle']!='OPEN'):
+            call('POST','/v1/goals/'+identity+'/candidates/'+candidate['candidate_id']+'/exceptions',{
+                'event_id':uuid4().hex,'expected_revision':goal['revision'],'candidate_version':candidate['version'],
+                'action':'revoke','requirement_id':exception['requirement_id'],'confirmed':True})
+            st.rerun()
+    for option in candidate.get('near_match_options',[]):
+        name=display_label(option['attribute'])
+        st.info('Near match: listed '+name+' '+format(option['disclosed_value'],'g')+option['unit']+'; your condition is '+option['original_condition']+'. Price and seller terms still need comparison; this is not a value recommendation.')
+        confirmed=st.checkbox('For this item only, I accept '+name+' '+option['accepted_condition']+option['unit'],key='confirm_exception_'+candidate['candidate_id']+'_'+option['proposal_id'])
+        st.caption('Investigation still needs the required unit evidence and a check of disclosed wear or scratches. Unclear photos require follow-up; accepting this difference is not purchase approval.')
+        if st.button('Accept for this item and investigate',key='accept_exception_'+candidate['candidate_id']+'_'+option['proposal_id'],disabled=not confirmed):
+            call('POST','/v1/goals/'+identity+'/candidates/'+candidate['candidate_id']+'/exceptions',{
+                'event_id':uuid4().hex,'expected_revision':goal['revision'],'candidate_version':candidate['version'],
+                'action':'accept','requirement_id':option['requirement_id'],'proposal_id':option['proposal_id'],'confirmed':True})
+            st.rerun()
     if not st.session_state.get('goal_investigation_enabled',False):
         st.warning('Automatic investigation is unavailable. You can review the listing and record seller evidence here; no analysis has been run.')
     if goal.get('demo_scenario'):
@@ -423,7 +441,7 @@ def candidate_details(goal, candidate, record,focus='findings'):
     elif candidate.get('snapshot'):
         st.caption('Listing details were read automatically. Stated specifications are shown above; missing device-condition evidence still needs the seller. A listing check is not a purchase approval.')
     marketplace_handoff(goal, candidate, record, prefix='detail_')
-    if goal['lifecycle'] == 'OPEN' and not card['rejected'] and not recommended and not candidate.get('case_id'):
+    if goal['lifecycle'] == 'OPEN' and not card['rejected'] and not recommended and not candidate.get('case_id') and not candidate.get('near_match_options'):
         if st.button('Investigate this item', key='deeper_' + candidate['candidate_id'],disabled=not st.session_state.get('goal_investigation_enabled',False)):
             review_feedback(goal, candidate, 'deeper')
             st.session_state['goal_notice'] = (identity, 'This candidate was prioritized within the current investigation allowance.')

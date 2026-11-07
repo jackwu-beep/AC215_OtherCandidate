@@ -6,3 +6,6 @@ docs/evidence/reviewer-handoff-20261103/maintainer-audit/** -text
 docs/evidence/purchase-quality-v2-20261106/** -text
 docs/evidence/purchase-quality-v2-20261106/**/*.csv -whitespace
 docs/evidence/purchase-quality-v2-20261106/*.csv -whitespace
+docs/evidence/availability-exceptions-20261107/** -text
+docs/evidence/availability-exceptions-20261107/**/*.csv -whitespace
+docs/evidence/availability-exceptions-20261107/independent-review/*.md -whitespace

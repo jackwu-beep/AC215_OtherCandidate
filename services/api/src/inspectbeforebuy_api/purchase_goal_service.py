@@ -47,6 +47,9 @@ class GoalService:
             from .goal_review import exclusion, signals, feedback_options
             candidate['decision_summary'] = {'risks': signals(candidate), 'exclusion': exclusion(goal, candidate),
                 'feedback_options': feedback_options(goal, candidate)}
+            from .goal_exceptions import proposals,active
+            candidate['near_match_options']=proposals(goal,candidate)
+            candidate['accepted_exceptions']=active(goal,candidate)
             from .goal_checkout import checked_quote
             candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
             from .goal_candidates import priority
@@ -93,6 +96,43 @@ class GoalService:
             record['result_fresh'] = False
         return {'candidate': candidate, 'investigation': record}
 
+    def exception(self,owner,identity,candidate_id,payload):
+        from contracts.purchase_goals import GoalCandidateException
+        from .goal_exceptions import proposals,fresh
+        data=GoalCandidateException.model_validate(payload).model_dump()
+        def apply(db,goal):
+            if goal['lifecycle']!='OPEN':raise Conflict('purchase_goal_closed')
+            row=db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?',(candidate_id,identity)).fetchone()
+            if not row:raise KeyError('goal_candidate_not_found')
+            candidate=json.loads(row[0])
+            if candidate['version']!=data['candidate_version']:raise Conflict('candidate_changed_before_exception_confirmation')
+            saved=candidate.setdefault('requirement_exceptions',{})
+            if data['action']=='accept':
+                if not fresh(candidate):raise ValueError('refresh_listing_before_accepting_exception')
+                proposal=next((p for p in proposals(goal,candidate) if p['proposal_id']==data['proposal_id'] and p['requirement_id']==data['requirement_id']),None)
+                if not proposal:raise ValueError('near_match_proposal_changed_or_unavailable')
+                count=len(self.repo.admitted(db,goal))
+                if not candidate.get('admitted') and not candidate.get('case_id') and count>=goal['limits']['investigations']:
+                    used=db.execute('SELECT COUNT(*) FROM purchase_goal_requests WHERE goal_id=?',(identity,)).fetchone()[0]
+                    if count>=8 or used+2>goal['limits']['model_requests']:raise ValueError('goal_investigation_budget_exhausted')
+                    goal['limits']['investigations']=count+1
+                saved[data['requirement_id']]={**proposal,'requirements_revision':goal['requirements_revision'],
+                    'at':now(),'event_id':data['event_id'],'listing_snapshot_sha256':candidate['snapshot'].get('sha256')}
+                candidate['user_feedback']={'decision':'deeper','scope':'listing','at':now(),'event_id':data['event_id']}
+            else:
+                if data['requirement_id'] not in saved:raise ValueError('listing_exception_not_found')
+                candidate.setdefault('exception_history',[]).append({**saved.pop(data['requirement_id']),'revoked_at':now()})
+            candidate.update(version=candidate['version']+1,result_invalidated=True,result_fresh=False,
+                status='UNAVAILABLE' if candidate.get('status')=='UNAVAILABLE' or candidate.get('snapshot',{}).get('item',{}).get('unavailable_reason') else 'DETAIL_READY')
+            db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(candidate),candidate_id))
+            db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE candidate_id=? AND kind='INVESTIGATE' AND status IN ('QUEUED','RUNNING')",(candidate_id,))
+            if candidate.get('case_id'):
+                db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')",(candidate['case_id'],))
+            goal['recommendations']=[c for c in goal['recommendations'] if c!=candidate_id]
+            self.repo.enqueue(db,goal,'RANK',['listing-exception',data['event_id']])
+            self.repo.notice(db,goal,'listing-exception:'+data['event_id'],'A condition exception was '+('accepted' if data['action']=='accept' else 'revoked')+' for one listing. The purchase goal and other listings are unchanged.')
+        return self.repo.mutate(owner,identity,data['event_id'],data['expected_revision'],{**data,'candidate_id':candidate_id},apply)
+
     def feedback(self, owner, identity, candidate_id, payload):
         from contracts.purchase_goals import GoalCandidateFeedback
         from .goal_review import REASONS, clean_reason, policy_block, feedback_options
@@ -101,6 +141,8 @@ class GoalService:
             if goal['lifecycle'] != 'OPEN':
                 raise Conflict('purchase_goal_closed')
             candidate = self.repo.candidate(owner, identity, candidate_id)
+            if data['action']=='deeper' and (candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason')):
+                raise ValueError('listing_unavailable_refresh_before_investigating')
             note = clean_reason(data['note'])
             rules = goal.setdefault('review_rules', [])
             codes = data['reason_codes'] or [data['reason_code']]
@@ -158,6 +200,9 @@ class GoalService:
             candidate = json.loads(db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate_id,)).fetchone()[0])
             if data['action'] == 'deeper' and policy_block(goal, candidate):
                 raise ValueError('remove_purchase_preference_before_investigating')
+            if data['action']=='deeper':
+                from .goal_review import exclusion
+                if exclusion(goal,candidate):raise ValueError('candidate_conditions_need_confirmation_before_investigating')
             if data['action']=='deeper' and not candidate.get('case_id'):
                 if not candidate.get('admitted') and len(self.repo.admitted(db,goal))>=goal['limits']['investigations']:
                     count=len(self.repo.admitted(db,goal))
@@ -346,6 +391,9 @@ class GoalService:
                     goal['limits']['candidate_details']=goal['detail_count']+1
                 candidate = json.loads(row[0])
                 candidate.update(result_invalidated=True, version=candidate['version'] + 1)
+                db.execute("UPDATE purchase_goal_jobs SET status='CANCELLED',lease_until=0 WHERE candidate_id=? AND kind='INVESTIGATE' AND status IN ('QUEUED','RUNNING')",(candidate['candidate_id'],))
+                if candidate.get('case_id'):
+                    db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')",(candidate['case_id'],))
                 db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate['candidate_id']))
                 goal['recommendations'] = [c for c in goal['recommendations'] if c != candidate['candidate_id']]
                 goal['detail_count'] += 1

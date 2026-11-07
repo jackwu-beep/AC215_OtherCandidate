@@ -223,7 +223,8 @@ class DiscoveryFirstTests(unittest.TestCase):
             self.drain()
         view = self.view(identity)
         failed = next(c for c in view['candidates'] if c['item_id']==first)
-        self.assertEqual(failed['status'],'DETAIL_FAILED')
+        self.assertEqual(failed['status'],'UNAVAILABLE')
+        self.assertNotIn(failed['candidate_id'],view['recommendations'])
         self.assertTrue(failed['display_item']['gallery'])
         self.assertTrue(any(c.get('snapshot') for c in view['candidates']))
 
