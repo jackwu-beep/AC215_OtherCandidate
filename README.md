@@ -19,7 +19,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 
 | Requirement | Implementation / reproducibility | Evidence and current status |
 |---|---|---|
-| Experiment tracking | [Vision training and evaluation](services/vision/README.md), [baseline metrics](docs/vision_baseline.md) | Existing local [training history](artifacts/vision/resnet18-head-v2/training.json); the new MS3 tracked training run and screenshot belong to the Vision workstream |
+| Experiment tracking | [W&B setup and tracked training](docs/experiment_tracking.md), `make vision-track`; epoch metrics, configuration, provenance and model artifacts | Real 10-epoch run uploaded to W&B; [remote verification and screenshot](docs/evidence/ms3-experiment-tracking-20261108/) recorded. Test accuracy 91.38%, macro F1 0.9034; 20 targeted tests passed |
 | Serverless training | Vision prepare/train/evaluate jobs and pinned service environment | Vertex training job configuration, successful job ID and logs must be supplied by the Vision workstream |
 | Serverless deployment | [Agent Cloud Build configuration](config/cloudbuild.goals.yaml), [agent deployment guide](docs/cloud-release.md), [Vision Cloud Run deployment](docs/vision_deployment.md) | Vision is deployed privately as `ibb-vision` in `ac215-507917` / `us-east1`; [deployment and live checks](docs/evidence/ms3-vision-cloudrun-20261106/) are recorded. Agent hosted acceptance remains pending |
 | Automated ML workflow | [Pipeline runner](scripts/run_pipeline.py), separate Vision preprocessing/training/evaluation | New Vertex AI Pipeline specification and execution evidence must accompany the Vision submission; the agent task queue is not an ML training pipeline |

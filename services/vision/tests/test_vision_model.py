@@ -178,6 +178,20 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(scored['coverage'], 0.5)
         self.assertEqual(scored['classes']['crack']['recall'], 0.5)
 
+    def test_epoch_observer_receives_metrics_without_changing_the_training_history(self):
+        config = copy.deepcopy(CONFIG)
+        config.update(epochs=2, batch_size=8)
+        generator = torch.Generator().manual_seed(12)
+        x = torch.randn(16, 12, generator=generator)
+        y = (x[:, 0] > 0).long()
+        received = []
+        def observer(row):
+            received.append(copy.deepcopy(row))
+            row['val']['macro_f1'] = -1  # An observer cannot rewrite the saved metrics.
+        _, report = fit_head(x, y, x, y, config, on_epoch=observer)
+        self.assertEqual(received, report['epochs'])
+        self.assertEqual([r['epoch'] for r in received], [1, 2])
+
     def test_missing_model_is_unavailable_not_a_successful_prediction(self):
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(tmp)

@@ -68,6 +68,7 @@ hf_cache/
 
 # Local validation reports and temporary test environments.
 test/output/
+wandb/
 
 # Local tracking records and seller attachments
 data/runtime/
