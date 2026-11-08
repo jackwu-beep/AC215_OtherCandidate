@@ -1,0 +1,21 @@
+# Self-contained Cloud Run image. Build it from the context staged by scripts/deploy_vision.py,
+# which copies this service plus only the active model's verified files into model/.
+FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /uvx /bin/
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+# Plain COPY (no --chmod/--mount): Cloud Build's default docker builder runs without BuildKit.
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --locked --no-dev
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
+COPY src ./src
+COPY model ./model
+ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src VISION_ROOT=/app/model PORT=8080
+# Download the pinned ImageNet backbone (hash-checked against the frozen manifest), then load the
+# whole model once so a missing or tampered file fails the build instead of the first request.
+RUN python -c "from pathlib import Path; from inspectbeforebuy_vision.model import bootstrap, Predictor; bootstrap(Path('/app/model')); Predictor(Path('/app/model'))" \
+    && chmod -R a+rX /app/src /app/model
+USER app
+EXPOSE 8080
+CMD ["sh", "-c", "exec uvicorn inspectbeforebuy_vision.main:app --host 0.0.0.0 --port ${PORT} --no-access-log"]

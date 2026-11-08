@@ -1,0 +1,87 @@
+{
+  "checked_at": "2026-11-07T21:26:41.087739-05:00",
+  "branch": "milestone3",
+  "source_before_merge": "25c5eba41ce4727f85edce4dca2fae327a0529de",
+  "incoming_pr": 4,
+  "incoming_branch": "Yuan",
+  "incoming_head": "372602cbef5a04118483b7dae33776187a729977",
+  "merge_strategy": "merge commit preserving all three incoming commits",
+  "conflict_resolution": {
+    "README.md": "retain current structure and integrate Vision deployment/API/log status",
+    "docs/purchase-goals-deployment.md": "retain current runtime guide and add Vision connection information",
+    "docs/HANDOFF.md": "retain current deletion",
+    "docs/KNOWN_ISSUES.md": "retain current deletion"
+  },
+  "source_preservation": {
+    "unchanged_from_current": [
+      "services/api",
+      "services/app",
+      "contracts",
+      "config",
+      "artifacts",
+      "data"
+    ],
+    "identical_to_incoming": [
+      "services/vision",
+      "scripts/deploy_vision.py",
+      "scripts/check_vision_deployment.py",
+      "test/test_vision_deploy.py",
+      "docs/prediction_api.md",
+      "docs/vision_deployment.md",
+      "docs/evidence/ms3-vision-cloudrun-20261106"
+    ]
+  },
+  "tests": [
+    {
+      "suite": "vision",
+      "tests": 23,
+      "passed": 23,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    {
+      "suite": "integration",
+      "tests": 82,
+      "passed": 82,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    {
+      "suite": "app",
+      "tests": 36,
+      "passed": 36,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    {
+      "suite": "api",
+      "tests": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    },
+    {
+      "suite": "docker-config",
+      "tests": 6,
+      "passed": 6,
+      "failures": [],
+      "errors": [],
+      "skipped": []
+    }
+  ],
+  "total_tests": 153,
+  "total_passed": 153,
+  "exported_schemas_current": 18,
+  "missing_links_in_updated_docs": [],
+  "scope": "Merged source tested with the existing locked service environments and real local baseline Vision assets; no new cloud deployment or paid LLM calls.",
+  "remaining_deployment_work": [
+    "rebuild API/UI images from the merged commit",
+    "provision agent infrastructure and runtime identities",
+    "verify hosted agent journey and runtime identity access to Vision",
+    "supply tracked serverless training and automated ML pipeline evidence"
+  ]
+}

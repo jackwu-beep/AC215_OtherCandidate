@@ -21,10 +21,10 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 |---|---|---|
 | Experiment tracking | [Vision training and evaluation](services/vision/README.md), [baseline metrics](docs/vision_baseline.md) | Existing local [training history](artifacts/vision/resnet18-head-v2/training.json); the new MS3 tracked training run and screenshot belong to the Vision workstream |
 | Serverless training | Vision prepare/train/evaluate jobs and pinned service environment | Vertex training job configuration, successful job ID and logs must be supplied by the Vision workstream |
-| Serverless deployment | [Cloud Build configuration](config/cloudbuild.goals.yaml), [Cloud Run deployment](scripts/deploy_purchase_goals.py), [deployment guide](docs/cloud-release.md) | Linux/amd64 images and local tests are checked separately from actual hosted acceptance; no new hosted URL is claimed here |
+| Serverless deployment | [Agent Cloud Build configuration](config/cloudbuild.goals.yaml), [agent deployment guide](docs/cloud-release.md), [Vision Cloud Run deployment](docs/vision_deployment.md) | Vision is deployed privately as `ibb-vision` in `ac215-507917` / `us-east1`; [deployment and live checks](docs/evidence/ms3-vision-cloudrun-20261106/) are recorded. Agent hosted acceptance remains pending |
 | Automated ML workflow | [Pipeline runner](scripts/run_pipeline.py), separate Vision preprocessing/training/evaluation | New Vertex AI Pipeline specification and execution evidence must accompany the Vision submission; the agent task queue is not an ML training pipeline |
-| Production monitoring | Structured request/job/model logs, service revision, latency, usage and errors | [Log access and queries](docs/cloud-release.md#monitoring); hosted log screenshots and TF access are required after deployment |
-| Working API | Authenticated goal and image-prediction endpoints, OpenAPI, integration tests | [API examples](docs/cloud-release.md#api), [verification](docs/evidence/predeployment-final-20261106/verification.json); real cloud IAM/queue behavior remains a deployment acceptance step |
+| Production monitoring | Structured request/job/model logs, service revision, latency, usage and errors | [Vision Cloud Logging evidence](docs/evidence/ms3-vision-cloudrun-20261106/cloud-logging-sample.json) and [log queries](docs/vision_deployment.md#monitoring-and-logs); [agent logs](docs/cloud-release.md#monitoring), hosted screenshots and TF access still need deployment acceptance |
+| Working API | Authenticated goal and image-prediction endpoints, OpenAPI, integration tests | [Vision API reference](docs/prediction_api.md) and [13 live checks](docs/evidence/ms3-vision-cloudrun-20261106/deployed-check.json); [agent API examples](docs/cloud-release.md#api) and [local verification](docs/evidence/predeployment-final-20261106/verification.json). Real agent IAM/queue behavior remains a deployment acceptance step |
 
 ## Changes since Milestone 2
 
@@ -33,7 +33,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 | Agent architecture | Goal coordinator, shared leased workers, goal planner, candidate planner, independent reviewer and watchdog |
 | State and memory | Durable multi-user goals, scoped goal memory, explicit preference updates, evidence corrections and invalidation |
 | User workflow | Real candidates and photos first, automatic assessment, investigation progress, editable conditions, comparison and recorded listing visits |
-| Deployment | PostgreSQL/GCS persistence, Cloud Tasks/Scheduler execution, private service identity, public signed listing redirect and configurable model adapters |
+| Deployment | PostgreSQL/GCS persistence, Cloud Tasks/Scheduler execution, private service identity, public signed listing redirect, configurable model adapters and a self-contained Vision image deployed privately on Cloud Run |
 | Evaluation | Offline and real-provider evidence distinguished; repeatable database, API, model-contract and browser checks |
 
 ## Agent workflow
@@ -109,6 +109,8 @@ The full Vision/RAG development stack uses [Docker Compose](compose.yaml); the P
 
 End-user identity comes from server-validated credentials. Event IDs and expected revisions prevent duplicate or stale writes. Cloud Run service identity and end-user authentication are separate. Examples and the Vision request/response contract are in the [deployment guide](docs/cloud-release.md#api).
 
+The separate [Vision prediction API](docs/prediction_api.md) is deployed at `https://ibb-vision-721196866177.us-east1.run.app`. It requires a Google identity token and `roles/run.invoker`. The goal API attaches its own service identity when configured with `VISION_URL` and `IBB_GOAL_VISION_IAM=1`; runtime-account access and the full hosted agent journey still require acceptance.
+
 ## Repository and service layout
 
 ```text
@@ -133,6 +135,8 @@ Purchase quality uses [the v2 evaluation protocol](docs/purchase-quality-v2.md):
 
 Run the [shared and service tests](test/README.md), including the [isolated PostgreSQL suite](docs/postgres-tests.md). The [Milestone 3 predeployment report](docs/evidence/predeployment-final-20261106/verification.json) distinguishes local tests, real baseline Vision inference, container builds and uncompleted cloud acceptance. Uploaded originals, credentials and runtime budget databases are not required test fixtures and are not committed.
 
+The [Vision PR integration verification](docs/evidence/vision-merge-20261107/verification.json) records 153 passing checks with no skips and 18 current schemas, including real baseline weights, Vision API/logging and agent compatibility. The merge preserves the current agent/UI code and the incoming Vision implementation. Existing API/UI images must be rebuilt from the merged source before deployment.
+
 A model prediction concerns its submitted image; it does not verify the entire device, battery health or unit identity. Missing seller evidence remains unresolved. A listing visit is not a completed purchase. Real-market recommendation Recall/Precision needs independently labelled positive examples; local workflow tests do not establish that quality. See [evaluation scope](docs/system-limitations.md).
 
 ## Contributions
@@ -143,7 +147,7 @@ A model prediction concerns its submitted image; it does not verify the entire d
 | Zhuolun (Jack) Wu | eBay integration, guided workflow and photo inspection, Vision baseline/data preparation, OCR and seller-reply workflow testing |
 | Yifan Xu | Buyer profiles and versioned requirements, evidence/conflict assessment, data versioning, recovery verification and evaluation fixtures |
 | Yanle Lyu | Project setup, RAG/container integration and Vision testing; goal-agent orchestration, scoped memory, purchase workspace, model/API integration and cloud-readiness verification |
-| Yuan Zhang | Streamlit routing/pages, frontend–backend connection, safe resubmission, assessment presentation and local API integration testing |
+| Yuan Zhang | Streamlit routing/pages, frontend–backend connection, safe resubmission, assessment presentation, local API integration testing and Vision Cloud Run deployment/API documentation/monitoring |
 
 ## Presentation and submission evidence
 

@@ -1,0 +1,33 @@
+{
+  "recorded": "2026-11-06",
+  "project": "ac215-507917",
+  "region": "us-east1",
+  "service": "ibb-vision",
+  "url": "https://ibb-vision-rkftlu6lmq-ue.a.run.app",
+  "revision": "ibb-vision-00001-hmf",
+  "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision:resnet18-head-v2",
+  "build_id": "df6b2f98-39d3-4ddc-85dc-1230304bfc24",
+  "build_status": "SUCCESS",
+  "build_duration": [
+    "2026-11-06T06:42:30.213671905Z",
+    "2026-11-06T06:45:09.085437Z"
+  ],
+  "built_image_digest": "sha256:21d9ed75aeb5c05224659a64606c00d43b5aafa5d4cb5aed790c9bbff2518351",
+  "resources": {
+    "cpu": "2",
+    "memory": "2Gi"
+  },
+  "port": 8080,
+  "concurrency": 4,
+  "timeout_seconds": 60,
+  "min_instances": "0",
+  "max_instances": "2",
+  "access": {
+    "ingress": "all",
+    "unauthenticated_request_status": 403,
+    "service_iam_bindings": [],
+    "note": "No allUsers/allAuthenticatedUsers binding; callers need roles/run.invoker (project Owners have it)."
+  },
+  "model_version": "resnet18-head-v2",
+  "source_commit_base": "fc8acf2 (Yuan branch)"
+}

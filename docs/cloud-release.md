@@ -10,7 +10,7 @@ This guide covers the agent application. Vision training/Vertex AI Pipelines are
 | eBay opens in a new tab and logs the visit | Public redirect adapter and browser test | Repeat through deployed URLs and IAM |
 | Goals continue without an open browser | Durable jobs, leased workers, Tasks/Scheduler adapters | Close browser; observe another step; replace worker |
 | State survives instance replacement | PostgreSQL/GCS adapters and database tests | Cloud SQL/GCS permissions, backups and restore |
-| Vision boundary and model replacement | Contract, image binding, provenance, IAM and failure tests | Teammate's deployed `/predict` with approved manifest |
+| Vision boundary and model replacement | Contract, image binding, provenance, IAM and failure tests | [Vision is deployed](vision_deployment.md); goal runtime identity and the complete hosted image flow still need acceptance |
 | Language-model replacement | Global/role settings and secret-reference validation | Bounded native contract/quality check for each new provider/model |
 | Build and redeployment | Linux/amd64 images, dry-run plan and scheduler update tests | Image digests, live service revisions and smoke check |
 | Monitoring | Structured metadata-only application logs | Cloud Logging access and successful/error request screenshots |
@@ -51,13 +51,14 @@ The four application services reuse two images: API/worker/redirect use the API 
 5. Assign runtime identity scoped database/object/secret access, Tasks enqueue and configured Vertex model permissions. It must be allowed to attach the task-delivery account. The task account invokes the private worker; the UI identity invokes the private API and is also used by the narrow redirect. Preserve Google-managed Scheduler/Tasks service-agent permissions for OIDC delivery.
 6. Grant the deployment identity the required resource/deployment permissions. A 403 can indicate a disabled API or a missing permission; it is not evidence that a resource does not exist.
 
-The deployment script assumes those resources exist. It creates/updates Run services, invoker bindings and the Scheduler job only when `--apply` is explicitly supplied. A dry run makes no cloud changes. The latest deployment-identity preflight can list SQL instances and buckets, both empty, but Run and Tasks return `SERVICE_DISABLED`. The API inventory also reports other required services missing. Resolve these prerequisites before applying.
+The deployment script assumes those resources exist. It creates/updates Run services, invoker bindings and the Scheduler job only when `--apply` is explicitly supplied. A dry run makes no cloud changes. The team deployment project is `ac215-507917`, with the existing Vision service in `us-east1`. Earlier predeployment reports checked a different project, `ac215-508614`; their resource inventories do not describe the team project. Run a new preflight with the explicit team project and deployment account, and resolve its prerequisites before applying.
 
 Use the deployment identity explicitly for infrastructure preflight, rather than inheriting the model-only ADC service account:
 
 ```sh
+export IBB_PROJECT=ac215-507917 IBB_REGION=us-east1
 PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/goal_cloud_preflight.py \
-  --project "$IBB_PROJECT" --region us-central1 --auth-mode gcloud_user \
+  --project "$IBB_PROJECT" --region "$IBB_REGION" --auth-mode gcloud_user \
   --account "$IBB_DEPLOY_ACCOUNT" --output /tmp/ibb-deployer-preflight.json
 ```
 
@@ -74,7 +75,7 @@ gcloud builds submit --project "$IBB_PROJECT" --config config/cloudbuild.goals.y
   --substitutions "_API_IMAGE=$IBB_API_IMAGE,_APP_IMAGE=$IBB_APP_IMAGE"
 
 PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/deploy_purchase_goals.py \
-  --project "$IBB_PROJECT" --region us-central1 \
+  --project "$IBB_PROJECT" --region "$IBB_REGION" \
   --api-image "$IBB_API_IMAGE" --app-image "$IBB_APP_IMAGE" \
   --sql-instance "$IBB_SQL_INSTANCE" --bucket "$IBB_BUCKET" \
   --database-secret "$IBB_DATABASE_SECRET" --users-secret "$IBB_USERS_SECRET" \
@@ -108,13 +109,15 @@ The stable agent endpoint is `POST /v1/goals/{id}/candidates/{candidate}/inspect
 
 The current model-service protocol is `screen-crack-v1`: `POST /predict` accepts those fields plus `image_id`. Its full output schema is `PredictionOutput` in [Vision serving](../services/vision/src/inspectbeforebuy_vision/main.py): submitted image ID/hash, image scope, crack/no-crack/abstain, consistent scores/probabilities, model/dataset/preprocessing versions, weight hashes, threshold and `independent_device_verification=false`.
 
-Add the following deployment options once the teammate's model service is available:
+The [Vision service](vision_deployment.md) is already deployed privately in the team project `ac215-507917` / `us-east1`. Its recorded model is `resnet18-head-v2`, matching the approved example manifest. Add these deployment options when deploying the goal application in the same project:
 
 ```sh
---vision-url "$IBB_VISION_URL" --vision-service "$IBB_VISION_SERVICE" \
---vision-region us-central1 --vision-timeout-seconds 30 \
+--vision-url https://ibb-vision-721196866177.us-east1.run.app --vision-service ibb-vision \
+--vision-region us-east1 --vision-timeout-seconds 30 \
 --vision-manifest config/goals.vision.example.json
 ```
+
+The deployment identity must be able to grant the goal runtime account `roles/run.invoker` on `ibb-vision`. A successful call by a project Owner does not establish runtime-account access. For a different deployment project, grant the runtime account access in the Vision project's IAM separately and omit `--vision-service`; the goal script applies that optional binding in its own `--project`.
 
 Use the new model's approved manifest when retraining; do not claim the example's old hashes identify new weights. The API checks the configured full provenance and submitted image binding. Replacing URL/manifest requires no planner change or API image rebuild when the protocol stays compatible. `--vision-audience` handles a distinct IAM audience; `--vision-predict-path` handles a compatible alternative route. Different tasks or output semantics require a new version/adapter. The legacy frozen Vision path retains its original pin.
 
