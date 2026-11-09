@@ -131,7 +131,7 @@ class CloudReleaseTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as output,patch('scripts.setup_github_cloud.subprocess.run') as cloud:
             provider=setup(args)
         cloud.assert_not_called()
-        self.assertIn('/providers/milestone3',provider)
+        self.assertEqual(provider,'projects/721196866177/locations/global/workloadIdentityPools/ibb-github/providers/github-main-prod')
         self.assertIn('refs/heads/main',output.getvalue())
         self.assertNotIn('refs/heads/milestone3',output.getvalue())
         self.assertIn('assertion.workflow_ref',output.getvalue())
