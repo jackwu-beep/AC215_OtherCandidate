@@ -1,9 +1,10 @@
 # Vision service and jobs
 
 CPU screen-crack inference using an ImageNet-pretrained ResNet-18 and trained
-linear head. The [current local release](../../docs/vision_serving_release.md)
-also restores fine-tuned layer4 weights and grayscale preprocessing; the previous
-RGB baseline remains available. All weights are frozen during inference.
+linear head. The default remains the verified RGB `resnet18-head-v2` model.
+The [optional layer4 candidate](../../docs/vision_serving_release.md) restores
+fine-tuned weights and grayscale preprocessing after installing its complete bundle
+and explicitly activating it. All weights are frozen during inference.
 Predictions are provisional image observations;
 they do not establish offered-unit identity or whole-device condition.
 

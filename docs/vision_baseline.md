@@ -1,8 +1,9 @@
 # Screen crack vision baseline
 
-**Current local serving:** [the selected layer4 fine-tuned model](vision_serving_release.md)
-uses grayscale preprocessing, with historical test accuracy 96.55% and macro F1
-0.9627. The sections below document the retained MS2 RGB baseline and its results.
+**Default serving:** the verified RGB `resnet18-head-v2` baseline remains active.
+The optional [layer4 candidate](vision_serving_release.md) uses grayscale
+preprocessing, with historical test accuracy 96.55% and macro F1 0.9627. It requires
+the complete weights and explicit promotion. The sections below document the RGB baseline.
 
 The implemented baseline predicts `crack`, `no_crack`, or `abstain` for a supplied **front-screen image**. It uses real trained weights. Open http://localhost:8501, choose **Add listing → Demo**, and expand **Screen crack model preview**, upload a JPEG/PNG, select its view, and click **Run screen crack model**. A listing is not needed.
 

@@ -1,10 +1,12 @@
-# Local vision model release
+# Optional Vision candidate release
 
-The active local model is **`resnet18-layer4-gray-v1`**, packaged from the
+The candidate model is **`resnet18-layer4-gray-v1`**, packaged from the
 validation-selected `ms3-expansion-20261108-r1-original` experiment. It loads the
 ImageNet ResNet-18, replaces `layer4` with its saved fine-tuned weights, then loads
 the saved two-class head. All parameters and batch-normalization statistics are
-frozen during inference.
+frozen during inference. The repository default and deployed Cloud Run model remain
+`resnet18-head-v2`. The activation receipts below describe the author's local
+experiment; pulling this branch does not activate a model with missing weights.
 
 This model used **274 original training images**. The expanded-data model was
 not selected. Its [locked historical test result](vision_expansion_evaluation.md)
@@ -16,7 +18,7 @@ previously used test images are not an independent seller-photo benchmark.
 
 | Purpose | Folder and file |
 |---|---|
-| Active pointer | `artifacts/vision/current.json` |
+| Active pointer, changed only by explicit activation | `artifacts/vision/current.json` |
 | Serving bundle | `artifacts/vision/resnet18-layer4-gray-v1/{manifest.json,classifier_head.pt,layer4.pt}` |
 | Configuration | `config/resnet18-layer4-gray-v1.json` |
 | Previous model for rollback | `artifacts/vision/resnet18-head-v2/` |
@@ -110,13 +112,15 @@ cp .cache/vision-selected-weights/layer4.pt artifacts/vision/resnet18-layer4-gra
 cp .cache/vision-selected-weights/classifier_head.pt artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt
 services/vision/.venv/bin/python scripts/vision.py models
 PYTHONPATH=services/vision/src services/vision/.venv/bin/python -c \
-  'from pathlib import Path; from inspectbeforebuy_vision.model import Predictor; print(Predictor(Path.cwd()).manifest["model_version"])'
+  'from pathlib import Path; from inspectbeforebuy_vision.model import Predictor; root=Path.cwd(); print(Predictor(root, root / "artifacts/vision/resnet18-layer4-gray-v1").manifest["model_version"])'
 ```
 
 Keep the **serving** manifest committed on this branch; do not replace it with the
 experimental manifest from W&B. The final command verifies all three weight files
 and the reconstructed backbone. It should print `resnet18-layer4-gray-v1`.
-Then rebuild/restart Vision and API to run this model through Compose.
+This verifies the candidate without changing the default. To promote it, explicitly
+run `services/vision/.venv/bin/python scripts/vision.py activate --run-id resnet18-layer4-gray-v1`,
+then rebuild/restart Vision and API. Cloud promotion remains a separate deployment.
 
 This installs inference weights. Reproducing training additionally requires the
 [reviewed data sources and preparation steps](vision_dataset_expansion.md).

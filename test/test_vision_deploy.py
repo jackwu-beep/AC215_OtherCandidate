@@ -60,6 +60,11 @@ class StageTests(unittest.TestCase):
             (root / 'services/vision').symlink_to(ROOT / 'services/vision', target_is_directory=True)
             (root / 'data').symlink_to(ROOT / 'data', target_is_directory=True)
             shutil.copytree(ROOT / version, root / version)
+            (root / version / 'layer4.pt').write_bytes(b'staging-fixture-not-inference-weights')
+            source_manifest = root / version / 'manifest.json'
+            saved = json.loads(source_manifest.read_text())
+            saved['layer4_sha256'] = deploy_vision.sha256(root / version / 'layer4.pt')
+            source_manifest.write_text(json.dumps(saved))
             (root / 'artifacts/vision/current.json').write_text(json.dumps({'model_dir': version}))
             context = Path(tmp) / 'ctx'
             manifest = deploy_vision.stage(context, root)
