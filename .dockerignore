@@ -1,4 +1,5 @@
 .git
+gha-creds-*.json
 .dvc
 tools/versioning/.venv
 secret.txt
