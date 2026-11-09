@@ -178,7 +178,12 @@ class InvestigationRepository:
                 if record.get('last_error') not in safe or db.execute("SELECT 1 FROM research_requests WHERE run_id=? AND status IN ('STARTED','UNKNOWN','LATE_RESULT')", (identity,)).fetchone():
                     raise Conflict('prior_model_outcome_requires_reconciliation')
             uncertain=db.execute("SELECT 1 FROM research_requests WHERE run_id=? AND status IN ('STARTED','UNKNOWN','LATE_RESULT')",(identity,)).fetchone()
-            if (record['status'] in ('RESPONSE_INCOMPLETE','NEEDS_REVIEW') or retry_not_dispatched) and not uncertain:
+            from .investigation_questions import invalid_seller_drafts
+            repair_question = record.get('purchase_goal_id') and not uncertain and (
+                record.get('last_error') == 'seller_message_text_limit' or invalid_seller_drafts(record))
+            if repair_question:
+                record['seller_question_recovery'] = record['input_fingerprint']
+            elif (record['status'] in ('RESPONSE_INCOMPLETE','NEEDS_REVIEW') or retry_not_dispatched) and not uncertain:
                 count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
                 required = 1 if record.get('review_pending') else 2
                 if count + required > record['limits']['model_requests']:

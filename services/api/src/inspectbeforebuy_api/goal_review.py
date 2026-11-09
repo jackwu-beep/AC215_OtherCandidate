@@ -132,8 +132,8 @@ def battery_question(record, checks, question):
         return question
     from contracts.conditions import describe
     import re
-    comparison='at least '+format(battery['target'],'g') if battery['operator']=='gte' else describe(battery)
     number = format(battery['target'], 'g') if battery['operator'] != 'between' else None
+    comparison='at least '+number if battery['operator']=='gte' else describe(battery)
     if re.search(r'battery health', question, re.I) and (number is None or number in question) and re.search(r'screenshot', question, re.I):
         return question
     return question + '\nIs battery health ' + comparison + '% on the exact unit you would send? A current Battery Health screenshot of that unit would help.'

@@ -1,0 +1,119 @@
+name: Production Deploy
+run-name: 'Deploy main · ${{ github.sha }}'
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloud-run.yml'
+      - '.github/workflows/pr-checks.yml'
+      - 'services/api/**'
+      - 'services/app/**'
+      - 'contracts/**'
+      - 'config/**'
+      - 'scripts/**'
+      - 'test/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' &&
+      vars.IBB_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: inspectbeforebuy-cloud-run
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IBB_REGISTRY: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy
+      PYTHONPATH: services/api/src:.
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+      - name: Check cloud authorization configuration
+        env:
+          IBB_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+        run: test -n "$IBB_WIF_PROVIDER"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          project_id: ac215-507917
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ibb-goals-deployer@ac215-507917.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+      - run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Build API image
+        id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: services/api/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IBB_REGISTRY }}/goals-api:${{ github.sha }}
+          build-args: |
+            IBB_WITH_POSTGRES=1
+            IBB_WITH_IAP=1
+          cache-from: type=gha,scope=ibb-goals-api
+          cache-to: type=gha,mode=max,scope=ibb-goals-api
+      - name: Build UI image
+        id: app
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: services/app
+          file: services/app/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IBB_REGISTRY }}/goals-app:${{ github.sha }}
+          cache-from: type=gha,scope=ibb-goals-app
+          cache-to: type=gha,mode=max,scope=ibb-goals-app
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install uv==0.12.23
+          uv sync --project services/api --locked --no-dev
+      - name: Refresh deployment authentication
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        with:
+          project_id: ac215-507917
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ibb-goals-deployer@ac215-507917.iam.gserviceaccount.com
+      - name: Check whether this push is still current
+        id: current
+        env:
+          IBB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          git fetch origin main --depth=1
+          if [ "$IBB_EVENT_NAME" = push ] && [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo 'release=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'release=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy, check revisions and publish
+        if: steps.current.outputs.release == 'true'
+        env:
+          IBB_API_DIGEST: ${{ steps.api.outputs.digest }}
+          IBB_APP_DIGEST: ${{ steps.app.outputs.digest }}
+        run: |
+          services/api/.venv/bin/python scripts/release_purchase_goals.py \
+            --api-image "$IBB_REGISTRY/goals-api@$IBB_API_DIGEST" \
+            --app-image "$IBB_REGISTRY/goals-app@$IBB_APP_DIGEST" \
+            --code-ref "$GITHUB_SHA" \
+            --output /tmp/ibb-release/release.json
+      - name: Save release record
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: cloud-run-release-${{ github.sha }}
+          path: /tmp/ibb-release/release.json
+          if-no-files-found: ignore

@@ -4,6 +4,11 @@ import httpx
 import streamlit as st
 
 
+@st.cache_resource(show_spinner=False)
+def client():
+    return httpx.Client(timeout=70, trust_env=False, limits=httpx.Limits(max_connections=20, max_keepalive_connections=10))
+
+
 def headers():
     values = {}
     assertion = st.context.headers.get('X-Goog-Iap-Jwt-Assertion')
@@ -24,8 +29,12 @@ def headers():
 
 
 def call(method, path, body=None):
-    with httpx.Client(timeout=70, trust_env=False) as client:
-        response = client.request(method, os.getenv('API_URL', 'http://127.0.0.1:8000').rstrip('/') + path,
-            json=body, headers=headers())
-        response.raise_for_status()
-        return response.json()
+    response = client().request(method, os.getenv('API_URL', 'http://127.0.0.1:8000').rstrip('/') + path,
+        json=body, headers=headers())
+    response.raise_for_status()
+    changed = path.startswith('/v1/goals') and not path.endswith(('/handoff','/comparison')) or path == '/v1/input/commit'
+    if method != 'GET' and changed:
+        st.session_state.pop('goal_workspace_cache', None)
+        st.session_state.pop('goal_listing_cache', None)
+        st.session_state.pop('goal_sidebar_cache', None)
+    return response.json()

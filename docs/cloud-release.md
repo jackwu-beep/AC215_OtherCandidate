@@ -66,7 +66,7 @@ PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/goal_cloud_p
 
 ## Build and deploy
 
-First deploy manually, then automate if useful; GitHub Actions and a separately managed VM are not prerequisites. Cloud Build builds container images and Cloud Run executes them.
+The [GitHub Actions release workflow](github-cloud-run.md) provides automatic builds and releases after one-time WIF authorization and activation. It builds API/UI images with Docker Buildx and deploys immutable digests to Cloud Run. The commands below remain an alternative manual Cloud Build/deployment route; a separately managed VM is not required.
 
 From the repository root, after setting your project, image and resource values:
 
