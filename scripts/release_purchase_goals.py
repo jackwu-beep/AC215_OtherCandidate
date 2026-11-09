@@ -47,7 +47,7 @@ def probe(args, name, target):
     if name in ('ibb-goals-api', 'ibb-goals-worker'):
         account = args.ui_account if name == 'ibb-goals-api' else args.task_account
         token = subprocess.check_output(command(args, 'auth', 'print-identity-token',
-            '--impersonate-service-account', account, '--audiences', target['service_url']), text=True).strip()
+            '--impersonate-service-account', account, '--audiences', target['service_url'], '--include-email'), text=True).strip()
         headers['Authorization'] = 'Bearer ' + token
     request = urllib.request.Request(target['url'] + path, headers=headers)
     for attempt in range(3):
