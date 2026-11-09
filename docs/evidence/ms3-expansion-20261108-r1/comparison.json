@@ -1,0 +1,145 @@
+{
+  "activation": "not_activated",
+  "active_model_unchanged": true,
+  "arms": {
+    "expanded": "ms3-expansion-20261108-r1-expanded",
+    "original": "ms3-expansion-20261108-r1-original"
+  },
+  "batch_sampling": "seeded shuffled cycles; fixed full batches and identical update/sample budget",
+  "batch_size": 32,
+  "batchnorm_affine_frozen": true,
+  "batchnorm_statistics_frozen": true,
+  "class_weight_rule": "N / (2 * class_count), computed separately from each arm training labels only",
+  "comparison_rule": "selected validation macro F1, then coverage; ties retain original-data control",
+  "early_stopping": false,
+  "examples_seen_per_arm": 5120,
+  "expanded_split_sha256": "ef33f214acf9f544aa151c1a3d33926de4dd293be86bb4edd3dfbf2c0502bf7b",
+  "expanded_train_images": 490,
+  "head_learning_rate": 0.0001,
+  "initial_backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "initial_head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+  "initial_model": "resnet18-head-v2",
+  "layer4_learning_rate": 1e-05,
+  "optimizer_steps_per_arm": 160,
+  "optimizer_steps_per_round": 16,
+  "original_train_images": 274,
+  "preprocessing": "all source images exported as grayscale RGB; shared 224px letterbox/ImageNet normalization",
+  "results": {
+    "expanded": {
+      "class_counts": [
+        121,
+        369
+      ],
+      "class_weights": [
+        2.0247933864593506,
+        0.6639566421508789
+      ],
+      "examples_seen": 5120,
+      "optimizer_steps": 160,
+      "run_id": "ms3-expansion-20261108-r1-expanded",
+      "selected_epoch": 9,
+      "validation": {
+        "abstentions_by_class": [
+          0,
+          0
+        ],
+        "accuracy": 0.9661016949152542,
+        "classes": {
+          "crack": {
+            "f1": 0.9736842105263158,
+            "precision": 0.9487179487179487,
+            "recall": 1.0,
+            "support": 37
+          },
+          "no_crack": {
+            "f1": 0.9523809523809523,
+            "precision": 1.0,
+            "recall": 0.9090909090909091,
+            "support": 22
+          }
+        },
+        "confusion_matrix": [
+          [
+            20,
+            2
+          ],
+          [
+            0,
+            37
+          ]
+        ],
+        "coverage": 1.0,
+        "macro_f1": 0.963032581453634,
+        "matrix_order": [
+          "no_crack",
+          "crack"
+        ],
+        "samples": 59
+      },
+      "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-expansion-20261108-r1-expanded"
+    },
+    "original": {
+      "class_counts": [
+        103,
+        171
+      ],
+      "class_weights": [
+        1.3300970792770386,
+        0.8011695742607117
+      ],
+      "examples_seen": 5120,
+      "optimizer_steps": 160,
+      "run_id": "ms3-expansion-20261108-r1-original",
+      "selected_epoch": 4,
+      "validation": {
+        "abstentions_by_class": [
+          0,
+          0
+        ],
+        "accuracy": 0.9830508474576272,
+        "classes": {
+          "crack": {
+            "f1": 0.9863013698630138,
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "support": 37
+          },
+          "no_crack": {
+            "f1": 0.9777777777777777,
+            "precision": 0.9565217391304348,
+            "recall": 1.0,
+            "support": 22
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            0
+          ],
+          [
+            1,
+            36
+          ]
+        ],
+        "coverage": 1.0,
+        "macro_f1": 0.9820395738203958,
+        "matrix_order": [
+          "no_crack",
+          "crack"
+        ],
+        "samples": 59
+      },
+      "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-expansion-20261108-r1-original"
+    }
+  },
+  "scope": "One seed; local CPU training and validation only; no independent seller-photo test",
+  "seed": 42,
+  "selection_rule": "argmax validation macro F1; earliest validation round on ties; then validation-only confidence threshold",
+  "test_evaluated": false,
+  "training_augmentation": null,
+  "validation_images": 59,
+  "validation_macro_f1_difference": -0.019006992366761732,
+  "validation_preferred_arm": "original",
+  "validation_rounds": 10,
+  "version": "weighted-gray-expansion-comparison-v1"
+}

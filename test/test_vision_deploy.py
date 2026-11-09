@@ -27,6 +27,8 @@ class StageTests(unittest.TestCase):
             pointer = json.loads((ROOT / 'artifacts/vision/current.json').read_text())['model_dir']
             self.assertEqual(json.loads((context / 'model/artifacts/vision/current.json').read_text())['model_dir'], pointer)
             self.assertEqual(deploy_vision.sha256(context / 'model' / pointer / 'classifier_head.pt'), manifest['head_sha256'])
+            if manifest['schema_version'] == 'vision-layer4-model-v1':
+                self.assertEqual(deploy_vision.sha256(context / 'model' / pointer / 'layer4.pt'), manifest['layer4_sha256'])
             self.assertEqual((context / 'Dockerfile').read_text(), (ROOT / 'services/vision/Dockerfile.cloudrun').read_text())
             self.assertTrue((context / 'src/inspectbeforebuy_vision/main.py').exists())
             # No other experiments, raw data, caches or credentials travel to Cloud Build.
@@ -49,6 +51,22 @@ class StageTests(unittest.TestCase):
             (busy / 'file').write_text('x')
             with self.assertRaisesRegex(ValueError, 'empty'):
                 deploy_vision.stage(busy)
+
+    def test_layer4_bundle_is_staged_and_tampered_block_is_rejected(self):
+        version = 'artifacts/vision/resnet18-layer4-gray-v1'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'repo'
+            (root / 'services').mkdir(parents=True)
+            (root / 'services/vision').symlink_to(ROOT / 'services/vision', target_is_directory=True)
+            (root / 'data').symlink_to(ROOT / 'data', target_is_directory=True)
+            shutil.copytree(ROOT / version, root / version)
+            (root / 'artifacts/vision/current.json').write_text(json.dumps({'model_dir': version}))
+            context = Path(tmp) / 'ctx'
+            manifest = deploy_vision.stage(context, root)
+            self.assertEqual(deploy_vision.sha256(context / 'model' / version / 'layer4.pt'), manifest['layer4_sha256'])
+            (root / version / 'layer4.pt').write_bytes(b'corrupt')
+            with self.assertRaisesRegex(ValueError, 'layer4'):
+                deploy_vision.stage(Path(tmp) / 'bad', root)
 
 
 class CommandTests(unittest.TestCase):

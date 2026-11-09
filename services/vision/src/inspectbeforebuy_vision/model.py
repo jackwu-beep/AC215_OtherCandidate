@@ -1,4 +1,4 @@
-"""Verified frozen ResNet-18 features and a persisted, trained two-class head."""
+"""Verified ResNet-18 serving, including a versioned fine-tuned layer4 bundle."""
 import hashlib
 from pathlib import Path
 
@@ -62,7 +62,20 @@ class Predictor:
             if not model_dir.is_relative_to((root / 'artifacts/vision').resolve()):
                 raise ValueError('model pointer is outside artifacts/vision')
         self.manifest = read_json(model_dir / 'manifest.json')
+        if self.manifest.get('runtime_compatible') is False:
+            raise ValueError('experimental checkpoint requires its experiment loader; serving activation is unsupported')
+        schema = self.manifest.get('schema_version')
+        if schema not in ('vision-model-v1', 'vision-layer4-model-v1'):
+            raise ValueError('unsupported serving model schema')
+        if self.manifest.get('architecture') != 'resnet18':
+            raise ValueError('unsupported serving architecture')
         self.config = self.manifest['config']
+        if self.config['label_map'] != {'no_crack': 0, 'crack': 1}:
+            raise ValueError('unsupported classifier label order')
+        preprocessing = self.config['preprocessing']
+        expected_color = ('gray-letterbox-imagenet-v1', 'grayscale_rgb') if schema == 'vision-layer4-model-v1' else ('rgb-letterbox-imagenet-v1', 'rgb')
+        if (preprocessing['version'], preprocessing.get('color_mode', 'rgb')) != expected_color:
+            raise ValueError('serving preprocessing does not match model schema')
         torch.set_num_threads(self.config['cpu_threads'])
         self.backbone = load_backbone(root, self.manifest['backbone_sha256'])
         self.head = torch.nn.Linear(512, 2)
@@ -70,6 +83,16 @@ class Predictor:
         if sha256(path) != self.manifest['head_sha256']:
             raise ValueError('classifier checkpoint integrity check failed')
         self.head.load_state_dict(torch.load(path, map_location='cpu', weights_only=True))
+        if schema == 'vision-layer4-model-v1':
+            block = model_dir / 'layer4.pt'
+            if not block.is_file() or sha256(block) != self.manifest['layer4_sha256']:
+                raise ValueError('layer4 checkpoint integrity check failed')
+            self.backbone.layer4.load_state_dict(torch.load(block, map_location='cpu', weights_only=True))
+            if state_digest(self.backbone) != self.manifest['backbone_state_sha256']:
+                raise ValueError('reconstructed backbone integrity check failed')
+        self.backbone.requires_grad_(False)
+        self.backbone.eval()
+        self.head.requires_grad_(False)
         self.head.eval()
 
     @torch.inference_mode()

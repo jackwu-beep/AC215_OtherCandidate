@@ -178,11 +178,18 @@ def activate(root: Path, run_id):
         raise ValueError('runtime supports ResNet-18; comparison architectures are offline only')
     config = manifest['config']
     # Original config serialization need not match this serialization; compare parsed config too.
-    config_path = root / 'config/vision_v1.json'
+    release = manifest.get('schema_version') == 'vision-layer4-model-v1'
+    config_path = (root / (manifest['config_path'] if release else 'config/vision_v1.json')).resolve()
+    if not config_path.is_relative_to((root / 'config').resolve()):
+        raise ValueError('serving config must be under config/')
     if manifest['config_sha256'] != sha256(config_path) or read_json(config_path) != config:
         raise ValueError('restore the matching versioned preprocessing/configuration first')
-    verified_split(root)
-    if manifest['split_sha256'] != sha256(root / config['split_manifest']):
+    if not release:
+        verified_split(root)
+    split_path = (root / config['split_manifest']).resolve()
+    if release and not split_path.is_relative_to(root.resolve()):
+        raise ValueError('split manifest is outside repository')
+    if manifest['split_sha256'] != sha256(split_path):
         raise ValueError('checkpoint split mismatch')
     predictor = Predictor(root, directory)  # Checks backbone/head hashes and state loading.
     pointer = root / 'artifacts/vision/current.json'

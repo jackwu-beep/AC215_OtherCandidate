@@ -1,4 +1,4 @@
-"""Fail-closed adapter to the existing frozen Vision service.
+"""Fail-closed adapter to explicitly registered Vision model releases.
 
 This module neither downloads models nor changes their validation threshold.
 Its 0.9 score floor is a conservative workflow heuristic, not calibration.
@@ -28,6 +28,14 @@ EXPECTED_MODEL = {
     'execution_mode': 'live',
 }
 CLASSIFIER_FLOOR = 0.9
+LAYER4_MODEL = {
+    **EXPECTED_MODEL,
+    'model_version': 'resnet18-layer4-gray-v1',
+    'dataset_version': 'screen_crack_original_gray_v1',
+    'head_sha256': '231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87',
+    'preprocessing_version': 'gray-letterbox-imagenet-v1',
+}
+SUPPORTED_MODELS = {model['model_version']: model for model in (EXPECTED_MODEL, LAYER4_MODEL)}
 
 
 class PredictionResponse(BaseModel):
@@ -60,7 +68,12 @@ class PredictionResponse(BaseModel):
 
     @model_validator(mode='after')
     def consistent(self, info: ValidationInfo) -> Self:
-        for key, value in (info.context or {}).get('expected_model', EXPECTED_MODEL).items():
+        expected = (info.context or {}).get('expected_model')
+        if expected is None:
+            expected = SUPPORTED_MODELS.get(self.model_version)
+        if expected is None:
+            raise ValueError('Vision response does not match a supported model release')
+        for key, value in expected.items():
             if getattr(self, key) != value:
                 raise ValueError('Vision response does not match the supported frozen model')
         if self.finding == 'abstain':

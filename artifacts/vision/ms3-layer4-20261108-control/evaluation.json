@@ -1,0 +1,42 @@
+{
+  "evaluation_scope": "validation_only",
+  "test_evaluated": false,
+  "validation": {
+    "abstentions_by_class": [
+      2,
+      1
+    ],
+    "accuracy": 0.9491525423728814,
+    "classes": {
+      "crack": {
+        "f1": 0.9863013698630138,
+        "precision": 1.0,
+        "recall": 0.972972972972973,
+        "support": 37
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        0
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 0.9491525423728814,
+    "macro_f1": 0.9693411611219831,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 59
+  }
+}

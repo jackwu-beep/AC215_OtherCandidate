@@ -1,0 +1,19 @@
+{
+  "api_size_compatible_photos": 57,
+  "batch_probability_difference": 0.0,
+  "float32_probability_tolerance": 1e-05,
+  "kind": "serving regression replay; no model selection",
+  "locked_evaluation_sha256": "b1dd77a07c1487d6421ae74bc0ba748247d0adbea8136ac6ac2be12dc2270e44",
+  "manifest_sha256": "8f0e060ad1a52266311d00a118db2dd98b05bbfdeb0b76b9336a0316c96e8d77",
+  "maximum_probability_difference": 1.2218952178955078e-06,
+  "model_inference_ms": {
+    "max": 79.8035420011729,
+    "median": 22.203875007107854
+  },
+  "model_version": "resnet18-layer4-gray-v1",
+  "raw_input_tensor_matches_gray_export": true,
+  "records": 58,
+  "saved_predictions_sha256": "3c27979e8df9d86e33ed5713d37716e6d0a54116046a3c54132957252a99340c",
+  "verified": true,
+  "verified_at": "2026-11-09T04:11:33.527360+00:00"
+}

@@ -23,10 +23,16 @@ def verify(receipt_path, output):
     expected = {
         'selected_epoch': receipt['selected_epoch'],
         'selected_threshold': receipt['selected_threshold'],
-        'test/accuracy': receipt['test']['accuracy'],
-        'test/macro_f1': receipt['test']['macro_f1'],
         'selected_validation/macro_f1': receipt['validation']['macro_f1'],
     }
+    if receipt.get('test') is not None:
+        expected.update({'test/accuracy': receipt['test']['accuracy'],
+                         'test/macro_f1': receipt['test']['macro_f1']})
+    else:
+        if any(key.startswith('test/') for key in remote.summary.keys()):
+            raise ValueError('validation-only experiment unexpectedly logged test metrics')
+        if remote.summary.get('test_evaluated') is not False:
+            raise ValueError('validation-only evaluation scope not recorded remotely')
     for key, value in expected.items():
         actual = remote.summary.get(key)
         if actual is None or not math.isclose(float(actual), value, rel_tol=1e-7, abs_tol=1e-9):
@@ -35,10 +41,10 @@ def verify(receipt_path, output):
         raise ValueError('remote split does not match training')
     if remote.summary.get('test_used_in_training_or_selection') is not False:
         raise ValueError('test/selection isolation not recorded')
-    history = list(remote.scan_history(keys=['epoch', 'train/loss', 'validation/macro_f1']))
+    history = list(remote.scan_history(keys=['epoch', 'train/loss', 'validation/macro_f1'], use_cache=False))
     epochs = sorted(int(row['epoch']) for row in history)
     if epochs != list(range(1, receipt['epoch_count'] + 1)):
-        raise ValueError('remote epoch history incomplete')
+        raise ValueError(f'remote epoch history incomplete: received epochs {epochs}')
     models = [a for a in remote.logged_artifacts() if a.type == 'vision-model']
     if len(models) != 1 or models[0].metadata.get('head_sha256') != receipt['head_sha256']:
         raise ValueError('uploaded model provenance does not match training')
@@ -49,6 +55,12 @@ def verify(receipt_path, output):
         checkpoint = Path(artifact.get_entry('model/classifier_head.pt').download(root=tmp))
         if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != receipt['head_sha256']:
             raise ValueError('downloaded checkpoint checksum mismatch')
+        if receipt.get('layer4_sha256'):
+            if artifact.metadata.get('layer4_sha256') != receipt['layer4_sha256']:
+                raise ValueError('uploaded layer4 provenance mismatch')
+            block = Path(artifact.get_entry('model/layer4.pt').download(root=tmp))
+            if hashlib.sha256(block.read_bytes()).hexdigest() != receipt['layer4_sha256']:
+                raise ValueError('downloaded layer4 checksum mismatch')
     result = {
         'verified_at': datetime.now(timezone.utc).isoformat(), 'verified': True,
         'run_path': run_path, 'run_url': remote.url, 'remote_state': remote.state,
@@ -56,9 +68,13 @@ def verify(receipt_path, output):
         'model_artifact': {'name': artifact.name, 'digest': artifact.digest,
                            'head_sha256': receipt['head_sha256'], 'download_verified': True},
         'split_sha256': receipt['split_sha256'], 'source_hashes': receipt['source_hashes'],
-        'training_mode': receipt['mode'], 'upload_method': 'wandb sync',
-        'scope': 'real local CPU training, synchronized to W&B and read back from its API; not serverless training',
+        'training_mode': receipt['mode'],
+        'upload_method': 'wandb sync' if receipt['mode'] == 'offline' else 'online SDK',
+        'scope': receipt['scope'], 'test_evaluated': receipt.get('test') is not None,
     }
+    if receipt.get('layer4_sha256'):
+        result['model_artifact']['layer4_sha256'] = receipt['layer4_sha256']
+        result['model_artifact']['layer4_download_verified'] = True
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2) + '\n')
     return result

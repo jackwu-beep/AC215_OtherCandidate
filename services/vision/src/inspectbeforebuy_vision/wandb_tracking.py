@@ -43,13 +43,18 @@ def environment_versions():
 
 def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3', mode='online',
                    tracking_root=None, sdk=None, trainer=None, evaluator=None,
-                   split_reader=verified_split):
+                   split_reader=verified_split, evaluate_test=True, experiment_parameters=None,
+                   training_mode='frozen_backbone', config_file='config/vision_v1.json'):
     """One real train/evaluate workflow in one W&B run, with an immutable local receipt.
 
     Offline runs are explicitly labelled and are not evidence of a cloud upload.
     Injectable boundaries are for unit tests, not substitute training evidence.
     """
     root = Path(root).resolve()
+    if training_mode not in ('frozen_backbone', 'layer4_finetune'):
+        raise ValueError('unsupported training mode')
+    if training_mode == 'layer4_finetune' and (evaluate_test or trainer is None):
+        raise ValueError('layer4 experiments require their own trainer and validation-only evaluation')
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', run_id):
         raise ValueError('run ID must contain 1-64 letters, digits, underscores or hyphens')
     if mode not in ('online', 'offline'):
@@ -67,7 +72,9 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
     if receipt_path.exists():
         raise ValueError('run ID already has a tracking receipt; choose a new run ID')
     split = split_reader(root)
-    config_path = root / 'config/vision_v1.json'
+    config_path = (root / config_file).resolve()
+    if not config_path.is_relative_to(root):
+        raise ValueError('tracked configuration must be inside the repository')
     config = read_json(config_path)
     pointer = root / 'artifacts/vision/current.json'
     original_pointer = pointer.read_bytes() if pointer.exists() else None
@@ -84,17 +91,30 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         'services/vision/src/inspectbeforebuy_vision/preprocessing.py',
         'scripts/track_vision_experiment.py', 'services/vision/pyproject.toml',
         'services/vision/uv.lock',
+        'services/vision/src/inspectbeforebuy_vision/augmentation.py',
+        'scripts/compare_vision_augmentation.py',
+        'services/vision/src/inspectbeforebuy_vision/finetuning.py',
+        'services/vision/src/inspectbeforebuy_vision/model.py',
+        'scripts/compare_vision_finetuning.py',
+        'services/vision/src/inspectbeforebuy_vision/expansion_training.py',
+        'scripts/compare_vision_expansion.py',
     ]
     source_hashes = {name: sha256(root / name) for name in source_paths if (root / name).is_file()}
     params = {
         **config, 'model_version': run_id, 'architecture': 'resnet18',
-        'backbone_frozen': True, 'trainable_head': '512_to_2_linear',
-        'dataset_version': read_json(root / 'data/manifests/vision_raw_v1.json')['dataset_version'],
+        'backbone_frozen': training_mode == 'frozen_backbone', 'trainable_head': '512_to_2_linear',
+        'training_mode': training_mode,
+        'dataset_version': config.get('dataset_version') or read_json(root / 'data/manifests/vision_raw_v1.json')['dataset_version'],
         'sample_counts': dict(Counter(sample['split'] for sample in split['samples'])),
         'split_sha256': sha256(root / config['split_manifest']),
         'config_sha256': sha256(config_path), 'git_revision': provenance['revision'],
         'git_dirty': provenance['dirty'], 'selection_data': 'validation_only',
+        'evaluation_scope': 'held_out_test' if evaluate_test else 'validation_only',
+        'experiment': experiment_parameters or {},
     }
+    if experiment_parameters and 'head_learning_rate' in experiment_parameters:
+        params['learning_rate'] = experiment_parameters['head_learning_rate']
+        params['layer4_learning_rate'] = experiment_parameters['layer4_learning_rate']
     run = sdk.init(entity=entity, project=project, id=run_id, name=run_id,
                    job_type='vision-train-evaluate', resume='never', mode=mode,
                    dir=str(tracking_root), config=params, save_code=False,
@@ -103,15 +123,23 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         'run_id': run_id, 'wandb_run_id': run.id, 'wandb_url': run.url if mode == 'online' else None,
         'entity': entity, 'project': project, 'mode': mode, 'status': 'RUNNING',
         'started_at': datetime.now(timezone.utc).isoformat(),
-        'scope': 'local CPU training and held-out evaluation; not serverless training',
+        'scope': ('local CPU training and held-out evaluation; not serverless training' if evaluate_test
+                  else 'local CPU training and validation-only selection; test not evaluated'),
         'git': provenance, 'source_hashes': source_hashes,
         'split_sha256': params['split_sha256'], 'config_sha256': params['config_sha256'],
         'epoch_count': 0, 'activation': 'not_activated', 'online_sync_finished': False,
+        'training_mode': training_mode,
     }
 
     def on_epoch(row):
-        run.log({'epoch': row['epoch'], 'train/loss': row['train_loss'],
-                 **scalar_metrics(row['val'], 'validation')})
+        values = {'epoch': row['epoch'], 'train/loss': row['train_loss'],
+                  **scalar_metrics(row['val'], 'validation')}
+        if 'optimizer_steps' in row:
+            values.update({'train/optimizer_steps': row['optimizer_steps'],
+                           'train/examples_seen': row['examples_seen']})
+        if 'val_loss' in row:
+            values['validation/loss'] = row['val_loss']
+        run.log(values)
         receipt['epoch_count'] += 1
 
     try:
@@ -119,43 +147,70 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         run.define_metric('epoch')
         run.define_metric('train/*', step_metric='epoch')
         run.define_metric('validation/*', step_metric='epoch')
-        if trainer is None or evaluator is None:
+        if trainer is None or (evaluate_test and evaluator is None):
             from .training import train, evaluate
             trainer, evaluator = trainer or train, evaluator or evaluate
         trainer(root, run_id, on_epoch=on_epoch)
         training = read_json(model_dir / 'training.json')
         manifest = read_json(model_dir / 'manifest.json')
-        if (training['test_used_in_training_or_selection'] or not training['backbone_unchanged']
-                or not training['head_changed'] or not receipt['epoch_count']):
+        if (training['test_used_in_training_or_selection'] or not training['head_changed']
+                or not receipt['epoch_count']):
             raise ValueError('tracked training provenance check failed')
+        if training_mode == 'frozen_backbone' and not training['backbone_unchanged']:
+            raise ValueError('tracked training provenance check failed')
+        if training_mode == 'layer4_finetune' and not all(training.get(key) is True for key in
+                ('frozen_trunk_unchanged', 'batchnorm_unchanged', 'layer4_changed',
+                 'only_declared_parameters_trainable', 'checkpoint_roundtrip_verified')):
+            raise ValueError('layer4 integrity checks did not pass')
         run.summary.update({
             'selected_epoch': training['selected_epoch'],
             'selected_threshold': training['selected_threshold'],
             'test_used_in_training_or_selection': False,
             **scalar_metrics(training['selected_validation_metrics'], 'selected_validation'),
         })
-        evaluation = evaluator(root, model_dir)
-        test_metrics = {**scalar_metrics(evaluation['test'], 'test'),
-                        **scalar_metrics(evaluation['test_with_abstention'], 'test_with_abstention'),
-                        **scalar_metrics(evaluation['majority_baseline'], 'majority_baseline')}
-        run.log(test_metrics)
-        run.summary.update(test_metrics)
+        for name in ('frozen_trunk_unchanged', 'batchnorm_unchanged', 'layer4_changed',
+                     'checkpoint_roundtrip_verified', 'only_declared_parameters_trainable'):
+            if name in training:
+                run.summary['integrity/' + name] = training[name]
+        if evaluate_test:
+            evaluation = evaluator(root, model_dir)
+            test_metrics = {**scalar_metrics(evaluation['test'], 'test'),
+                            **scalar_metrics(evaluation['test_with_abstention'], 'test_with_abstention'),
+                            **scalar_metrics(evaluation['majority_baseline'], 'majority_baseline')}
+            run.log(test_metrics)
+            run.summary.update(test_metrics)
+        else:
+            evaluation = {'evaluation_scope': 'validation_only', 'test_evaluated': False,
+                          'validation': training['selected_validation_metrics']}
+            write_json(model_dir / 'evaluation.json', evaluation)
+        run.summary.update({'test_evaluated': evaluate_test})
         if (pointer.read_bytes() if pointer.exists() else None) != original_pointer:
             raise ValueError('tracked training unexpectedly changed the active model')
         versions = environment_versions()
         write_json(model_dir / 'environment.json', versions)
         write_json(model_dir / 'source_provenance.json', {'git': provenance, 'sha256': source_hashes})
-        artifact = sdk.Artifact(run_id, type='vision-model', metadata={
+        artifact_metadata = {
             'head_sha256': manifest['head_sha256'], 'split_sha256': params['split_sha256'],
             'selection_data': 'validation_only', 'activation': 'not_activated',
-        })
+        }
+        if training_mode == 'layer4_finetune':
+            artifact_metadata['layer4_sha256'] = manifest['layer4_sha256']
+        artifact = sdk.Artifact(run_id, type='vision-model', metadata=artifact_metadata)
         # Allowlisted files only: never .env, credentials, original photos or caches.
         for name in ('training.json', 'manifest.json', 'evaluation.json', 'classifier_head.pt',
                      'environment.json', 'source_provenance.json'):
             artifact.add_file(str(model_dir / name), name='model/' + name)
-        data_files = ['config/vision_v1.json', 'data/manifests/vision_source_v1.json',
+        if training_mode == 'layer4_finetune':
+            artifact.add_file(str(model_dir / 'layer4.pt'), name='model/layer4.pt')
+            receipt['layer4_sha256'] = manifest['layer4_sha256']
+        data_files = [config_path.relative_to(root).as_posix(), 'data/manifests/vision_source_v1.json',
                       'data/manifests/vision_raw_v1.json', 'data/manifests/vision_review_v1.json',
                       config['split_manifest'], 'data/manifests/vision_backbone_v1.json']
+        if config.get('dataset_files_are_grayscale_rgb'):
+            data_files += ['data/manifests/vision_white_review_v1.json',
+                           'data/manifests/vision_cracked_screen_review_v1.json',
+                           'data/manifests/vision_split_expanded_v2.json',
+                           'docs/vision_dataset_expansion.md']
         for name in data_files + source_paths:
             if (root / name).is_file():
                 artifact.add_file(str(root / name), name='reproduction/' + name)
@@ -168,7 +223,8 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
             wandb_version=versions.get('wandb', 'unavailable'),
             model_dir=model_dir.relative_to(root).as_posix(), head_sha256=manifest['head_sha256'],
             selected_epoch=training['selected_epoch'], selected_threshold=training['selected_threshold'],
-            validation=training['selected_validation_metrics'], test=evaluation['test'],
+            validation=training['selected_validation_metrics'], test=evaluation.get('test'),
+            test_evaluated=evaluate_test,
             active_model_unchanged=True,
         )
         run.log_artifact(artifact)

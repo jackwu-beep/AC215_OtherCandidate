@@ -34,11 +34,19 @@ def stage(destination, root=ROOT):
     if not model_dir.is_relative_to((root / 'artifacts/vision').resolve()):
         raise ValueError('model pointer is outside artifacts/vision')
     manifest = json.loads((model_dir / 'manifest.json').read_text())
+    schema = manifest.get('schema_version')
+    if manifest.get('runtime_compatible') is False or schema not in ('vision-model-v1', 'vision-layer4-model-v1'):
+        raise ValueError('unsupported serving model schema')
     if sha256(model_dir / 'classifier_head.pt') != manifest['head_sha256']:
         raise ValueError('classifier head does not match its manifest')
     lock = json.loads((root / BACKBONE_LOCK).read_text())
     if lock['sha256'] != manifest['backbone_sha256']:
         raise ValueError('model manifest and backbone lock disagree')
+    model_files = ['manifest.json', 'classifier_head.pt']
+    if schema == 'vision-layer4-model-v1':
+        if not (model_dir / 'layer4.pt').is_file() or sha256(model_dir / 'layer4.pt') != manifest['layer4_sha256']:
+            raise ValueError('layer4 does not match its manifest')
+        model_files.append('layer4.pt')
     service = root / 'services/vision'
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copy2(service / 'Dockerfile.cloudrun', destination / 'Dockerfile')
@@ -48,7 +56,7 @@ def stage(destination, root=ROOT):
     relative = model_dir.relative_to(root.resolve())
     target = destination / 'model' / relative
     target.mkdir(parents=True)
-    for name in ('manifest.json', 'classifier_head.pt'):
+    for name in model_files:
         shutil.copy2(model_dir / name, target / name)
     (destination / 'model/artifacts/vision/current.json').write_text(json.dumps({'model_dir': str(relative)}, indent=2) + '\n')
     (destination / 'model' / BACKBONE_LOCK).parent.mkdir(parents=True)

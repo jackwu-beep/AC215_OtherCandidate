@@ -1,0 +1,42 @@
+{
+  "evaluation_scope": "validation_only",
+  "test_evaluated": false,
+  "validation": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 1.0,
+    "classes": {
+      "crack": {
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 37
+      },
+      "no_crack": {
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0
+      ],
+      [
+        0,
+        37
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 1.0,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 59
+  }
+}

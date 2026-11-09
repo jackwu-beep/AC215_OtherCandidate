@@ -123,7 +123,7 @@ class TrainingTests(unittest.TestCase):
                 (root/name).symlink_to(ROOT/name,target_is_directory=True)
             shutil.copytree(ROOT/'artifacts/vision/resnet18-head-v2',root/'artifacts/vision/resnet18-head-v2')
             pointer=root/'artifacts/vision/current.json'
-            shutil.copyfile(ROOT/'artifacts/vision/current.json',pointer)
+            pointer.write_text(json.dumps({'model_dir': 'artifacts/vision/resnet18-head-v2'}))
             original=pointer.read_bytes()
             # Exercise full checkpoint creation with a tiny synthetic feature set;
             # real frozen-backbone integrity is still checked by train/activate.

@@ -1,0 +1,131 @@
+{
+  "active_model_unchanged": true,
+  "checkpoint_fixed_before_test": true,
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "evaluated_at": "2026-11-09T00:04:50.968852+00:00",
+  "head_sha256": "bc2eb0f6cfe90984368f2d0c4483f26457c5f83a18e7f7befb44371f0d6ba202",
+  "historical_baseline_test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9137931034482759,
+    "classes": {
+      "crack": {
+        "f1": 0.9350649350649352,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.8717948717948718,
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9034299034299035,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "layer4_sha256": "9d9b358b0db60dbcb37990ac94f2da1897d53626c5619ff721147c6e6b2b1afb",
+  "locked_at": "2026-11-09T00:04:44.328061+00:00",
+  "model_run": "ms3-layer4-20261108-layer4",
+  "original_test_previously_reported": true,
+  "scope": "One final test evaluation of a validation-selected checkpoint; no training or reselection",
+  "selected_epoch": 3,
+  "selection_data": "validation_only",
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9310344827586207,
+    "classes": {
+      "crack": {
+        "f1": 0.9473684210526316,
+        "precision": 0.9,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        18,
+        4
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9236842105263159,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "test_with_abstention": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9310344827586207,
+    "classes": {
+      "crack": {
+        "f1": 0.9473684210526316,
+        "precision": 0.9,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        18,
+        4
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9236842105263159,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "threshold": 0.5,
+  "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-layer4-20261108-evaluation"
+}

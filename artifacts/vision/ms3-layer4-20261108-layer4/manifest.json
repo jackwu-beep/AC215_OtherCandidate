@@ -1,0 +1,98 @@
+{
+  "architecture": "resnet18",
+  "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "backbone_state_sha256": "6de4df9e569fb4eca6040d503fb507f117a4b4b4f21f39481ebac8ee6e73c5e2",
+  "backbone_weights": "IMAGENET1K_V1",
+  "confidence_threshold": 0.5,
+  "config": {
+    "batch_size": 32,
+    "confidence_threshold_candidates": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "cpu_threads": 4,
+    "epochs": 10,
+    "label_map": {
+      "crack": 1,
+      "no_crack": 0
+    },
+    "learning_rate": 0.001,
+    "minimum_eval_groups_per_class": 10,
+    "model_version": "resnet18-head-v2",
+    "patience": 3,
+    "preprocessing": {
+      "augmentation": null,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "padding_rgb": [
+        123,
+        116,
+        103
+      ],
+      "resize": "bilinear",
+      "size": 224,
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "version": "rgb-letterbox-imagenet-v1"
+    },
+    "seed": 42,
+    "split_fractions": {
+      "test": 0.15,
+      "train": 0.7,
+      "val": 0.15
+    },
+    "split_manifest": "data/manifests/vision_split_v2.json",
+    "threshold_objective": "validation macro F1 with abstentions counted as false negatives; ties prefer coverage",
+    "version": "vision-config-v1",
+    "weight_decay": 0.0001
+  },
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "dataset_version": "screen_crack_v1",
+  "head_sha256": "bc2eb0f6cfe90984368f2d0c4483f26457c5f83a18e7f7befb44371f0d6ba202",
+  "layer4_sha256": "9d9b358b0db60dbcb37990ac94f2da1897d53626c5619ff721147c6e6b2b1afb",
+  "majority_train_label": 1,
+  "model_version": "ms3-layer4-20261108-layer4",
+  "runtime_compatible": false,
+  "schema_version": "vision-layer4-experiment-v1",
+  "scope": "image",
+  "score_type": "softmax_uncalibrated",
+  "selected_epoch": 3,
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "training_experiment": {
+    "activation": "not_activated",
+    "arm": "layer4",
+    "arms": {
+      "control": "ms3-layer4-20261108-control",
+      "layer4": "ms3-layer4-20261108-layer4"
+    },
+    "batch_size": 32,
+    "batchnorm_affine_frozen": true,
+    "batchnorm_statistics_frozen": true,
+    "comparison_rule": "validation macro F1, then coverage; ties retain the control",
+    "head_learning_rate": 0.0001,
+    "initial_backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "initial_head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "initial_model": "resnet18-head-v2",
+    "layer4_learning_rate": 1e-05,
+    "maximum_epochs": 10,
+    "patience": 3,
+    "scope": "One seed; validation-only local experiment",
+    "seed": 42,
+    "selection_rule": "validation macro F1; earliest epoch on ties",
+    "test_evaluated": false,
+    "train_images": 274,
+    "training_augmentation": null,
+    "validation_images": 59,
+    "version": "resnet18-layer4-small-lr-v1",
+    "weight_decay": 0.0001
+  }
+}

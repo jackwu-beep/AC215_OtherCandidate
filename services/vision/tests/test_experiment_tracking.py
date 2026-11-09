@@ -138,6 +138,73 @@ class ExperimentTrackingTests(unittest.TestCase):
             self.assertEqual(receipt['status'], 'FAILED')
             self.assertEqual(receipt['error_type'], 'RuntimeError')
 
+    def test_validation_only_run_never_calls_test_evaluator_or_logs_test_metrics(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            client = RecordingSDK()
+            receipt = self.run_fixture(root, client, evaluate_test=False,
+                                       experiment_parameters={'augmentation': 'fixture'})
+            self.assertEqual(self.events, ['verify_split', 'train'])
+            self.assertFalse(receipt['test_evaluated'])
+            self.assertIsNone(receipt['test'])
+            self.assertFalse(any(key.startswith('test/') for key, _, _ in client.metrics))
+            self.assertEqual(client.params['evaluation_scope'], 'validation_only')
+            self.assertFalse(client.summary['test_evaluated'])
+            self.assertEqual(read_json(root / 'artifacts/vision/fixture-run/evaluation.json')['evaluation_scope'],
+                             'validation_only')
+
+    def test_expanded_configuration_is_logged_and_uploaded_instead_of_baseline_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            config = read_json(root / 'config/vision_v1.json')
+            config.update(dataset_version='expanded-fixture', dataset_files_are_grayscale_rgb=True)
+            write_json(root / 'config/expanded.json', config)
+            client = RecordingSDK()
+            receipt = self.run_fixture(root, client, evaluate_test=False, config_file='config/expanded.json')
+            self.assertEqual(client.params['dataset_version'], 'expanded-fixture')
+            self.assertEqual(receipt['config_sha256'], sha256(root / 'config/expanded.json'))
+            names = [name for _, name in client.artifacts]
+            self.assertIn('reproduction/config/expanded.json', names)
+            self.assertNotIn('reproduction/config/vision_v1.json', names)
+
+    def test_partial_training_requires_integrity_checks_and_uploads_changed_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            client = RecordingSDK()
+            def partial(root, run_id, *, on_epoch):
+                self.train(root, run_id, on_epoch=on_epoch)
+                out = root / 'artifacts/vision' / run_id
+                training = read_json(out / 'training.json')
+                training.update(backbone_unchanged=False, frozen_trunk_unchanged=True,
+                                batchnorm_unchanged=True, layer4_changed=True,
+                                only_declared_parameters_trainable=True, checkpoint_roundtrip_verified=True)
+                write_json(out / 'training.json', training)
+                (out / 'layer4.pt').write_bytes(b'fixture-layer4-not-real-model')
+                manifest = read_json(out / 'manifest.json')
+                manifest['layer4_sha256'] = sha256(out / 'layer4.pt')
+                write_json(out / 'manifest.json', manifest)
+            receipt = self.run_fixture(root, client, trainer=partial, evaluate_test=False,
+                                       training_mode='layer4_finetune')
+            self.assertFalse(client.params['backbone_frozen'])
+            self.assertIn('layer4_sha256', receipt)
+            self.assertIn('model/layer4.pt', [name for _, name in client.artifacts])
+            self.assertNotIn('evaluate', self.events)
+
+    def test_partial_training_cannot_finish_if_batchnorm_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            client = RecordingSDK()
+            def broken(root, run_id, *, on_epoch):
+                self.train(root, run_id, on_epoch=on_epoch)
+                path = root / 'artifacts/vision' / run_id / 'training.json'
+                training = read_json(path)
+                training.update(backbone_unchanged=False, batchnorm_unchanged=False)
+                write_json(path, training)
+            with self.assertRaisesRegex(ValueError, 'layer4 integrity'):
+                self.run_fixture(root, client, trainer=broken, evaluate_test=False,
+                                 training_mode='layer4_finetune')
+            self.assertEqual(client.status, 'FAILED')
+
     def test_failed_run_id_cannot_overwrite_its_receipt(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.fixture(tmp)

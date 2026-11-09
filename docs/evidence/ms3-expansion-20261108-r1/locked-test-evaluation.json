@@ -1,0 +1,212 @@
+{
+  "active_model_unchanged": true,
+  "checkpoint_fixed_before_test": true,
+  "comparison_path": "docs/evidence/ms3-expansion-20261108-r1/comparison.json",
+  "config_sha256": "087008f2dce4a89fe2dbb2d122b1a8d82545cff912909ff7705141d106ee39ee",
+  "evaluated_at": "2026-11-09T03:46:15.326770+00:00",
+  "fingerprints": {
+    "artifacts/vision/current.json": "9874b5dbd9e5e6510f6316b2dad79a913eebd0f7a46ac40e6210e9ce00a10259",
+    "artifacts/vision/ms3-expansion-20261108-r1-original/classifier_head.pt": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+    "artifacts/vision/ms3-expansion-20261108-r1-original/layer4.pt": "64243ac73f313ba8f484729bd99d5a637a4c11c64f55f8cf068cf5334d821764",
+    "artifacts/vision/ms3-expansion-20261108-r1-original/manifest.json": "07a0d131a16c2be54109085261b9b45fe4191f7b1280b11d9dc4bcb28b4bdf61",
+    "artifacts/vision/ms3-expansion-20261108-r1-original/training.json": "f1d9b005fff82b528dc1a9ee5bd412efe8386b0c3c567ae634fd3db0a9f06ea2",
+    "artifacts/vision/resnet18-head-v2/classifier_head.pt": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "artifacts/vision/resnet18-head-v2/evaluation.json": "1572d116266d052263fc26ba74c7d3208d04bfee5e1d3cce0c501f9aa26359e7",
+    "data/processed/vision_expanded_v2/test/crack/08640e1b75a86fdb.png": "c4161b9943460b4fb4a886b60e43f1db90947db204efc90e6c1d4f22bd610509",
+    "data/processed/vision_expanded_v2/test/crack/08c83e9734cf82ff.png": "eafc0a55b951b312a83272b790104ccd95b4a8eb1e2b54366b35b8eedbf0f004",
+    "data/processed/vision_expanded_v2/test/crack/09ff9920363ab719.png": "a549a50db2e89369cd8cb712aea0833eb6110b9673384bfa32f655b4d333d125",
+    "data/processed/vision_expanded_v2/test/crack/0d280ad9411ea35e.png": "d312af49e98142f434563e337ae4aed1d0e0a8dbb515ce61f9ac559a79c474a4",
+    "data/processed/vision_expanded_v2/test/crack/0d3a1d37a0c7775f.png": "529fa0bc5f87d90fd201874980b00bd5753ebb395a907b2ef6f5a3734ef96d09",
+    "data/processed/vision_expanded_v2/test/crack/0edfc642312feafe.png": "2dc9e34e855f7f2f16cdfe26ced931498947df6e76d470cd80c2460b29714671",
+    "data/processed/vision_expanded_v2/test/crack/1a644458b8924b2b.png": "1ee6a14af46c4463eddff88671e6db4f23d6b97070e03fa84a0475bfe35920c6",
+    "data/processed/vision_expanded_v2/test/crack/1be848acc34655e2.png": "2140867f48dfc7e4d4265099e9a6ac7e47c9b366efaf63d2f5043839b4709432",
+    "data/processed/vision_expanded_v2/test/crack/1fee14adddaf3bce.png": "52915be1bb949ec7dda5fb1404ac6c84b8616b8bc5af0b68886ea528284753ea",
+    "data/processed/vision_expanded_v2/test/crack/258af6f4c565edcb.png": "c4656d9e5178ba8e5fc8f798f3cdeb9ba348b0ab5202dd99c8dbf6a80bcc98d9",
+    "data/processed/vision_expanded_v2/test/crack/3152f4b26e274f8a.png": "e82cb221febd767e7d0bdf3f797e5a66c30521ba0772090ed7f20f99ce0acbe0",
+    "data/processed/vision_expanded_v2/test/crack/36c7e60e532cf332.png": "ac205bf2fd526ae57900b2a267c31a6208f9c9bc6a3b6c04877fef10d0662458",
+    "data/processed/vision_expanded_v2/test/crack/3c8a3c52f49fcdf3.png": "c49e2b2a0351e772d850bf753073de0ea1f0b6cf84c5b4bb32d375f169bb53bb",
+    "data/processed/vision_expanded_v2/test/crack/3e43ec6a4adbf401.png": "a125c79a974cebfc7cc3089f9703b65c1cbfce6a52bfcedbfe08a8a0fb6df37a",
+    "data/processed/vision_expanded_v2/test/crack/3f0299e2c8d68bb7.png": "21f405acace16b1ab6d2156fdfe657edf8612de5e96d972c96fe299a70b68b20",
+    "data/processed/vision_expanded_v2/test/crack/471387b1fe9fadbc.png": "5248bb6530dabb184a8e9b30a97d11b6863fe1550b29deb50e5df0bbec1d581e",
+    "data/processed/vision_expanded_v2/test/crack/537b028e5ba5666d.png": "db4820e7236131137e60b53e268de74fa829a9d728b3ec57761cdc8d4f8da9a3",
+    "data/processed/vision_expanded_v2/test/crack/5618e48c68a80a15.png": "2c85c2f5fe22ff311a57e6e8e20f92008a5696f32c55346e4f94558f9cdaaadd",
+    "data/processed/vision_expanded_v2/test/crack/58cfcc0f4dd341b2.png": "aacdcc238120b917a738b885a90f14a946479578bc7d26ee15359fd96877217d",
+    "data/processed/vision_expanded_v2/test/crack/5908f534ae251403.png": "6bb0589c486bd36c241fdd988f850c69df1618c871bc9a8a9bb11c1e8a9d6df4",
+    "data/processed/vision_expanded_v2/test/crack/5ba97b393fd75987.png": "148319ecf99e2375715d7e217b02064006347d4f90895fb5b0bac0a6e58519ec",
+    "data/processed/vision_expanded_v2/test/crack/60df87e737c2039f.png": "281002b34d8e22a7bc93416de94382d4d6138e72e0368ebb7bac59ed08cfc238",
+    "data/processed/vision_expanded_v2/test/crack/6b0e1a3292e4e993.png": "79471948c86d14ebc6d1d663ecccc9269644edfa2e841fa157d2a1c39a06628e",
+    "data/processed/vision_expanded_v2/test/crack/84d126537fd8dd2b.png": "b90fbcdcdbb5a83e8a660fb2ceca5f4ce5e6a89c315490d55db95860e35ce53b",
+    "data/processed/vision_expanded_v2/test/crack/85c30dffa1a62a98.png": "eba76cecfe3d69759edf11f1074abe9c538451518cb7e1f6a728b8c452e27e7c",
+    "data/processed/vision_expanded_v2/test/crack/93b2b979cf57d71e.png": "22ada6ac2daba0b2e002985dfc484d9cca54b0990943385a7d5c936ebc58bb04",
+    "data/processed/vision_expanded_v2/test/crack/97df8399c617c5a0.png": "9c8ae52423031336dda0717ddc57a762610dcc88d379326f9988937ad3f9b484",
+    "data/processed/vision_expanded_v2/test/crack/9bab8e1f13d73a5a.png": "4654a346ce3ad9c81202f3f8395edf983c94d56706bf1f3036be433918e31f96",
+    "data/processed/vision_expanded_v2/test/crack/a17acb54f7e8a3e3.png": "4867672cbd5be38216bc816178262dcb7ee441a42868f7ffc2eab1a34475f510",
+    "data/processed/vision_expanded_v2/test/crack/a919774852aa3cbd.png": "7eea38d599de89615df3eb52687b1a18159946401590f754a583f3daa038c816",
+    "data/processed/vision_expanded_v2/test/crack/b29c2770c8dc88ea.png": "9e2d4ff02a5d918476b3a44eac6278c6bb9dae45eb9225f14e8625c71b1203f8",
+    "data/processed/vision_expanded_v2/test/crack/b30a2db81dd99c59.png": "dcdf1dcc1b01b21e4ef2bd9369ac61d4b406c4732d6c1d46265b6c2b6df3b7b4",
+    "data/processed/vision_expanded_v2/test/crack/b3648debda31e5cf.png": "8e2524b077060976115ddc8dce4b60d001acbfb519e3eff09cae9a72a0ce6c18",
+    "data/processed/vision_expanded_v2/test/crack/c7c982c30164cab6.png": "504d2366e8756cc375eca149f3db545656354b77a6f88826dabc5e22bc66bd4d",
+    "data/processed/vision_expanded_v2/test/crack/e01ac47d17f91c6b.png": "4f4abce52e9158abafd401f54f0ccbb3620f6e94562c724aaaa1ab78fe79e6fc",
+    "data/processed/vision_expanded_v2/test/crack/e959f202bf0a7eb7.png": "07b149d1079022edcf42afa4662dcaa87c61fec85a2fe6e390555bee99b9e39c",
+    "data/processed/vision_expanded_v2/test/no_crack/07581cda581ffa1a.png": "ce2f0479133f337d407f5136ebf95820d4d33798b78c3279281db6e07721c185",
+    "data/processed/vision_expanded_v2/test/no_crack/151368e4dfe438a4.png": "428a8f359af083ba0c3f703860887775e351da4167630fed4ca9a59ba2d5dc35",
+    "data/processed/vision_expanded_v2/test/no_crack/3375ffdfb420dbde.png": "545a6c9900426452d6c093114d017fd5d8a63b56f4d5a4e73dc0c93b8ff7757a",
+    "data/processed/vision_expanded_v2/test/no_crack/3865638cd6abce26.png": "e530e4d5d72ee5fedbabfd0d146de3466f372ccfd31e9d95010086a03e9e4e07",
+    "data/processed/vision_expanded_v2/test/no_crack/3a8e4ef1755ffeb7.png": "0afdcb077ada14d7d2b1e7fbf7d9c7716259b5a33fdfa35cf441da1904939ac9",
+    "data/processed/vision_expanded_v2/test/no_crack/486d1d843c0f0227.png": "38e9674c0ac5d4f8431b4b37b5cd10a2921928429736f1f8e1c0d97ae8fbd694",
+    "data/processed/vision_expanded_v2/test/no_crack/49997c2738b4f1f6.png": "a3a6de86d97885f052b3b1a51a0e36162797cb24b066d9b709fc01655ed46b36",
+    "data/processed/vision_expanded_v2/test/no_crack/52315509a92432c5.png": "163444ab8aa91b8704fb6440b78ceed32e6f4b7cbc8cdb597deaed7e19c3e5c5",
+    "data/processed/vision_expanded_v2/test/no_crack/5627bc2ec9358b20.png": "dd1a8a52c833eaa1a31aa86d3dd7b5d9a34161270ed5d330e2fd1fd11004d0fc",
+    "data/processed/vision_expanded_v2/test/no_crack/769bd00f7a084894.png": "7204139f043f15f833a8f04b17a57635a102644f668ad5878ba8e28f305ffeac",
+    "data/processed/vision_expanded_v2/test/no_crack/884dba845a144d26.png": "62aa958127987b21260992c877a2af3e061c5c95e9f6caba6d47b67fca58ecc0",
+    "data/processed/vision_expanded_v2/test/no_crack/8f7c17cccf1ec28d.png": "a35cb28f9557ee3afd17add005f9d31b2a62806d882089afc3ffb9dceac5e5ea",
+    "data/processed/vision_expanded_v2/test/no_crack/9b3e84c4c22106e8.png": "8d5bbe6667e08863c325dfde3a4ca7a948147782a3b6ae518d6019936e1f355d",
+    "data/processed/vision_expanded_v2/test/no_crack/a053c49764819dbc.png": "6af2cd66756e85823f73775db8babee2041841433616152090a02550f95132f5",
+    "data/processed/vision_expanded_v2/test/no_crack/ae8419526b98ddc8.png": "41d6444c840a4f0819f7e5fd66d5df33b610eb32694c7dd7d8d0cdac1cb93642",
+    "data/processed/vision_expanded_v2/test/no_crack/da7c2771db3f2ff7.png": "245e2218800f4c1ee3ab685b8819436b114019a31181941ff834ee28f80b9087",
+    "data/processed/vision_expanded_v2/test/no_crack/e1cc7d16aebd49d0.png": "24a92d736c2ea3655b2347323e6671538ff6e333f072353dadbbdfc518d8f451",
+    "data/processed/vision_expanded_v2/test/no_crack/ed4b74f5c5d7b0db.png": "931504307f2b7e861189bcb92765fdbc140524ce7b011c2c18c3a5bd8a4b849a",
+    "data/processed/vision_expanded_v2/test/no_crack/ef13de8f7d4fdcd1.png": "93b5620f2cef5db0c65ee7c9d59b3b6223f6483182381905817e6605c4e682ad",
+    "data/processed/vision_expanded_v2/test/no_crack/eff48752262f9b52.png": "0263f0c41e16b678374991fe09261360ae0a280380a2766cbae14b1515a6d606",
+    "data/processed/vision_expanded_v2/test/no_crack/f3461e1e09b0d15f.png": "ea049ab034d8e3563277f2105229d324fcf82ed386f3f91dc58784917e481907",
+    "data/processed/vision_expanded_v2/test/no_crack/fbe74e9b857db8e3.png": "4e7bd5a9033924ac66d4ececa1ebf8a4d96feed8f514cdad5fcc584f9011d657",
+    "docs/evidence/ms3-expansion-20261108-r1/comparison.json": "9735b1badac9c69bcd1a47a499c6d9030306cf68165e99c5bb029c225113b34b",
+    "docs/evidence/ms3-expansion-20261108-r1/original-config.json": "087008f2dce4a89fe2dbb2d122b1a8d82545cff912909ff7705141d106ee39ee",
+    "docs/evidence/ms3-expansion-20261108-r1/original-receipt.json": "c2c0877665bd9b97c7d6f035c3100357b0c5ade9ac05330a9caa515d1c947c59",
+    "docs/evidence/ms3-expansion-20261108-r1/original-split.json": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299"
+  },
+  "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+  "historical_serving_test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9137931034482759,
+    "classes": {
+      "crack": {
+        "f1": 0.9350649350649352,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.8717948717948718,
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9034299034299035,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "layer4_sha256": "64243ac73f313ba8f484729bd99d5a637a4c11c64f55f8cf068cf5334d821764",
+  "limitations": [
+    "The same 58 images were used in earlier experiments; this is not a new independent benchmark.",
+    "Model and threshold were fixed using validation; no test-driven reselection.",
+    "Historical serving model uses RGB; this candidate uses grayscale as trained."
+  ],
+  "locked_at": "2026-11-09T03:46:09.012693+00:00",
+  "model_run": "ms3-expansion-20261108-r1-original",
+  "original_test_previously_reported": true,
+  "preprocessing": "verified grayscale RGB export, followed by training letterbox/ImageNet normalization",
+  "scope": "One locked checkpoint; previously used historical test set; no training or reselection",
+  "selected_arm": "original",
+  "selected_epoch": 4,
+  "selection_data": "validation_only",
+  "serving_reference_report": "artifacts/vision/resnet18-head-v2/evaluation.json",
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9655172413793104,
+    "classes": {
+      "crack": {
+        "f1": 0.972972972972973,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9626769626769627,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "test_identities_sha256": "1653705f5f112b9b8fc88a0272870d0e75ab4c7bf827d7b2a33f776e34608b4a",
+  "test_samples": 58,
+  "test_with_abstention": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9655172413793104,
+    "classes": {
+      "crack": {
+        "f1": 0.972972972972973,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9626769626769627,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "threshold": 0.5
+}

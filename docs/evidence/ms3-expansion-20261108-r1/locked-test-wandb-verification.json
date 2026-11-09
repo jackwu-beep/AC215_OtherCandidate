@@ -1,0 +1,47 @@
+{
+  "active_model_unchanged": true,
+  "checkpoint_fixed_before_test": true,
+  "model_run": "ms3-expansion-20261108-r1-original",
+  "report_download_verified": true,
+  "report_sha256": "b1dd77a07c1487d6421ae74bc0ba748247d0adbea8136ac6ac2be12dc2270e44",
+  "run_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-expansion-20261108-r1-test",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9655172413793104,
+    "classes": {
+      "crack": {
+        "f1": 0.972972972972973,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9626769626769627,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "verified": true
+}
