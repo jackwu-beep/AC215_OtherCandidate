@@ -3,6 +3,8 @@ import re
 import shlex
 import subprocess
 
+PROVIDER_ID = 'github-main-prod'
+
 
 def setup(args):
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
@@ -12,7 +14,7 @@ def setup(args):
     prefix = ['gcloud', '--project', args.project]
     deployer = 'ibb-goals-deployer@' + args.project + '.iam.gserviceaccount.com'
     pool = 'projects/' + args.project_number + '/locations/global/workloadIdentityPools/ibb-github'
-    provider = pool + '/providers/milestone3'
+    provider = pool + '/providers/' + PROVIDER_ID
     mapping = 'google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref,attribute.workflow_ref=assertion.workflow_ref'
     condition = ("assertion.repository == '" + args.repository + "' && assertion.ref == 'refs/heads/main'"
         " && assertion.workflow_ref == '" + args.repository + "/.github/workflows/cloud-run.yml@refs/heads/main'")
@@ -34,11 +36,11 @@ def setup(args):
     run(['services','enable','sts.googleapis.com','iamcredentials.googleapis.com'])
     run(['iam','service-accounts','create','ibb-goals-deployer','--display-name=IBB GitHub Deployer'], allow_exists=True)
     run(['iam','workload-identity-pools','create','ibb-github','--location=global','--display-name=IBB GitHub Actions'], allow_exists=True)
-    flags = ['--location=global','--workload-identity-pool=ibb-github','--issuer-uri=https://token.actions.githubusercontent.com',
+    flags = ['--location=global','--workload-identity-pool=ibb-github','--display-name=GitHub main production','--issuer-uri=https://token.actions.githubusercontent.com',
         '--attribute-mapping=' + mapping,'--attribute-condition=' + condition]
-    exists = run(['iam','workload-identity-pools','providers','create-oidc','milestone3',*flags], allow_exists=True)
+    exists = run(['iam','workload-identity-pools','providers','create-oidc',PROVIDER_ID,*flags], allow_exists=True)
     if exists:
-        run(['iam','workload-identity-pools','providers','update-oidc','milestone3',*flags])
+        run(['iam','workload-identity-pools','providers','update-oidc',PROVIDER_ID,*flags])
     run(['iam','service-accounts','add-iam-policy-binding',deployer,
         '--member=principalSet://iam.googleapis.com/' + pool + '/attribute.repository/' + args.repository,
         '--role=roles/iam.workloadIdentityUser','--condition=None','--format=none'])

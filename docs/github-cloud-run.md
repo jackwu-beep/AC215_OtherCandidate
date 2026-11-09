@@ -1,6 +1,13 @@
 # GitHub Actions to Cloud Run
 
-The [workflow](../.github/workflows/cloud-run.yml) tests pull requests into `main` and `milestone*` development branches. After one-time authorization and activation, application/configuration changes merged or pushed to `main` automatically build and publish the API and UI images to Artifact Registry, then release the four goal services. Vision remains the existing independent service. Documentation-only changes do not trigger a push deployment.
+Two workflows separate validation from production publishing:
+
+| Workflow | Trigger | Work performed |
+|---|---|---|
+| [PR Checks](../.github/workflows/pr-checks.yml) | Pull requests targeting `main` or `milestone*` | API/integration/deployment and UI tests with isolated PostgreSQL; no application image builds or cloud credentials |
+| [Production Deploy](../.github/workflows/cloud-run.yml) | Application/configuration updates pushed to `main` after merging a PR | Build and publish API/UI images to Artifact Registry, check candidate revisions and release the four goal services |
+
+Develop on a feature branch, open a PR into the active milestone branch, then release the accepted milestone through a PR into `main`. Require the `PR Checks / test` check before merging. Enforcing this policy against direct pushes requires repository branch protection configured by an administrator. The production workflow also permits a manual retry of the accepted `main` revision. Vision remains the existing independent service. Documentation-only changes do not trigger a push deployment. Earlier runs retain their historical `Cloud Run Release` name.
 
 Deployment is disabled until the repository variable `IBB_DEPLOY_ENABLED` equals `true`. The workflow uses GitHub OIDC and Workload Identity Federation through `ibb-goals-deployer`; no service-account JSON key or application secrets are stored in GitHub.
 
@@ -12,7 +19,7 @@ Develop the current milestone on `milestone3`, then `milestone4` and later miles
 
 At submission, record and preserve the full accepted `milestone3` commit SHA; the assignment requires that branch. Start the next milestone branch from the accepted `main` version. Neither the workflow nor federation authorization needs a new branch binding for each milestone.
 
-If the earlier federation setup already ran, run the current setup script again to update its branch/workflow condition to `main`. The existing provider ID `milestone3` is retained for compatibility; that resource name does not determine the authorized release branch.
+The production federation provider is named `github-main-prod`, matching its purpose and authorized branch. If the earlier setup created a provider named `milestone3`, follow the migration steps below.
 
 ## One-time setup
 
@@ -24,7 +31,7 @@ Upload [setup_github_cloud.py](../scripts/setup_github_cloud.py) to your Cloud S
 python3 setup_github_cloud.py
 ```
 
-Then apply the reviewed setup once as the project Owner:
+Then apply the reviewed setup once with an account authorized to manage the required project resources and IAM bindings:
 
 ```sh
 python3 setup_github_cloud.py --apply
@@ -38,14 +45,30 @@ In GitHub, open **Settings → Secrets and variables → Actions → Variables �
 
 | Name | Value |
 |---|---|
-| `GCP_WIF_PROVIDER` | `projects/721196866177/locations/global/workloadIdentityPools/ibb-github/providers/milestone3` |
+| `GCP_WIF_PROVIDER` | `projects/721196866177/locations/global/workloadIdentityPools/ibb-github/providers/github-main-prod` |
 | `IBB_DEPLOY_ENABLED` | `true` |
 
-Allow a few minutes for IAM propagation. Merge or push the workflow changes to `main` after authorization and activation to start the first release. View progress under **Actions → Cloud Run Release**. Later qualifying merges repeat the process automatically. `workflow_dispatch` additionally supports manual runs when the workflow definition is present on the repository's default branch. Once `main` is the default and contains the workflow, **Actions → Cloud Run Release → Run workflow** is available. Automatic `main` push runs work independently of that button.
+Allow a few minutes for IAM propagation. Merge the tested workflow changes to `main` after authorization and activation to start the first release. View progress under **Actions → Production Deploy**. Later qualifying merges repeat the process automatically. `workflow_dispatch` additionally supports manual runs when the workflow definition is present on the repository's default branch. Once `main` is the default and contains the workflow, **Actions → Production Deploy → Run workflow** is available; select `main`. Automatic `main` push runs work independently of that button. The production workflow keeps the `cloud-run.yml` filename, so existing federation workflow restrictions continue to match.
+
+## Migrate the earlier provider name
+
+Google Cloud provider IDs cannot be renamed. Run the updated setup script to create `github-main-prod` in the existing `ibb-github` pool. The repository, `main` branch and workflow restrictions stay the same, and the existing deployer/pool IAM binding applies to the new provider. The script leaves the earlier provider in place.
+
+Edit the repository variable `GCP_WIF_PROVIDER` to the new full resource path shown above, then start a fresh **Production Deploy** run on `main`. Changing a variable does not trigger a run by itself. Wait for the release's cloud authentication to succeed before disabling the earlier provider:
+
+```sh
+gcloud iam workload-identity-pools providers update-oidc milestone3 \
+  --project=ac215-507917 \
+  --location=global \
+  --workload-identity-pool=ibb-github \
+  --disabled
+```
+
+The earlier provider can be re-enabled with the same command using `--no-disabled` if a migration needs to be reversed. No database, bucket, queue, runtime identity or application secret is recreated.
 
 ## Release behavior
 
-1. Run offline API/integration/deployment tests and Streamlit UI tests using locked environments.
+1. Before merging, pass **PR Checks** using locked API/UI environments and isolated PostgreSQL. PR runs have no cloud deployment job. The production workflow starts after `main` is updated.
 2. Build Linux/amd64 images with Docker Buildx, tag them with the full commit SHA and push them to Artifact Registry. Build caches are separate for API and UI.
 3. Refresh cloud authentication and skip publishing a push superseded by a newer `main` commit.
 4. Record existing serving revisions. For existing services, deploy tagged candidate revisions with no production traffic. New services receive their first serving revision because there is no previous version.
