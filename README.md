@@ -36,6 +36,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 | User workflow | Real candidates and photos first, automatic assessment, investigation progress, editable conditions, comparison and recorded listing visits |
 | Deployment | PostgreSQL/GCS persistence, Cloud Tasks/Scheduler execution, private service identity, public signed listing redirect, configurable model adapters and a self-contained Vision image deployed privately on Cloud Run |
 | Evaluation | Offline and real-provider evidence distinguished; repeatable database, API, model-contract and browser checks |
+| Investigation recovery | [Local fixes and acceptance evidence](docs/evidence/ms3-investigation-recovery-20261109/README.md): seller-ready prose with bounded length recovery, storage shorthand, stable cards and faster selected-listing review; pending approval and deployment |
 
 ## Agent workflow
 

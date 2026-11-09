@@ -20,6 +20,8 @@ def progress(repo, goal, candidates):
             'READING_LISTINGS':'Reading listing details. Candidates appear as they arrive.',
             'INVESTIGATING':'Investigating candidates. Findings update here automatically.',
             'PREPARING':'Preparing your search…'}[stage]
+    elif error == 'goal_investigation_budget_exhausted':
+        stage, text = 'INVESTIGATION_LIMIT', 'The initial candidate investigation limit has been reached. Review saved findings and evidence; other candidates remain available.'
     elif error or reason in ('allowance_exhausted','worker_unavailable','provider_backoff','expired_lease'):
         stage = 'PAUSED'
         text = 'Listings are saved. Investigation is paused because analysis is not enabled.' if error == 'investigation_model_not_enabled' else (
