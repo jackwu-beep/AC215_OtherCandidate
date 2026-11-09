@@ -35,9 +35,12 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
           python -m pip install uv==0.12.23
           uv sync --project services/api --locked --no-dev
           uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-postgres.txt
+          uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-iap.txt
           uv sync --project services/app --locked --no-dev
           uv export --project services/app --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-app-test-requirements.txt
           uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt
