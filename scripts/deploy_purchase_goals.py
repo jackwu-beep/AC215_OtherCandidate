@@ -44,6 +44,20 @@ def model_environment(args):
     return env, secrets
 
 
+def configure_scheduler(args, worker_url, run):
+    prefix = ['gcloud', '--project', args.project]
+    operation = 'create'
+    if args.apply:
+        found = subprocess.run(prefix + ['scheduler','jobs','describe','ibb-goals-tick','--location',args.region],capture_output=True,text=True)
+        if found.returncode == 0:
+            operation = 'update'
+        elif 'NOT_FOUND' not in found.stderr:
+            raise RuntimeError('scheduler_access_check_failed')
+    run(prefix + ['scheduler', 'jobs', operation, 'http', 'ibb-goals-tick', '--location', args.region,
+        '--schedule', '* * * * *', '--uri', worker_url + '/internal/tick', '--http-method', 'POST',
+        '--oidc-service-account-email', args.task_account, '--oidc-token-audience', worker_url])
+
+
 def deploy(args):
     from inspectbeforebuy_api.goal_vision import GoalVision
     models, model_secrets = model_environment(args)
@@ -51,16 +65,31 @@ def deploy(args):
     if output and Path(output).exists():
         raise ValueError('existing_deployment_plan_preserved')
     prefix = ['gcloud', '--project', args.project]
+    version = getattr(args, 'secret_version', 'latest')
+    if not re.fullmatch(r'[1-9][0-9]*|latest', version):
+        raise ValueError('invalid_secret_version')
+    limits = {name:getattr(args, name, default) for name,default in (
+        ('api_concurrency',4), ('api_max_instances',1), ('worker_max_instances',2), ('redirect_max_instances',1))}
+    if any(not isinstance(value,int) or not 1 <= value <= 80 for value in limits.values()):
+        raise ValueError('invalid_service_limits')
+    tag = getattr(args, 'revision_tag', '')
+    if tag and not re.fullmatch(r'[a-z][a-z0-9-]{0,62}', tag):
+        raise ValueError('invalid_revision_tag')
+    staged = getattr(args, 'stage_existing_service', [])
+    if staged and not tag:
+        raise ValueError('staged_release_requires_tag')
+    def revision_flags(service):
+        return ['--min-instances','0'] + (['--tag',tag] if tag else []) + (['--no-traffic'] if service in staged else [])
     common = ['--region', args.region, '--no-allow-unauthenticated', '--add-cloudsql-instances', args.sql_instance,
-        '--set-secrets', 'IBB_DATABASE_URL=' + args.database_secret + ':latest,IBB_GOAL_USER_TOKENS=' + args.users_secret + ':latest']
+        '--set-secrets', 'IBB_DATABASE_URL=' + args.database_secret + ':' + version + ',IBB_GOAL_USER_TOKENS=' + args.users_secret + ':' + version]
     secrets = []
     for attribute, variable in [('ebay_client_secret_name', 'EBAY_CLIENT_ID'), ('ebay_key_secret_name', 'EBAY_CLIENT_SECRET'), ('account_key_secret', 'IBB_GOAL_ACCOUNT_KEY')]:
         if getattr(args, attribute, None):
-            secrets.append(variable + '=' + getattr(args, attribute) + ':latest')
+            secrets.append(variable + '=' + getattr(args, attribute) + ':' + version)
     if secrets:
         common[-1] += ',' + ','.join(secrets)
     if model_secrets:
-        common[-1] += ',' + ','.join(key + '=' + name + ':latest' for key,name in model_secrets.items())
+        common[-1] += ',' + ','.join(key + '=' + name + ':' + version for key,name in model_secrets.items())
     environment = {'TRACKING_ROOT': '/tmp/ibb-goals', 'IBB_GOAL_AUTH_MODE': 'token', 'IBB_GCS_BUCKET': args.bucket,
         'IBB_GOAL_ALLOW_SHORT_TEST_TOKENS': '1' if getattr(args, 'allow_short_test_tokens', False) else '0',
         **models, 'RAG_URL': args.rag_url, 'VISION_URL': args.vision_url,
@@ -101,32 +130,32 @@ def deploy(args):
         worker_env = Path(temporary) / 'worker.json'
         api_env.write_text(json.dumps({**environment,'IBB_SERVICE':'goal-api'}))
         run(prefix + ['run', 'deploy', 'ibb-goals-api', '--image', args.api_image, '--service-account', args.runtime_account,
-            '--port', '8000', '--concurrency', '20', '--max-instances', '2', '--timeout', '120', '--command', 'uvicorn',
+            '--port', '8000', '--concurrency', str(limits['api_concurrency']), '--max-instances', str(limits['api_max_instances']), '--timeout', '120', '--command', 'uvicorn',
             '--args', 'inspectbeforebuy_api.goals_entry:app,--host,0.0.0.0,--port,8000,--no-access-log',
-            '--env-vars-file', str(api_env), *common])
+            '--env-vars-file', str(api_env), *common, *revision_flags('ibb-goals-api')])
         worker_env.write_text(json.dumps({**environment,'IBB_SERVICE':'goal-worker', 'IBB_GOAL_INTERNAL_AUTH': 'iam',
             'IBB_GOAL_TASK_QUEUE': f'projects/{args.project}/locations/{args.region}/queues/{args.queue}',
             'IBB_GOAL_TASK_ACCOUNT': args.task_account}))
         run(prefix + ['run', 'deploy', 'ibb-goals-worker', '--image', args.api_image, '--service-account', args.runtime_account,
-            '--port', '8000', '--concurrency', '1', '--max-instances', '4', '--timeout', '600', '--command', 'uvicorn',
+            '--port', '8000', '--concurrency', '1', '--max-instances', str(limits['worker_max_instances']), '--timeout', '600', '--command', 'uvicorn',
             '--args', 'inspectbeforebuy_api.goal_worker_app:build_app,--factory,--host,0.0.0.0,--port,8000,--no-access-log',
-            '--env-vars-file', str(worker_env), *common])
+            '--env-vars-file', str(worker_env), *common, *revision_flags('ibb-goals-worker')])
         worker_url, api_url = url('ibb-goals-worker'), url('ibb-goals-api')
         run(prefix + ['run', 'services', 'update', 'ibb-goals-worker', '--region', args.region,
-            '--update-env-vars', 'IBB_GOAL_WORKER_URL=' + worker_url])
+            '--update-env-vars', 'IBB_GOAL_WORKER_URL=' + worker_url, *revision_flags('ibb-goals-worker')])
         redirect_env = Path(temporary) / 'redirect.json'
         redirect_env.write_text(json.dumps({'API_URL':api_url,'IBB_SERVICE':'listing-redirect','IBB_CODE_REF':environment['IBB_CODE_REF']}))
         run(prefix + ['run','deploy','ibb-goals-redirect','--image',args.api_image,'--service-account',args.ui_account,
-            '--region',args.region,'--port','8000','--allow-unauthenticated','--max-instances','2','--timeout','30',
+            '--region',args.region,'--port','8000','--allow-unauthenticated','--max-instances',str(limits['redirect_max_instances']),'--timeout','30',
             '--command','uvicorn','--args','inspectbeforebuy_api.goal_redirect_app:build_app,--factory,--host,0.0.0.0,--port,8000,--no-access-log',
-            '--env-vars-file',str(redirect_env)])
+            '--env-vars-file',str(redirect_env), *revision_flags('ibb-goals-redirect')])
         app_env = Path(temporary) / 'app.json'
         app_env.write_text(json.dumps({'IBB_GOALS_UI': '1', 'API_URL': api_url, 'IBB_GOAL_API_IAM': '1',
             'GOALS_PUBLIC_API_URL':url('ibb-goals-redirect'),'IBB_GOAL_REDIRECT_FRAGMENT':'1','IBB_CODE_REF':environment['IBB_CODE_REF']}))
         run(prefix + ['run', 'deploy', 'ibb-goals-app', '--image', args.app_image, '--service-account', args.ui_account,
             '--region', args.region, '--port', '8501', '--allow-unauthenticated', '--max-instances', '1',
             '--timeout','3600','--session-affinity',
-            '--env-vars-file', str(app_env)])
+            '--env-vars-file', str(app_env), *revision_flags('ibb-goals-app')])
         for service, account in [('ibb-goals-api', args.ui_account), ('ibb-goals-worker', args.task_account)]:
             run(prefix + ['run', 'services', 'add-iam-policy-binding', service, '--region', args.region,
                 '--member', 'serviceAccount:' + account, '--role', 'roles/run.invoker'])
@@ -134,16 +163,8 @@ def deploy(args):
         if vision_service:
             run(prefix + ['run','services','add-iam-policy-binding',vision_service,'--region',getattr(args,'vision_region',None) or args.region,
                 '--member','serviceAccount:' + args.runtime_account,'--role','roles/run.invoker'])
-        operation = 'create'
-        if args.apply:
-            found = subprocess.run(prefix + ['scheduler','jobs','describe','ibb-goals-tick','--location',args.region],capture_output=True,text=True)
-            if found.returncode == 0:
-                operation = 'update'
-            elif 'NOT_FOUND' not in found.stderr:
-                raise RuntimeError('scheduler_access_check_failed')
-        run(prefix + ['scheduler', 'jobs', operation, 'http', 'ibb-goals-tick', '--location', args.region,
-            '--schedule', '* * * * *', '--uri', worker_url + '/internal/tick', '--http-method', 'POST',
-            '--oidc-service-account-email', args.task_account, '--oidc-token-audience', worker_url])
+        if not getattr(args,'skip_scheduler',False):
+            configure_scheduler(args, worker_url, run)
         if output:
             path = Path(output)
             path.parent.mkdir(parents=True,exist_ok=True)
@@ -151,7 +172,7 @@ def deploy(args):
                 'environment':{p.name:json.loads(p.read_text()) for p in (api_env,worker_env,redirect_env,app_env)}},indent=2)+'\n')
 
 
-if __name__ == '__main__':
+def argument_parser():
     parser = argparse.ArgumentParser()
     for name in ('project', 'api-image', 'app-image', 'sql-instance', 'bucket', 'database-secret', 'users-secret', 'runtime-account', 'ui-account', 'task-account'):
         parser.add_argument('--' + name, required=True)
@@ -178,5 +199,17 @@ if __name__ == '__main__':
     parser.add_argument('--ebay-key-secret-name')
     parser.add_argument('--account-key-secret')
     parser.add_argument('--allow-short-test-tokens', action='store_true')
+    parser.add_argument('--secret-version', default='latest')
+    parser.add_argument('--api-concurrency', type=int, default=4)
+    parser.add_argument('--api-max-instances', type=int, default=1)
+    parser.add_argument('--worker-max-instances', type=int, default=2)
+    parser.add_argument('--redirect-max-instances', type=int, default=1)
+    parser.add_argument('--revision-tag', default='')
+    parser.add_argument('--stage-existing-service', action='append', default=[])
+    parser.add_argument('--skip-scheduler', action='store_true')
     parser.add_argument('--apply', action='store_true')
-    deploy(parser.parse_args())
+    return parser
+
+
+if __name__ == '__main__':
+    deploy(argument_parser().parse_args())

@@ -1,5 +1,6 @@
 # InspectBeforeBuy infrastructure ignores
 .env
+gha-creds-*.json
 .env.*
 !.env.example
 !**/.env.example
