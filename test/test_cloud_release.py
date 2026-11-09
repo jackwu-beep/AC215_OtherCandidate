@@ -88,6 +88,7 @@ class CloudReleaseTests(unittest.TestCase):
             patch('scripts.release_purchase_goals.urllib.request.urlopen',side_effect=respond):
             probe(self.args(),'ibb-goals-api',target)
         self.assertIn('https://api.run.app',identity.call_args.args[0])
+        self.assertIn('--include-email',identity.call_args.args[0])
         self.assertNotIn(target['url'],identity.call_args.args[0])
         self.assertEqual(seen[0].get_header('Authorization'),'Bearer fixture-token')
         self.assertEqual(len(seen),2)
