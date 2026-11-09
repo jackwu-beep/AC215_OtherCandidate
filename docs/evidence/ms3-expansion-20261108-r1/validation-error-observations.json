@@ -1,0 +1,27 @@
+{
+  "reviewer": "Codex visual inspection; not independent human adjudication",
+  "scope": "validation errors only; original labels, thresholds and checkpoints preserved",
+  "cases": [
+    {
+      "sample_id": "00d8e504e5e8734d",
+      "label": "no_crack",
+      "observation": "Front screen appears intact and displays a detailed floral wallpaper. Expanded model falsely flags crack with 0.970 softmax score; control predicts no_crack.",
+      "interpretation": "Possible confusion from display texture or capture conditions; causal explanation is unverified."
+    },
+    {
+      "sample_id": "3228edf1d011f73f",
+      "label": "crack",
+      "observation": "White Samsung handset has visible front-glass cracking concentrated near the top edge. Control predicts no_crack with 0.886 score; expanded model predicts crack with only 0.502 score.",
+      "interpretation": "Damage occupies a small region after resizing. This may be difficult at 224 pixels, but no causal attribution is established."
+    },
+    {
+      "sample_id": "cf593102eb87aa54",
+      "label": "no_crack",
+      "observation": "Front screen appears intact and displays a textured wallpaper with sharp light/dark boundaries. Expanded model falsely flags crack with 0.905 score; control predicts no_crack.",
+      "interpretation": "Possible display-texture confusion; not proven by the image alone."
+    }
+  ],
+  "score_type": "uncalibrated softmax, not a calibrated probability of damage",
+  "dataset_labels_changed": false,
+  "checkpoint_selection_changed": false
+}

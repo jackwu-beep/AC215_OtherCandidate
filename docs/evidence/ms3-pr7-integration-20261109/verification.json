@@ -1,0 +1,43 @@
+{
+  "reviewed_at": "2026-11-09",
+  "original_vision_tip": "d0825fac24c1e6749ea6839f2144ce6e6efbaf86",
+  "fix_pr": 9,
+  "vision_pr": 7,
+  "verification": {
+    "combined_api_and_postgres": {
+      "tests": 223,
+      "passed": 223,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 42,
+      "passed": 42,
+      "skipped": 0
+    },
+    "vision_workflow": {
+      "tests": 37,
+      "passed": 37,
+      "skipped": 0
+    },
+    "fine_tuning": {
+      "tests": 5,
+      "passed": 5,
+      "skipped": 0
+    }
+  },
+  "default_model": "resnet18-head-v2",
+  "candidate_model": "resnet18-layer4-gray-v1",
+  "candidate_complete_weights_present": false,
+  "incomplete_candidate_rejected": true,
+  "default_model_loaded": true,
+  "candidate_original_real_weight_replay_rerun": false,
+  "cloud_vision_model_changed": false,
+  "paid_training_runs": 0,
+  "real_seller_messages_sent": 0,
+  "serving_test_fixture": "temporary synthetic layer4 bytes for packaging only",
+  "remaining_ms3_evidence": [
+    "successful serverless training run",
+    "automated ML pipeline execution"
+  ],
+  "release_flow": "PR9 and updated PR7 into milestone3; tested milestone3 PR into main; automatic agent deployment"
+}

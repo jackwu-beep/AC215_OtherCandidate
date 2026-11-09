@@ -100,6 +100,89 @@ def grounded_question(record, checks, question, findings):
     return text
 
 
+def natural_seller_questions(checks):
+    directions = {'eq':'exactly','gte':'at least','lte':'at most','gt':'more than','lt':'less than'}
+    questions = []
+    for check in checks:
+        attribute, target = check['attribute'], check.get('target')
+        if target is None:
+            target = check.get('expected_boolean')
+        if attribute == 'carrier_unlocked' and isinstance(target,bool):
+            text = 'Is it unlocked for use with any carrier?' if target else 'Is it locked to a carrier?'
+        elif attribute == 'activation_lock_disabled' and isinstance(target,bool):
+            text = 'Has Activation Lock been removed?' if target else 'Is Activation Lock still enabled?'
+        else:
+            label = attribute
+            unit = next((u.strip() for suffix,u in UNITS.items() if attribute.endswith(suffix)), '')
+            for suffix in UNITS:
+                label = label.removesuffix(suffix)
+            label = label.replace('_',' ')
+            value = lambda v: format(v,'g') + (' ' if unit not in ('','%') else '') + unit
+            if check.get('operator') == 'between':
+                comparison = 'between ' + value(target[0]) + ' and ' + value(target[1])
+            elif type(target) in (int,float):
+                comparison = directions.get(check.get('operator'),'exactly') + ' ' + value(target)
+            else:
+                comparison = None
+            if attribute == 'battery_health_pct' and comparison:
+                text = 'Is its battery health ' + comparison + '?'
+            elif attribute in ('storage_gb','memory_gb') and comparison:
+                text = 'Does it have ' + comparison + (' of total storage?' if attribute == 'storage_gb' else ' of RAM?')
+            elif comparison:
+                text = 'Is its ' + label + ' ' + comparison + '?'
+            elif isinstance(target,bool):
+                text = 'Can you confirm ' + label + ('?' if target else ' is not present?')
+            elif target is not None:
+                text = 'Is its ' + label + ' ' + str(target) + '?'
+            else:
+                text = 'Could you confirm its ' + label + '?'
+        questions.append(text)
+    screenshots = []
+    if any(c['attribute'] == 'battery_health_pct' for c in checks):
+        screenshots.append('Battery Health')
+    if any(c['attribute'] == 'carrier_unlocked' for c in checks):
+        screenshots.append('Carrier Lock')
+    evidence = ('Please send current screenshots of ' + ' and '.join(screenshots) + ' for that unit.' if screenshots
+        else 'Please send a current screenshot or record for that unit.')
+    body = ' '.join(questions)
+    return "For the exact unit you'd ship, " + body[:1].lower() + body[1:] + ' ' + evidence
+
+
+def invalid_seller_drafts(record):
+    from .seller_message import validate_seller_message
+    invalid = []
+    for task in record['pending_tasks']:
+        if task['kind'] != 'seller_contact' or task['status'] != 'PENDING':
+            continue
+        try:
+            validate_seller_message(task['text'], limit=SELLER_MESSAGE_LIMIT)
+        except ValueError:
+            invalid.append(task)
+    return invalid
+
+
+def seller_question_message(record, checks, question, findings):
+    from .goal_review import battery_question
+    from .seller_message import polish_seller_message
+    goal = bool(record.get('purchase_goal_id'))
+    question = grounded_question(record, checks, question, findings) if goal else question
+    question = battery_question(record, checks, question)
+    limit = SELLER_MESSAGE_LIMIT if goal else 2000
+    natural = natural_seller_questions(checks)
+    alternatives = [question, natural, natural.replace("For the exact unit you'd ship, ",'',1)]
+    for attempt, body in enumerate(alternatives):
+        if attempt == 0 and body.startswith("Please confirm for the exact unit you'd ship:"):
+            continue
+        try:
+            text = polish_seller_message(body, item_name=record['product'].get('model') or None, limit=limit)
+            return text, {'method': 'natural_language_rewrite', 'attempts': attempt,
+                'original_length': len(question), 'final_length': len(text)} if attempt else None
+        except ValueError as error:
+            if str(error) not in ('seller_message_text_limit','seller_message_internal_field','seller_message_draft_format'):
+                raise
+    raise ValueError('seller_question_batch_too_long')
+
+
 def question_signature(record, kind, check_ids):
     checks = [record['checks'][i] for i in check_ids if i in record['checks']]
     if len(checks) != len(check_ids):
@@ -143,18 +226,15 @@ def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
                 and c['applicability']=='APPLICABLE' and findings.get(i,{}).get('requirement_status','UNKNOWN')=='UNKNOWN')
         checks=[c for i,c in record['checks'].items() if i in ids]
         if controller:
-            from .goal_review import battery_question
-            from .seller_message import polish_seller_message
             text=missing_evidence_question([findings.get(c['check_id'],c) for c in checks])
-            text=battery_question(record,checks,grounded_question(record,checks,text,findings))
-            try:
-                text=polish_seller_message(text,item_name=record['product'].get('model') or None,limit=SELLER_MESSAGE_LIMIT)
-            except ValueError:
-                continue
         else:
             questions=' '.join(c['question'] for c in checks)
             text="For the exact unit you'd supply: "+questions+' Current screenshots or records would help.'
             text=grounded_question(record,checks,text,findings)
+        try:
+            text, repair = seller_question_message(record, checks, text, findings)
+        except ValueError:
+            continue
         if len(text)>SELLER_MESSAGE_LIMIT:continue
         ids=[c['check_id'] for c in checks]
         identity='task_'+digest([record['case_id'],'seller_contact',sorted(ids),record['input_fingerprint'],text])[:24]
@@ -163,6 +243,8 @@ def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
             'requires_explicit_send_approval':True,'choices':[],
             'origin':CONTROLLER_QUESTION_ORIGIN if controller else 'controller_consolidated_unsent_questions',
             'source_task_ids':[t['task_id'] for t in group]}
+        if repair:
+            replacement['text_recovery'] = repair
         record.setdefault('task_history',[]).extend({**t,'status':'STALE','prior_status':'PENDING',
             'reason':'controller_question_batch_consolidated' if controller else 'overlapping_unsent_questions_consolidated',
             'replaced_by':identity} for t in group)

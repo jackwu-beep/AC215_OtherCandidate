@@ -11,9 +11,10 @@ import hashlib
 import json
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import httpx
 from fastapi.testclient import TestClient
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT / 'services/api/src'))
 
 from contracts.vision_evidence import VisionEvidenceObservation
 from inspectbeforebuy_api.main import create_app
-from inspectbeforebuy_api.vision_evidence import EXPECTED_MODEL, inspect_vision
+from inspectbeforebuy_api.vision_evidence import EXPECTED_MODEL, LAYER4_MODEL, inspect_vision
 from test.agent_helpers import payload, picture
 from test.phase3_workflow_smoke import synthetic_front
 from test.test_evidence_assessment import criterion, finding
@@ -88,6 +89,33 @@ class VisionEvidenceClientTests(unittest.TestCase):
                     'view_type': 'front_screen'})
                 self.assertFalse(client.call_args.kwargs['trust_env'])
                 self.assertIn('timeout', client.call_args.kwargs)
+
+    def test_layer4_release_is_registered_and_mixed_release_identity_fails_closed(self):
+        body = prediction(self.image, **LAYER4_MODEL)
+        result, _, _ = self.inspect(body)
+        self.assertEqual(result['model_provenance'], LAYER4_MODEL)
+        self.assertEqual(result['status'], 'provisional')
+        for field in ('head_sha256', 'preprocessing_version', 'dataset_version'):
+            with self.subTest(field=field):
+                result, _, _ = self.inspect({**body, field: EXPECTED_MODEL[field]})
+                self.assertEqual(result['status'], 'invalid_response')
+
+    def test_explicit_inspection_uses_live_release_and_records_its_identity(self):
+        from inspectbeforebuy_api.inspections import InspectionService
+        observation, _, _ = self.inspect(prediction(self.image, **LAYER4_MODEL))
+        store = MagicMock()
+        store.image_bytes.return_value = base64.b64decode(self.entry['data_base64'])
+        store.cached_inspection_image.return_value = {**self.image, 'observations': []}
+        reader = MagicMock(return_value={**self.image, 'observations': []})
+        service = InspectionService(store, None, Path('/tmp'), 'http://vision.test', reader=reader)
+        try:
+            with patch('inspectbeforebuy_api.inspections.inspect_vision', return_value=observation) as vision:
+                result = service.photo((None, self.image, True), 'inspection-fixture', time.monotonic() + 10)
+            vision.assert_called_once()
+            self.assertEqual(result['findings'][0]['engine_version'], LAYER4_MODEL['model_version'])
+            store.cache_inspection_image.assert_not_called()
+        finally:
+            service.close()
 
     def test_conservative_floor_preserves_scores_without_making_uncertain_values_definitive(self):
         for score, expected in ((0.5, 'uncertain'), (0.89, 'uncertain'), (0.9, 'provisional')):

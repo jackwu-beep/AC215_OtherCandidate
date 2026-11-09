@@ -1,0 +1,91 @@
+{
+  "status": "passed",
+  "model_version": "resnet18-layer4-gray-v1",
+  "capabilities": {
+    "registry_version": "field_registry_v1",
+    "ocr": false,
+    "llm_configured": false,
+    "vision_model": true,
+    "purchase_agent": true,
+    "buyer_profiles": true,
+    "buyer_profile_schema_version": "2.0",
+    "buyer_profile_assessment": true,
+    "buyer_profile_removal": true,
+    "evidence_assessment_schema_version": "2.0",
+    "evidence_corrections": true,
+    "vision_integration": true,
+    "vision_evidence_schema_version": "3.0",
+    "vision_evidence_policy": "provisional_machine_signal_requires_front_screen_review",
+    "demo_removal": true,
+    "listing_removal": true,
+    "guided_inspections": true,
+    "outreach": "manual_or_labelled_simulation",
+    "ebay_send": false,
+    "ebay_import": true,
+    "ebay_configured": false,
+    "ebay_environment": "production",
+    "ebay_marketplace": "EBAY_US"
+  },
+  "predictions": [
+    {
+      "publisher_label": "crack",
+      "sample_id": "08640e1b75a86fdb",
+      "result": {
+        "image_id": "08640e1b75a86fdb",
+        "image_sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba",
+        "scope": "image",
+        "finding": "crack",
+        "model_score": 0.9960277080535889,
+        "score_type": "softmax_uncalibrated",
+        "probabilities": {
+          "no_crack": 0.003972338046878576,
+          "crack": 0.9960277080535889
+        },
+        "reason": null,
+        "model_version": "resnet18-layer4-gray-v1",
+        "dataset_version": "screen_crack_original_gray_v1",
+        "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+        "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+        "preprocessing_version": "gray-letterbox-imagenet-v1",
+        "threshold": 0.5,
+        "execution_mode": "live",
+        "independent_device_verification": false
+      }
+    },
+    {
+      "publisher_label": "no_crack",
+      "sample_id": "07581cda581ffa1a",
+      "result": {
+        "image_id": "07581cda581ffa1a",
+        "image_sha256": "2d199a3c202dbf98d9a7a305463d3daeb94f9310971d8c69b6ec9124a784c43d",
+        "scope": "image",
+        "finding": "crack",
+        "model_score": 0.9754040837287903,
+        "score_type": "softmax_uncalibrated",
+        "probabilities": {
+          "no_crack": 0.024595845490694046,
+          "crack": 0.9754040837287903
+        },
+        "reason": null,
+        "model_version": "resnet18-layer4-gray-v1",
+        "dataset_version": "screen_crack_original_gray_v1",
+        "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+        "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+        "preprocessing_version": "gray-letterbox-imagenet-v1",
+        "threshold": 0.5,
+        "execution_mode": "live",
+        "independent_device_verification": false
+      }
+    }
+  ],
+  "checks": [
+    "API to live vision checkpoint",
+    "nonconstant image scores",
+    "checkpoint hash agreement",
+    "image-only scope",
+    "wrong-view abstention",
+    "corrupt-image abstention",
+    "blank-image abstention",
+    "invalid-base64 rejection"
+  ]
+}

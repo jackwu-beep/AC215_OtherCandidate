@@ -21,7 +21,7 @@ from .tracking import refresh_analysis
 from .requirements import requirement_reference
 from .tracking_models import Action, Input, ImageInput
 from .tracking_store import Conflict, now
-from .vision_evidence import inspect_vision, EXPECTED_MODEL
+from .vision_evidence import inspect_vision, SUPPORTED_MODELS
 
 
 class InspectionInput(Input):
@@ -77,7 +77,7 @@ def findings(image):
                 'awaiting_association' if image['association'] == 'unknown' else 'qualified_image')
         rows.append(PhotoFinding(field=o['field'], extracted_reading=o.get('value'),
             evidence_qualification=kind, reason_code=kind, evidence_id=o['evidence_id'],
-            image_id=image['image_id'], engine_version=OCR_VERSION if o['method'] == 'tesseract_eng' else EXPECTED_MODEL['model_version'],
+            image_id=image['image_id'], engine_version=OCR_VERSION if o['method'] == 'tesseract_eng' else (o.get('model_provenance') or {}).get('model_version', 'unavailable'),
             source_reference='sha256:' + image['sha256']).model_dump())
     return rows
 
@@ -109,7 +109,7 @@ class InspectionService:
         run = dict(run_id='ins_' + uuid4().hex, status='queued', created_at=now(), updated_at=now(),
                    preview_id=payload.preview_id, tracker_id=payload.tracker_id, input=body,
                    images=[], failures=[], total=0, processed=0, message='Waiting for inspection',
-                   engine_versions={'ocr': OCR_VERSION, 'vision': EXPECTED_MODEL['model_version']})
+                   engine_versions={'ocr': OCR_VERSION, 'vision': 'not_run'})
         if payload.preview_id:
             preview = self.store.ebay_preview(payload.preview_id)
             if preview['requires_variant_selection']:
@@ -151,8 +151,12 @@ class InspectionService:
         digest = hashlib.sha256(base64.b64decode(raw)).hexdigest()
         old = next((i for i in old if i['sha256'] == digest), {}) if isinstance(old, list) else old
         meta = {k: old.get(k, 'other' if k == 'view' else 'unknown') for k in ('view','association','relevance','coverage')}
-        key = hashlib.sha256(json.dumps([digest, meta, OCR_VERSION, EXPECTED_MODEL], sort_keys=True).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([digest, meta, OCR_VERSION, SUPPORTED_MODELS], sort_keys=True).encode()).hexdigest()
         image = self.store.cached_inspection_image(key)
+        # An explicit inspection must observe the currently running model, including after rollback.
+        # Keep OCR caching, but never reuse a front-screen classifier result across inspections.
+        if meta['view'] == 'front_screen' or (image and image['view'] == 'front_screen'):
+            image = None
         if not image:
             image = self.reader({'data_base64': raw, **meta}, self.root,
                                 auto_detect=meta['view'] in ('other','exterior'), timeout=min(12, max(1, deadline-time.monotonic())))
@@ -160,7 +164,7 @@ class InspectionService:
                 image['vision']=inspect_vision(image, raw, self.vision_url, run_id, simulated)
                 image['observations'].append(image['vision'])
             self.store.persist_image(image)
-            if image.get('processing_status') != 'service_unavailable' and not any(o.get('status') in ('unavailable','invalid_response') for o in image['observations']):
+            if image['view'] != 'front_screen' and image.get('processing_status') != 'service_unavailable' and not any(o.get('status') in ('unavailable','invalid_response') for o in image['observations']):
                 self.store.cache_inspection_image(key, image)
         image = copy.deepcopy(image)
         for n, o in enumerate(image['observations']):
@@ -222,6 +226,9 @@ class InspectionService:
                 revision = None
             self.store.update_inspection(run_id, status='partial' if failures and images else 'failed' if failures else 'completed',
                                          images=images, failures=failures, processed=len(tasks)-len(pending),
+                                         engine_versions={'ocr': OCR_VERSION, 'vision': ','.join(sorted({
+                                             o['model_provenance']['model_version'] for i in images for o in i['observations']
+                                             if o.get('model_provenance')})) or 'not_run'},
                                          applied_revision=revision, message='Inspection finished. Review extracted readings and evidence qualification.')
         except KeyError:
             self.store.update_inspection(run_id, status='cancelled', message='The listing or saved source no longer exists.')

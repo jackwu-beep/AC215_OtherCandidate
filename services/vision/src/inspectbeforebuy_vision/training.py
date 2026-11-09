@@ -1,4 +1,5 @@
 """CPU feature caching, validation-only selection, and held-out evaluation."""
+import copy
 import platform
 import os
 import random
@@ -60,7 +61,7 @@ def features(backbone, root, samples, config):
     return torch.cat(xs), torch.cat(ys)
 
 
-def fit_head(x, y, vx, vy, config):
+def fit_head(x, y, vx, vy, config, *, on_epoch=None):
     torch.manual_seed(config['seed'])
     head = torch.nn.Linear(x.shape[1], 2)
     initial = state_digest(head)
@@ -82,6 +83,8 @@ def fit_head(x, y, vx, vy, config):
         with torch.inference_mode():
             score = metrics(vy.tolist(), head(vx).argmax(1).tolist())
         history.append({'epoch': epoch, 'train_loss': loss_sum / len(y), 'val': score})
+        if on_epoch is not None:
+            on_epoch(copy.deepcopy(history[-1]))
         print(f"epoch={epoch} loss={loss_sum / len(y):.5f} val_macro_f1={score['macro_f1']:.5f}", flush=True)
         if score['macro_f1'] > best_score:
             best_score, best_epoch, stale = score['macro_f1'], epoch, 0
@@ -108,7 +111,7 @@ def fit_head(x, y, vx, vy, config):
                   'selected_validation_metrics': selected['metrics']}
 
 
-def train(root: Path, run_id=None):
+def train(root: Path, run_id=None, *, on_epoch=None):
     config = read_json(root / 'config/vision_v1.json')
     version = run_id or config['model_version']
     if not re.fullmatch(r'[A-Za-z0-9_-]+', version):
@@ -130,7 +133,7 @@ def train(root: Path, run_id=None):
     vx, vy = features(backbone, root, val, config)
     if state_digest(backbone) != initial or backbone.training or any(p.requires_grad for p in backbone.parameters()):
         raise ValueError('backbone parameters or batch-norm statistics changed')
-    head, training = fit_head(x, y, vx, vy, config)
+    head, training = fit_head(x, y, vx, vy, config, on_epoch=on_epoch)
     majority = Counter(y.tolist()).most_common(1)[0][0]
     training['majority_validation'] = metrics(vy.tolist(), [majority] * len(vy))
     training['backbone_unchanged'] = True
@@ -175,11 +178,18 @@ def activate(root: Path, run_id):
         raise ValueError('runtime supports ResNet-18; comparison architectures are offline only')
     config = manifest['config']
     # Original config serialization need not match this serialization; compare parsed config too.
-    config_path = root / 'config/vision_v1.json'
+    release = manifest.get('schema_version') == 'vision-layer4-model-v1'
+    config_path = (root / (manifest['config_path'] if release else 'config/vision_v1.json')).resolve()
+    if not config_path.is_relative_to((root / 'config').resolve()):
+        raise ValueError('serving config must be under config/')
     if manifest['config_sha256'] != sha256(config_path) or read_json(config_path) != config:
         raise ValueError('restore the matching versioned preprocessing/configuration first')
-    verified_split(root)
-    if manifest['split_sha256'] != sha256(root / config['split_manifest']):
+    if not release:
+        verified_split(root)
+    split_path = (root / config['split_manifest']).resolve()
+    if release and not split_path.is_relative_to(root.resolve()):
+        raise ValueError('split manifest is outside repository')
+    if manifest['split_sha256'] != sha256(split_path):
         raise ValueError('checkpoint split mismatch')
     predictor = Predictor(root, directory)  # Checks backbone/head hashes and state loading.
     pointer = root / 'artifacts/vision/current.json'

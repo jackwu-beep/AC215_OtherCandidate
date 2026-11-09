@@ -56,6 +56,8 @@ class GoalMessages:
         from .goal_review import policy_block
         if policy_block(goal, detail['candidate']):
             raise Conflict('restore_rejected_option_before_sending')
+        from .seller_message import validate_seller_message
+        validate_seller_message(payload['text'], limit=300)
         record = detail['investigation']
         if not record:
             raise ValueError('current_investigation_required')

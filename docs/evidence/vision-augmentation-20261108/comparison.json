@@ -1,0 +1,158 @@
+{
+  "activation": "not_activated",
+  "active_model_unchanged": true,
+  "arms": {
+    "augmented": "ms3-aug-20261108-augmented",
+    "control": "ms3-aug-20261108-control"
+  },
+  "backbone_frozen": true,
+  "equal_training_rows_per_arm": 822,
+  "historical_baseline_validation": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9830508474576272,
+    "classes": {
+      "crack": {
+        "f1": 0.9863013698630138,
+        "precision": 1.0,
+        "recall": 0.972972972972973,
+        "support": 37
+      },
+      "no_crack": {
+        "f1": 0.9777777777777777,
+        "precision": 0.9565217391304348,
+        "recall": 1.0,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0
+      ],
+      [
+        1,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9820395738203958,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 59
+  },
+  "recipe": {
+    "augmented_views_per_original": 2,
+    "brightness_range": [
+      0.85,
+      1.15
+    ],
+    "contrast_range": [
+      0.85,
+      1.15
+    ],
+    "crop": false,
+    "horizontal_flip_probability": 0.5,
+    "rotation": false,
+    "version": "mild-photometric-flip-v1"
+  },
+  "results": {
+    "augmented": {
+      "run_id": "ms3-aug-20261108-augmented",
+      "selected_epoch": 2,
+      "selected_threshold": 0.5,
+      "validation": {
+        "abstentions_by_class": [
+          0,
+          0
+        ],
+        "accuracy": 0.9830508474576272,
+        "classes": {
+          "crack": {
+            "f1": 0.9863013698630138,
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "support": 37
+          },
+          "no_crack": {
+            "f1": 0.9777777777777777,
+            "precision": 0.9565217391304348,
+            "recall": 1.0,
+            "support": 22
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            0
+          ],
+          [
+            1,
+            36
+          ]
+        ],
+        "coverage": 1.0,
+        "macro_f1": 0.9820395738203958,
+        "matrix_order": [
+          "no_crack",
+          "crack"
+        ],
+        "samples": 59
+      },
+      "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-aug-20261108-augmented"
+    },
+    "control": {
+      "run_id": "ms3-aug-20261108-control",
+      "selected_epoch": 2,
+      "selected_threshold": 0.5,
+      "validation": {
+        "abstentions_by_class": [
+          0,
+          0
+        ],
+        "accuracy": 0.9830508474576272,
+        "classes": {
+          "crack": {
+            "f1": 0.9863013698630138,
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "support": 37
+          },
+          "no_crack": {
+            "f1": 0.9777777777777777,
+            "precision": 0.9565217391304348,
+            "recall": 1.0,
+            "support": 22
+          }
+        },
+        "confusion_matrix": [
+          [
+            22,
+            0
+          ],
+          [
+            1,
+            36
+          ]
+        ],
+        "coverage": 1.0,
+        "macro_f1": 0.9820395738203958,
+        "matrix_order": [
+          "no_crack",
+          "crack"
+        ],
+        "samples": 59
+      },
+      "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-aug-20261108-control"
+    }
+  },
+  "scope": "One seed; validation-only experiment, not independent test evidence",
+  "seed": 42,
+  "selection_rule": "validation macro F1, then coverage; ties retain the no-augmentation control",
+  "test_evaluated": false,
+  "validation_preferred_arm": "control"
+}

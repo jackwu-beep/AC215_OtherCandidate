@@ -7,6 +7,7 @@ VISION_ARGS ?=
 RELEASE_ID ?= ms2-data-v1
 BACKUP_ID ?= ms2-runtime-v1
 MODEL_ID ?= resnet18-head-v2
+TRACKING_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project services/vision --locked --group tracking
 VERSION_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/versioning --frozen --python 3.11 python
 
 .PHONY: version-setup version-export version-push version-pull version-verify version-restore version-roundtrip version-cloud-check runtime-backup runtime-upload runtime-restore vision-compare vision-activate version-check
@@ -100,6 +101,13 @@ vision-prepare:
 
 train: vision-models vision-prepare
 	$(VISION_RUN) scripts/vision.py train $(VISION_ARGS)
+
+.PHONY: vision-track vision-tracking-check
+vision-track:
+	$(TRACKING_RUN) python scripts/track_vision_experiment.py $(TRACKING_ARGS)
+
+vision-tracking-check:
+	$(PYTHON) -m unittest services.vision.tests.test_experiment_tracking -v
 
 evaluate:
 	$(VISION_RUN) scripts/vision.py evaluate $(VISION_ARGS)

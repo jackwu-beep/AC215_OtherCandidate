@@ -34,7 +34,13 @@ def is_blank(image: Image.Image) -> bool:
 
 def letterbox(image: Image.Image, config: dict) -> Image.Image:
     size = config['size']
-    resized = ImageOps.contain(ImageOps.exif_transpose(image).convert('RGB'),
+    image = ImageOps.exif_transpose(image)
+    mode = config.get('color_mode', 'rgb')
+    if mode == 'grayscale_rgb':
+        image = ImageOps.grayscale(image)
+    elif mode != 'rgb':
+        raise ValueError('unsupported preprocessing color mode')
+    resized = ImageOps.contain(image.convert('RGB'),
                                (size, size), Image.Resampling.BILINEAR)
     canvas = Image.new('RGB', (size, size), tuple(config['padding_rgb']))
     canvas.paste(resized, ((size - resized.width) // 2, (size - resized.height) // 2))

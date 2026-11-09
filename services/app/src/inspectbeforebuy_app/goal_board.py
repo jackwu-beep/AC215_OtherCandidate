@@ -40,6 +40,8 @@ def analysis_error_message(code):
         'architecture_provider_budget_exhausted': 'This local test reached its model allowance. Saved evidence is retained. The test allowance must be available before investigation can continue.',
         'daily_goal_model_budget_exhausted': 'The daily model allowance has been reached. Saved evidence is retained; investigation needs available daily allowance to continue.',
         'goal_model_budget_exhausted': 'This purchase goal reached its model allowance. Saved evidence is retained; increase the goal allowance to continue.',
+        'seller_message_text_limit': 'A saved seller question exceeded the message limit. Continue the saved investigation to rebuild a concise draft; your evidence is retained.',
+        'seller_question_batch_too_long': 'These checks need separate short seller questions. Your requirements and evidence are retained.',
     }.get(code, 'The latest analysis needs another pass before a conclusion can be accepted. Saved evidence is retained.')
 
 
@@ -154,7 +156,7 @@ def evidence_rows(goal, candidate, record):
 
 
 def presentation(goal, candidate, record=None):
-    record = record or {}
+    record = record or candidate.get('investigation_summary') or {}
     result = record.get('result') or candidate.get('result') or {}
     if candidate.get('result_invalidated') or 'requirements_revision' in goal and candidate.get('requirements_revision',goal['requirements_revision'])!=goal['requirements_revision']:
         result={}
@@ -168,11 +170,18 @@ def presentation(goal, candidate, record=None):
     unavailable = (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason')
     near=bool(candidate.get('near_match_options')) and feedback.get('decision')!='reject' and not unavailable
     if near:rejected=False
+    states = {'ANALYSIS_FAILED':'Analysis needs attention', 'MODEL_UNAVAILABLE':'Analysis unavailable',
+        'BUDGET_EXHAUSTED':'Analysis allowance reached', 'NEEDS_REVIEW':'Review needed',
+        'RESPONSE_INCOMPLETE':'Analysis incomplete', 'ANALYSIS_PAUSED':'Investigation paused'}
     label = 'Listing unavailable' if unavailable else 'Rejected by you' if feedback.get('decision') == 'reject' else 'Does not meet your requirements' if rejected else '#' + str(position) + ' · Ready to compare' if recommended else (
+        'Tracking paused' if goal.get('lifecycle') == 'PAUSED' else
+        'Tracking stopped' if goal.get('lifecycle') in ('CANCELLED','EXPIRED','DECLINED','PURCHASED') else
         'Investigating…' if candidate.get('active_step') == 'INVESTIGATE' else 'Reading listing…' if candidate.get('active_step') == 'DETAIL' else
         'Could not load listing' if candidate.get('status') == 'DETAIL_FAILED' else 'Listing unavailable' if candidate.get('status') == 'UNAVAILABLE' else
-        'Investigation paused' if candidate.get('status') in ('ANALYSIS_PAUSED','ANALYSIS_FAILED','MODEL_UNAVAILABLE','BUDGET_EXHAUSTED','NEEDS_REVIEW','RESPONSE_INCOMPLETE') else
-        'Evidence needed' if candidate.get('case_id') else 'Investigation queued' if candidate.get('queued_step')=='INVESTIGATE' else 'Listing checked' if candidate.get('snapshot') else 'Found on eBay' if candidate.get('source_mode') == 'live_marketplace' else 'Worth investigating')
+        'Investigation queued' if candidate.get('queued_step') == 'INVESTIGATE' or candidate.get('status') in ('INVESTIGATING','QUEUED','RESEARCHING','NEEDS_CONTINUATION') else
+        states[candidate['status']] if candidate.get('status') in states else
+        'Waiting for seller' if any(t.get('status') == 'AWAITING_REPLY' for t in record.get('pending_tasks', [])) else
+        'Evidence needed' if candidate.get('case_id') else 'Listing checked' if candidate.get('snapshot') else 'Found on eBay' if candidate.get('source_mode') == 'live_marketplace' else 'Worth investigating')
     if near:label='Near match · needs your approval'
     elif candidate.get('accepted_exceptions'):label='Ready with your accepted exception' if recommended else 'Exception accepted · evidence needed'
     facts = (candidate.get('display_item') or (candidate.get('snapshot') or {}).get('item', {})).get('listing_facts', {})
@@ -211,7 +220,10 @@ def presentation(goal, candidate, record=None):
     if questions and not risks and not rejected:
         attention = 'Ask seller: ' + ' · '.join(questions[:3])
     if candidate.get('status') == 'ANALYSIS_PAUSED':
-        attention = 'Listing loaded · analysis is not enabled yet'
+        attention = 'Listing loaded · analysis is not enabled yet' if candidate.get('analysis_reason') == 'model_not_enabled' else 'Listing loaded · investigation is paused'
+    elif candidate.get('status') in states:
+        reason = candidate.get('failure_reason') or record.get('last_error') or candidate.get('analysis_reason')
+        attention = analysis_error_message(reason) if reason else states[candidate['status']]
     match = candidate.get('scope_match') or {}
     if match.get('status') == 'UNCERTAIN':
         attention = match['reason']

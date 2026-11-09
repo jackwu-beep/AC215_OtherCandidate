@@ -1,7 +1,11 @@
 # Vision prediction API
 
-The Vision service exposes the screen-crack model (frozen ImageNet ResNet-18 features plus a trained
-two-class head, model `resnet18-head-v2`) over HTTP. It is the same FastAPI app locally (port 8002 in
+The Vision service exposes the screen-crack model over HTTP. The
+[optional candidate](vision_serving_release.md), `resnet18-layer4-gray-v1`, restores
+fine-tuned ResNet-18 layer4/head weights with grayscale preprocessing. The repository
+default and Cloud Run deployment use the RGB `resnet18-head-v2` baseline. Installing
+the complete candidate bundle and explicit activation are required to change models.
+It is the same FastAPI app locally (port 8002 in
 Compose) and on Cloud Run (port 8080). Deployment is in [vision_deployment.md](vision_deployment.md);
 the model itself is in [vision_baseline.md](vision_baseline.md).
 

@@ -83,6 +83,11 @@ class EbayMessageClient:
     def send(self, record, request, key, conversation_id=None):
         if not 0 < len(request['text']) <= 2000:
             raise MessageError('message_text_limit')
+        from .seller_message import validate_seller_message
+        try:
+            validate_seller_message(request['text'])
+        except ValueError as error:
+            raise MessageError(str(error)) from None
         body = {'messageText': request['text'], 'reference': {'referenceType': 'LISTING',
             'referenceId': record.get('ebay_source', {}).get('legacy_item_id') or record['listing_id']}}
         body.update({'conversationId': conversation_id} if conversation_id else {'otherPartyUsername': record['seller']})

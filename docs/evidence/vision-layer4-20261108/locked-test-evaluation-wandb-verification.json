@@ -1,0 +1,50 @@
+{
+  "checkpoint_fixed_before_test": true,
+  "head_sha256": "bc2eb0f6cfe90984368f2d0c4483f26457c5f83a18e7f7befb44371f0d6ba202",
+  "layer4_sha256": "9d9b358b0db60dbcb37990ac94f2da1897d53626c5619ff721147c6e6b2b1afb",
+  "model_run": "ms3-layer4-20261108-layer4",
+  "report_download_verified": true,
+  "run_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-layer4-20261108-evaluation",
+  "selected_epoch": 3,
+  "state": "finished",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9310344827586207,
+    "classes": {
+      "crack": {
+        "f1": 0.9473684210526316,
+        "precision": 0.9,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        18,
+        4
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9236842105263159,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "verified": true,
+  "verified_at": "2026-11-09T00:06:12.565920+00:00"
+}

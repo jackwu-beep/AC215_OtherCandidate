@@ -1,0 +1,207 @@
+{
+  "dataset_version": "screen_crack_expansion_v1",
+  "label_policy": {
+    "missing_annotation": "unknown; never automatically no_crack",
+    "scratch_or_dead_pixel_only": "requires visual no-crack review",
+    "screen_crack_annotation": "suggested crack; review suitability"
+  },
+  "legacy_policy": "Preserve the original frozen split. No old validation/test image or overlap candidate enters expanded training.",
+  "schema_version": "vision-expansion-sources-v1",
+  "sources": [
+    {
+      "archive_filename": "Mobile Damage Diagnosis.v11i.coco.zip",
+      "archive_sha256": "6265e208b3f34d8afb218d01842181587ad877bc300920d0e3c2dc7ba680dc17",
+      "attribution": "AbhinavPOC, Mobile Damage Diagnosis, Roboflow Universe",
+      "format": "COCO JSON",
+      "image_count": 1901,
+      "license": "CC BY 4.0",
+      "local_directory": "data/raw/vision_expansion_v1/mobile_damage_diagnosis_v11",
+      "preprocessing": [
+        "EXIF orientation applied",
+        "stretched to 640x640 upstream"
+      ],
+      "provider": "Roboflow Universe",
+      "raw_content_audit": "Contains multi-image mosaics and photometric alterations; the file count is not an independent-original count.",
+      "source_id": "mobile_damage_diagnosis_v11",
+      "upstream_version": 11,
+      "url": "https://universe.roboflow.com/abhinavpoc/mobile-damage-diagnosis/dataset/11",
+      "version_reports_no_added_augmentation": true
+    },
+    {
+      "attribution": "Schaub et al., Broken Display = Broken Interface?, CHI 2014, doi:10.1145/2556288.2557067",
+      "image_count": 95,
+      "import_only": "phone_originals; exclude cropped/overlay duplicates",
+      "license": "CC BY 4.0",
+      "local_directory": ".cache/vision-dataset-expansion/broken-interfaces",
+      "provider": "University of Ulm research repository",
+      "source_id": "broken_interfaces",
+      "upstream_git_revision": "37877e61c93e17975a8a5968baefad3dba0b3231",
+      "url": "https://github.com/MHCI/broken-interfaces"
+    },
+    {
+      "archive_filename": "Refined-mobile-tablet.v1i.coco.zip",
+      "archive_sha256": "4183619b75a75d9f89f62c6587bab3f626370c8bcae7170f9a462d43ab69e0e6",
+      "archive_size_bytes": 210880481,
+      "attribution": "demoworkspace, Refined-mobile-tablet, Roboflow Universe",
+      "exclusion_reason": "User requested to stop using this dataset and inspect two newly downloaded COCO datasets instead.",
+      "format": "COCO JSON",
+      "image_count": 5070,
+      "license": "CC BY 4.0",
+      "local_directory": "data/raw/vision_expansion_v1/refined_mobile_tablet_v1",
+      "preprocessing": [
+        "EXIF orientation applied",
+        "stretched to 640x640 upstream"
+      ],
+      "provider": "Roboflow Universe",
+      "publisher_split_counts": {
+        "train": 5070
+      },
+      "review_notes": [
+        "COCO annotations are separate from the photographs; no drawn boxes were observed in the inspected raw-image contact sheets.",
+        "Contains repeated source names, rotations and borders; no-added-augmentation metadata does not establish independent originals.",
+        "Includes tablets, rear views and product imagery; filter and review for the phone front-screen crack task.",
+        "Missing glass_crack annotations are not accepted no_crack labels."
+      ],
+      "source_annotation_image_counts": {
+        "body-damage": 101,
+        "glass_crack": 1674,
+        "in-display-pixel-defect": 1086,
+        "targeted_device": 4964
+      },
+      "source_id": "refined_mobile_tablet_v1",
+      "status": "excluded_by_user_request",
+      "training_ready": false,
+      "upstream_version": 1,
+      "url": "https://universe.roboflow.com/demoworkspace-0gyhr/refined-mobile-tablet/dataset/1",
+      "version_reports_no_added_augmentation": true
+    },
+    {
+      "accepted_counts": {
+        "crack": 150
+      },
+      "accepted_image_count": 150,
+      "archive_filename": "cracked screen.v1i.coco.zip",
+      "archive_sha256": "89427347b7a0da3a84aae9cc6a1c5db10e9b5920b90822094055ca5b34766c84",
+      "archive_size_bytes": 53419632,
+      "attribution": "detection, cracked screen, Roboflow Universe",
+      "format": "COCO JSON",
+      "image_count": 1006,
+      "license": "CC BY 4.0",
+      "local_directory": "data/raw/vision_expansion_v1/roboflow_cracked_screen_v1",
+      "preprocessing": [
+        "EXIF orientation applied",
+        "stretched to 640x640 upstream",
+        "grayscale (CRT phosphor)",
+        "contrast stretching"
+      ],
+      "provider": "Roboflow Universe",
+      "publisher_split_counts": {
+        "test": 36,
+        "train": 930,
+        "valid": 40
+      },
+      "review_manifest": "data/manifests/vision_cracked_screen_review_v1.json",
+      "review_notes": [
+        "All source annotations are cracked; there is no intact-phone class.",
+        "Review front-screen cracks separately from rear-glass damage.",
+        "Deduplicate and exclude overlap with original validation/test images before training.",
+        "Avoid a grayscale-versus-color shortcut between crack and no_crack classes."
+      ],
+      "source_id": "roboflow_cracked_screen_v1",
+      "source_image_name_strings": 386,
+      "status": "reviewed_subset_for_training_only_grayscale_expansion",
+      "training_ready": true,
+      "training_ready_scope": "Only 150 included photographs in vision_cracked_screen_review_v1.json, using uniform grayscale for both classes.",
+      "upstream_train_augmentation": {
+        "operations": [
+          "horizontal and vertical flips",
+          "90-degree rotations",
+          "crop up to 27%",
+          "rotation up to 12 degrees",
+          "Gaussian blur up to 2 pixels"
+        ],
+        "outputs_per_source_image": 3
+      },
+      "upstream_version": 1,
+      "url": "https://universe.roboflow.com/detection-bc2gz/cracked-screen-vvrtv/dataset/1"
+    },
+    {
+      "archive_filename": "Mobile screen.v1i.coco.zip",
+      "archive_sha256": "d79f67c161b20fe924cfb18564f726ec2e9cb5d7d84e72addf620ce3158ad349",
+      "archive_size_bytes": 8254084,
+      "attribution": "Vu Thi Thu Huyen, Mobile screen, Roboflow Universe",
+      "format": "COCO JSON",
+      "image_count": 320,
+      "license": "CC BY 4.0",
+      "local_directory": "data/raw/vision_expansion_v1/roboflow_mobile_screen_v1",
+      "preprocessing": [
+        "EXIF orientation applied",
+        "stretched to 640x640 upstream"
+      ],
+      "provider": "Roboflow Universe",
+      "publisher_split_counts": {
+        "test": 32,
+        "train": 224,
+        "valid": 64
+      },
+      "review_notes": [
+        "Controlled-background screen inspection images differ from the seller-photo domain.",
+        "Contains no crack category; labels are not automatically accepted as no_crack.",
+        "Candidate for a small reviewed scratch/stain/oil challenge; not the main expansion source.",
+        "Similar device framing across supplied splits does not establish device-independent evaluation."
+      ],
+      "source_annotation_image_counts": {
+        "OK": 20,
+        "Oil": 100,
+        "Stain": 100,
+        "scratch": 100
+      },
+      "source_id": "roboflow_mobile_screen_v1",
+      "status": "inspected_auxiliary_candidate_pending_review",
+      "training_ready": false,
+      "upstream_version": 1,
+      "url": "https://universe.roboflow.com/vu-thi-thu-huyen/mobile-screen/dataset/1",
+      "version_reports_no_added_augmentation": true
+    },
+    {
+      "accepted_counts": {
+        "crack": 48,
+        "no_crack": 18
+      },
+      "accepted_image_count": 66,
+      "archive_filename": "Crack Detection White Version.v1i.coco.zip",
+      "archive_sha256": "5f2469d11d09210918f78e6f841474577aeeb02c5716fe41ba8f2e8fbceda982",
+      "archive_size_bytes": 9778937,
+      "attribution": "Virtual i Technologies, Crack Detection White Version v1, Roboflow Universe",
+      "cached_archive": ".cache/vision-dataset-expansion/crack-detection-white-v1.zip",
+      "excluded_image_count": 164,
+      "image_count": 230,
+      "license": "CC BY 4.0",
+      "local_directory": "data/raw/vision_expansion_v1/roboflow_crack_detection_white_v1",
+      "preprocessing": [
+        "EXIF auto-orientation",
+        "stretched to 720x720 upstream"
+      ],
+      "provider": "Roboflow Universe",
+      "publisher_split_counts": {
+        "test": 28,
+        "train": 158,
+        "valid": 44
+      },
+      "review_manifest": "data/manifests/vision_white_review_v1.json",
+      "source_annotation_image_counts": {
+        "crack": 108,
+        "no_crack": 122
+      },
+      "source_id": "roboflow_crack_detection_white_v1",
+      "status": "reviewed_subset_exported_training_only",
+      "title": "Crack Detection White Version",
+      "training_ready": true,
+      "training_ready_scope": "Only included photographs in vision_white_review_v1.json; never all 230 files.",
+      "url": "https://universe.roboflow.com/virtual-i-technologies-ghedr/crack-detection-white-version/dataset/1",
+      "version_reports_no_added_augmentation": true
+    }
+  ],
+  "status": "mixed_source_catalog_see_per_source_status",
+  "training_ready": false
+}

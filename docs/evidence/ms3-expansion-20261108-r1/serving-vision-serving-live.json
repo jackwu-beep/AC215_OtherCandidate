@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "model_version": "resnet18-layer4-gray-v1",
+  "http_predictions_match_saved": 57,
+  "oversized_source_files_excluded_from_http": 1,
+  "maximum_probability_difference": 1.2218952178955078e-06,
+  "http_ms": {
+    "median": 45.24162500456441,
+    "max": 261.57075000810437
+  },
+  "checks": [
+    "backend prediction parity",
+    "conservative evidence adapter",
+    "goal vision adapter",
+    "tracker stores live release provenance",
+    "two explicit inspections report actual model identity"
+  ],
+  "scope": "local serving regression replay; no new evaluation or selection"
+}

@@ -1,0 +1,111 @@
+{
+  "architecture": "resnet18",
+  "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "backbone_state_sha256": "1fa2fa51ab6ec8f95c7126385e7311678b9487cd01fe4e2bc874732b43bdf3de",
+  "backbone_weights": "IMAGENET1K_V1",
+  "confidence_threshold": 0.5,
+  "config": {
+    "batch_size": 32,
+    "confidence_threshold_candidates": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "cpu_threads": 4,
+    "dataset_files_are_grayscale_rgb": true,
+    "dataset_version": "screen_crack_expanded_gray_v2",
+    "epochs": 10,
+    "label_map": {
+      "crack": 1,
+      "no_crack": 0
+    },
+    "learning_rate": 0.001,
+    "minimum_eval_groups_per_class": 10,
+    "model_version": "ms3-expansion-20261108-r1-expanded",
+    "patience": 3,
+    "preprocessing": {
+      "augmentation": null,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "padding_rgb": [
+        123,
+        116,
+        103
+      ],
+      "resize": "bilinear",
+      "size": 224,
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "version": "rgb-letterbox-imagenet-v1"
+    },
+    "recommended_class_weights": {
+      "crack": 0.6639566421508789,
+      "no_crack": 2.0247933864593506
+    },
+    "seed": 42,
+    "split_fractions": {
+      "test": 0.15,
+      "train": 0.7,
+      "val": 0.15
+    },
+    "split_manifest": "docs/evidence/ms3-expansion-20261108-r1/expanded-split.json",
+    "threshold_objective": "validation macro F1 with abstentions counted as false negatives; ties prefer coverage",
+    "validation_rounds": 10,
+    "version": "vision-expanded-gray-config-v2",
+    "weight_decay": 0.0001
+  },
+  "config_sha256": "7b696db5aa6bcb64bc69e3059e36dd0bc4facf297eaed48261ec745b9e6b0153",
+  "dataset_version": "screen_crack_expanded_gray_v2",
+  "head_sha256": "67edb7338a586d034e24d254f836cc017c51db027bd757e98a4d7191625cac95",
+  "layer4_sha256": "44995e0a05b7a7d1e3f76de7d113c393360e7252e263d44d08524efa09fffc2a",
+  "model_version": "ms3-expansion-20261108-r1-expanded",
+  "runtime_compatible": false,
+  "schema_version": "vision-layer4-experiment-v1",
+  "scope": "image",
+  "score_type": "softmax_uncalibrated",
+  "selected_epoch": 9,
+  "split_sha256": "b7721d9995b81bfd286098b726b9b5b4b7ab209c0be695e7ff58cabd3e5bd13a",
+  "training_experiment": {
+    "activation": "not_activated",
+    "arm": "expanded",
+    "arms": {
+      "expanded": "ms3-expansion-20261108-r1-expanded",
+      "original": "ms3-expansion-20261108-r1-original"
+    },
+    "batch_sampling": "seeded shuffled cycles; fixed full batches and identical update/sample budget",
+    "batch_size": 32,
+    "batchnorm_affine_frozen": true,
+    "batchnorm_statistics_frozen": true,
+    "class_weight_rule": "N / (2 * class_count), computed separately from each arm training labels only",
+    "comparison_rule": "selected validation macro F1, then coverage; ties retain original-data control",
+    "early_stopping": false,
+    "examples_seen_per_arm": 5120,
+    "expanded_split_sha256": "ef33f214acf9f544aa151c1a3d33926de4dd293be86bb4edd3dfbf2c0502bf7b",
+    "expanded_train_images": 490,
+    "head_learning_rate": 0.0001,
+    "initial_backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "initial_head_sha256": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "initial_model": "resnet18-head-v2",
+    "layer4_learning_rate": 1e-05,
+    "optimizer_steps_per_arm": 160,
+    "optimizer_steps_per_round": 16,
+    "original_train_images": 274,
+    "preprocessing": "all source images exported as grayscale RGB; shared 224px letterbox/ImageNet normalization",
+    "scope": "One seed; local CPU training and validation only; no independent seller-photo test",
+    "seed": 42,
+    "selection_rule": "argmax validation macro F1; earliest validation round on ties; then validation-only confidence threshold",
+    "test_evaluated": false,
+    "training_augmentation": null,
+    "validation_images": 59,
+    "validation_rounds": 10,
+    "version": "weighted-gray-expansion-comparison-v1"
+  }
+}

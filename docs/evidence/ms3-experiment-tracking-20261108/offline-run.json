@@ -1,0 +1,111 @@
+{
+  "activation": "not_activated",
+  "active_model_unchanged": true,
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "entity": "yifanxu322-harvard-university",
+  "epoch_count": 10,
+  "finished_at": "2026-11-08T05:16:31.718960+00:00",
+  "git": {
+    "dirty": true,
+    "revision": "ff09fdda34eb9e808f1a2c19462751b18d82a6f6"
+  },
+  "head_sha256": "d023acb99729eeba70df88b8459a1ca5d27ff3028bac68ace150c0982aaaee96",
+  "mode": "offline",
+  "model_dir": "artifacts/vision/ms3-wandb-offline-20261108",
+  "online_sync_finished": false,
+  "project": "inspectbeforebuy-ms3",
+  "run_id": "ms3-wandb-offline-20261108",
+  "scope": "local CPU training and held-out evaluation; not serverless training",
+  "selected_epoch": 7,
+  "selected_threshold": 0.5,
+  "source_hashes": {
+    "scripts/track_vision_experiment.py": "eaedfcc2a2eab2a0e5ef9a923ecd9d31321e8205d1422d1821e2cc3ac25db65a",
+    "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "f205846febf2f2bf44b79ef237fb133a106e59b7420c61a2c23ac733e0b824e7",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "d8122516e648fe14e6fb8f1ba5b7806c26949958678b194a09a400a198bb50ad",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "bd8b753c47b6a42317646f05cda29b3403d4476f4bc6028bc3f44b81cadbfa15",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "started_at": "2026-11-08T05:16:01.598036+00:00",
+  "status": "FINISHED",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9137931034482759,
+    "classes": {
+      "crack": {
+        "f1": 0.9350649350649352,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.8717948717948718,
+        "precision": 1.0,
+        "recall": 0.7727272727272727,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        17,
+        5
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9034299034299035,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "validation": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9830508474576272,
+    "classes": {
+      "crack": {
+        "f1": 0.9863013698630138,
+        "precision": 1.0,
+        "recall": 0.972972972972973,
+        "support": 37
+      },
+      "no_crack": {
+        "f1": 0.9777777777777777,
+        "precision": 0.9565217391304348,
+        "recall": 1.0,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0
+      ],
+      [
+        1,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9820395738203958,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 59
+  },
+  "wandb_run_id": "ms3-wandb-offline-20261108",
+  "wandb_url": null,
+  "wandb_version": "0.31.0"
+}

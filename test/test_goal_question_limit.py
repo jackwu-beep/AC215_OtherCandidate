@@ -169,9 +169,9 @@ class QuestionPolicyFlowTests(unittest.TestCase):
                         self.assertLessEqual(len(draft['text']), SELLER_MESSAGE_LIMIT)
                         self.assertTrue(draft['requires_explicit_send_approval'])
                         self.assertEqual(draft['origin'], CONTROLLER_QUESTION_ORIGIN)
-                    self.assertIn('battery health ≥ 90%', drafts[0]['text'])
+                    self.assertIn('battery health at least 90%', drafts[0]['text'])
                     if count >= 2:
-                        self.assertIn('storage ≥ 256 GB', drafts[0]['text'])
+                        self.assertIn('at least 256 GB of total storage', drafts[0]['text'])
                     if count <= 4:
                         self.assertEqual([t['check_ids'] for t in drafts], [ids])
                         self.assertGreaterEqual(len(drafts[0]['text']), 100)

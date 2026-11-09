@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "targeted_tests_passed": 18,
+  "both_remote_runs_finished_and_verified": true,
+  "both_uploaded_head_and_layer4_checksums_verified": true,
+  "same_training_source_hashes_both_arms": true,
+  "optimizer_steps_each": 160,
+  "example_presentations_each": 5120,
+  "test_evaluated": false,
+  "serving_model_unchanged": true,
+  "validation_preferred_arm": "original"
+}

@@ -139,3 +139,20 @@ class GoalMessageTests(InputServiceTests):
             self.messages.send('alice', goal, candidate, {**payload, 'event_id': 'another'})
         self.assertEqual(len(self.provider.sends), 1)
         self.assertEqual(self.messages.list('alice', goal, candidate)['outgoing'][0]['status'], 'UNKNOWN')
+
+    def test_confirmed_draft_still_cannot_send_internal_fields_or_list_syntax(self):
+        goal, candidate, payload = self.prepare()
+        for text,reason in [('Please confirm battery_health_pct.','seller_message_internal_field'),
+                ('Battery Health PCT >= 90','seller_message_internal_field'),
+                ('- Is the phone unlocked?\n- Please send a screenshot.','seller_message_draft_format'),
+                ('x'*301,'seller_message_text_limit')]:
+            with self.subTest(text=text):
+                record = self.service.detail('alice',goal,candidate)['investigation']
+                task = next(t for t in record['pending_tasks'] if t['task_id']==payload['task_id'])
+                task['text'] = text
+                with self.repo.store.connect() as db:
+                    db.execute('UPDATE research_cases SET payload=? WHERE id=?',(json.dumps(record),record['case_id']))
+                with self.assertRaisesRegex(ValueError,reason):
+                    self.messages.send('alice',goal,candidate,{**payload,'text':text})
+        self.assertEqual(self.provider.sends,[])
+        self.assertEqual(self.messages.list('alice',goal,candidate)['outgoing'],[])

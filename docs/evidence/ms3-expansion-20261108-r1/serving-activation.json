@@ -1,0 +1,12 @@
+{
+  "activated_at": "2026-11-09T04:13:37.940872+00:00",
+  "active": "resnet18-layer4-gray-v1",
+  "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+  "parity_sha256": "5d8ac2266c99f1c9841b960d415eed4a411e629f42347b9570e25816fb723428",
+  "previous": {
+    "model_dir": "artifacts/vision/resnet18-head-v2"
+  },
+  "previous_manifest_sha256": "c908c14402d55ecde6d72e0db195868bb35923277778d5a2691626e3718b8740",
+  "restart_required": true,
+  "scope": "local serving pointer; no cloud deployment"
+}

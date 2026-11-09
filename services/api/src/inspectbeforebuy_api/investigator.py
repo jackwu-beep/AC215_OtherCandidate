@@ -13,14 +13,14 @@ from .investigation_store import InvestigationRepository
 from .llm import JsonModel, ModelError, ModelSettings
 from .investigation_prompts import PLANNER_PROMPT_VERSION, REVIEWER_PROMPT_VERSION, planner_messages, reviewer_messages
 from .investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, QUESTION_BODY_BUDGET, ROUND_ACTION_LIMIT,
-    SELLER_MESSAGE_LIMIT, batch_missing_questions, consolidate_pending_questions, deliveries, key_check_ids, unchanged_wait)
+    SELLER_MESSAGE_LIMIT, batch_missing_questions, consolidate_pending_questions, deliveries, key_check_ids, seller_question_message, unchanged_wait)
 from .numeric_evidence import validate_numeric_anchor
 from .research_sources import SourceBackend, SourceError, source_card
-from .seller_message import polish_seller_message
 from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
+QUESTION_POLICY_VERSION = 'grounded-seller-questions-v2'
 PROMPT_VERSION = PLANNER_PROMPT_VERSION
 LEGACY_PROMPT_VERSION = 'research-prompt-v9'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check', 'search_community', 'read_comments')
@@ -554,7 +554,7 @@ class Investigator:
         if blocked and not any(e['kind'] == 'seller_statement' for e in record['evidence']):
             raise ValueError(blocked[0]['reason'])
         record.update(prepared)
-        record['question_policy_version']='grounded-seller-questions-v1'
+        record['question_policy_version']=QUESTION_POLICY_VERSION
         record['reconciliation_blockers'] = blocked
         action_errors = [n for n in notes if n['kind'] == 'action_quarantined']
         record['action_feedback'] = action_errors
@@ -618,8 +618,13 @@ class Investigator:
             for task in record['pending_tasks']:
                 state = next((g for g in progress['goals'] if set(g['check_ids']) == set(task['check_ids'])), None)
                 planned = next((a['params']['question'] for a in actions if a['tool'] == 'prepare_seller_question' and set(a['params']['check_ids']) == set(task['check_ids'])), state['question'] if state else '')
-                reusable = (state and task.get('source_fingerprint') == state['source_fingerprint'] and planned
-                    and task['text'] == polish_seller_message(planned, item_name=record['product']['model'] or None))
+                reusable = False
+                if state and task.get('source_fingerprint') == state['source_fingerprint'] and planned:
+                    try:
+                        checks = [record['checks'][i] for i in task['check_ids']]
+                        reusable = task['text'] == seller_question_message(record, checks, planned, findings)[0]
+                    except ValueError:
+                        pass
                 if not controlled.intersection(task['check_ids']) or task['status'] == 'AWAITING_REPLY' or reusable:
                     retained.append(task)
                 else:
@@ -770,12 +775,7 @@ class Investigator:
                 and t.get('memory_signature') == signature and t.get('prior_status', t['status']) == 'AWAITING_REPLY'), None)
             if prior:
                 return {'available': False, 'reason': 'already_awaiting_same_evidence', 'prior_task_id': prior['task_id']}
-            from .goal_review import battery_question
-            from .investigation_questions import grounded_question
-            question = grounded_question(record,checks,params['question'],findings) if kind=='seller_contact' and record.get('purchase_goal_id') else params['question']
-            question = battery_question(record, checks, question) if kind == 'seller_contact' else question
-            text = polish_seller_message(question, item_name=record['product']['model'] or None,
-                limit=SELLER_MESSAGE_LIMIT if record.get('purchase_goal_id') else 2000) if kind == 'seller_contact' else question
+            text, repair = seller_question_message(record, checks, params['question'], findings) if kind == 'seller_contact' else (params['question'], None)
             scope = [kind, sorted(params['check_ids']), record['input_fingerprint']]
             identity = 'task_' + digest([record['case_id'], *scope, text])[:24]
             matching = [t for t in record['pending_tasks'] if t['kind'] == kind
@@ -797,6 +797,8 @@ class Investigator:
                 'status': 'PENDING', 'input_fingerprint': record['input_fingerprint'],
                 'memory_signature': signature,
                 'requires_explicit_send_approval': kind == 'seller_contact', 'choices': params.get('choices', [])}
+            if repair:
+                task['text_recovery'] = repair
             if kind == 'human_check' and 'cannot_judge' not in task['choices']:
                 task['choices'].append('cannot_judge')
             record['pending_tasks'].append(task)
@@ -817,6 +819,24 @@ class Investigator:
             record['review_feedback'] = {'reasonable_actions': False,
                 'reason': 'Saved drafts requested unsupported RAW files. Prepare one concise current message using readable screenshots or JPEG/PNG/WebP evidence. Preserve the buyer threshold and actual-unit evidence requirement.'}
         from .investigation_reconciliation import empty_decision
+        if record.pop('seller_question_recovery', None) == record['input_fingerprint']:
+            try:
+                from .investigation_questions import invalid_seller_drafts
+                invalid = invalid_seller_drafts(record)
+                record.setdefault('task_history', []).extend({**task, 'status':'STALE', 'reason':'seller_message_format_recovered'} for task in invalid)
+                record['pending_tasks'] = [task for task in record['pending_tasks'] if task not in invalid]
+                self.apply_received_decision(job, record, empty_decision('Recover an oversized seller draft from saved buyer conditions'))
+                result = assess(record)
+                if result['suitability'] == 'SUITABLE':
+                    result['suitability'] = 'INSUFFICIENTLY_VERIFIED'
+                record.update(status='EXHAUSTED' if record['goal_progress']['closure_eligible'] else 'WAITING',
+                    result={**result, 'goal_progress': record['goal_progress'], 'coverage_reviewed': False},
+                    result_fresh=True, last_error=None, decision_origin='controller_question_recovery')
+                self.repo.audit(job, 'seller_question_recovered', {}, {'model_requests': 0, 'message_limit': SELLER_MESSAGE_LIMIT}, 'SUCCEEDED')
+            except (ValueError, TypeError, KeyError, ToolError) as error:
+                record.update(status='NEEDS_REVIEW', result_fresh=False, last_error=str(error)[:200])
+            self.repo.save(job, record, done=True)
+            return
         if self.model.settings.provider == 'offline' or not self.model.settings.configured:
             if record.get('review_pending'):
                 record.update(status='MODEL_UNAVAILABLE', result_fresh=False, last_error='review_model_unavailable')

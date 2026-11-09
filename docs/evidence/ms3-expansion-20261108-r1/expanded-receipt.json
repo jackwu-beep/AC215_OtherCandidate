@@ -1,0 +1,84 @@
+{
+  "activation": "not_activated",
+  "active_model_unchanged": true,
+  "config_sha256": "7b696db5aa6bcb64bc69e3059e36dd0bc4facf297eaed48261ec745b9e6b0153",
+  "entity": "yifanxu322-harvard-university",
+  "epoch_count": 10,
+  "finished_at": "2026-11-09T03:21:34.462637+00:00",
+  "git": {
+    "dirty": true,
+    "revision": "9fd8bf7199a4a2303b734f015c12416936f76d52"
+  },
+  "head_sha256": "67edb7338a586d034e24d254f836cc017c51db027bd757e98a4d7191625cac95",
+  "layer4_sha256": "44995e0a05b7a7d1e3f76de7d113c393360e7252e263d44d08524efa09fffc2a",
+  "mode": "online",
+  "model_dir": "artifacts/vision/ms3-expansion-20261108-r1-expanded",
+  "online_sync_finished": true,
+  "project": "inspectbeforebuy-ms3",
+  "run_id": "ms3-expansion-20261108-r1-expanded",
+  "scope": "local CPU training and validation-only selection; test not evaluated",
+  "selected_epoch": 9,
+  "selected_threshold": 0.5,
+  "source_hashes": {
+    "scripts/compare_vision_augmentation.py": "287823cfcff181cd89889f8ae1a05c0b0b8f9ba5c8d80b66b617b1cac6da9150",
+    "scripts/compare_vision_expansion.py": "29b6b0c08e7e74bf60ff11c5a6ea65f4b392d23d27270007e5815088cf8c8a6e",
+    "scripts/compare_vision_finetuning.py": "78cef7bb080bd281d7009c8488bc97af87514d5e53471e3a5ed444eaa25ed8c8",
+    "scripts/track_vision_experiment.py": "eaedfcc2a2eab2a0e5ef9a923ecd9d31321e8205d1422d1821e2cc3ac25db65a",
+    "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+    "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+    "services/vision/src/inspectbeforebuy_vision/expansion_training.py": "5e7c0ba2024fb8821b83da43ea1eb009a6440c5f9a6fe5497b5dfbe1a9478c24",
+    "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+    "services/vision/src/inspectbeforebuy_vision/model.py": "148a1b5c93346f5ad763f176ef680308b3410d8f7c3a1d278929bef82f4f395a",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "f205846febf2f2bf44b79ef237fb133a106e59b7420c61a2c23ac733e0b824e7",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "d8122516e648fe14e6fb8f1ba5b7806c26949958678b194a09a400a198bb50ad",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "2ffaece33474dcf05d8b514d2cc40c3030a01ea51ae8738e1821b7fcee6b3f1a",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "split_sha256": "b7721d9995b81bfd286098b726b9b5b4b7ab209c0be695e7ff58cabd3e5bd13a",
+  "started_at": "2026-11-09T03:19:47.911299+00:00",
+  "status": "FINISHED",
+  "test": null,
+  "test_evaluated": false,
+  "training_mode": "layer4_finetune",
+  "validation": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9661016949152542,
+    "classes": {
+      "crack": {
+        "f1": 0.9736842105263158,
+        "precision": 0.9487179487179487,
+        "recall": 1.0,
+        "support": 37
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        37
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.963032581453634,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 59
+  },
+  "wandb_run_id": "ms3-expansion-20261108-r1-expanded",
+  "wandb_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-expansion-20261108-r1-expanded",
+  "wandb_version": "0.31.0"
+}

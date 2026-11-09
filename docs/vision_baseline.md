@@ -1,8 +1,13 @@
 # Screen crack vision baseline
 
+**Default serving:** the verified RGB `resnet18-head-v2` baseline remains active.
+The optional [layer4 candidate](vision_serving_release.md) uses grayscale
+preprocessing, with historical test accuracy 96.55% and macro F1 0.9627. It requires
+the complete weights and explicit promotion. The sections below document the RGB baseline.
+
 The implemented baseline predicts `crack`, `no_crack`, or `abstain` for a supplied **front-screen image**. It uses real trained weights. Open http://localhost:8501, choose **Add listing → Demo**, and expand **Screen crack model preview**, upload a JPEG/PNG, select its view, and click **Run screen crack model**. A listing is not needed.
 
-The current checkpoint is `artifacts/vision/resnet18-head-v2/classifier_head.pt` (about 6 KiB). Its fixed ImageNet ResNet-18 backbone is separately cached in `data/cache/vision/resnet18-f37072fd.pth`. Both are hash-checked at load time. This workflow needs no RAG corpus or API key. The existing Compose API still has a RAG startup dependency; the Vision CLI and training jobs run independently with `--no-deps`.
+The MS2 checkpoint is `artifacts/vision/resnet18-head-v2/classifier_head.pt` (about 6 KiB). Its fixed ImageNet ResNet-18 backbone is separately cached in `data/cache/vision/resnet18-f37072fd.pth`. Both are hash-checked at load time. This workflow needs no RAG corpus or API key. The existing Compose API still has a RAG startup dependency; the Vision CLI and training jobs run independently with `--no-deps`.
 
 This is **head-only training with a frozen backbone**: the new classifier learned the crack labels, while the pretrained convolutional layers and batch-normalization statistics were unchanged. There was no backbone fine-tuning. See [MS2 report](InspectBeforeBuy_MS2.md#deliverables-and-submission-status) for the current implementation and submission checks.
 
@@ -163,6 +168,24 @@ The standalone preview does not change a tracker. Eligible listing/reply front p
 The original preview checks covered 13 Vision tests, 45 API/contract tests, archive/audit and Compose checks, plus live HTTP/UI uploads. Current combined acceptance is described in [MS2 report](InspectBeforeBuy_MS2.md#deliverables-and-submission-status). The live smoke checks wiring and nonconstant scores; it does not require the two example images to be correctly classified. Quality is reported separately on the full held-out test set.
 
 ## Next experiments
+
+The [November 8 controlled augmentation trial](evidence/vision-augmentation-20261108/)
+tested mild horizontal flips and brightness/contrast changes on training images
+only, with the backbone frozen. A matched repeated-original control and the
+augmented arm both achieved validation macro F1 0.9820 (58/59 correct). No new
+test evaluation or model activation was performed. This recipe showed no gain
+in that one-seed validation experiment; partial backbone fine-tuning remains a
+separate follow-up.
+
+The subsequent [layer4 fine-tuning experiment](evidence/vision-layer4-20261108/)
+selected epoch 3 and achieved 59/59 correct on validation (macro F1 1.0000),
+compared with the original baseline's 58/59. Earlier layers and BatchNorm stayed
+fixed; both the changed block and head were saved and reloaded exactly. This
+one-image validation gain was followed by one locked-checkpoint evaluation on the
+existing 58-image test partition: accuracy 93.10% and macro F1 0.9237, versus the
+baseline's 91.38% and 0.9034. That is one additional correct test image; a new
+seller-photo dataset is still needed for generalization evidence. The serving
+model remains unchanged.
 
 We will first review full-resolution labels and freeze a separate seller-photo
 evaluation set. The current data mixes stock/renders with damaged-phone photos,

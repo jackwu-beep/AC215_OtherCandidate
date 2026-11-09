@@ -23,17 +23,33 @@ class GoalService:
         from .goal_memory import GoalMemory
         goal['experience_context'] = GoalMemory(self.repo).validate_context(owner, goal, goal.get('experience_context', []))
         candidates = self.repo.candidates(owner, identity)
+        case_ids = [c['case_id'] for c in candidates if c.get('case_id')]
+        records = {}
+        if case_ids:
+            with self.repo.store.connect() as db:
+                records = {r['case_id']: r for (payload,) in db.execute(
+                    'SELECT payload FROM research_cases WHERE id IN (' + ','.join('?' for _ in case_ids) + ')', case_ids)
+                    for r in [json.loads(payload)]}
         available=all(m.settings.configured for m in (self.worker.planner_model,self.worker.reviewer_model))
         if available:
             if goal.get('last_error')=='investigation_model_not_enabled':
                 goal['last_error']=None
             for candidate in candidates:
-                if candidate['status']=='ANALYSIS_PAUSED':
+                if candidate['status']=='ANALYSIS_PAUSED' and candidate.get('analysis_reason')=='model_not_enabled':
                     candidate['status']='DETAIL_READY'
                     candidate.pop('analysis_reason',None)
         from .goal_progress import progress
         goal['progress'] = progress(self.repo, goal, candidates)
         for candidate in candidates:
+            record = records.get(candidate.get('case_id'))
+            if record:
+                if record.get('purchase_goal_id') != identity or record.get('purchase_goal_owner') != owner:
+                    raise KeyError('goal_candidate_not_found')
+                candidate['investigation_summary'] = {'revision': record['revision'], 'product': {'subject': record['product']['subject']},
+                    'evidence': [{k: e[k] for k in ('evidence_id','attribute','value','subject','time','certainty','kind','supersedes') if k in e}
+                        for e in record['evidence']],
+                    'pending_tasks': [{k: t[k] for k in ('kind','status','check_ids') if k in t} for t in record['pending_tasks']],
+                    'last_error': record.get('last_error'), 'result': candidate.get('result')}
             from .goal_scope import scope
             candidate['scope_match'] = scope(goal,candidate)
             match=candidate['scope_match'] or {}
@@ -94,6 +110,10 @@ class GoalService:
         if (candidate.get('result_invalidated') or record.get('purchase_goal_requirements_revision') != goal['requirements_revision']
                 or goal['lifecycle'] != 'OPEN'):
             record['result_fresh'] = False
+        from .investigation_questions import invalid_seller_drafts
+        invalid = {task['task_id'] for task in invalid_seller_drafts(record)}
+        for task in record['pending_tasks']:
+            task['message_ready'] = task['task_id'] not in invalid
         return {'candidate': candidate, 'investigation': record}
 
     def exception(self,owner,identity,candidate_id,payload):
@@ -368,8 +388,10 @@ class GoalService:
                 if not row:
                     raise KeyError('goal_candidate_not_found')
                 candidate = json.loads(row[0])
+                from .investigation_questions import invalid_seller_drafts
+                repair_draft = bool(candidate.get('case_id') and invalid_seller_drafts(self.cases.get(candidate['case_id'])))
                 if (not candidate.get('case_id') or candidate['requirements_revision'] != goal['requirements_revision']
-                        or candidate['status'] not in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED','ANALYSIS_FAILED')):
+                        or not repair_draft and candidate['status'] not in ('NEEDS_REVIEW', 'RESPONSE_INCOMPLETE', 'MODEL_UNAVAILABLE', 'BUDGET_EXHAUSTED','ANALYSIS_FAILED')):
                     raise Conflict('candidate_not_ready_to_continue')
                 for status, raw in db.execute('SELECT status,payload FROM purchase_goal_requests WHERE goal_id=?', (identity,)):
                     if json.loads(raw)['config'].get('candidate_id') == candidate['candidate_id'] and status in ('STARTED', 'UNKNOWN'):

@@ -1,0 +1,34 @@
+{
+  "verified_at": "2026-11-08T23:51:47.844878+00:00",
+  "verified": true,
+  "run_path": "yifanxu322-harvard-university/inspectbeforebuy-ms3/ms3-aug-20261108-augmented",
+  "run_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-aug-20261108-augmented",
+  "remote_state": "finished",
+  "epoch_count": 5,
+  "metrics": {
+    "selected_epoch": 2,
+    "selected_threshold": 0.5,
+    "selected_validation/macro_f1": 0.9820395738203958
+  },
+  "model_artifact": {
+    "name": "ms3-aug-20261108-augmented:v0",
+    "digest": "813d63bc0bf1c391fb3ba970bd17efa6",
+    "head_sha256": "cfbdd1e4b34d76fd2e5232c3cd9bae88b2fdfdea4ded28f0fa4bfe26afd9188a",
+    "download_verified": true
+  },
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "source_hashes": {
+    "scripts/compare_vision_augmentation.py": "eb03366b79419d5a212db279a674e3774135e9c33de3739ee2a6ecf1c8bb49b3",
+    "scripts/track_vision_experiment.py": "eaedfcc2a2eab2a0e5ef9a923ecd9d31321e8205d1422d1821e2cc3ac25db65a",
+    "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+    "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "f205846febf2f2bf44b79ef237fb133a106e59b7420c61a2c23ac733e0b824e7",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "d8122516e648fe14e6fb8f1ba5b7806c26949958678b194a09a400a198bb50ad",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "aa3f30f442e328f6ed8f0676980024f48e4633729036f629eb9c85024b9ba482",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "training_mode": "online",
+  "upload_method": "online SDK",
+  "scope": "local CPU training and validation-only selection; test not evaluated",
+  "test_evaluated": false
+}

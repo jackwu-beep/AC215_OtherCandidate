@@ -1,7 +1,7 @@
 import re
 
 
-MESSAGE_STYLE_VERSION = 'concise-v3'
+MESSAGE_STYLE_VERSION = 'concise-v4'
 
 PHRASING = {
     'What maximum battery capacity does the offered phone currently show?':
@@ -26,24 +26,36 @@ PHRASING = {
 GOAL_MESSAGE_LIMIT = 300
 
 
+def validate_seller_message(text, *, limit=2000):
+    if len(text) > limit:
+        raise ValueError('seller_message_text_limit')
+    if re.search(r'\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b|\bpct\b|```', text, re.I):
+        raise ValueError('seller_message_internal_field')
+    if re.search(r'(?m)^\s*(?:[-*•]\s|\d+[.)]\s)', text):
+        raise ValueError('seller_message_draft_format')
+    if re.search(r'\b(?:battery health|storage|carrier unlocked)\s*(?:[≥≤<>]=?|=)', text, re.I):
+        raise ValueError('seller_message_draft_format')
+    if "Please confirm for the exact unit you'd ship:" in text:
+        raise ValueError('seller_message_draft_format')
+
+
 def polish_seller_message(text, *, item_name=None, sent_before=False, replied_before=False, limit=2000):
     """Wrap questions in a short greeting. ``limit`` caps the final message; purchase-goal drafts pass
     GOAL_MESSAGE_LIMIT and fall back to the bare greeting before the limit is treated as an error."""
     message = _polish(text, item_name=item_name, sent_before=sent_before, replied_before=replied_before, limit=limit)
     if len(message) > limit and item_name and not sent_before:
         message = _polish(text, item_name=None, sent_before=sent_before, replied_before=replied_before, limit=limit)
-    if len(message) > limit:
-        raise ValueError('seller_message_text_limit')
+    validate_seller_message(message, limit=limit)
     return message
 
 
 def _polish(text, *, item_name, sent_before, replied_before, limit):
-    questions = [re.sub(r'^\s*\d+[.)]\s+', '', line).strip() for line in text.splitlines() if line.strip()]
+    questions = [re.sub(r'^\s*(?:\d+[.)]|[-*•])\s+', '', line).strip() for line in text.splitlines() if line.strip()]
     if not questions:
         return ''
     for source, friendly in PHRASING.items():
         questions = [question.replace(source, friendly) for question in questions]
-    item = re.sub(r'\s+', ' ', item_name).strip() if isinstance(item_name, str) else ''
+    item = re.sub(r'\s+', ' ', item_name.replace('_',' ')).strip() if isinstance(item_name, str) else ''
     subject = 'your ' + item if item and len(item) <= (30 if limit < 2000 else 80) else 'this listing'
     followup = sent_before and replied_before
     chinese = len(re.findall(r'[\u4e00-\u9fff]', ' '.join(questions))) >= 8
@@ -55,7 +67,7 @@ def _polish(text, *, item_name, sent_before, replied_before, limit):
         opening = 'Hi,'
     else:
         opening = "Hi, I'm interested in " + subject + '.'
-    body = questions[0] if len(questions) == 1 else '\n'.join('- ' + question for question in questions)
+    body = ' '.join(questions)
     message = opening + ('' if chinese else ' ') + body
     if not followup:
         message += ' 谢谢。' if chinese else ' Thanks.'

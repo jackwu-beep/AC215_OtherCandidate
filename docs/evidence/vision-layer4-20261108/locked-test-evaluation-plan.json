@@ -1,0 +1,14 @@
+{
+  "checkpoint_fixed_before_test": true,
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "head_sha256": "bc2eb0f6cfe90984368f2d0c4483f26457c5f83a18e7f7befb44371f0d6ba202",
+  "layer4_sha256": "9d9b358b0db60dbcb37990ac94f2da1897d53626c5619ff721147c6e6b2b1afb",
+  "locked_at": "2026-11-09T00:04:44.328061+00:00",
+  "model_run": "ms3-layer4-20261108-layer4",
+  "original_test_previously_reported": true,
+  "scope": "One final test evaluation of a validation-selected checkpoint; no training or reselection",
+  "selected_epoch": 3,
+  "selection_data": "validation_only",
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "threshold": 0.5
+}

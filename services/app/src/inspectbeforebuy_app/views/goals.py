@@ -16,7 +16,7 @@ import streamlit as st
 from inspectbeforebuy_app.goal_client import call, headers
 from inspectbeforebuy_app.goal_board import display_label, evidence_value, presentation, suggest_query
 from inspectbeforebuy_app.goal_filters import render_conditions,condition_text,comparison_rows
-from inspectbeforebuy_app import goal_design
+from inspectbeforebuy_app import goal_design, goal_refresh
 from inspectbeforebuy_app.ui import guarded
 
 
@@ -157,7 +157,8 @@ def show_evidence(goal,candidate,entries):
             images.add(match[1])
             path='/v1/goals/'+goal['goal_id']+'/candidates/'+candidate['candidate_id']+'/photos/'+match[1]
             cache=st.session_state.setdefault('evidence_image_cache',{})
-            if path not in cache:
+            load_image = st.button('Load original photo',key='evidence_photo_'+candidate['candidate_id']+'_'+match[1])
+            if load_image and path not in cache:
                 try:
                     response=httpx.get(os.getenv('API_URL','http://127.0.0.1:8000').rstrip('/')+path,headers=headers(),timeout=10,trust_env=False)
                     if response.status_code==200:
@@ -337,6 +338,7 @@ def experience_panel(goal):
 
 
 def marketplace_handoff(goal, candidate, record, prefix=''):
+    record = record if record is not None else candidate.get('investigation_summary')
     if record is None and candidate.get('case_id'):
         detail=call('GET','/v1/goals/'+goal['goal_id']+'/candidates/'+candidate['candidate_id'])
         record=detail['investigation']
@@ -349,6 +351,12 @@ def marketplace_handoff(goal, candidate, record, prefix=''):
     key = hashlib.sha256(json.dumps([goal['owner_id'],goal['goal_id'],candidate['candidate_id'],context],sort_keys=True).encode()).hexdigest()
     cache = st.session_state.setdefault('marketplace_handoffs', {})
     saved = cache.get(key)
+    public_api = os.getenv('GOALS_PUBLIC_API_URL', os.getenv('API_URL', 'http://127.0.0.1:8000')).rstrip('/')
+    if st.session_state.get('goal_open_listing') and prefix != 'detail_':
+        if saved and saved['expires_at'] > time.time():
+            path = saved['redirect_path'].replace('?token=', '#token=', 1) if os.getenv('IBB_GOAL_REDIRECT_FRAGMENT') == '1' else saved['redirect_path']
+            st.link_button('View on eBay', public_api + path, width='stretch', key=prefix + 'ebay_' + candidate['candidate_id'])
+        return
     if not saved or saved['expires_at'] < time.time() + 20:
         try:
             saved = call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/handoff', context)
@@ -358,7 +366,6 @@ def marketplace_handoff(goal, candidate, record, prefix=''):
                 return
             raise
         cache[key] = saved
-    public_api = os.getenv('GOALS_PUBLIC_API_URL', os.getenv('API_URL', 'http://127.0.0.1:8000')).rstrip('/')
     path = saved['redirect_path'].replace('?token=', '#token=', 1) if os.getenv('IBB_GOAL_REDIRECT_FRAGMENT') == '1' else saved['redirect_path']
     st.link_button('View on eBay', public_api + path, type='secondary', width='stretch',
         key=prefix + 'ebay_' + candidate['candidate_id'], help='Opens this specific listing and variant. A visit is recorded; it does not confirm a purchase.')
@@ -370,23 +377,22 @@ def candidate_card(goal, candidate, record):
         st.checkbox('Compare',key='compare_'+goal['goal_id']+'_'+str(goal['requirements_revision'])+'_'+candidate['candidate_id'],help=candidate['title'])
         goal_design.summary(candidate, card)
         active=candidate.get('active_step') or candidate.get('queued_step')
-        has_result=bool(record)
-        label='View investigation progress' if active=='INVESTIGATE' else 'Review investigation' if has_result else 'View listing checks' if candidate.get('snapshot') else 'Investigate this item'
+        has_result=bool(candidate.get('case_id'))
+        label='Review investigation' if has_result else 'View listing checks' if candidate.get('snapshot') else 'Investigate this item'
         if candidate.get('near_match_options'):label='Review near match'
         can_investigate=st.session_state.get('goal_investigation_enabled',False)
         disabled=bool(active) and not candidate.get('snapshot')
-        if st.button(label,key='investigate_'+candidate['candidate_id'],type='primary',width='stretch',disabled=disabled,
-                help='Investigation is paused for this trial. Listing search and comparison remain available.' if not has_result and not can_investigate else 'Review evidence or investigate this specific listing.'):
-            if has_result or candidate.get('snapshot') or not can_investigate:
-                candidate_details(goal,candidate,record)
-            else:
-                review_feedback(goal,candidate,'deeper')
-                st.session_state['goal_notice']=(goal['goal_id'],'This item is queued for investigation.')
-                st.rerun()
+        if has_result or candidate.get('snapshot') or not can_investigate:
+            st.button(label,key='investigate_'+candidate['candidate_id'],type='primary',width='stretch',disabled=disabled,
+                on_click=goal_refresh.select_listing,args=(goal['goal_id'],candidate['candidate_id']))
+        elif st.button(label,key='investigate_'+candidate['candidate_id'],type='primary',width='stretch',disabled=disabled):
+            review_feedback(goal,candidate,'deeper')
+            st.session_state['goal_notice']=(goal['goal_id'],'This item is queued for investigation.')
+            st.rerun()
         marketplace_handoff(goal, candidate, record)
         detail, reject = st.columns([1.35, 1])
-        if detail.button('Listing details', key='details_' + candidate['candidate_id'], width='stretch'):
-            candidate_details(goal, candidate, record,focus='listing')
+        detail.button('Listing details', key='details_' + candidate['candidate_id'], width='stretch',
+            on_click=goal_refresh.select_listing,args=(goal['goal_id'],candidate['candidate_id'],'listing'))
         if goal['lifecycle'] == 'OPEN':
             if reject.button('Undo rejection' if (candidate.get('user_feedback') or {}).get('decision') == 'reject' else 'Reject',
                     key='reject_' + candidate['candidate_id'], width='stretch'):
@@ -398,14 +404,27 @@ def candidate_card(goal, candidate, record):
                     reject_option(goal, candidate)
 
 
-@st.dialog('Review this listing', width='large')
+@st.dialog('Review this listing', width='large', on_dismiss=goal_refresh.close_listing)
 @guarded
 def candidate_details(goal, candidate, record,focus='findings'):
     identity = goal['goal_id']
-    record = record or {}
+    st.subheader(candidate['title'])
+    refresh = st.button('Refresh findings', key='refresh_findings_' + candidate['candidate_id'])
+    if refresh:
+        goal = call('GET','/v1/goals/' + identity)
+        goal_refresh.remember(goal)
+        candidate = next(c for c in goal['candidates'] if c['candidate_id'] == candidate['candidate_id'])
+    cache_key = (st.session_state.get('goal_owner'), identity, candidate['candidate_id'], goal['requirements_revision'])
+    saved = st.session_state.get('goal_listing_cache')
+    if refresh or not saved or saved['key'] != cache_key:
+        with st.spinner('Loading saved findings…'):
+            data = call('GET','/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])
+        saved = {'key': cache_key, 'data': data}
+        st.session_state['goal_listing_cache'] = saved
+    candidate = {**candidate, **saved['data']['candidate']}
+    record = saved['data']['investigation'] or {}
     card = presentation(goal, candidate, record)
     recommended, snapshot = card['recommended'], candidate.get('snapshot')
-    st.subheader(candidate['title'])
     st.text(card['price'] + ' · ' + card['price_note'])
     for exception in candidate.get('accepted_exceptions',[]):
         st.warning('You accepted '+display_label(exception['attribute'])+' '+exception['accepted_condition']+exception['unit']+' for this item only. Your search still requires '+exception['original_condition']+exception['unit']+'.')
@@ -518,6 +537,12 @@ def candidate_details(goal, candidate, record,focus='findings'):
             elif card['rejected']:
                 st.caption('Recorded evidence fails a condition. Add new evidence to correct a fact, or edit your purchase conditions.')
             for task in ([] if card['rejected'] else investigation['pending_tasks']):
+                if task.get('message_ready') is False:
+                    st.warning('This saved question needs to be rewritten into a seller-ready message.')
+                    if goal['lifecycle'] == 'OPEN' and st.button('Rebuild seller question', key='rebuild_message_' + task['task_id'],
+                            disabled=bool(candidate.get('active_step') or candidate.get('queued_step'))):
+                        act(goal, 'continue_candidate', candidate['candidate_id'])
+                    continue
                 st.code(task['text'],language=None,wrap_lines=True)
                 if task['kind'] == 'seller_contact':
                     st.caption('Unsent draft. Copy it to the seller, or explicitly authorize this exact message when your account is connected.')
@@ -595,10 +620,16 @@ def activity(goal):
         st.rerun()
     st.download_button('Download these activity records',json.dumps(history,ensure_ascii=False,indent=2),file_name='marketplace-activity.json',mime='application/json')
 
-@st.fragment(run_every='5s')
 @guarded
 def workspace(identity):
-    goal = call('GET', '/v1/goals/' + identity)
+    goal = goal_refresh.load(identity)
+    selected_listing = st.session_state.get('goal_open_listing')
+    if selected_listing:
+        candidate = next((c for c in goal['candidates'] if c['candidate_id'] == selected_listing['candidate_id']), None)
+        if selected_listing['goal_id'] == identity and candidate:
+            candidate_details(goal, candidate, None, focus=selected_listing['focus'])
+        else:
+            goal_refresh.close_listing()
     goal_design.header(goal)
     has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
     if goal['lifecycle']=='OPEN':
@@ -633,7 +664,7 @@ def workspace(identity):
         st.caption('Preview mode · investigation uses simulated models')
     if has_budget and goal['budget_scope'] == 'all_in':
         st.info('The budget includes tax. A tax-exclusive listing price alone cannot establish this total.')
-    if goal.get('last_error') and goal['last_error'] != 'investigation_model_not_enabled':
+    if goal.get('last_error') and goal['last_error'] not in ('investigation_model_not_enabled','goal_investigation_budget_exhausted'):
         st.warning('This search needs attention. Your saved options and evidence are retained.')
     progress = goal.get('progress')
     if progress:
@@ -660,8 +691,8 @@ def workspace(identity):
         for question in goal['plan']['clarifications']:
             st.info(question)
     st.markdown('<div class="buy-section-title">Your shortlist</div><div class="buy-section-note">Compare price, evidence and trade-offs. Open details before deciding.</div>',unsafe_allow_html=True)
-    recommendation_order={key:n for n,key in enumerate(goal['recommendations'])}
-    ordered=sorted([c for c in goal['candidates'] if c.get('display_group','candidate')=='candidate'],key=lambda c:(c['candidate_id'] not in recommendation_order,recommendation_order.get(c['candidate_id'],1000),not bool(c.get('case_id')),c.get('priority',[9]),c['title']))
+    order_key = 'goal_card_order_' + identity
+    ordered, st.session_state[order_key] = goal_refresh.stable_order(goal, st.session_state.get(order_key, []))
     compare_prefix='compare_'+identity+'_'+str(goal['requirements_revision'])+'_'
     selected_ids=[c['candidate_id'] for c in ordered if st.session_state.get(compare_prefix+c['candidate_id'])]
     left,right=st.columns([3,1])
@@ -685,7 +716,8 @@ def workspace(identity):
     for index,name in enumerate(names):
         with groups[index]:
             if name=='Activity':
-                activity(goal)
+                if not st.session_state.get('goal_open_listing'):
+                    activity(goal)
                 continue
             selected=[]
             for candidate in ordered:
@@ -704,7 +736,7 @@ def workspace(identity):
             for position,candidate in enumerate(selected[:visible]):
                 if position % 2 == 0:
                     columns=st.columns(2,gap='medium')
-                record=call('GET','/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'])['investigation'] if candidate.get('case_id') else None
+                record=candidate.get('investigation_summary')
                 with columns[position % 2]:
                     candidate_card(goal,candidate,record)
             if visible<len(selected) and st.button('Show more items',key=page_key+'_more'):
@@ -796,7 +828,10 @@ def workspace(identity):
         st.caption(str(goal['model_requests_remaining']) + ' internal analysis requests remaining')
         st.json(goal.get('allowances', {}))
         if st.button('Load trace', key='trace_' + identity):
-            st.json(call('GET', '/v1/goals/' + identity + '/trace'))
+            st.session_state['goal_trace_' + identity] = call('GET', '/v1/goals/' + identity + '/trace')
+        if 'goal_trace_' + identity in st.session_state:
+            st.json(st.session_state['goal_trace_' + identity])
+    goal_refresh.poll(identity)
 
 
 @guarded
@@ -846,7 +881,12 @@ def page():
     if demo_url:
         with st.sidebar:
             st.link_button('Try the full interactive demo',demo_url,width='stretch')
-    goals = call('GET', '/v1/goals')
+    sidebar_cache = st.session_state.get('goal_sidebar_cache')
+    if st.session_state.get('goal_open_listing') and sidebar_cache and sidebar_cache['owner'] == account['owner_id']:
+        goals = sidebar_cache['goals']
+    else:
+        goals = call('GET', '/v1/goals')
+        st.session_state['goal_sidebar_cache'] = {'owner': account['owner_id'], 'goals': goals}
     if not st.query_params.get('goal_id') and len(goals) == 1:
         st.query_params['goal_id'] = goals[0]['goal_id']
     with st.sidebar:
@@ -980,7 +1020,7 @@ def page():
                     if st.button('Remove purchase',key='sidebar_remove_'+goal['goal_id']):
                         archive_purchase(goal)
         if account.get('structured_conditions'):
-            archived=[g for g in call('GET','/v1/goals?include_archived=true') if g.get('archived')]
+            archived=[] if st.session_state.get('goal_open_listing') else [g for g in call('GET','/v1/goals?include_archived=true') if g.get('archived')]
             if archived:
                 with st.expander('Removed purchases ('+str(len(archived))+')'):
                     for goal in archived:
@@ -990,6 +1030,8 @@ def page():
                             st.rerun()
     if st.query_params.get('goal_id'):
         workspace(st.query_params['goal_id'])
+    if st.session_state.get('goal_open_listing'):
+        return
     with st.expander('Reusable preferences'):
         saved = call('GET', '/v1/preferences')
         category = st.selectbox('Preference category', ['phone', 'camera', 'computer'], key='memory_category')

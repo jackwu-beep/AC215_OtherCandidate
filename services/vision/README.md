@@ -1,7 +1,11 @@
 # Vision service and jobs
 
-CPU screen-crack inference using an ImageNet-pretrained ResNet-18 with a frozen
-backbone and trained linear head. Predictions are provisional image observations;
+CPU screen-crack inference using an ImageNet-pretrained ResNet-18 and trained
+linear head. The default remains the verified RGB `resnet18-head-v2` model.
+The [optional layer4 candidate](../../docs/vision_serving_release.md) restores
+fine-tuned weights and grayscale preprocessing after installing its complete bundle
+and explicitly activating it. All weights are frozen during inference.
+Predictions are provisional image observations;
 they do not establish offered-unit identity or whole-device condition.
 
 ## Layout
@@ -54,6 +58,27 @@ before updating the pointer and restarting Vision. Restore the delivered baselin
 with `make vision-activate MODEL_ID=resnet18-head-v2` and matching API/config assets.
 `make vision-compare` creates the offline MobileNet comparison; its existing v1
 report is immutable and the command refuses to overwrite it.
+
+## Experiment tracking (W&B)
+
+See [account setup and tracked training](../../docs/experiment_tracking.md).
+`make vision-track TRACKING_ARGS='--entity YOUR_ENTITY --run-id ms3-wandb-trial-001'`
+runs the real trainer and held-out evaluator under one W&B run. W&B is an opt-in
+training dependency in the locked `tracking` group; serving images and their default
+dependencies do not include it. The selected SDK version and installed package
+versions are recorded in each experiment's `environment.json`.
+
+The integration logs each epoch's loss and validation metrics, selected checkpoint,
+final test metrics, configuration, split/code hashes and an allowlisted model
+artifact. It never promotes the new model. Offline mode is explicitly labelled
+and does not establish an online W&B submission. A real 10-epoch offline run is
+[recorded](../../docs/evidence/ms3-experiment-tracking-20261108/offline-run.json).
+It has since been uploaded to W&B. [Remote verification and dashboard evidence](../../docs/evidence/ms3-experiment-tracking-20261108/)
+confirm the finished run, all ten epochs, final metrics and the model artifact hash.
+
+`make vision-tracking-check` exercises logging, failure status, duplicate run IDs,
+test/validation separation and artifact boundaries with fake SDK/training objects.
+It needs no W&B account, network or PyTorch and does not measure model quality.
 
 ## Cloud Run
 
