@@ -39,16 +39,21 @@ jobs:
           uv sync --project services/api --locked --no-dev
           uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-postgres.txt
           uv sync --project services/app --locked --no-dev
+          uv export --project services/app --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-app-test-requirements.txt
+          uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt
       - name: API and deployment tests
         env:
-          PYTHONPATH: services/api/src:.
+          PYTHONPATH: services/api/src:services/app/src:.
           IBB_TEST_POSTGRES_URL: postgresql://postgres:ci-local-only@127.0.0.1:5432/ibb_ci
         run: |
           services/api/.venv/bin/python -m unittest \
             test.test_purchase_goal_api test.test_goal_handoff \
             test.test_goal_cloud_deploy test.test_goal_cloud_checks \
             test.test_goal_cloud_vision test.test_goal_cloud_redirect \
-            test.test_cloud_release
+            test.test_cloud_release test.test_investigation_recovery \
+            test.test_goal_question_limit test.test_goal_question_memory \
+            test.test_goal_input test.test_goal_shopping_controls test.test_goal_workspace_interaction \
+            test.test_seller_message test.test_messaging_loop
       - name: UI tests
         env:
           PYTHONPATH: services/app/src:.

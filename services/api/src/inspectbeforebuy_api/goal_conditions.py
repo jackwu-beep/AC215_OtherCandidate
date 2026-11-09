@@ -124,22 +124,26 @@ def parse_explicit(text,*,with_spans=False):
                 continue
             spans.append(match.span())
             output[field]={'requirement_id':field,'attribute':field,'operator':'between','target':target,'evidence_kind':evidence_policy(field,text)}
+    storage_unit=r'(GB|TB|[GT](?=\s*(?:[+,.;，。；]|$|with\b|battery\b|carrier\b|unlocked\b|and\b|SSD\b|HDD\b|or more\b|or less\b|plus\b|以上|以下|及以上|及以下|容量|存储)))'
     patterns=[('battery_health_pct',battery+r'\s*'+direction+r'\s*'+number+r'\s*[%％]'+suffix),
         ('battery_health_pct',direction+r'\s*'+number+r'\s*[%％]'+suffix+r'\s*'+battery),
-        ('storage_gb',direction+r'\s*'+number+r'\s*(GB|TB)(?![A-Za-z])'+suffix),
+        ('storage_gb',direction+r'\s*'+number+r'\s*'+storage_unit+r'(?![A-Za-z])'+suffix),
         ('shutter_count',r'(?:shutter(?: count)?|快门(?:数|次数)?)\s*'+direction+r'\s*(\d[\d,]*)')]
     for attribute,pattern in patterns:
         for match in re.finditer(pattern,text,re.I):
             if any(start<=match.start()<end or match.start()<=start<match.end() for start,end in spans):
                 continue
             before=text[:match.start()]
+            if attribute=='storage_gb' and len(match[3])==1 and (float(match[2])<16 and match[3].lower()=='g'
+                    or re.search(r'(?:weigh(?:s|ing)?|weight|mass|重|重量)\s*[:=]?\s*$',before,re.I)):
+                continue
             ram_prefix=re.search(r'(?:RAM|memory|内存)\s*$',before,re.I) and not re.search(r'\d+\s*GB\s*(?:RAM|memory|内存)\s*$',before,re.I)
             if attribute=='storage_gb' and (ram_prefix or re.match(r'\s*(?:RAM|memory|内存)\b',text[match.end():],re.I)):
                 continue
             spans.append(match.span())
             op=operators.get((match[1] or '').lower(),'gte' if attribute=='battery_health_pct' else 'eq')
             value=float(match[2].replace(',',''))
-            if attribute=='storage_gb' and match[3].lower()=='tb':
+            if attribute=='storage_gb' and match[3].lower() in ('tb','t'):
                 value*=1024
             tail=match[4] if attribute=='storage_gb' else match[3] if attribute=='battery_health_pct' else None
             if tail:

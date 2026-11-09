@@ -1,0 +1,145 @@
+{
+  "verified_at": "2026-11-09",
+  "branch": "fix/ms3-investigation-recovery",
+  "base_commit": "21f65a55c8a4173d34f5b414aebf5ec61943c5d6",
+  "release_state": {
+    "working_tree_only": true,
+    "pushed": false,
+    "pr_created": false,
+    "merged": false,
+    "deployed": false
+  },
+  "api_and_integration": {
+    "tests": 545,
+    "passed": 545,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "seconds": 319.685,
+    "modules": [
+      "test.test_goal_api_documentation",
+      "test.test_goal_availability_exceptions",
+      "test.test_goal_checkout",
+      "test.test_goal_cloud_checks",
+      "test.test_goal_cloud_deploy",
+      "test.test_goal_cloud_redirect",
+      "test.test_goal_cloud_vision",
+      "test.test_goal_daily_resume",
+      "test.test_goal_delivery_faults",
+      "test.test_goal_freshness",
+      "test.test_goal_handoff",
+      "test.test_goal_input",
+      "test.test_goal_memory",
+      "test.test_goal_memory_api",
+      "test.test_goal_memory_campaign",
+      "test.test_goal_memory_five",
+      "test.test_goal_messages",
+      "test.test_goal_progression",
+      "test.test_goal_provider_backoff",
+      "test.test_goal_pursuit",
+      "test.test_goal_question_limit",
+      "test.test_goal_question_memory",
+      "test.test_goal_recovery",
+      "test.test_goal_resolution",
+      "test.test_goal_review",
+      "test.test_goal_runtime_readiness",
+      "test.test_goal_scope_policy",
+      "test.test_goal_shared_token",
+      "test.test_goal_shopping_controls",
+      "test.test_goal_strategy",
+      "test.test_goal_supervision",
+      "test.test_goal_value",
+      "test.test_goal_working_memory",
+      "test.test_goal_workspace_interaction",
+      "test.test_investigation_recovery",
+      "test.test_purchase_goal_api",
+      "test.test_purchase_goal_store",
+      "test.test_purchase_goal_worker",
+      "test.test_purchase_goal_runtime",
+      "test.test_postgres_runtime",
+      "test.test_seller_message",
+      "test.test_cloud_release",
+      "test.test_messaging_loop",
+      "test.test_investigator",
+      "test.test_investigation_roles",
+      "test.test_investigation_messages"
+    ],
+    "database": "isolated local PostgreSQL 15 and temporary SQLite",
+    "paid_model_requests": 0,
+    "real_seller_messages_sent": 0,
+    "cloud_changes": 0
+  },
+  "app_unit_tests": {
+    "tests": 42,
+    "passed": 42,
+    "skipped": 0
+  },
+  "final_targeted_tests": {
+    "tests": 33,
+    "passed": 33,
+    "skipped": 0
+  },
+  "static_checks": {
+    "python_files_parsed": 20,
+    "workflow_yaml_and_shell_syntax": [
+      ".github/workflows/pr-checks.yml",
+      ".github/workflows/cloud-run.yml"
+    ],
+    "git_diff_check": true
+  },
+  "browser": {
+    "scope": "local synthetic fixtures; not production",
+    "dialog_open_ms": 484,
+    "idle": {
+      "duration_ms": 18032,
+      "visible_board_text_unchanged": true,
+      "http_request_changes": {
+        "GET /v1/goals/{identity}": 6
+      }
+    },
+    "modal": {
+      "duration_ms": 22016,
+      "visible_text_unchanged": true,
+      "http_request_changes": {}
+    },
+    "reply": {
+      "duration_ms": 69876,
+      "unsaved_reply_preserved": true
+    }
+  },
+  "seller_message": {
+    "example": "Hi, I'm interested in your iPhone 15 Pro. For the exact unit you'd ship, is its battery health at least 90%? Is it unlocked for use with any carrier? Please send current screenshots of Battery Health and Carrier Lock for that unit. Thanks.",
+    "characters": 239,
+    "sent": false,
+    "local_goal_model_requests_before_rebuild": 9,
+    "local_goal_model_requests_after_rebuild": 9
+  },
+  "limitations": [
+    "Local browser fixtures do not establish hosted latency or live model quality.",
+    "Existing goals retain saved conditions; confirm 512 GB using Edit conditions where it was previously omitted.",
+    "The hosted revision and real end-to-end user flow require acceptance after the approved release."
+  ],
+  "changed_source_and_test_sha256": {
+    ".github/workflows/pr-checks.yml": "4cefd678484d58fb4d818c8529786651618bf5704df5e1730df94844c6d75541",
+    "services/api/src/inspectbeforebuy_api/goal_conditions.py": "926f3a0a0ca32452c155c360d83c10b259308b53ea8ac0265802b0c8267881d3",
+    "services/api/src/inspectbeforebuy_api/goal_messages.py": "cf3b6491d2be1aa1689e1631ce34b5c31abcc7e8dffcb7a19c45c09b9ca45a57",
+    "services/api/src/inspectbeforebuy_api/goal_progress.py": "96252e453e81dd0ebef22954fdbdcb8d6c485cc19b1b56086fdc0a31ecc2b352",
+    "services/api/src/inspectbeforebuy_api/goal_review.py": "d78f5d49acecedc94ef3bb4587b1b3fc756cf66338669f6e0ff4f959ea43d3e1",
+    "services/api/src/inspectbeforebuy_api/investigation_questions.py": "af0785367e6e5e4c7df32f5879be45b382085b27af21e4a58821284663ccb49e",
+    "services/api/src/inspectbeforebuy_api/investigation_store.py": "c11b48d027293e8a638f7e2b6f651173e4ce90adb3c63763197d1fe9cf424a3c",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "d7bb24a5d02efa5078c347dcd0491066c394e0e26f2434ae05e90169b0312718",
+    "services/api/src/inspectbeforebuy_api/messaging.py": "f8ebf01437b54531e94e7766f63b195e238f99a16f1cba0a19581f2b682d1686",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "94589c2fb1feef7c9023a454dd581c542d7186d0d7f22fa0bc6925f35900afc4",
+    "services/api/src/inspectbeforebuy_api/seller_message.py": "aaabeb23dd7d17268562562fc8004fe547b0c7cb90e979393927f660480e8b65",
+    "services/app/src/inspectbeforebuy_app/goal_board.py": "8b0997f43abb15b2b665572cd542169229cedd0d66ff5e615c02654f1e0e2ed5",
+    "services/app/src/inspectbeforebuy_app/goal_client.py": "432a7eec1a0970b475e21095528ac3adcdf1adec27ead66afe60b1f6d791f3fb",
+    "services/app/src/inspectbeforebuy_app/goal_refresh.py": "724d3676a4478df6cc9300632d74254af5b039c7b4fb52061c6222026144d3c0",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "4a8eea349e59ed1f72c3949f9846d7a515d1cbe1c7b3017ace843322b8a2c4d3",
+    "services/app/tests/test_goal_refresh.py": "d258486f47dd947f43290f28696cac6a542b6856aa5b8a0cc8e62fe596504346",
+    "test/test_goal_messages.py": "c262b333f5df6765c33ac257f2e3a78064f40675a00cc9dda0d485efb47b095a",
+    "test/test_goal_question_limit.py": "2e10ec7b00e206a9797ffb73513e7c969f1e07373671fc1d983d39b39cf78fb8",
+    "test/test_goal_workspace_interaction.py": "a6455791e345ecdae7c59435bc712f76636224e49138131f80d8c88343dea4bb",
+    "test/test_investigation_recovery.py": "7ec394b7b0955aef3a670bf8ecc68b3f6ae2cdf6da6a9be9410a8ea02c6470cb",
+    "test/test_messaging_loop.py": "a97d7d79d43c8e046fe5722054303aa375465990b70126255c58d5c34a9603b0"
+  }
+}
