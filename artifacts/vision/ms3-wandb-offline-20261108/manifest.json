@@ -1,0 +1,89 @@
+{
+  "architecture": "resnet18",
+  "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "backbone_weights": "IMAGENET1K_V1",
+  "confidence_threshold": 0.5,
+  "config": {
+    "batch_size": 32,
+    "confidence_threshold_candidates": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "cpu_threads": 4,
+    "epochs": 10,
+    "label_map": {
+      "crack": 1,
+      "no_crack": 0
+    },
+    "learning_rate": 0.001,
+    "minimum_eval_groups_per_class": 10,
+    "model_version": "resnet18-head-v2",
+    "patience": 3,
+    "preprocessing": {
+      "augmentation": null,
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "padding_rgb": [
+        123,
+        116,
+        103
+      ],
+      "resize": "bilinear",
+      "size": 224,
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "version": "rgb-letterbox-imagenet-v1"
+    },
+    "seed": 42,
+    "split_fractions": {
+      "test": 0.15,
+      "train": 0.7,
+      "val": 0.15
+    },
+    "split_manifest": "data/manifests/vision_split_v2.json",
+    "threshold_objective": "validation macro F1 with abstentions counted as false negatives; ties prefer coverage",
+    "version": "vision-config-v1",
+    "weight_decay": 0.0001
+  },
+  "config_sha256": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+  "dataset_version": "screen_crack_v1",
+  "environment": {
+    "device": "cpu",
+    "pillow": "12.3.0",
+    "python": "3.11.1",
+    "torch": "2.8.0",
+    "torchvision": "0.23.0"
+  },
+  "git_dirty": true,
+  "git_revision": "ff09fdda34eb9e808f1a2c19462751b18d82a6f6",
+  "head_sha256": "d023acb99729eeba70df88b8459a1ca5d27ff3028bac68ace150c0982aaaee96",
+  "majority_train_label": 1,
+  "model_version": "ms3-wandb-offline-20261108",
+  "schema_version": "vision-model-v1",
+  "scope": "image",
+  "score_type": "softmax_uncalibrated",
+  "selected_epoch": 7,
+  "source_hashes": {
+    "scripts/vision.py": "ac5ca62b2479b873fa850051cfee92ac8b58891e483042994907804308d4f6cb",
+    "services/vision/src/inspectbeforebuy_vision/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+    "services/vision/src/inspectbeforebuy_vision/data_audit.py": "54aedb8ccccd5947a892f849013a0bf4cab202e4c20275d0c770f722cb91c14c",
+    "services/vision/src/inspectbeforebuy_vision/dataset.py": "57052ec9e352763aad452ee1471a64e015ccd1bbeedf55e9de65f42e6f20d1bb",
+    "services/vision/src/inspectbeforebuy_vision/main.py": "c0f3c8f60e46d7e29acd2b6b3e4ca62bf2306f95b7ae5c72e963e2bb380390dc",
+    "services/vision/src/inspectbeforebuy_vision/model.py": "057edfe78c0fa02c2c9d2d1ed48c118015276b0733a8bab15a3c64d1ba7e9373",
+    "services/vision/src/inspectbeforebuy_vision/preparation.py": "8394b48ff656604a8607342fc465d4c4bff9b9805c935d8d33f8b8056887250a",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "f205846febf2f2bf44b79ef237fb133a106e59b7420c61a2c23ac733e0b824e7",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "d8122516e648fe14e6fb8f1ba5b7806c26949958678b194a09a400a198bb50ad",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "bd8b753c47b6a42317646f05cda29b3403d4476f4bc6028bc3f44b81cadbfa15",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1"
+}

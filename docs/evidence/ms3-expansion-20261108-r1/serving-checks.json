@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "scope": "local vision release and isolated API/app smoke; no cloud deployment",
+  "checked_at": "2026-11-09T04:23:30.933549+00:00",
+  "model_version": "resnet18-layer4-gray-v1",
+  "unit_checks": {
+    "vision": {
+      "status": "passed",
+      "count": 33,
+      "log": "test/output/vision-serving-regressions.log"
+    },
+    "api": {
+      "status": "passed",
+      "count": 25,
+      "log": "test/output/vision-serving-api-tests.log"
+    },
+    "active_model": {
+      "status": "passed",
+      "count": 5,
+      "log": "test/output/vision-serving-active-tests.log"
+    },
+    "active_staging": {
+      "status": "passed",
+      "count": 1,
+      "log": "test/output/vision-serving-active-staging.log"
+    },
+    "activation_policy": {
+      "status": "passed",
+      "count": 1
+    }
+  },
+  "unique_targeted_tests_passed": 59,
+  "additional_after_activation_checks": 6,
+  "historical_immutable_fingerprints_preserved": 68,
+  "historical_pointer_changed_by_authorized_activation": true,
+  "live": {
+    "status": "passed",
+    "model_version": "resnet18-layer4-gray-v1",
+    "http_predictions_match_saved": 57,
+    "oversized_source_files_excluded_from_http": 1,
+    "maximum_probability_difference": 1.2218952178955078e-06,
+    "http_ms": {
+      "median": 45.24162500456441,
+      "max": 261.57075000810437
+    },
+    "checks": [
+      "backend prediction parity",
+      "conservative evidence adapter",
+      "goal vision adapter",
+      "tracker stores live release provenance",
+      "two explicit inspections report actual model identity"
+    ],
+    "scope": "local serving regression replay; no new evaluation or selection"
+  },
+  "ui": {
+    "status": "passed",
+    "model_version": "resnet18-layer4-gray-v1",
+    "checks": [
+      "app renders with existing tracker board",
+      "preview upload calls live API and model",
+      "back-view abstains"
+    ]
+  },
+  "existing_ocr_workflow_limitations": {
+    "native_tesseract_available": false,
+    "two_existing_battery_workflow_tests_failed": "battery evidence remains UNKNOWN when native OCR is unavailable; unrelated to vision release"
+  },
+  "preview": {
+    "app": "http://127.0.0.1:8501",
+    "api": "http://127.0.0.1:8000",
+    "vision": "http://127.0.0.1:8002",
+    "workspace": "test/output/vision-serving-runtime",
+    "agent_worker_started": false
+  },
+  "source_sha256": {
+    "services/vision/src/inspectbeforebuy_vision/model.py": "80a8741af82de52f0b9a101a94da7dc2a87c7c0118cd5b35f01dae6dc2eae66e",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "b8b445970ab73f4daebefa0cab1c0bf3b2722eb70d36e1af8b5a1aea9d31d599",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "f508274f2ed69a781e8f5fab132a2d9b0a08fbf700f7a013456917690e6ac9e8",
+    "services/api/src/inspectbeforebuy_api/vision_evidence.py": "99a54ed87f0fc3fe0318e712d7a76b2f199f7fa6493be4e4b9436ab8a189437c",
+    "services/api/src/inspectbeforebuy_api/goal_vision.py": "05ba966615094b1dfb70bcc483b3162ac1af766696df2b2c5d5bfa67888a0615",
+    "services/api/src/inspectbeforebuy_api/inspections.py": "a80ac0fe891543ed873d7fd48d8e2f52f531ead855df224ba651e23c7e93bd2b",
+    "scripts/prepare_vision_release.py": "dcd2c451eb51802bc46a7a42888e1aaf5776c1520e05bb3c0ab28ae98b0eed34",
+    "scripts/deploy_vision.py": "2f895a4f4e10e31b27b313bb59e1a953cae70b90203d23b47da40bf52d0971b9",
+    "scripts/model_smoke.py": "6a057ad2f858c0cad493c6caa5ab4de11c7bb89f03184f0745962f78c05207ef",
+    "test/check_vision_release.py": "a3455577e48540bf7610105263ffe31985f306494fe8d72a8cd4519405868501"
+  }
+}

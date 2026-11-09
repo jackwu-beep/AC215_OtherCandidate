@@ -1,0 +1,2413 @@
+{
+  "legacy_dhash_review_distance": 10,
+  "legacy_pair_reviews": [
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 8,
+      "legacy_sample_id": "a5a66d208d1b476f",
+      "legacy_sha256": "f8fb591d1fa9f3ffb96786829cf697bb0a92dfa1aea49bc9bd285ba26d5f927d",
+      "new_sample_id": "white_22b5bd6b3a8ee318",
+      "new_sha256": "07afeb51877008baa0d95897f242f57980bfdffc6641976aa64b9f7b7147a44a",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    },
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 10,
+      "legacy_sample_id": "f2809e9489bd1cc7",
+      "legacy_sha256": "8d5dab65d7518cd35f10d11cb6022afbbd93e67df58d2bd5f3a36917fd799763",
+      "new_sample_id": "white_a60e336ecd29d280",
+      "new_sha256": "a80ba873d8c340bc77b63035702b4275552d64343532a9683240166872920d92",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    },
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 10,
+      "legacy_sample_id": "2c16329aecc6acb8",
+      "legacy_sha256": "237db53d30254f1fd768536a653e6d5303c9227b341e6bd24e29aa6995ae9e03",
+      "new_sample_id": "white_76d7af96c81af033",
+      "new_sha256": "064b09588c79a3c14b3cdae25c272c0b878e763df9716134fc305c7123bb22f7",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    },
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 10,
+      "legacy_sample_id": "ecbb11f1f0881ff0",
+      "legacy_sha256": "16ad8b2e58790776f47d59fbd5753d0f30d03f00705186f4122f483e028ffe40",
+      "new_sample_id": "white_76d7af96c81af033",
+      "new_sha256": "064b09588c79a3c14b3cdae25c272c0b878e763df9716134fc305c7123bb22f7",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    },
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 9,
+      "legacy_sample_id": "ecbb11f1f0881ff0",
+      "legacy_sha256": "16ad8b2e58790776f47d59fbd5753d0f30d03f00705186f4122f483e028ffe40",
+      "new_sample_id": "white_aea31cff484196f1",
+      "new_sha256": "a10535833b736087a646bcb21c7ecf3a4acc82ef4ecf8db0bd8ee76aad83aa15",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    },
+    {
+      "decision": "different_photograph",
+      "dhash_distance": 8,
+      "legacy_sample_id": "f2809e9489bd1cc7",
+      "legacy_sha256": "8d5dab65d7518cd35f10d11cb6022afbbd93e67df58d2bd5f3a36917fd799763",
+      "new_sample_id": "white_cf2bde4743c2b866",
+      "new_sha256": "a3da5780e29794759c9369dd281fcda89413d8e4d44bac7d1b8564c22c77a2fd",
+      "reason": "Visually compared full photographs; different devices, backgrounds and screen patterns."
+    }
+  ],
+  "limitations": [
+    "Single reviewer; screen-protector cracks versus display-glass cracks cannot be resolved from every photograph.",
+    "Capture clusters are conservative visual groups, not verified physical-device IDs.",
+    "All new photographs are training-only; no expanded-domain performance has been measured."
+  ],
+  "method": [
+    "All 230 full uncropped photographs viewed in complete contact sheets.",
+    "Additional larger views used for suspected edits, contradictory labels and uncertain screen details.",
+    "Six selected-vs-legacy perceptual candidates inspected side by side; all depict different photographs.",
+    "No model predictions were used for label decisions. Source labels retained only when visually consistent.",
+    "Hands-only photographs allowed; exclude visible faces, torsos and distracting people.",
+    "Exclude suspect edited families: identical crack pattern appears on different devices; paired flat-white replacements found.",
+    "Exclude three intact labels showing cracked glass; do not automatically relabel them.",
+    "No synthetic crops, colors, rotations or image edits added."
+  ],
+  "protected_hashes": {
+    "config/vision_v1.json": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+    "data/manifests/vision_raw_v1.json": "8c3bec4fd5d7c13d5fde10cfbe4ce33996cea06c719e501ee09aa72bf7f96a1f",
+    "data/manifests/vision_review_v1.json": "5c75a9f2ee6982d24866da976a4eb4b0ae9e615b0804d2c2c57a0d4ab24eb9d0",
+    "data/manifests/vision_split_v2.json": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1"
+  },
+  "review_date": "2026-11-08",
+  "reviewer": "Codex visual review, not independent human adjudication",
+  "samples": [
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W001",
+      "reviewed_label": null,
+      "sample_id": "white_07af85741568124c",
+      "sha256": "ddb7fe15238266301ef4d8eb43f1c85ad32b7ad7cb7f2c9ebaa3cb9feb9768b5",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_car",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W002",
+      "reviewed_label": "crack",
+      "sample_id": "white_939615361afdb7d2",
+      "sha256": "aa81403bc78fc44b2f05282963ef2f337d44f5e6fb58bde3e4339aaa02f21d47",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_iphone_case_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W003",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_f9ee9bfd702449fb",
+      "sha256": "97fd547c19839bf57996bc043c3d23b0bcb452db49a95e7eb1efa810866c0e0d",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W004",
+      "reviewed_label": null,
+      "sample_id": "white_9c3303a56232fe01",
+      "sha256": "cca315e5b10ad1e096dab8045fdd1320d3b169e5b0e5003a869121b770589c3e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W005",
+      "reviewed_label": null,
+      "sample_id": "white_25e059ee4c7a55d6",
+      "sha256": "bd33aafc570636ba8ad821c798cde7fa5ae23b44d1b53e832aefa12412de7831",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W006",
+      "reviewed_label": null,
+      "sample_id": "white_10324aac5892baa3",
+      "sha256": "41232a8af37274042020305c6b6b4915735992f7ce5fefa22cb49f8d7f7743bd",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W007",
+      "reviewed_label": null,
+      "sample_id": "white_cc810c48d1df64c8",
+      "sha256": "8945100288358ecab0291744bffd818e926d8e6350327f834ebc3d6f0f7ed27f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_iphone_case_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W008",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_22b5bd6b3a8ee318",
+      "sha256": "07afeb51877008baa0d95897f242f57980bfdffc6641976aa64b9f7b7147a44a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W009",
+      "reviewed_label": null,
+      "sample_id": "white_9011145edc7da390",
+      "sha256": "d1837112117c261ee1988588e493651d96444d152204ec707089f17ee29cdd5b",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W010",
+      "reviewed_label": null,
+      "sample_id": "white_61fee47909dd454c",
+      "sha256": "f8ea2d9ca84c042614928864cfcc97517dd0547e35051302ad3a80813694b6ea",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W011",
+      "reviewed_label": null,
+      "sample_id": "white_480543d34a237338",
+      "sha256": "1adfc8968e047a45f612c4401d0f6cd418c12e6ad316def93bfcf3916710a231",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W012",
+      "reviewed_label": null,
+      "sample_id": "white_261a521d231aa2e2",
+      "sha256": "359ca0a51f9ac098f865637204b4f7c2ce5b402829456cb3c29fc439a3657267",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W013",
+      "reviewed_label": "crack",
+      "sample_id": "white_4fde43faa3d5b5c5",
+      "sha256": "2a3e925b30804db0d129edb3ddb46f04b01a90d2069241309509257e939e9522",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W014",
+      "reviewed_label": null,
+      "sample_id": "white_8de5e9d159128454",
+      "sha256": "1949273327370c4b1e06859a95b1e06b08e847d0c166c328d9e5b737f80592c1",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W015",
+      "reviewed_label": null,
+      "sample_id": "white_204392bc62f593c3",
+      "sha256": "7cc396fd9f1ac3d187c86c0058b2ce987d96a629e2529c19b632c6fafa363af6",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W016",
+      "reviewed_label": "crack",
+      "sample_id": "white_5dc64a22cfaf296c",
+      "sha256": "a3a074b6d8bdb254496a08e8ed34250526438b355cf2defd623013c5dbcbdb0d",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W017",
+      "reviewed_label": "crack",
+      "sample_id": "white_0bf56ec2d25a87ca",
+      "sha256": "d0097ae71ac983da2645d7a0284a0e011bd258aa6e618259a5d7d32a3fa8a39b",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W018",
+      "reviewed_label": null,
+      "sample_id": "white_dd8867164353327a",
+      "sha256": "5fe8ecee81c0dfaa6d259945b0b654fb240ec8322d370ce63fb1a96992267716",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_iphone_hall_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W019",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_f0c7fa01bdac744a",
+      "sha256": "09e4c3a1b1ecd379c2bcf81fa7aa1f064543a8de7373eff74c5b45f38ba482a0",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "heavy_glare_and_reflections_obscure_screen",
+      "review_id": "W020",
+      "reviewed_label": null,
+      "sample_id": "white_80ca413ecee5c79a",
+      "sha256": "be7ebfd9af5411435a5a526be23482c7cfd95bf55869d79d3c13e40021b0954f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "heavy_glare_and_reflections_obscure_screen",
+      "review_id": "W021",
+      "reviewed_label": null,
+      "sample_id": "white_d55c473a93d341d9",
+      "sha256": "1b902d86efeca89ffabbeec71b8820e5fcc456fae1ead5d1f0fa21ea2558ecb7",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "heavy_glare_and_reflections_obscure_screen",
+      "review_id": "W022",
+      "reviewed_label": null,
+      "sample_id": "white_1a93f880c423a9dc",
+      "sha256": "341446b8bb5c003137ef334f3fd068a16f0b321fd8e14e9013dedcfbf28b0126",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W023",
+      "reviewed_label": null,
+      "sample_id": "white_7845a0e1594020f5",
+      "sha256": "4ae46fe024552c57b3d3328da36c7372b64366e20a9488b1466b06a75cbf257e",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W024",
+      "reviewed_label": null,
+      "sample_id": "white_da0c3e67f0c3f3b0",
+      "sha256": "d036fe4ac0577f842536d01d3a4afa51032f95c7febc16f2929c7a222634d12f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W025",
+      "reviewed_label": null,
+      "sample_id": "white_e1c2589080ae9601",
+      "sha256": "dac4a6cf48118c3e3cba563856b59b67a8bf0b7212fc83ca67bc2839e885c355",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W026",
+      "reviewed_label": null,
+      "sample_id": "white_27175e2b1021fb4e",
+      "sha256": "9ab224ed29cb31e690d70361aaaf96ba52cafe27f78ef0008b73b8cdf06b5b90",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W027",
+      "reviewed_label": null,
+      "sample_id": "white_c4a14c60845e88e5",
+      "sha256": "e7c1eeec45dee3b725225a468def1ed42577c10ba4cefeb46f8fd152ed1ebe4a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W028",
+      "reviewed_label": null,
+      "sample_id": "white_278f3cd3b50eb753",
+      "sha256": "83fe67619205aa535efeac4cef135be5e9b6b9d235d35131a0455da60e0fa661",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_classroom_phone_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W029",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_a79a75db8372db1f",
+      "sha256": "821c67d2cb5400c178439a51eac8fc7c3bee680abb9b6c6f84cfe68b8fab49a1",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W030",
+      "reviewed_label": null,
+      "sample_id": "white_9af8bf477410f1fe",
+      "sha256": "6181e14b0421650032253bb6818c24c3bc07e0fe68f7070ad059860cc68de587",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_classroom_phone_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W031",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_7898236df8eab2d4",
+      "sha256": "8f0d174905ae03bf90e1b9e3fca7c3dc55008b2bdf0dd92106844b324acaa64a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W032",
+      "reviewed_label": null,
+      "sample_id": "white_4b50747b0bf33883",
+      "sha256": "c3c905a1b04d6b85a7c210b4338da60234423ca5f91031fa93bcd2a33b4f0f31",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W033",
+      "reviewed_label": null,
+      "sample_id": "white_48d447e126e780f6",
+      "sha256": "972d4d854c6fdf471be588d4162dd00a9d5113cc29caa86147ba1e1119d3cdf3",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W034",
+      "reviewed_label": null,
+      "sample_id": "white_661aa49cfc2228da",
+      "sha256": "03a990b34256443edf29539411fb877bdccc41ab771ed70adf422c49204f2baf",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_samsung_car",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W035",
+      "reviewed_label": "crack",
+      "sample_id": "white_d401ec6e0b463f0d",
+      "sha256": "b52aeea4af3425f6dd9fec73f16c240e5791be82e34217b1ce8df1893b21958d",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_car",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W036",
+      "reviewed_label": "crack",
+      "sample_id": "white_f05a76c53060fdf8",
+      "sha256": "7e63d2c5496303dc2f6094d848a3d8bd8e767cf3908c12014c7bea73cee5f701",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W037",
+      "reviewed_label": null,
+      "sample_id": "white_2d7e02701c5741e2",
+      "sha256": "dfe934b6f4eab18d0e80f31eef8b4d5b6bb58ad28fbba3049288cf74122ca577",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W038",
+      "reviewed_label": null,
+      "sample_id": "white_63ce4ba9ca02992f",
+      "sha256": "85462a78c2cae355ddd74554a1cc136a8e9de35594afaafcdcc220c9b029536d",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W039",
+      "reviewed_label": null,
+      "sample_id": "white_45d0438ca12ae758",
+      "sha256": "5e7481f4977a8aea187365ec607998df2a3fa06ce86ca4d01788d70089b3c3c1",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W040",
+      "reviewed_label": null,
+      "sample_id": "white_ef66785849a85576",
+      "sha256": "d37d653e8e69bbb817c9929813ea42878dcbbcab9c805b70a3d132f6b9e90e4e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W041",
+      "reviewed_label": null,
+      "sample_id": "white_f30b099284abf4e9",
+      "sha256": "42afe651ad665920024027e37ece32821b7301e15f25660b135a1b906d2ba9f3",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_classroom_phone_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W042",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_00594b8f52fd2249",
+      "sha256": "88bdc59f1888b4600bb9df70f207d725d8844bdac4397aa1eb430ee030781994",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W043",
+      "reviewed_label": null,
+      "sample_id": "white_7d62607c4aee4ee6",
+      "sha256": "7fdc33df2d42d6fd86d6e807fbbebac6ccc9d607b0b92a604bed3f0495e5b51e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W044",
+      "reviewed_label": null,
+      "sample_id": "white_e8a163d272f7e8ad",
+      "sha256": "136d3ed855a56a9a980292f6928fc3797eb4e9078dc3d5cc1a2518954f3bf23f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W045",
+      "reviewed_label": null,
+      "sample_id": "white_ad31c0fed2ac1603",
+      "sha256": "1df4923eb7176d6878e47eefcefb839ba0d8ebff8e8ee8d96dc083b3a8b11b2a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W046",
+      "reviewed_label": null,
+      "sample_id": "white_34c56dc57b3320c8",
+      "sha256": "162b05eb542f5405ebd4ea9f9bfaae41a9449e1756f55b30e355483afe64fc60",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_classroom_phone_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W047",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_10428694982a2a31",
+      "sha256": "1e2f51cd25d67fad345d8a5734fc3cbf3cc0bdeaa037e9ada2dcd1321829a181",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W048",
+      "reviewed_label": null,
+      "sample_id": "white_b7e6b30c8b8a1092",
+      "sha256": "65274518e4e518d5cefd9bdbcc9dd1e5dc50fd0cee09faffe27a2d5f3d1282d9",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_iphone_fabric",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W049",
+      "reviewed_label": "crack",
+      "sample_id": "white_4a657b8da86ccc1c",
+      "sha256": "77282829a3685422286c7d6005201218b5b148a28ff744c4339db69fb141d0c2",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W050",
+      "reviewed_label": null,
+      "sample_id": "white_d0fda68be7d33aae",
+      "sha256": "4078ece136f70838afc2fd683bc7404d1502b69e934ebef975af651b01b25f8d",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_samsung_bronze",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W051",
+      "reviewed_label": "crack",
+      "sample_id": "white_6ccff7eddc2d5654",
+      "sha256": "bd1c8f0549f0658929ee493bb582cf456dcf8025ca9345866ee82f91d57ae0e4",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W052",
+      "reviewed_label": null,
+      "sample_id": "white_0b89c99736bdd440",
+      "sha256": "2d975adc7a3fd18c0fa9c4d8b43f00a4d3dfac7fac2fd968110487865537f0be",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W053",
+      "reviewed_label": null,
+      "sample_id": "white_71249019480c44a1",
+      "sha256": "bca313d092556d051c04c4299b095e5c1dbe5a3d8b5e02d180ced51c21a6cb46",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W054",
+      "reviewed_label": null,
+      "sample_id": "white_0bc4f552b96bcb32",
+      "sha256": "6721ad8b93b943a9a2c7f1a28d045bc89cbb9473e98cad14109bd589f59c84f4",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W055",
+      "reviewed_label": null,
+      "sample_id": "white_42f757d2c1623de4",
+      "sha256": "4a79eedfc726c4e5f6cb72253fce063b1efb83f48f8d339e4f36d2f5055da07e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W056",
+      "reviewed_label": null,
+      "sample_id": "white_3e2f23a3f1087f67",
+      "sha256": "be7d822d77adc25a6514559fb8db622537c94f92b1e1911956b823f551346e32",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W057",
+      "reviewed_label": null,
+      "sample_id": "white_2916f841d3bb9fd9",
+      "sha256": "86aea620d5bb20359037a015795412ab3d7cb172d584ad8853d6164a9f5688e8",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W058",
+      "reviewed_label": null,
+      "sample_id": "white_55c9015d61a7c2e3",
+      "sha256": "4b23e8e6d217199db54a31157f3347cb257714f414afcef480dc84fcc3e2e155",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W059",
+      "reviewed_label": null,
+      "sample_id": "white_55e91f0233b4cea2",
+      "sha256": "ca084c4c49de8963fdd5588a8fdfabd86b179a1276e6f4c2b182dd17bc042530",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W060",
+      "reviewed_label": null,
+      "sample_id": "white_2e5298e3c78620a1",
+      "sha256": "0cfddb5c5f81dca31855c20eff94da52b0377c241bee7dfb5eb2928e940a7d5a",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W061",
+      "reviewed_label": null,
+      "sample_id": "white_537838469d3ab584",
+      "sha256": "287fe54f59fe6c6396d0c6122890ce8734ad9320fe948e6979f274014ac24986",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W062",
+      "reviewed_label": "crack",
+      "sample_id": "white_f0c62aa530523ffc",
+      "sha256": "19aeeb20e7a190d8b92f2e0916f7a24bb3a5862c1c509949aad820a2d9672b05",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W063",
+      "reviewed_label": "crack",
+      "sample_id": "white_a60e336ecd29d280",
+      "sha256": "a80ba873d8c340bc77b63035702b4275552d64343532a9683240166872920d92",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W064",
+      "reviewed_label": null,
+      "sample_id": "white_ad09619e12928f5c",
+      "sha256": "089f38d104115c787249ce4a80c4c811cebaa5e1d98508997eb9ff5c94cbb4af",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_front_glass_cracks_conflict_with_no_crack_source_label",
+      "review_id": "W065",
+      "reviewed_label": null,
+      "sample_id": "white_79e86e6636c27b3e",
+      "sha256": "99b00073f47bebd8873119185e741df0197f5d0d27fc471f8f07b3286676bfd6",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W066",
+      "reviewed_label": null,
+      "sample_id": "white_4713c97744515161",
+      "sha256": "c9c8e37dddf46d668dcb8acfe6f1a471b24dafc6619b9dc110f7c688ca9a0e2f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_front_glass_cracks_conflict_with_no_crack_source_label",
+      "review_id": "W067",
+      "reviewed_label": null,
+      "sample_id": "white_1d291aa10c8d9b72",
+      "sha256": "92c283a1c1340d0d4f824f4bd899980ad087852e2cc98b784976c10944836654",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_front_glass_cracks_conflict_with_no_crack_source_label",
+      "review_id": "W068",
+      "reviewed_label": null,
+      "sample_id": "white_1f5d782d2f231ea9",
+      "sha256": "41417e833c8ccd9adae5d494d0b98f808d535498de2068a18a351702fbe39796",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W069",
+      "reviewed_label": null,
+      "sample_id": "white_3e9dd86d222bbe4a",
+      "sha256": "fdbc60ca755d4d2c3a1753c051f7a6f04bad4d07f3faab6e8769ae3e232b213f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W070",
+      "reviewed_label": null,
+      "sample_id": "white_9b344d1c105fafb8",
+      "sha256": "765b5e3a3091aeb463426e1085477e2de0fd8bac2780399ad2eea96adf6f2f3d",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W071",
+      "reviewed_label": "crack",
+      "sample_id": "white_bd05032af2a49b85",
+      "sha256": "d5071a2827216c2362f3af94cb8023bfa4cb52d250cf3c56af90a183e8bfa44d",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W072",
+      "reviewed_label": "crack",
+      "sample_id": "white_93b6b19a7502373e",
+      "sha256": "c74a41ecb13f239ea89a51121ee42eb959d780e562c43938aed724b0db9be04c",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W073",
+      "reviewed_label": "crack",
+      "sample_id": "white_d1e40ac587707e36",
+      "sha256": "d8da62de300028cd9ca51aa4186dc5dff7b7dba7f73a6d52412993c90d8e0313",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W074",
+      "reviewed_label": "crack",
+      "sample_id": "white_6ed4f23aa851f23f",
+      "sha256": "246c07e87ba84280088ecf76dc71a7c400579ce70ec623360a85249a3b60287d",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W075",
+      "reviewed_label": "crack",
+      "sample_id": "white_76d7af96c81af033",
+      "sha256": "064b09588c79a3c14b3cdae25c272c0b878e763df9716134fc305c7123bb22f7",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W076",
+      "reviewed_label": "crack",
+      "sample_id": "white_6de245697a5a22f2",
+      "sha256": "042d9b18c29b6b7ba08a47613cb2a0a3a5d6cdc5e2a79355bd935694f446e2ad",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_table",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W077",
+      "reviewed_label": "crack",
+      "sample_id": "white_1674c8a75de305d3",
+      "sha256": "1a7098e50c08ea16494e918dd302436130987a1a1b856b80e1aedede287dcf1a",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W078",
+      "reviewed_label": null,
+      "sample_id": "white_36b8cdb9a929ad2d",
+      "sha256": "6155c8188c4959bef81a0c036011f9d546da027bb662e1f4614511599e844aeb",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_phone_baris",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W079",
+      "reviewed_label": "crack",
+      "sample_id": "white_e95855ce1dba9828",
+      "sha256": "d6d6ce5d385087fa7eeeb0e8eb42dbc829314129b7cb81c6c4c839536947a17b",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W080",
+      "reviewed_label": null,
+      "sample_id": "white_ed21a1041504cad4",
+      "sha256": "c309e1b37be9f7c802f2aa811d3e5e3b0932a1b18f9926b1dbe6f319730396ad",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W081",
+      "reviewed_label": null,
+      "sample_id": "white_e215f4e63c2d9615",
+      "sha256": "fdf63a4cc0202490c0d33d3eaa8202de91865e1a23d6cd13fb23fd83903af781",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W082",
+      "reviewed_label": null,
+      "sample_id": "white_2f19912ddee17c1e",
+      "sha256": "7004fe48933c2464b68f3ea26ec9408513ee74f250dbb28e2cc99cfb91370534",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W083",
+      "reviewed_label": null,
+      "sample_id": "white_fb284278c302f11a",
+      "sha256": "ef14fd84649438ab59bb27cef1ce6b9b322851b5d579a3349f2a258136d458a9",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W084",
+      "reviewed_label": null,
+      "sample_id": "white_df1ac0d64d93192a",
+      "sha256": "326174ee6a4af30f4c3fba277274a9469e903ffb77bdd5575431b63a658d0192",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W085",
+      "reviewed_label": "crack",
+      "sample_id": "white_4866912bd988b954",
+      "sha256": "820ad819ad180ae9df7ed996c976215e6f272c8337b23d645695165b972c3782",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W086",
+      "reviewed_label": "crack",
+      "sample_id": "white_55f14c855c8bd8c0",
+      "sha256": "7f99a90b236435650c5a3ad9f944f9768976ec1417a2805a1b7f6a540d7c6c33",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W087",
+      "reviewed_label": "crack",
+      "sample_id": "white_7876691b49b8e9f7",
+      "sha256": "a618eeead8cb3ea478e76e41fa5d623039a6c08ea86542431e4b79a1e94b48d2",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W088",
+      "reviewed_label": "crack",
+      "sample_id": "white_3301e2b73bf561f0",
+      "sha256": "eb71eaabce651be730b1705f0011a48cf27fc6f9cda79b1b085d11b654716531",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W089",
+      "reviewed_label": "crack",
+      "sample_id": "white_404df2b4f1900e07",
+      "sha256": "ec2f56a8f68cefa9da50fab51e3b4648797d0798aac1978ad340d70f94476983",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W090",
+      "reviewed_label": "crack",
+      "sample_id": "white_4385e964edd6f9b0",
+      "sha256": "ff628d91a40c7b1cbd7bea49c5475a3e7e1ee20d7c4bedfd0fe28051e2fc7bfb",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W091",
+      "reviewed_label": "crack",
+      "sample_id": "white_af3d4ba58b2a1063",
+      "sha256": "2d61151e4c18c0cd5ea613fabb21e30d4ea6b7121b1749b0a60091e12c2178bb",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W092",
+      "reviewed_label": "crack",
+      "sample_id": "white_e3648074f502dcab",
+      "sha256": "4421739fd03d57e412a5bcf87232faae1e9b2ff89119bfe4a0435eccbb926613",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W093",
+      "reviewed_label": "crack",
+      "sample_id": "white_974e12f33b0ab9c0",
+      "sha256": "7a739db44ce6a1171272b4b02d3fc6f1ec67b34d7fd8f7c320a227bf3ee18c5f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W094",
+      "reviewed_label": "crack",
+      "sample_id": "white_b77107f722d203c8",
+      "sha256": "10f6c9fd6147494bcb258b639f1566ba58182d2cdc225dcebed5cc3f5e2e7886",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W095",
+      "reviewed_label": "crack",
+      "sample_id": "white_f98bc02deb9cf535",
+      "sha256": "9b0fd10f8815d578610724fdb553e2b5099b848e9a4cc9c1d5cac105656be0b9",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W096",
+      "reviewed_label": "crack",
+      "sample_id": "white_413afced3a6c60e5",
+      "sha256": "2071456a906ef94e4ee3ca535a7eebdcff164894d4ed2b39733f586d31ded299",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_xiaomi_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W097",
+      "reviewed_label": "crack",
+      "sample_id": "white_ad73f801ebeb0137",
+      "sha256": "3f5cad854d4c4246ad063b97e3bd8764d96a3e88e06da4953280145e9e62d7a1",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_xiaomi_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W098",
+      "reviewed_label": "crack",
+      "sample_id": "white_b7976edc1aa4abcc",
+      "sha256": "9a80589a0a17bb7d58317b9c6ed6c2e3188a8f5ebf1efdfc693842317502d6ae",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_xiaomi_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W099",
+      "reviewed_label": "crack",
+      "sample_id": "white_6c73c24ff6a1714c",
+      "sha256": "c690d903a621158945808d3a7e528401c169f2ac109ed1a0b8e316a80c586e8c",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W100",
+      "reviewed_label": null,
+      "sample_id": "white_33c7e63178d28a9d",
+      "sha256": "0e5d230847231ef18a41c5fd7f4dc2ee98b366e4764dfaf113092c3f30c5d73f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W101",
+      "reviewed_label": null,
+      "sample_id": "white_3f77dc68fc4b5acb",
+      "sha256": "65552b5306a2dd1e118cafab7d7e039bbc3f0047d81eb46c9215f2ecdfa4bb7c",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W102",
+      "reviewed_label": null,
+      "sample_id": "white_46d80722e16fcd97",
+      "sha256": "c338d2e4c2b2294baf2c8645febfc0e8a1a68dbf895402b20fd3f2a79917597b",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W103",
+      "reviewed_label": null,
+      "sample_id": "white_95e2e6731fa77d83",
+      "sha256": "30e3c630a982e03a2af508a3e745603501c86ad80de926a8a14513a1a6b4341b",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W104",
+      "reviewed_label": null,
+      "sample_id": "white_b862cf7032fcbd56",
+      "sha256": "290924df137e5a4ae63641243d4a4da0997312a706d898a55b4989069c4ba3c4",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W105",
+      "reviewed_label": null,
+      "sample_id": "white_1bc74d4ae42d01a9",
+      "sha256": "f5ad1af85b310be020da7822e8d452b6c2ea1e9fe5f4d44cf9e324e45922db9e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W106",
+      "reviewed_label": null,
+      "sample_id": "white_757448dd432faa6f",
+      "sha256": "0965fe93602c7de74357e3f17af84ee1d32df93982098675b0378142a4f9fa48",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W107",
+      "reviewed_label": null,
+      "sample_id": "white_1d89b7a064914004",
+      "sha256": "a4443d8aa5f8d951de10feceb09aeb8af3933dcb9aff8c7bf2c9d0fdf58a640f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W108",
+      "reviewed_label": null,
+      "sample_id": "white_613676bb52007074",
+      "sha256": "fe73da595e29ba1dee5f2150e8ddf5d429477a3e62f34bf26d189e7a3edbeedf",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W109",
+      "reviewed_label": null,
+      "sample_id": "white_c64ebbca47dd86fe",
+      "sha256": "4b2f81b4288435ffb4a7a43776612d901e974d49dcff434e3d9624468bc81ff7",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W110",
+      "reviewed_label": null,
+      "sample_id": "white_24c928b6d1526e5a",
+      "sha256": "24ac24de921e822dfb7ce945eed04de76a805f5f9b2f90f78da754d011a4773a",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W111",
+      "reviewed_label": null,
+      "sample_id": "white_4f984ccc289d18ed",
+      "sha256": "c0a67c7dc988d1f58d21bfc67fb2f004b74101e4327053524b3912b3c443f6ba",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W112",
+      "reviewed_label": null,
+      "sample_id": "white_0415d2e984fd47bf",
+      "sha256": "9143fd6492c249234b52e2db53f2add529e90b56c74fc739be90edaed137848d",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W113",
+      "reviewed_label": null,
+      "sample_id": "white_b27c1bd03a721980",
+      "sha256": "7a9eb18787ed987e3fb1a81c1ebae94d172980dfb84427bc54e0b51bfcc6a0f7",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_iphone_hall_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W114",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_34cd203ad6eb1f91",
+      "sha256": "1a148b6e7727a46afa6fa476fb4db92d68df961e0d63cb03dba50a17d1aa0aef",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_iphone_hall_capture",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W115",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_790f83d1c22b60c2",
+      "sha256": "dabd334ce2158552a8c348b3fdf409c11278e74985457a75419d6739326cb48b",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W116",
+      "reviewed_label": null,
+      "sample_id": "white_5dea6b719cec14f9",
+      "sha256": "23946d3e9bc65cf3d8381784e69ba3f5dae2a069c7ea1a819ab01c080caae4cc",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W117",
+      "reviewed_label": null,
+      "sample_id": "white_f5eb75f026a26917",
+      "sha256": "92e8dae84bf2b781005a327f0feb9b5b56ec7959f0de275f5cf49fea070be946",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W118",
+      "reviewed_label": null,
+      "sample_id": "white_cff385699de93bdd",
+      "sha256": "6310bee04eb24c1f057439fdbbb1f68473f20b23eb0e9b054c21968f5995b825",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_store_iphone14plus",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W119",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_80a7e8729e407fce",
+      "sha256": "122602f84d697057ae3d93183fc99c40e0c7a2f0e4ff11a81a8879470e8a0af3",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone14",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W120",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_1417e84f326870d6",
+      "sha256": "c63fb83ee09f17d0100d34953ac110e9a9bb8767f1a175afa432ba5dab32a087",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphonese",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W121",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_0f576e0d3995313a",
+      "sha256": "1cb221b4439b9265ef2821d8c87c0ac452b3a9ab082914be8f196f7f91359632",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone12",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W122",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_097b1620878ca41f",
+      "sha256": "5d99cccfb4fdedc8c4d84132695487f88bbe239b4648c1d231276cadb63fd637",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W123",
+      "reviewed_label": null,
+      "sample_id": "white_166987cec5cc33bb",
+      "sha256": "3dbfd017c6562865e5fb2a967065c0da8a4ea8137b75c840685cb837ddc940ee",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone14promax",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W124",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_6ec9039b4a89908e",
+      "sha256": "a09b2c6f14fec2bba264f018541e7c713be714ac92243dcaa762152e43d2d68f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone13",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W125",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_c18781b3f143f4db",
+      "sha256": "48f05263869f40530397e939668d87b55ba421643f48e095829365fdb71e7a56",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone13mini",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W126",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_7d5a8b37f9ccdcc8",
+      "sha256": "7235b6894c2472637d166486d855d477eeae3d7f18ae29260f62fc17a856eafe",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W127",
+      "reviewed_label": null,
+      "sample_id": "white_cbfd3725d036a44b",
+      "sha256": "3f804d6b5aedfd934170c84859e4a916a8684e7b2dd94e4a347fde6a567a5566",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W128",
+      "reviewed_label": null,
+      "sample_id": "white_aba23a81d3b02819",
+      "sha256": "729ef86523f4e0d439b33cc7e9c075689c52db861a503191aff9e1bf03f26a6a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_store_iphone14pro",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W129",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_bb1584ec2026c693",
+      "sha256": "51c53f87dc806ae27c76ff032288b446a75336a0be87e03a5c5ca3476d9a4328",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W130",
+      "reviewed_label": null,
+      "sample_id": "white_dbb788831677df61",
+      "sha256": "da63327aa6a720df79648b16b290466d05265ee623d35f318f171a1e1a668277",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W131",
+      "reviewed_label": null,
+      "sample_id": "white_1b044f0a7c777083",
+      "sha256": "9f2c3004eb31cfc5d4691de0a1f5c2ed748895e45bdad40d6b87513cd10195e5",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W132",
+      "reviewed_label": null,
+      "sample_id": "white_db8e6bb210945bc2",
+      "sha256": "3a77a07cfa74f6b929a6bded6efe1a9aa02e28045fa643ee569e398adaca739a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W133",
+      "reviewed_label": null,
+      "sample_id": "white_8f70369a6a6c790f",
+      "sha256": "7d90099d367bb4b2b0fa627c186690c56153041143b444e1b381d16d66a8daca",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W134",
+      "reviewed_label": null,
+      "sample_id": "white_da53fe4e20b76d82",
+      "sha256": "d9f2093d394e3f072b13763c128d5bbfaf8721b6bc2f9dd301cec373c512519c",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W135",
+      "reviewed_label": null,
+      "sample_id": "white_340b31face5fc319",
+      "sha256": "5f75ba0a0d85cbf93bc25c57dbe1310e996f7743d8bdcf69775681ebfe8758c5",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "heavy_glare_and_reflections_obscure_screen",
+      "review_id": "W136",
+      "reviewed_label": null,
+      "sample_id": "white_ee163ce19fb390e6",
+      "sha256": "c92ec8d79c1ca615b901d1b1e77a44b06255f10c7d945f961f494e9b839f2329",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W137",
+      "reviewed_label": null,
+      "sample_id": "white_a8a3335a5734e038",
+      "sha256": "1cbf93bcc3b5c0494a792872219100855c5ee6a9fd21be0df9d1d497f93d93f1",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "heavy_glare_and_reflections_obscure_screen",
+      "review_id": "W138",
+      "reviewed_label": null,
+      "sample_id": "white_f251554d68dc594a",
+      "sha256": "11534b28f0d501f31aaa145879f70f1efa024c691d7f4928f828e0c02d81b9aa",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W139",
+      "reviewed_label": null,
+      "sample_id": "white_bb4c468013b57eef",
+      "sha256": "842ff70d4dbeac6872b0710eb386850143fd34f4ad0bf8231379696a302ddae8",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W140",
+      "reviewed_label": null,
+      "sample_id": "white_7ef95af8abc73918",
+      "sha256": "d432153b44ea996c26502c7dbfdef46e4d2ae9d4d5a1f659faf2c930fcf4cbc3",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W141",
+      "reviewed_label": null,
+      "sample_id": "white_6c53fbdd7c9eb68a",
+      "sha256": "c9ca292fa98c9b01f0aaee372f9199e3f9b30603c0a524c4ff9400d94b6f94cf",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W142",
+      "reviewed_label": null,
+      "sample_id": "white_f7acf283bdeb43e2",
+      "sha256": "66eddaf240511e0e35603a08822372f9ea77cd23f9635ad057090c4922ed5dd3",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W143",
+      "reviewed_label": null,
+      "sample_id": "white_1aeb005649a67d34",
+      "sha256": "1a97eb3bafd705f0c54ac77283a4e1c7455d4a8103315076f7ad1290b1500406",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W144",
+      "reviewed_label": null,
+      "sample_id": "white_ab3fd62e4002ee49",
+      "sha256": "cdc59c6a925087a7157475de806f23d64a97efcc94dd5d78198d2325f8904b0f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W145",
+      "reviewed_label": null,
+      "sample_id": "white_46f403defea470a7",
+      "sha256": "449b2acba43064d1a93b33fe9894cae31c15bc940bc89dc8f69925e73fd2c455",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W146",
+      "reviewed_label": null,
+      "sample_id": "white_3b5f1636fedec228",
+      "sha256": "45aeac8da9823b04d3d4eab478f088d4a2964f98ad9092f7f989e79710be3b53",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W147",
+      "reviewed_label": null,
+      "sample_id": "white_cb5d196b612e67d6",
+      "sha256": "f875eb0b2d7a24ab3ac65d6156c0506f3f5fd46f3158c575ebcd243209345af1",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W148",
+      "reviewed_label": null,
+      "sample_id": "white_58ea7af05c2f2ab3",
+      "sha256": "101fbf745acf964737780ed700386d8a784be34fe79875bf8ee87f0f4c621d4f",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W149",
+      "reviewed_label": null,
+      "sample_id": "white_9b4d341392553080",
+      "sha256": "d73c8005610c5bc406908ee19b30a779d0b102a14d6856be368113f5de591356",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W150",
+      "reviewed_label": null,
+      "sample_id": "white_43534f027c45ffcf",
+      "sha256": "b7c259fb7fab1fe1f2e51d73a7d3f49fe58a36e15691ba44180431eb849756ef",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W151",
+      "reviewed_label": null,
+      "sample_id": "white_6a108cc2cb598d4d",
+      "sha256": "67f6a6389e63eecf4b8bd210d3c5a5ac87c05e299ae04b4d17b1ef0675e046b2",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W152",
+      "reviewed_label": null,
+      "sample_id": "white_10f6cebc72606641",
+      "sha256": "50faa79aeb2427eb10eef2964b2e08b36d1efe7719ba38e2e418d00bc380b2d6",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W153",
+      "reviewed_label": null,
+      "sample_id": "white_f20703404a3349fa",
+      "sha256": "687f161617478d09767d71aaa01d6beabd7a7cf4c6247d35f233d88d56a7c7d2",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W154",
+      "reviewed_label": null,
+      "sample_id": "white_091668665e7b08b1",
+      "sha256": "6d12b9d59e28fa2e3f4996517620590b4eb03b0c75d0338346e277550a92311e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W155",
+      "reviewed_label": null,
+      "sample_id": "white_54eb6357b47b50b5",
+      "sha256": "ea2d4b3460b23ad8d75ab7fe15dcd0e7e8b3c20ec7c978ee70c6b05ed26b126e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W156",
+      "reviewed_label": null,
+      "sample_id": "white_583361203f643286",
+      "sha256": "297592dd7e8074bfecefd6f500b0d0c7a7b8e95cf9f544d590ecaf31ca99fda8",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W157",
+      "reviewed_label": null,
+      "sample_id": "white_0787b7432fcf82a3",
+      "sha256": "ed67a56b409b0fea905a9f2defefaeb868e7d83925d89a6540d63f0e9fa0e328",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W158",
+      "reviewed_label": null,
+      "sample_id": "white_1cc6820aa55b014c",
+      "sha256": "0ea2b9034c8eb184a1d4383374f6b7123b5205888ae6efcdeb675d51c49a011a",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W159",
+      "reviewed_label": null,
+      "sample_id": "white_5148b2d78c050bd7",
+      "sha256": "c6f1e058a7cf5037bfb7dd481efc965f020a1c0575b9ebca397e72e4419b3a6b",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W160",
+      "reviewed_label": null,
+      "sample_id": "white_c2e7c77cd8e9d63a",
+      "sha256": "3ba98fbc7dcad60514c73f887a7f7055194b47d3420eabfe427ec17225863308",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W161",
+      "reviewed_label": null,
+      "sample_id": "white_d6ebd982d9c7811c",
+      "sha256": "8a0bd77dc9fbe78c2a358198ad3ad4aff7b02c2084f2f7632d3478048871f107",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W162",
+      "reviewed_label": null,
+      "sample_id": "white_7053cc442dea6c1c",
+      "sha256": "07eba772a8f25604571cd05af60e0cbb5534b407975401854c74fd00e1f4cb1c",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W163",
+      "reviewed_label": null,
+      "sample_id": "white_f6603409edc3c94a",
+      "sha256": "5c77d313cb4898a274b4a7bd835d88f57eb5df49ac836853388b9db5e44cabfc",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W164",
+      "reviewed_label": null,
+      "sample_id": "white_a8262ab55f7c663d",
+      "sha256": "6e1e395df46abb838c600bcfddd6f59f4466047197a02455cf0933494284930f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W165",
+      "reviewed_label": null,
+      "sample_id": "white_af94fc0f47c3c089",
+      "sha256": "a10e22107ec3c3b45b692381925fec358d0f0ee065fe718b6964e5c8239e7eb8",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W166",
+      "reviewed_label": null,
+      "sample_id": "white_7270cc6201b01cea",
+      "sha256": "f3d1e5097e26c493893a32b1479efe6a04078bb7dc67a6dd016a14c6a0631507",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W167",
+      "reviewed_label": null,
+      "sample_id": "white_8da77ccb1c07f054",
+      "sha256": "b4a4d7990f9ecf3e1af06c92b6d293c3417095f1812285ef83a920cd1f7808c8",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W168",
+      "reviewed_label": null,
+      "sample_id": "white_673f5a6c6c237742",
+      "sha256": "03fe4998c6c53ab185186d8d973811b44a3aaf3aa12400626490cd1e076d58f4",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W169",
+      "reviewed_label": null,
+      "sample_id": "white_bd5acf980019afad",
+      "sha256": "5a151cfd03c26d44c86946fae22556467ff0438be2a736d82d76b81692ec7f85",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W170",
+      "reviewed_label": null,
+      "sample_id": "white_04a18c5d4024da34",
+      "sha256": "a3fe44d13b094a0b973f5d8263e1d5aede7099f924f9ffe4d966386b8509ca40",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W171",
+      "reviewed_label": null,
+      "sample_id": "white_9af6f60251030573",
+      "sha256": "c2696766739eeb1771b1905b87a157469c9f1b8cae9629103ccb680d5dd3bc7e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W172",
+      "reviewed_label": null,
+      "sample_id": "white_79c8c90ab59b1f80",
+      "sha256": "bd7f2f36a40a55c8e6da4faca1daea4557f6f6202a03b4ef6381992fab960e41",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_huawei_wood",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W173",
+      "reviewed_label": "crack",
+      "sample_id": "white_a96833e1a1d4a932",
+      "sha256": "7db1c91ae7998bfd377a4396d0abaf8271eb29cdaadfe4258655fc3f2553cede",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_damaged_phone_hand",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W174",
+      "reviewed_label": "crack",
+      "sample_id": "white_84d8deefaa27d61d",
+      "sha256": "945676ee62a5b7bff75efad7a4fddd9c884ab029527d8a901cbdd775002e4074",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_huawei_white",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W175",
+      "reviewed_label": "crack",
+      "sample_id": "white_aea31cff484196f1",
+      "sha256": "a10535833b736087a646bcb21c7ecf3a4acc82ef4ecf8db0bd8ee76aad83aa15",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W176",
+      "reviewed_label": null,
+      "sample_id": "white_6d21f3d8c48ec3e4",
+      "sha256": "1a449aad413da62cd2c4650abe3c23bb2a2c5a93a5d9f08ad40cc73b1c201ee7",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W177",
+      "reviewed_label": null,
+      "sample_id": "white_56b1408317612fe8",
+      "sha256": "5e341ff3c49f28774666876ed70f2ce0acbdcff0320399626d7ec871251283d4",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W178",
+      "reviewed_label": null,
+      "sample_id": "white_54e30832fdb85d23",
+      "sha256": "3feda6c37b4921a14e2a9116c89bff8930117fff6e97479f33cc25095eaa1752",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W179",
+      "reviewed_label": null,
+      "sample_id": "white_5153f26ce09caee3",
+      "sha256": "2d36e44b7b7254904ab4a6b49a46265d432233257581a72582802cdbd4ba9c16",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W180",
+      "reviewed_label": null,
+      "sample_id": "white_0400475d22261f68",
+      "sha256": "e1460ef7299eb447c1750284f8c2353afeb098e73b757b5471aaff5f12063939",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_phone_blue",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W181",
+      "reviewed_label": "crack",
+      "sample_id": "white_74b22f20ae4eaf18",
+      "sha256": "2544bf826aa704825fcf7660f688301ed9a6d08a4975aece6a2116cfe08fdd4a",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W182",
+      "reviewed_label": null,
+      "sample_id": "white_ba45eb951ef25752",
+      "sha256": "023b515098f97f1dda73dbe0f159cb872089c9727209abddca025a8d8df19394",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W183",
+      "reviewed_label": null,
+      "sample_id": "white_ec10c7affa8123b7",
+      "sha256": "234982a17f759b01cd41d3d02bf03e9c39d8f0ba9970ef4c3c110ceb935155c6",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W184",
+      "reviewed_label": null,
+      "sample_id": "white_58ebf6efc6efda7c",
+      "sha256": "73309137b95f52d61b1034404646c4d33900127de180888a150fe48fbb3cdf55",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W185",
+      "reviewed_label": null,
+      "sample_id": "white_c1d3a756af27545b",
+      "sha256": "bbcbfafab1805ed0cf7456825a4558760c2aac9311d9b43a7325931cd9fe5124",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W186",
+      "reviewed_label": null,
+      "sample_id": "white_e7a7ed0a21ac1768",
+      "sha256": "21b02ead0467a2a9a763ba7795503bf49f5fbef8c568441ca2ee25b17691905b",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W187",
+      "reviewed_label": null,
+      "sample_id": "white_d003838635f23339",
+      "sha256": "a70a3007412267d67661c77ae23efb89ba6cc28abca2c74317ba8f8f90de7c4c",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W188",
+      "reviewed_label": null,
+      "sample_id": "white_5fa52d60050320b0",
+      "sha256": "f05764a29efaabed02334823711cc6998e389e74c28310b86cdaeb7146ee763a",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W189",
+      "reviewed_label": null,
+      "sample_id": "white_9baf7d54b26128d3",
+      "sha256": "27da8787d613d6ef2952d543614809dbe5dce381dcd68f433f84a4463b85738e",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W190",
+      "reviewed_label": null,
+      "sample_id": "white_c5fe3622835762e6",
+      "sha256": "f7ff46c3831a26ac78258c6d391f6dab7b97f59c50bad274ee2300de0747db32",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W191",
+      "reviewed_label": null,
+      "sample_id": "white_4aa176c3f8c3702b",
+      "sha256": "a2d0c0688e380dce5a071e5315900da6774fe887f00a4a96fbe8596d0f6df0bf",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "blur_glare_or_small_screen_prevents_confident_crack_review",
+      "review_id": "W192",
+      "reviewed_label": null,
+      "sample_id": "white_b97d4e0d837ce08d",
+      "sha256": "2a1e30838e54e7206ee7b686135c26354d645bba5ded20ef770d952f959ae7b6",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W193",
+      "reviewed_label": "crack",
+      "sample_id": "white_cf2bde4743c2b866",
+      "sha256": "a3da5780e29794759c9369dd281fcda89413d8e4d44bac7d1b8564c22c77a2fd",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W194",
+      "reviewed_label": null,
+      "sample_id": "white_88a4eda97384aff9",
+      "sha256": "92457f22c836011ca3d525984d5fccb2263d75fb3aebe022c2713274ffcd8c5e",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W195",
+      "reviewed_label": null,
+      "sample_id": "white_13252f503c9cfd83",
+      "sha256": "0c6ef9088e3faac9c8f297059f0839924f1f956ff1259fda98868ca48efe482e",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_iphone_abd",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W196",
+      "reviewed_label": "crack",
+      "sample_id": "white_54eae2647d72d981",
+      "sha256": "37c5f18c620f597f4ac952c72dd61ab4ac2040cbe1a2c14708eb3536a195effe",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W197",
+      "reviewed_label": null,
+      "sample_id": "white_ee5adb813de34bb0",
+      "sha256": "e5774c2db5048c6ad3f8f24a120310cf46760f089fc05a225425c0cf0d33a1b7",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_black_phone_baris",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W198",
+      "reviewed_label": "crack",
+      "sample_id": "white_931f756a76f5bc9b",
+      "sha256": "a1358adc54f9a6c8dcea63f3eb465d0f73bf8c0b57cf1888f1713f91f1daf120",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W199",
+      "reviewed_label": "crack",
+      "sample_id": "white_4c350e8991a08e73",
+      "sha256": "9964d8dc6d911623c642f59e26a9913ae2321c4a0087fae017d450d267f58e90",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W200",
+      "reviewed_label": "crack",
+      "sample_id": "white_c636216ca3712da1",
+      "sha256": "74e7322c6d877a1d7ff398829c817113701204f36aa6663df0bbbb8c436cbca7",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W201",
+      "reviewed_label": "crack",
+      "sample_id": "white_12f8b6f1b16daed5",
+      "sha256": "af605651d6e4bc46173033cb7ea7a0bd222d4711c476d8df62936843b959ae4c",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W202",
+      "reviewed_label": "crack",
+      "sample_id": "white_ffe3b43667fd7a05",
+      "sha256": "2a5d10ff2e0b9efbe2e3387d69e05a0237e332b11d9acc9bb1761f9bd8cb6ac5",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_white_iphone_abd_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W203",
+      "reviewed_label": "crack",
+      "sample_id": "white_c524ea7aea5eaf5f",
+      "sha256": "ceebba496d0940c54da1675636e4be4298ea20cbba61d5e9f682944c68b4fe11",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W204",
+      "reviewed_label": "crack",
+      "sample_id": "white_c1f0535513438f30",
+      "sha256": "710498cf02e13938838f258d0d2915b1ca1b5267ed0d149b2ea39b1182b540e6",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_samsung_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W205",
+      "reviewed_label": "crack",
+      "sample_id": "white_2ea678021fc05706",
+      "sha256": "20c26fbb8d503b943f1fbcc5b51c6f428f91b3d92cd416e177b509ecbd08f415",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": "white_xiaomi_img",
+      "decision": "include",
+      "reason": "front_screen_visible_crack_consistent_with_source",
+      "review_id": "W206",
+      "reviewed_label": "crack",
+      "sample_id": "white_0f5b6cce83973f34",
+      "sha256": "ffc119ed159fc88f08189306fd9cd05e7c32d1bd57afedb0ba181e132b6a1316",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W207",
+      "reviewed_label": null,
+      "sample_id": "white_49fd257f9b449139",
+      "sha256": "113c4815df75cbe46c8a2eccc88bc93e1b520feedec71661a49f81b68db79bce",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W208",
+      "reviewed_label": null,
+      "sample_id": "white_0453432c7c7fe26a",
+      "sha256": "ab70b96cfcfbcce45a0b01d099ae8fbb7392457a73f896885eefa89ee2787383",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W209",
+      "reviewed_label": null,
+      "sample_id": "white_02713bfc4569b8e3",
+      "sha256": "89e28445e2451f254af93138b29b5c2f5d2860329eb448760cfd87490d915dec",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W210",
+      "reviewed_label": null,
+      "sample_id": "white_49af1e79f67459c9",
+      "sha256": "c7d4883df289bd1ca3ba304018e689f6d4a4edc26b46ee617bea0c2bb8b7843c",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W211",
+      "reviewed_label": null,
+      "sample_id": "white_6be8dea73c09ec62",
+      "sha256": "453b97db3e4e50cd09c82ea3ad852b7dce07602f71d77df3db379bc16821322e",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W212",
+      "reviewed_label": null,
+      "sample_id": "white_a83e61408452f286",
+      "sha256": "76d98121288a57697780ddd59f8b883dad3c0f1beaff8eb3fea23a851b2c2ddf",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "redundant_view_of_already_represented_capture",
+      "review_id": "W213",
+      "reviewed_label": null,
+      "sample_id": "white_ab63c7f0dc0afc5d",
+      "sha256": "ccf6e03cf276eb0f174ee2f6ee0b52dc9909e5d23e62a5f683f7b2cea0c0842f",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W214",
+      "reviewed_label": null,
+      "sample_id": "white_913489dfbeafd14f",
+      "sha256": "c39f7b2afbf74ae46200adb108a0067a845b1a35923a95ec26cc7cf2f0dfa441",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W215",
+      "reviewed_label": null,
+      "sample_id": "white_93ca316e4bba6323",
+      "sha256": "bea3ac6daf5411990c2db202ec844ee5dc3e968dc854d17fb5ed33580407873d",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W216",
+      "reviewed_label": null,
+      "sample_id": "white_b3da75e12df5df73",
+      "sha256": "b1f822518bfbfac502b3098f9c2fcf5cc4cec75482e0e6c895ddf1be722a22d0",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W217",
+      "reviewed_label": null,
+      "sample_id": "white_00788e0d4085f811",
+      "sha256": "3e13b74f23050f8e153e39a96b20273ad6026cf2bcf48aa206a5deedd21c7c41",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W218",
+      "reviewed_label": null,
+      "sample_id": "white_1c01f27c5e3c188b",
+      "sha256": "0b46cf34fb7b8e90b617ecf0055716999a929a081710aeec36f7f110a803f2c5",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W219",
+      "reviewed_label": null,
+      "sample_id": "white_3f58f17830e0abb4",
+      "sha256": "570db8adb8dfc8090077395bfec0d342794cd7dd8d3d7c63d7e55a26a5544132",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W220",
+      "reviewed_label": null,
+      "sample_id": "white_9050a48ec8f43061",
+      "sha256": "e24470cdb8f056ad8a794d0ad8c3169aaf21320bf749110cc7a5cae496801ee7",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": "white_outdoor_phone",
+      "decision": "include",
+      "reason": "front_screen_no_visible_crack_consistent_with_source",
+      "review_id": "W221",
+      "reviewed_label": "no_crack",
+      "sample_id": "white_8a401bf339d16562",
+      "sha256": "fd959d0e8ca515139ee5e7c758207b37fe76860bb26bc6df618abfa97ef27665",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W222",
+      "reviewed_label": null,
+      "sample_id": "white_53f6641c3e4aa2f3",
+      "sha256": "0134e5857ed87cb623205693d76e063075289549f46d5e8fd5c09af2a3c7a2c3",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W223",
+      "reviewed_label": null,
+      "sample_id": "white_531a57c526aa911e",
+      "sha256": "8ce2504e55ed9f7ae3dd0f8c57494ff4131fd0fb97230efdb8db10210b11a5c0",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "suspected_screen_compositing_or_related_unverified_edited_source_family",
+      "review_id": "W224",
+      "reviewed_label": null,
+      "sample_id": "white_7be2bcdf2759d5eb",
+      "sha256": "90f75ca45c0fa29c0358e8fd0fc5afa7505d64aedb6ed3016c88ecf37b90a777",
+      "source_label": "no_crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W225",
+      "reviewed_label": null,
+      "sample_id": "white_4f857b0bc01c5057",
+      "sha256": "0b53a93b6747bad753f3d6f9b73f18aa9fbc622ea71349f337f1be4ccffc2bb3",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W226",
+      "reviewed_label": null,
+      "sample_id": "white_3cf440d6bb0247db",
+      "sha256": "c1877b2d4e0d6eb7c0571d45443aabb03a216b2c2fed5e3b4b935236e90188c0",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W227",
+      "reviewed_label": null,
+      "sample_id": "white_fbd60069e47b2a58",
+      "sha256": "c12a66aebf15ecf12f8d8c8c7e7226d86ecf31fbe8b2f53d7839b59fe27e43b0",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W228",
+      "reviewed_label": null,
+      "sample_id": "white_3d87639bddd06a1a",
+      "sha256": "3f8a9a812c611a66ef1068594ce98c85fed56c25b8cb8eabfb31701ded9cd700",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W229",
+      "reviewed_label": null,
+      "sample_id": "white_d99dcdf1fd6df2ce",
+      "sha256": "d8382c6abbad532f81767e0cba941ecd387d45058028e5dc5d3d0d977d806f98",
+      "source_label": "crack"
+    },
+    {
+      "capture_group": null,
+      "decision": "exclude",
+      "reason": "visible_face_torso_or_distracting_person_in_background",
+      "review_id": "W230",
+      "reviewed_label": null,
+      "sample_id": "white_52b15b14ec9f86e6",
+      "sha256": "cf17ca4b43855e38205b45cb2358da1cc35851167c75fb6855ad69cd70066218",
+      "source_label": "crack"
+    }
+  ],
+  "schema_version": "vision-expansion-review-v1",
+  "source": {
+    "archive_filename": "Crack Detection White Version.v1i.coco.zip",
+    "archive_sha256": "5f2469d11d09210918f78e6f841474577aeeb02c5716fe41ba8f2e8fbceda982",
+    "archive_size_bytes": 9778937,
+    "attribution": "Virtual i Technologies, Crack Detection White Version v1, Roboflow Universe",
+    "cached_archive": ".cache/vision-dataset-expansion/crack-detection-white-v1.zip",
+    "image_count": 230,
+    "license": "CC BY 4.0",
+    "local_directory": "data/raw/vision_expansion_v1/roboflow_crack_detection_white_v1",
+    "preprocessing": [
+      "EXIF auto-orientation",
+      "stretched to 720x720 upstream"
+    ],
+    "provider": "Roboflow Universe",
+    "publisher_split_counts": {
+      "test": 28,
+      "train": 158,
+      "valid": 44
+    },
+    "source_annotation_image_counts": {
+      "crack": 108,
+      "no_crack": 122
+    },
+    "source_id": "roboflow_crack_detection_white_v1",
+    "title": "Crack Detection White Version",
+    "url": "https://universe.roboflow.com/virtual-i-technologies-ghedr/crack-detection-white-version/dataset/1",
+    "version_reports_no_added_augmentation": true
+  }
+}

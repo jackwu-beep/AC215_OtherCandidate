@@ -1,0 +1,52 @@
+{
+  "active_model_unchanged": true,
+  "all_export_and_source_sha256_match": true,
+  "all_exported_rgb_channels_identical": true,
+  "all_exports_decode": true,
+  "dataset_manifest": "data/manifests/vision_split_expanded_v2.json",
+  "dataset_manifest_sha256": "ef33f214acf9f544aa151c1a3d33926de4dd293be86bb4edd3dfbf2c0502bf7b",
+  "date": "2026-11-08",
+  "exact_hash_pixel_group_cross_split_overlap": 0,
+  "images_verified": 607,
+  "legacy_validation_test_membership_labels_and_source_bytes_preserved": true,
+  "limitations": [
+    "Added photographs are reviewed source views, not verified independent physical devices.",
+    "Class imbalance increases; the recommended class weights have not yet been used in a training run.",
+    "Grayscale addresses color availability as a label shortcut; prior stretching/contrast/capture differences remain.",
+    "New photographs are training-only; expanded-domain generalization has not been measured.",
+    "Baseline evaluation membership is preserved, but its exported input pixels are now grayscale.",
+    "Visual and similarity checks reduce overlap risk but cannot establish complete device independence."
+  ],
+  "maximum_export_image_bytes": 11689379,
+  "new_sources_training_only": true,
+  "one_view_per_cracked_screen_source_name": true,
+  "original_config_raw_review_split_hashes_preserved": true,
+  "project_training_dataset_smoke_examples": 5,
+  "source_counts": {
+    "roboflow_crack_detection_white_v1": 66,
+    "roboflow_cracked_screen_v1": 150,
+    "screen_crack_v1": 391
+  },
+  "split_counts": {
+    "test": {
+      "crack": 36,
+      "no_crack": 22
+    },
+    "train": {
+      "crack": 369,
+      "no_crack": 121
+    },
+    "val": {
+      "crack": 37,
+      "no_crack": 22
+    }
+  },
+  "status": "passed",
+  "targeted_unit_checks_passed": 12,
+  "tensor_shape": [
+    3,
+    224,
+    224
+  ],
+  "training_run_performed": false
+}

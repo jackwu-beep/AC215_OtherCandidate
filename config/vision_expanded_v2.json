@@ -1,0 +1,57 @@
+{
+  "batch_size": 32,
+  "confidence_threshold_candidates": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "cpu_threads": 4,
+  "dataset_files_are_grayscale_rgb": true,
+  "dataset_version": "screen_crack_expanded_gray_v2",
+  "epochs": 10,
+  "label_map": {
+    "crack": 1,
+    "no_crack": 0
+  },
+  "learning_rate": 0.001,
+  "minimum_eval_groups_per_class": 10,
+  "model_version": "resnet18-expanded-gray-v2",
+  "patience": 3,
+  "preprocessing": {
+    "augmentation": null,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "padding_rgb": [
+      123,
+      116,
+      103
+    ],
+    "resize": "bilinear",
+    "size": 224,
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "version": "rgb-letterbox-imagenet-v1"
+  },
+  "recommended_class_weights": {
+    "crack": 0.6639566395663956,
+    "no_crack": 2.024793388429752
+  },
+  "seed": 42,
+  "split_fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "split_manifest": "data/manifests/vision_split_expanded_v2.json",
+  "threshold_objective": "validation macro F1 with abstentions counted as false negatives; ties prefer coverage",
+  "version": "vision-expanded-gray-config-v2",
+  "weight_decay": 0.0001
+}

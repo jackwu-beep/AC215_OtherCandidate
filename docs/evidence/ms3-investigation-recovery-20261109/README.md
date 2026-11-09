@@ -1,6 +1,6 @@
 # Investigation and seller-message fixes
 
-Local review branch: `fix/ms3-investigation-recovery`, based on `21f65a55c8a4173d34f5b414aebf5ec61943c5d6`. These changes have not been pushed, merged or deployed. The requested release sequence is user approval, PR into `milestone3`, then PR into `main` and the existing production deployment workflow.
+Local verification branch: `fix/ms3-investigation-recovery`, based on `21f65a55c8a4173d34f5b414aebf5ec61943c5d6`. This record captures verification before release approval; its JSON release-state fields describe that time. The approved fixes are submitted through [PR #9](https://github.com/jackwu-beep/AC215_OtherCandidate/pull/9), then integrated into `milestone3` and released through `main`. Hosted acceptance is recorded separately from these local measurements.
 
 ## Findings and resulting behavior
 

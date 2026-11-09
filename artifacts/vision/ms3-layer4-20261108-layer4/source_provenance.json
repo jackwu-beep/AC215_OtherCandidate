@@ -1,0 +1,19 @@
+{
+  "git": {
+    "dirty": true,
+    "revision": "9fd8bf7199a4a2303b734f015c12416936f76d52"
+  },
+  "sha256": {
+    "scripts/compare_vision_augmentation.py": "287823cfcff181cd89889f8ae1a05c0b0b8f9ba5c8d80b66b617b1cac6da9150",
+    "scripts/compare_vision_finetuning.py": "78cef7bb080bd281d7009c8488bc97af87514d5e53471e3a5ed444eaa25ed8c8",
+    "scripts/track_vision_experiment.py": "eaedfcc2a2eab2a0e5ef9a923ecd9d31321e8205d1422d1821e2cc3ac25db65a",
+    "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+    "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+    "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+    "services/vision/src/inspectbeforebuy_vision/model.py": "148a1b5c93346f5ad763f176ef680308b3410d8f7c3a1d278929bef82f4f395a",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "f205846febf2f2bf44b79ef237fb133a106e59b7420c61a2c23ac733e0b824e7",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "d8122516e648fe14e6fb8f1ba5b7806c26949958678b194a09a400a198bb50ad",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "c7d146c26a549bf062f07d5a1e40f5ff256575dc3cdf4775a47762e58bf9fa61",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  }
+}

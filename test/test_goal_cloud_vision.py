@@ -9,7 +9,7 @@ import httpx
 from PIL import Image
 
 from inspectbeforebuy_api.goal_vision import GoalVision
-from inspectbeforebuy_api.vision_evidence import EXPECTED_MODEL, PredictionResponse
+from inspectbeforebuy_api.vision_evidence import EXPECTED_MODEL, LAYER4_MODEL, PredictionResponse
 from test import test_purchase_goal_api as fixtures
 
 
@@ -59,6 +59,17 @@ class CloudVisionTests(unittest.TestCase):
         self.assertEqual(response.status_code,503)
         self.assertIn('No purchase evidence was changed',response.json()['detail'])
         self.assertEqual(self.base.service.view(self.goal['owner_id'],self.goal['goal_id'])['recommendations'],self.goal['recommendations'])
+
+    def test_default_adapter_accepts_registered_layer4_release_but_explicit_pin_remains_strict(self):
+        self.expected = LAYER4_MODEL
+        with patch.dict('os.environ', {'IBB_GOAL_VISION_MANIFEST_JSON': ''}), patch('inspectbeforebuy_api.goal_vision.httpx.Client') as factory:
+            factory.return_value.__enter__.return_value.post.side_effect = self.reply
+            result = self.base.client.post(self.path, json=self.payload)
+            self.assertEqual(result.status_code, 200, result.text)
+            self.assertEqual(result.json()['model_version'], LAYER4_MODEL['model_version'])
+        with patch.dict('os.environ', {'IBB_GOAL_VISION_MANIFEST_JSON': json.dumps(EXPECTED_MODEL)}), patch('inspectbeforebuy_api.goal_vision.httpx.Client') as factory:
+            factory.return_value.__enter__.return_value.post.side_effect = self.reply
+            self.assertEqual(self.base.client.post(self.path, json=self.payload).status_code, 503)
 
     def test_invalid_or_wrong_image_responses_fail_closed(self):
         self.expected=EXPECTED_MODEL

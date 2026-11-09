@@ -6,7 +6,7 @@ import httpx
 
 from contracts.vision_evidence import VisionModelProvenance
 from .cloud_identity import identity_token
-from .vision_evidence import EXPECTED_MODEL, PredictionResponse
+from .vision_evidence import SUPPORTED_MODELS, PredictionResponse
 
 
 class GoalVision:
@@ -17,7 +17,8 @@ class GoalVision:
         self.audience = env.get('VISION_IAM_AUDIENCE') or self.url
         self.iam = env.get('IBB_GOAL_VISION_IAM') == '1'
         self.timeout = float(env.get('VISION_TIMEOUT_SECONDS', '30'))
-        self.expected = VisionModelProvenance.model_validate(json.loads(env.get('IBB_GOAL_VISION_MANIFEST_JSON') or json.dumps(EXPECTED_MODEL))).model_dump()
+        configured = env.get('IBB_GOAL_VISION_MANIFEST_JSON')
+        self.expected = VisionModelProvenance.model_validate(json.loads(configured)).model_dump() if configured else None
         if self.url:
             parsed = urlsplit(self.url)
             if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:
@@ -28,7 +29,9 @@ class GoalVision:
             raise ValueError('invalid_vision_configuration')
 
     def public(self):
-        return {'configured': bool(self.url), 'protocol': 'screen-crack-v1', 'model_version': self.expected['model_version'],
+        return {'configured': bool(self.url), 'protocol': 'screen-crack-v1',
+            'model_version': self.expected['model_version'] if self.expected else None,
+            'supported_model_versions': [self.expected['model_version']] if self.expected else list(SUPPORTED_MODELS),
             'iam': self.iam, 'evidence_scope': 'provisional_image_signal'}
 
     def predict(self, payload, image_id, sha):

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "new_evaluation_guard_tests_passed": 9,
+  "validation_predictions_reproduced_for_both_models": true,
+  "test_inference_runs_for_this_evaluation": 1,
+  "test_images": 58,
+  "selected_arm": "original",
+  "selected_validation_round": 4,
+  "threshold": 0.5,
+  "head_and_layer4_loaded": true,
+  "matching_grayscale_preprocessing_verified": true,
+  "locked_inputs_unchanged_after_evaluation_and_upload": true,
+  "serving_model_unchanged": true,
+  "remote_report_and_metrics_verified": true,
+  "raw_photos_uploaded": false,
+  "source_sha256": {
+    "scripts/evaluate_vision_expansion.py": "3f6f081f85bbe8d672a7b99a8c0e5291d9ae35a9835f1d0d6e97d5ccff6cbdcc",
+    "services/vision/src/inspectbeforebuy_vision/expansion_evaluation.py": "b82becfeb55178ae47250bab5b164dfa486ab6a4bbf33aee9028e551c6ac311a",
+    "services/vision/tests/test_expansion_evaluation.py": "0b8d0234d617060013adab158f615ea1a0becaec1a077fd25d6bd79618ca1fe8"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "activation": "not_activated",
+  "arms": {
+    "augmented": "ms3-aug-20261108-augmented",
+    "control": "ms3-aug-20261108-control"
+  },
+  "backbone_frozen": true,
+  "equal_training_rows_per_arm": 822,
+  "recipe": {
+    "augmented_views_per_original": 2,
+    "brightness_range": [
+      0.85,
+      1.15
+    ],
+    "contrast_range": [
+      0.85,
+      1.15
+    ],
+    "crop": false,
+    "horizontal_flip_probability": 0.5,
+    "rotation": false,
+    "version": "mild-photometric-flip-v1"
+  },
+  "scope": "One seed; validation-only experiment, not independent test evidence",
+  "seed": 42,
+  "selection_rule": "validation macro F1, then coverage; ties retain the no-augmentation control",
+  "test_evaluated": false
+}

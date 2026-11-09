@@ -57,7 +57,16 @@ class IntegrityTests(unittest.TestCase):
         policy.update(preprocessing_version=model['config']['preprocessing']['version'],
                       threshold=model['confidence_threshold'],execution_mode='live')
         check_policy(model,policy)
+        check_policy(model, {model['model_version']: policy})
         with self.assertRaisesRegex(ValueError,'not approve'): check_policy(model,{**policy,'model_version':'another-run'})
+        release=read(root/'artifacts/vision/resnet18-layer4-gray-v1/manifest.json')
+        release_policy={key:release[key] for key in ('model_version','dataset_version','head_sha256','backbone_sha256')}
+        release_policy.update(preprocessing_version=release['config']['preprocessing']['version'],
+                              threshold=release['confidence_threshold'],execution_mode='live')
+        approved={model['model_version']: policy, release['model_version']: release_policy}
+        check_policy(release, approved)
+        with self.assertRaisesRegex(ValueError,'not approve'):
+            check_policy({**release,'head_sha256':'0'*64}, approved)
 
 
 class RecoveryTests(unittest.TestCase):
