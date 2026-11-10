@@ -11,87 +11,84 @@ PHOTO_SIZE_ERROR = f'Choose a photo up to {PHOTO_MAX_BYTES:,} bytes (4 MiB).'
 PHOTO_TYPE_ERROR = 'Choose a PNG, JPG, or JPEG photo.'
 PHOTO_UPLOAD_HINT = f'PNG, JPG, or JPEG, up to {PHOTO_MAX_BYTES:,} bytes (4 MiB).'
 
-_picker = st.components.v2.component(
-    'goal_photo_picker',
-    html="""
-    <div class="photo-picker" role="group">
-      <label for="photo-file"></label>
-      <input id="photo-file" type="file" hidden>
-      <button type="button" data-upload>Upload</button>
-      <span data-selected role="status"></span>
-      <button type="button" data-remove hidden>Remove</button>
-    </div>
-    """,
-    css="""
-    .photo-picker {
-      padding: .75rem;
-      border-radius: .5rem;
-      background: var(--st-secondary-background-color);
-    }
-    label { display: block; margin-bottom: .45rem; }
-    button {
-      font: inherit;
-      color: inherit;
-      background: var(--st-background-color);
-      border: 1px solid var(--st-border-color, #888);
-      border-radius: .5rem;
-      padding: .35rem .75rem;
-      cursor: pointer;
-    }
-    [data-selected] { margin-inline: .5rem; overflow-wrap: anywhere; }
-    """,
-    js="""
-    export default function ({ parentElement, data, setStateValue }) {
-      const group = parentElement.querySelector(".photo-picker");
-      const input = group.querySelector("input");
-      const remove = group.querySelector("[data-remove]");
-      group.setAttribute("aria-label", data.label);
-      group.querySelector("label").textContent = data.label;
-      group.querySelector("[data-selected]").textContent = data.selected;
-      remove.hidden = !data.selected;
-      let generation = 0;
+_PICKER_HTML = """
+<div class="photo-picker" role="group">
+  <label for="photo-file"></label>
+  <input id="photo-file" type="file" hidden>
+  <button type="button" data-upload>Upload</button>
+  <span data-selected role="status"></span>
+  <button type="button" data-remove hidden>Remove</button>
+</div>
+"""
+_PICKER_CSS = """
+.photo-picker {
+  padding: .75rem;
+  border-radius: .5rem;
+  background: var(--st-secondary-background-color);
+}
+label { display: block; margin-bottom: .45rem; }
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--st-background-color);
+  border: 1px solid var(--st-border-color, #888);
+  border-radius: .5rem;
+  padding: .35rem .75rem;
+  cursor: pointer;
+}
+[data-selected] { margin-inline: .5rem; overflow-wrap: anywhere; }
+"""
+_PICKER_JS = """
+export default function ({ parentElement, data, setStateValue }) {
+  const group = parentElement.querySelector(".photo-picker");
+  const input = group.querySelector("input");
+  const remove = group.querySelector("[data-remove]");
+  group.setAttribute("aria-label", data.label);
+  group.querySelector("label").textContent = data.label;
+  group.querySelector("[data-selected]").textContent = data.selected;
+  remove.hidden = !data.selected;
+  let generation = 0;
 
-      function select(file) {
-        if (!file) return;
-        const current = ++generation;
-        const extension = file.name.split(".").pop().toLowerCase();
-        if (!file.name.includes(".") || !data.extensions.includes(extension)) {
-          setStateValue("selection", { error: data.typeError });
-          return;
-        }
-        if (file.size > data.maxBytes) {
-          setStateValue("selection", { error: data.sizeError });
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (current !== generation) return;
-          setStateValue("selection", { name: file.name, encoded: reader.result.split(",")[1] });
-        };
-        reader.onerror = () => {
-          if (current === generation) setStateValue("selection", { error: "This photo could not be read." });
-        };
-        reader.readAsDataURL(file);
-      }
-
-      group.querySelector("[data-upload]").onclick = () => input.click();
-      input.onchange = () => {
-        select(input.files[0]);
-        input.value = "";
-      };
-      group.ondragover = (event) => event.preventDefault();
-      group.ondrop = (event) => {
-        event.preventDefault();
-        select(event.dataTransfer.files[0]);
-      };
-      remove.onclick = () => {
-        ++generation;
-        setStateValue("selection", null);
-      };
-      return () => { ++generation; };
+  function select(file) {
+    if (!file) return;
+    const current = ++generation;
+    const extension = file.name.split(".").pop().toLowerCase();
+    if (!file.name.includes(".") || !data.extensions.includes(extension)) {
+      setStateValue("selection", { error: data.typeError });
+      return;
     }
-    """,
-)
+    if (file.size > data.maxBytes) {
+      setStateValue("selection", { error: data.sizeError });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (current !== generation) return;
+      setStateValue("selection", { name: file.name, encoded: reader.result.split(",")[1] });
+    };
+    reader.onerror = () => {
+      if (current === generation) setStateValue("selection", { error: "This photo could not be read." });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  group.querySelector("[data-upload]").onclick = () => input.click();
+  input.onchange = () => {
+    select(input.files[0]);
+    input.value = "";
+  };
+  group.ondragover = (event) => event.preventDefault();
+  group.ondrop = (event) => {
+    event.preventDefault();
+    select(event.dataTransfer.files[0]);
+  };
+  remove.onclick = () => {
+    ++generation;
+    setStateValue("selection", null);
+  };
+  return () => { ++generation; };
+}
+"""
 
 
 def decode_photo_upload(name, encoded):
@@ -112,7 +109,8 @@ def decode_photo_upload(name, encoded):
 
 def photo_upload(label, key):
     previous = (st.session_state.get(key) or {}).get('selection') or {}
-    result = _picker(
+    picker = st.components.v2.component('goal_photo_picker', html=_PICKER_HTML, css=_PICKER_CSS, js=_PICKER_JS)
+    result = picker(
         key=key,
         data={
             'label': label,
