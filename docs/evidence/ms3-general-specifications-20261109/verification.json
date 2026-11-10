@@ -1,0 +1,30 @@
+{
+  "base_commit": "3cb57ec132dd5a18749f5ce150d7c74c3b210d6b",
+  "production_changed": false,
+  "regression": {
+    "full_api_postgres": {
+      "tests": 690,
+      "passed": true,
+      "skipped": 0,
+      "stage": "before final graphics-memory addition; affected paths covered by final focused regression"
+    },
+    "final_focused": {
+      "tests": 173,
+      "passed": true,
+      "skipped": 0
+    },
+    "final_app": {
+      "tests": 44,
+      "passed": true,
+      "skipped": 0
+    }
+  },
+  "sources": {
+    "services/api/src/inspectbeforebuy_api/spec_values.py": "4728b8ca87506f9666e962fec304c7a463f4f959828dd100b3d05330e790256c",
+    "services/api/src/inspectbeforebuy_api/spec_evidence.py": "7463ca9fa65ebbb3773bcfa017302387718a01638643519fc71c329d2f575c07",
+    "services/api/src/inspectbeforebuy_api/spec_conditions.py": "fb6896296a7b92d423b0ae57e101dea2924ebc90263ef7a6ea865f9df76fc23c",
+    "contracts/conditions.py": "dba78b93b85663602f2f774118539a11d27083f1a55f552482738b8398b24fa2",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "681787f92a1f62726639c023263ff9869d5919e3022c405d6b75eb03fcfa320e",
+    "test/test_general_specifications.py": "14919f9a958d6b9764d641b2f168b1b7f07baf64bfb363e9a7ceaa6a3ccd23df"
+  }
+}

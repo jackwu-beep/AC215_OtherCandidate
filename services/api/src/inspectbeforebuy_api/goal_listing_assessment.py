@@ -5,42 +5,37 @@ from contracts.conditions import matches, describe
 from .agent.tools import digest
 
 
-METADATA = {'model', 'storage_gb', 'memory_gb', 'lens_mount', 'cpu_model', 'condition'}
-VERSION = 'listing-assessment-v1'
+METADATA = {'model', 'storage_gb', 'memory_gb','video_memory_gb', 'lens_mount', 'cpu_model', 'condition','lens_included'}
+VERSION = 'listing-assessment-v3'
 
 
 def numeric_claims(title,description,attribute):
     battery=attribute=='battery_health_pct'
     label=r'(?:battery(?:\s+health(?:\s+level)?|\s+capacity)?|maximum capacity|电池健康(?:度)?)' if battery else r'(?:shutter(?: count| actuations)?|快门(?:数|次数)?)'
-    number=r'(\d[\d,]*(?:\.\d+)?)'
+    from .spec_values import NUMBER,number as parse_number,normalize
+    number='('+NUMBER+r')(?![\d.,])'
     suffix=r'\s*(?:%|percent|％)' if battery else r'(?:\s*(?:actuations|shots|次))?\b'
     patterns=[label+r'\s*(?:(?:is\s+(?:at\s+)?)|[:=为])?\s*'+number+suffix]
-    if battery:patterns.append(number+suffix+r'\s*'+label)
+    patterns.append(number+suffix+r'\s*'+label)
     entries=[]
-    for text,source in ((title,'eBay title'),(description,'eBay description')):
-        for clause in re.split(r'[\n;。；]|(?<=[.!?])\s+',text):
-            if re.search(r'minimum|at least|at most|up to|guarantee|between|around|approx|\bover\b|\bor\b|[<>≥≤]|\d\s*[%％]?\s*(?:to|[-–/])\s*\d|%\s*\+|example|other unit|old phone|\bnot\b|\bno\b|每|至少|以上|以下|示例|另一台|保证',clause,re.I):
+    for text,source in ((normalize(title),'eBay title'),(normalize(description),'eBay description')):
+        from .spec_context import clauses,fact_issue
+        for clause in clauses(text):
+            if fact_issue(clause,numeric=True):
+                continue
+            if re.search(r'\d\s*[%％]?\s*(?:to|[-–/])\s*\d|每',clause,re.I):
                 continue
             for pattern in patterns:
                 for match in re.finditer(pattern,clause,re.I):
-                    value=float(match[1].replace(',',''))
-                    if not battery or 0<=value<=100:
+                    value=parse_number(match[1])
+                    if (0<=value<=100 if battery else value>=0 and value==int(value)):
                         entries.append({'value':value,'quote':clause.strip(),'source':source})
     return entries
 
 
 def title_capacities(title, attribute):
-    values = set()
-    for m in re.finditer(r'(\d+(?:\.\d+)?)\s*(GB|TB)\b', title, re.I):
-        before = title[:m.start()]
-        prefix = re.search(r'(?:RAM|memory|内存)\s*$', before, re.I) and not re.search(r'\d+\s*GB\s*(?:RAM|memory|内存)\s*$', before, re.I)
-        ram = bool(prefix or re.match(r'\s*(?:RAM|memory|内存)\b', title[m.end():], re.I))
-        if ram == (attribute == 'memory_gb'):
-            values.add(float(m[1]) * (1024 if m[2].lower() == 'tb' else 1))
-    if attribute == 'storage_gb':
-        for m in re.finditer(r'((?:\d+\s*[/|]\s*)+\d+)\s*GB\b', title, re.I):
-            values.update(float(v) for v in re.findall(r'\d+', m[1]))
-    return sorted(values)
+    from .spec_values import capacity_facts
+    return sorted({r['value'] for r in capacity_facts(title,variants=True) if r['attribute']==attribute})
 
 
 def listing_claims(candidate):
@@ -49,31 +44,43 @@ def listing_claims(candidate):
     title = item.get('title') or candidate.get('title', '')
     selected = candidate.get('item_id', '').split('|')[-1] not in ('', '0')
     aliases = {'model': ('model',), 'storage_gb': ('storage', 'storage capacity', 'ssd capacity', 'hard drive capacity'),
-        'memory_gb': ('ram', 'ram size', 'installed ram', 'memory'), 'lens_mount': ('lens mount', 'mount'),
+        'memory_gb': ('ram', 'ram size', 'installed ram', 'memory'), 'video_memory_gb':('vram','video memory','graphics memory','video memory size'), 'lens_mount': ('lens mount', 'mount'),
         'cpu_model': ('processor', 'processor model', 'cpu'), 'battery_health_pct': ('battery health', 'battery capacity', 'maximum capacity'),
-        'shutter_count': ('shutter count', 'shutter actuations'), 'network': ('network', 'carrier')}
+        'shutter_count': ('shutter count', 'shutter actuations'), 'network': ('network', 'carrier'),
+        'carrier_unlocked':('carrier unlocked','network unlocked','lock status','network'), 'lens_included':('lens included',)}
     normalize = lambda s: re.sub(r'[^a-z0-9]', '', str(s).lower())
     claims = {}
+    from .spec_conditions import scan
+    from contracts.conditions import canonical_value
+    from .spec_context import fact_issue
+    title_rows=[] if fact_issue(title) else scan(title)[0]
     for attribute, names in aliases.items():
         entries = []
         for row in aspects:
             if normalize(row.get('name')) not in {normalize(n) for n in names}:
                 continue
             text = str(row.get('value', ''))
+            if fact_issue(text):
+                continue
             value = text
-            if attribute.endswith('_gb'):
-                m = re.fullmatch(r'\s*(\d+(?:\.\d+)?)\s*(GB|TB)\s*', text, re.I)
-                value = float(m[1]) * (1024 if m[2].lower() == 'tb' else 1) if m else None
-            elif attribute in ('battery_health_pct', 'shutter_count'):
-                m = re.fullmatch(r'\s*([\d,]+(?:\.\d+)?)\s*(?:%|percent|actuations|shots)?\s*', text, re.I)
-                value = float(m[1].replace(',', '')) if m else None
-                if attribute == 'battery_health_pct' and value is not None and not 0 <= value <= 100:
-                    value = None
+            if attribute.endswith('_gb') or attribute in ('battery_health_pct','shutter_count'):
+                from .spec_values import exact_scalar
+                try:
+                    value=exact_scalar(text,attribute)
+                except ValueError:
+                    value=None
+            elif attribute in ('carrier_unlocked','lens_included'):
+                normalized=text.strip().casefold()
+                yes={'true','yes','included','unlocked','factory unlocked','network unlocked'}
+                no={'false','no','not included','body only','locked','carrier locked','network locked'}
+                value=True if normalized in yes else False if normalized in no else None
             if value is not None and text.strip():
                 entries.append({'value': value, 'quote': str(row['name']) + ': ' + text, 'source': 'eBay item specifics'})
         known = item.get('listing_facts', {}).get(attribute)
         if not entries and known is not None and attribute in METADATA:
             entries.append({'value': known, 'quote': json.dumps({attribute: known}, ensure_ascii=False), 'source': 'Normalized eBay item specifics'})
+        if attribute in ('cpu_model','lens_mount','lens_included','carrier_unlocked'):
+            entries.extend({'value':r['target'],'quote':title,'source':'eBay title'} for r in title_rows if r['attribute']==attribute and r['operator']=='eq')
         if attribute.endswith('_gb'):
             capacities = title_capacities(title, attribute)
             if len(capacities) == 1 or not entries:
@@ -83,7 +90,7 @@ def listing_claims(candidate):
         if attribute in ('battery_health_pct', 'shutter_count'):
             entries.extend(numeric_claims(title,item.get('description',''),attribute))
         if entries:
-            values = {json.dumps(e['value'], sort_keys=True) for e in entries}
+            values = {json.dumps(canonical_value(e['value'],attribute), sort_keys=True) for e in entries}
             claims[attribute] = {'value': entries[0]['value'] if len(values) == 1 else None,
                 'state': 'CLAIM' if len(values) == 1 else 'CONFLICT', 'entries': entries}
     if item.get('condition'):

@@ -148,7 +148,8 @@ class GoalRepository:
         def transform(db, goal):
             if goal['lifecycle'] not in ('OPEN','PAUSED'):
                 raise Conflict('purchase_goal_closed')
-            reuse=bool(changes and changes.get('conditions_confirmed') and changes.get('search_query')==goal.get('search_query'))
+            from .goal_scope import search_key
+            reuse=bool(changes and changes.get('conditions_confirmed') and search_key(changes.get('search_query'))==search_key(goal.get('search_query')))
             goal.update(previous_category=goal['category'], request=request, requirements=body['requirements'], requirements_revision=goal['requirements_revision'] + 1,
                 plan=None, intent=None, recommendations=[], phase='PLANNING', last_error=None)
             if changes:

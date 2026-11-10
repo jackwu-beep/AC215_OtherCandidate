@@ -38,6 +38,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 | Evaluation | Offline and real-provider evidence distinguished; repeatable database, API, model-contract and browser checks |
 | Vision dataset expansion | [Reviewed 607-image dataset](docs/vision_dataset_expansion.md), [class-weighted comparison](docs/vision_expansion_training.md), and [locked evaluation](docs/vision_expansion_evaluation.md). Original/expanded validation macro F1 0.9820/0.9630; selected original-data model test accuracy 56/58, macro F1 0.9627. Runs logged in W&B; [layer4 candidate and installation](docs/vision_serving_release.md) retained. The repository default and deployed Vision remain the verified RGB baseline until explicit promotion |
 | Investigation recovery | [Local fixes and acceptance evidence](docs/evidence/ms3-investigation-recovery-20261109/README.md): seller-ready prose with bounded length recovery, storage shorthand, stable cards and faster selected-listing review; release through tested PRs |
+| General specification handling | [Cross-category repair and verification](docs/evidence/ms3-general-specifications-20261109/README.md): shared quantity/unit parsing, attribute ownership, boolean/text conditions, model identity, conservative evidence intake, versioned edits and account-isolated form drafts. Verified locally; not yet released. Follow-up edge-case repairs and complete test results: [repair report](docs/evidence/ms3-edgecase-repair-20261109/README.md). |
 
 ## Agent workflow
 

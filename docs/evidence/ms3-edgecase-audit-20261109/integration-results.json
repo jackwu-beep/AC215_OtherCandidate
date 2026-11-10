@@ -1,0 +1,147 @@
+[
+  {
+    "query": "iPhone 15 Pro",
+    "title": "iPhone 15 Pro replacement screen",
+    "initial_recommendations": 2,
+    "candidates": [
+      {
+        "id": "gc_cc03bf734b7777737220a734ccb67705",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      },
+      {
+        "id": "gc_945788ae8f3f3d531344fac27c3e1aa0",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      }
+    ]
+  },
+  {
+    "query": "Samsung Galaxy S24+",
+    "title": "Samsung Galaxy S24",
+    "initial_recommendations": 2,
+    "candidates": [
+      {
+        "id": "gc_cc03bf734b7777737220a734ccb67705",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      },
+      {
+        "id": "gc_945788ae8f3f3d531344fac27c3e1aa0",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      }
+    ]
+  },
+  {
+    "query": "iPhone 15 Pro",
+    "title": "iPhone 15 Pro / iPhone 14 Pro",
+    "initial_recommendations": 2,
+    "candidates": [
+      {
+        "id": "gc_cc03bf734b7777737220a734ccb67705",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      },
+      {
+        "id": "gc_945788ae8f3f3d531344fac27c3e1aa0",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      }
+    ]
+  },
+  {
+    "query": "Laptop RAM 32GB",
+    "title": "Laptop supports RAM up to 32GB",
+    "initial_recommendations": 2,
+    "candidates": [
+      {
+        "id": "gc_cc03bf734b7777737220a734ccb67705",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      },
+      {
+        "id": "gc_945788ae8f3f3d531344fac27c3e1aa0",
+        "status": "COMPLETE",
+        "suitability": "SUITABLE",
+        "scope": null
+      }
+    ]
+  },
+  {
+    "query": "iPhone 15 Pro",
+    "title": "iPhone 15 Pro",
+    "initial_recommendations": 0,
+    "candidates": [
+      {
+        "id": "gc_cc03bf734b7777737220a734ccb67705",
+        "status": "WAITING",
+        "suitability": "INSUFFICIENTLY_VERIFIED",
+        "scope": null
+      },
+      {
+        "id": "gc_945788ae8f3f3d531344fac27c3e1aa0",
+        "status": "WAITING",
+        "suitability": "INSUFFICIENTLY_VERIFIED",
+        "scope": null
+      }
+    ],
+    "question_observation_status": 200,
+    "question_observation_response": {
+      "accepted": true
+    },
+    "after_question_recommendations": 1,
+    "saved_question_evidence": [
+      {
+        "attribute": "battery_health_pct",
+        "value": 90.0,
+        "kind": "observation",
+        "text": "Battery health: 90%?",
+        "certainty": "asserted",
+        "time": "current"
+      }
+    ]
+  },
+  {
+    "preview_request": "phone storage 128GB to 256GB to 512GB",
+    "status": 422,
+    "response": {
+      "detail": "list.remove(x): x not in list"
+    }
+  },
+  {
+    "preview_request": "MacBook storage 1,5GB RAM 16GB",
+    "status": 200,
+    "response": {
+      "ready": true,
+      "requirements": [
+        {
+          "requirement_id": "memory",
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0,
+          "evidence_kind": "seller_statement"
+        }
+      ],
+      "clarifications": [],
+      "purchase_notes": ""
+    }
+  },
+  {
+    "preview_request": "iPhone 15 Pro must support eSIM",
+    "status": 200,
+    "response": {
+      "ready": true,
+      "requirements": [],
+      "clarifications": [],
+      "purchase_notes": ""
+    }
+  }
+]

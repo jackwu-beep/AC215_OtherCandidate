@@ -28,7 +28,8 @@ def image_source(gallery):
 
 
 LABELS = {'storage_gb': 'Storage', 'battery_health_pct': 'Battery health', 'shutter_count': 'Shutter count',
-    'total_price_usd': 'Total price', 'carrier_unlocked': 'Carrier unlocked'}
+    'total_price_usd': 'Total price', 'carrier_unlocked': 'Carrier unlocked','memory_gb':'RAM',
+    'cpu_model':'Processor','video_memory_gb':'Graphics memory','lens_mount':'Lens mount','lens_included':'Lens included','condition':'Condition','model':'Model'}
 
 
 def display_label(attribute):

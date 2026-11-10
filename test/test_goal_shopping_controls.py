@@ -234,7 +234,7 @@ class ShoppingApiTests(unittest.TestCase):
             app=AppTest.from_file(str(file),default_timeout=10)
             app.session_state['goal_access_token']='1'
             app.run()
-            app.text_area(key='goal_request_draft').set_value('iPhone 15 Pro 256GB with 90%+ battery for travel').run()
+            next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('iPhone 15 Pro 256GB with 90%+ battery for travel').run()
             self.assertFalse(app.exception)
             next(w for w in app.checkbox if w.label=='Set a price condition (optional)').check().run()
             next(w for w in app.selectbox if w.label=='Price comparison').select('between').run()

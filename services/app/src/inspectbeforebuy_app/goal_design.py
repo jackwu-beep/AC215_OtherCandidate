@@ -26,6 +26,7 @@ def apply_theme():
     .buy-section-title{font-size:1.18rem;font-weight:650;margin:1.1rem 0 .1rem;letter-spacing:-.025em}
     .buy-section-note{font-size:.83rem;color:var(--buy-muted);margin-bottom:1.1rem}
     [class*="st-key-candidate_card_"]{background:#fff;border:1px solid var(--buy-line);border-radius:14px;padding:1rem;box-shadow:0 2px 5px rgba(25,52,46,.025)}
+    [class*="st-key-candidate_card_"][data-stale="true"],[class*="st-key-candidate_card_"] [data-stale="true"]{opacity:1!important;transition:none!important}
     .buy-summary{height:304px;display:grid;grid-template-rows:22px 44px 110px 68px 28px;gap:8px}
     .buy-summary .buy-status{justify-self:start;align-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
     .buy-summary .buy-product-title{margin:0;min-height:0}
@@ -69,6 +70,8 @@ def header(goal):
     if title == 'A phone':
         title = 'Your next phone'
     requirements = (goal.get('intent') or {}).get('requirements', goal.get('requirements', []))
+    attributes={r['attribute'] for r in requirements}
+    requirements=[*requirements,*[r for r in goal.get('search_conditions',[]) if r['attribute'] not in attributes]]
     chips = []
     for row in requirements:
         from .goal_filters import condition_text

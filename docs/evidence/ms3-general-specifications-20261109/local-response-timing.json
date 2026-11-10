@@ -1,0 +1,10 @@
+{
+  "environment": "local simulated backend with 6 listings; excludes Cloud Run and network latency",
+  "milliseconds": [
+    34.8,
+    31.9,
+    31.8,
+    31.4,
+    30.5
+  ]
+}

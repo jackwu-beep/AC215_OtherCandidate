@@ -191,7 +191,8 @@ class GoalWorker:
             for row in db.execute('SELECT id,payload FROM purchase_goal_candidates WHERE goal_id=?', (current['goal_id'],)).fetchall():
                 candidate=json.loads(row[1])
                 from .goal_scope import scope
-                if candidate.get('search_query') and candidate['search_query'].casefold() != query.casefold():
+                from .goal_scope import search_key
+                if candidate.get('search_query') and search_key(candidate['search_query']) != search_key(query):
                     candidate.update(status='OUT_OF_SCOPE',result_invalidated=True)
                     db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?',(json.dumps(candidate),row[0]))
                     continue
@@ -647,6 +648,9 @@ class GoalWorker:
 
     @staticmethod
     def eligible(goal, candidate):
+        from .goal_conditions import review_conditions
+        if review_conditions(goal):
+            return False
         if goal.get('requires_criteria_review') and not goal.get('criteria_reviewed'):
             return False
         from .goal_scope import scope

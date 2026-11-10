@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-09",
+  "base_commit": "3cb57ec132dd5a18749f5ce150d7c74c3b210d6b",
+  "release_ready": false,
+  "production_changed": false,
+  "checks": {
+    "targeted_adversarial_matrix": {
+      "total": 91,
+      "passed": 46,
+      "failed": 45
+    },
+    "capacity_permutations": {
+      "total": 96,
+      "passed": 96
+    },
+    "api_workflow_scenarios": 8,
+    "resolved_metadata_workflows": {
+      "total": 2,
+      "passed": 2
+    },
+    "final_regression": {
+      "tests": 192,
+      "passed": true,
+      "skipped": 0
+    },
+    "app_regression": {
+      "tests": 44,
+      "passed": true,
+      "skipped": 0
+    }
+  },
+  "repaired_during_audit": [
+    "seller_question_KeyError_video_memory_gb",
+    "seller_question_KeyError_lens_included"
+  ],
+  "remaining_open": "See README.md and results.json; diagnostic failures are intentionally retained",
+  "sources": {
+    "services/api/src/inspectbeforebuy_api/investigation_questions.py": "e0c19e5996a5a5fe7b1cbb2a3b2ae02eaf714676e0251537d1ef1d55044e3579",
+    "test/test_general_specifications.py": "cb3584bc25575e87704e6c21832aae07b1c7215aab7065d824b95845b55c0a92",
+    "services/api/src/inspectbeforebuy_api/spec_conditions.py": "fb6896296a7b92d423b0ae57e101dea2924ebc90263ef7a6ea865f9df76fc23c",
+    "services/api/src/inspectbeforebuy_api/spec_values.py": "4728b8ca87506f9666e962fec304c7a463f4f959828dd100b3d05330e790256c",
+    "services/api/src/inspectbeforebuy_api/spec_evidence.py": "7463ca9fa65ebbb3773bcfa017302387718a01638643519fc71c329d2f575c07",
+    "services/api/src/inspectbeforebuy_api/goal_scope.py": "2232ada264594cd549909f7ebad605cfbbfc9c5cee133180397f1b71bd8e9754"
+  }
+}
