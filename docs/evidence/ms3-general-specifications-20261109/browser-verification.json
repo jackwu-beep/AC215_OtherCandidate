@@ -1,0 +1,42 @@
+{
+  "computer": {
+    "request": "MacBook Air M2 16G RAM 1T SSD",
+    "summary": [
+      "Effective request: MacBook Air M2 16G RAM 1T SSD. RAM = 16 GB; Storage = 1,000 GB; Processor = Apple M2",
+      "RAM = 16 GB",
+      "Storage = 1,000 GB",
+      "Processor = Apple M2"
+    ]
+  },
+  "camera": {
+    "request": "Nikon Z6 II, shutter count under 20k, Nikon Z mount, body only",
+    "summary": [
+      "Effective request: Nikon Z6 II. Shutter count < 20,000 actuations; Lens mount = Nikon Z mount; Lens included = False",
+      "Shutter count < 20,000 actuations",
+      "Lens mount = Nikon Z mount",
+      "Lens included = No"
+    ]
+  },
+  "phone": {
+    "request": "iPhone 15 Pro 512G, battery health 90 percent, factory unlocked",
+    "summary": [
+      "Effective request: iPhone 15 Pro 512G. Storage = 512 GB; Battery health ≥ 90 %; Carrier unlocked = True",
+      "Storage = 512 GB",
+      "Battery health ≥ 90 %",
+      "Carrier unlocked = Yes"
+    ]
+  },
+  "account_switch": {
+    "draft_empty": true,
+    "person_empty": true,
+    "zip_empty": true
+  },
+  "computer_graphics": {
+    "request": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+    "summary": [
+      "RAM = 16 GB",
+      "Graphics memory = 8 GB",
+      "Storage = 512 GB"
+    ]
+  }
+}

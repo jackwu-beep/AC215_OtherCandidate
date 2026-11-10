@@ -1,0 +1,30 @@
+{
+  "unsupported_condition": {
+    "warning": true,
+    "start_disabled": true
+  },
+  "slow_detail": {
+    "injected_delay_ms": 1200,
+    "observation_ms": 222,
+    "dialog_visible": true,
+    "error_visible": false,
+    "detail_rendered": true
+  },
+  "question_evidence": {
+    "warning": true,
+    "no_fact": true
+  },
+  "capacity_board": {
+    "only_512_cards": true,
+    "no_photo_fallback": true
+  },
+  "concurrent_edit": {
+    "stale_save_blocked": true,
+    "draft_preserved": true
+  },
+  "saved_condition": {
+    "shows_new_value": true,
+    "old_header_absent": true,
+    "checked_after_save_render": true
+  }
+}

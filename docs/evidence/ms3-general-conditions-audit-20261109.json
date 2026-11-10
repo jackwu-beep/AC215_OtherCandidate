@@ -1,0 +1,358 @@
+{
+  "requests": [
+    {
+      "id": "computer_shorthand",
+      "text": "MacBook Air M2 16G RAM 1T SSD",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "shutter_k",
+      "text": "Nikon Z6 II shutter count under 20k",
+      "requirements": [
+        {
+          "attribute": "shutter_count",
+          "operator": "lt",
+          "target": 20.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "shutter_wan",
+      "text": "相机快门不超过2万次",
+      "requirements": [
+        {
+          "attribute": "shutter_count",
+          "operator": "lte",
+          "target": 2.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "storage_thousands",
+      "text": "MacBook storage 1,024 GB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 24.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "mixed_unit_range",
+      "text": "MacBook storage between 512GB and 1TB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1024.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "alternatives",
+      "text": "iPhone 15 Pro 128GB or 512GB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "percent_word",
+      "text": "iPhone battery health at least 90 percent",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "unlock_boolean",
+      "text": "iPhone 15 Pro factory unlocked",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "camera_bundle",
+      "text": "Sony A7C II, Sony E mount, lens included",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "computer_cpu",
+      "text": "MacBook Air with Apple M2 processor",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "fullwidth",
+      "text": "iPhone 15 Pro ５１２ＧＢ",
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "budget_k",
+      "text": "A camera budget USD 1k",
+      "requirements": [
+        {
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 1.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "foreign_dollar",
+      "text": "A camera budget C$500",
+      "requirements": [
+        {
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 500.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    }
+  ],
+  "cross_path_capacity": [
+    {
+      "text": "iPhone 15 Pro 512G",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "listing_storage": [],
+      "listing_ram": []
+    },
+    {
+      "text": "iPhone 15 Pro 512GB",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "listing_storage": [
+        512.0
+      ],
+      "listing_ram": []
+    },
+    {
+      "text": "MacBook 16G RAM 1T SSD",
+      "request": [],
+      "listing_storage": [],
+      "listing_ram": []
+    },
+    {
+      "text": "MacBook 16GB RAM 1TB SSD",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1024.0
+        },
+        {
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0
+        }
+      ],
+      "listing_storage": [
+        1024.0
+      ],
+      "listing_ram": [
+        16.0
+      ]
+    },
+    {
+      "text": "MacBook 1,024 GB SSD",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 24.0
+        }
+      ],
+      "listing_storage": [
+        24.0
+      ],
+      "listing_ram": []
+    }
+  ],
+  "evidence_intake": [
+    {
+      "text": "Storage: 1TB",
+      "suggestions": [
+        {
+          "attribute": "storage_gb",
+          "value": 1.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Storage: 512MB",
+      "suggestions": [
+        {
+          "attribute": "storage_gb",
+          "value": 512.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "RAM: 1TB",
+      "suggestions": [
+        {
+          "attribute": "memory_gb",
+          "value": 1.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Shutter count: 20k",
+      "suggestions": [
+        {
+          "attribute": "shutter_count",
+          "value": 20.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Battery health: 90 mAh",
+      "suggestions": [
+        {
+          "attribute": "battery_health_pct",
+          "value": 90.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Battery health: 90% or 85%",
+      "suggestions": [
+        {
+          "attribute": "battery_health_pct",
+          "value": 90.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Storage: 256GB or 512GB",
+      "suggestions": [
+        {
+          "attribute": "storage_gb",
+          "value": 256.0
+        }
+      ],
+      "warnings": []
+    }
+  ],
+  "scope": "current phone, camera and computer flows; input, product phrase, listing, evidence intake and comparisons",
+  "text_equivalence": [
+    {
+      "value": "sony e",
+      "target": "Sony E",
+      "result": false
+    },
+    {
+      "value": "Used",
+      "target": "used",
+      "result": false
+    },
+    {
+      "value": "E-mount",
+      "target": "Sony E",
+      "result": false
+    }
+  ],
+  "boundary_sync": [
+    "The product name specifies storage = 512 GB. Update the product name or its storage condition so they agree."
+  ],
+  "seller_question": {
+    "natural_length": 276,
+    "final_length": 288,
+    "message": "Hi, For the exact unit you'd ship, does it have at least 16 GB of RAM? Does it have at least 512 GB of total storage? Is its battery health at least 90%? Is its cpu model Apple M2? Is its condition Used - Very Good? Please send current screenshots of Battery Health for that unit. Thanks."
+  },
+  "attribute_ownership": [
+    {
+      "text": "MacBook Pro 16GB RAM 512GB SSD 8GB VRAM",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 8.0
+        },
+        {
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0
+        }
+      ]
+    },
+    {
+      "text": "MacBook SSD 1TB, free space 128GB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 128.0
+        }
+      ]
+    },
+    {
+      "text": "Sony A7C II 500g",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 500.0
+        }
+      ]
+    }
+  ],
+  "ui_confirmation": [
+    {
+      "text": "iPhone 15 Pro factory unlocked",
+      "conditions_confirmed": true,
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "text": "Sony A7C II, Sony E mount, lens included",
+      "conditions_confirmed": true,
+      "requirements": [],
+      "ready": true,
+      "clarifications": []
+    }
+  ],
+  "audit_status": "diagnostic reproduction only; these findings are not yet fixed"
+}

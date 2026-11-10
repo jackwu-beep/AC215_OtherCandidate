@@ -1,0 +1,48 @@
+[
+  {
+    "query": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+    "category": "computer",
+    "candidates": [
+      {
+        "status": "WAITING",
+        "last_error": null,
+        "pending_questions": [
+          "Hi, For the exact unit you'd ship, is its battery health at least 90%? Please send current screenshots of Battery Health for that unit. Thanks."
+        ],
+        "has_internal_error": false
+      },
+      {
+        "status": "WAITING",
+        "last_error": null,
+        "pending_questions": [
+          "Hi, For the exact unit you'd ship, is its battery health at least 90%? Please send current screenshots of Battery Health for that unit. Thanks."
+        ],
+        "has_internal_error": false
+      }
+    ],
+    "passed": true
+  },
+  {
+    "query": "Nikon Z6 II lens included",
+    "category": "camera",
+    "candidates": [
+      {
+        "status": "WAITING",
+        "last_error": null,
+        "pending_questions": [
+          "Hi, For the exact unit you'd ship, is its shutter count less than 20000? Please send a current screenshot or record for that unit. Thanks."
+        ],
+        "has_internal_error": false
+      },
+      {
+        "status": "WAITING",
+        "last_error": null,
+        "pending_questions": [
+          "Hi, For the exact unit you'd ship, is its shutter count less than 20000? Please send a current screenshot or record for that unit. Thanks."
+        ],
+        "has_internal_error": false
+      }
+    ],
+    "passed": true
+  }
+]

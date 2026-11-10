@@ -1,0 +1,842 @@
+{
+  "summary": {
+    "total": 91,
+    "passed": 46,
+    "failed": 45
+  },
+  "failed_cases": [
+    {
+      "group": "buyer",
+      "name": "phone not network unlocked",
+      "input": "phone not network unlocked",
+      "expected": {
+        "attribute": "carrier_unlocked",
+        "target": false,
+        "operator": "eq"
+      },
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "carrier_unlocked",
+            "attribute": "carrier_unlocked",
+            "operator": "eq",
+            "target": true,
+            "evidence_kind": "observation"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "iPhone 15 Pro storage 512GB minimum",
+      "input": "iPhone 15 Pro storage 512GB minimum",
+      "expected": {
+        "attribute": "storage_gb",
+        "target": 512,
+        "operator": "gte"
+      },
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "eq",
+            "target": 512.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "Nikon Z6 II no lens included",
+      "input": "Nikon Z6 II no lens included",
+      "expected": {
+        "attribute": "lens_included",
+        "target": false,
+        "operator": "eq"
+      },
+      "actual": {
+        "ready": false,
+        "requirements": [],
+        "clarifications": [
+          "Choose one included lens condition or an explicit range; multiple values are not selected automatically."
+        ]
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "Nikon Z6 II without lens cap",
+      "input": "Nikon Z6 II without lens cap",
+      "expected": "do not infer lens inclusion from a lens-cap statement",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "lens_included",
+            "attribute": "lens_included",
+            "operator": "eq",
+            "target": false,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone battery health >90% and <95%",
+      "input": "phone battery health >90% and <95%",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "operator": "gt",
+            "target": 90.0,
+            "evidence_kind": "observation"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone battery health >=90% and <=95%",
+      "input": "phone battery health >=90% and <=95%",
+      "expected": {
+        "attribute": "battery_health_pct",
+        "target": [
+          90,
+          95
+        ],
+        "operator": "between"
+      },
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "operator": "gte",
+            "target": 90.0,
+            "evidence_kind": "observation"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone storage 128GB to 256GB to 512GB",
+      "input": "phone storage 128GB to 256GB to 512GB",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "exception": "ValueError",
+        "message": "list.remove(x): x not in list"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "MacBook storage 1,5GB RAM 16GB",
+      "input": "MacBook storage 1,5GB RAM 16GB",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "memory",
+            "attribute": "memory_gb",
+            "operator": "eq",
+            "target": 16.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone 512GB preferred",
+      "input": "phone 512GB preferred",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "eq",
+            "target": 512.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone 512GB optional",
+      "input": "phone 512GB optional",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "eq",
+            "target": 512.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone 512GB or more if cheap",
+      "input": "phone 512GB or more if cheap",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "gte",
+            "target": 512.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "phone 512GB not required",
+      "input": "phone 512GB not required",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "eq",
+            "target": 512.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "MacBook 2x1TB SSD",
+      "input": "MacBook 2x1TB SSD",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "eq",
+            "target": 1000.0,
+            "evidence_kind": "seller_statement"
+          }
+        ],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "buyer",
+      "name": "iPhone 15 Pro must be blue",
+      "input": "iPhone 15 Pro must be blue",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "unsupported_condition"
+    },
+    {
+      "group": "buyer",
+      "name": "iPhone 15 Pro must support eSIM",
+      "input": "iPhone 15 Pro must support eSIM",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "unsupported_condition"
+    },
+    {
+      "group": "buyer",
+      "name": "Nikon Z6 II must have clean sensor",
+      "input": "Nikon Z6 II must have clean sensor",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "unsupported_condition"
+    },
+    {
+      "group": "buyer",
+      "name": "laptop must have touchscreen",
+      "input": "laptop must have touchscreen",
+      "expected": "clarification required; do not activate an incorrect filter",
+      "actual": {
+        "ready": true,
+        "requirements": [],
+        "clarifications": []
+      },
+      "passed": false,
+      "kind": "unsupported_condition"
+    },
+    {
+      "group": "scope",
+      "name": "Samsung Galaxy S24",
+      "input": {
+        "query": "Samsung Galaxy S24+",
+        "title": "Samsung Galaxy S24"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "Samsung Galaxy S24+",
+      "input": {
+        "query": "Samsung Galaxy S24 Plus",
+        "title": "Samsung Galaxy S24+"
+      },
+      "expected": "MATCH",
+      "actual": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "Google Pixel 9 Pro Fold",
+      "input": {
+        "query": "Pixel 9 Pro",
+        "title": "Google Pixel 9 Pro Fold"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "iPhone 15 Pro replacement screen",
+      "input": {
+        "query": "iPhone 15 Pro",
+        "title": "iPhone 15 Pro replacement screen"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "iPhone 15 Pro dummy display phone",
+      "input": {
+        "query": "iPhone 15 Pro",
+        "title": "iPhone 15 Pro dummy display phone"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "iPhone 15 Pro parts or repair",
+      "input": {
+        "query": "iPhone 15 Pro",
+        "title": "iPhone 15 Pro parts or repair"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "iPhone 15 Pro / iPhone 14 Pro",
+      "input": {
+        "query": "iPhone 15 Pro",
+        "title": "iPhone 15 Pro / iPhone 14 Pro"
+      },
+      "expected": "UNCERTAIN",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "Nikon Z6 II / Z6 III body",
+      "input": {
+        "query": "Nikon Z6 II",
+        "title": "Nikon Z6 II / Z6 III body"
+      },
+      "expected": "UNCERTAIN",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "Sony A7C II cage",
+      "input": {
+        "query": "Sony A7C II",
+        "title": "Sony A7C II cage"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "scope",
+      "name": "iPhone 15 Pro battery",
+      "input": {
+        "query": "iPhone 15 Pro",
+        "title": "iPhone 15 Pro battery"
+      },
+      "expected": "MISMATCH",
+      "actual": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Is carrier unlocked?",
+      "input": "Is carrier unlocked?",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "carrier_unlocked",
+            "value": true
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Please confirm lens included",
+      "input": "Please confirm lens included",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "lens_included",
+            "value": true
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Carrier unlocked: yes?",
+      "input": "Carrier unlocked: yes?",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "carrier_unlocked",
+            "value": true
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Battery health: 90%?",
+      "input": "Battery health: 90%?",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "battery_health_pct",
+            "value": 90.0
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Battery health: 90% on my old phone",
+      "input": "Battery health: 90% on my old phone",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "battery_health_pct",
+            "value": 90.0
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Battery health: 90% last year",
+      "input": "Battery health: 90% last year",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "battery_health_pct",
+            "value": 90.0
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Battery health: 90% is guaranteed",
+      "input": "Battery health: 90% is guaranteed",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "battery_health_pct",
+            "value": 90.0
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Battery health: 90% not measured",
+      "input": "Battery health: 90% not measured",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "battery_health_pct",
+            "value": 90.0
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "It is not true that carrier unlocked: yes",
+      "input": "It is not true that carrier unlocked: yes",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "carrier_unlocked",
+            "value": true
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "Seller has not confirmed carrier unlocked",
+      "input": "Seller has not confirmed carrier unlocked",
+      "expected": {},
+      "actual": [
+        [
+          {
+            "attribute": "carrier_unlocked",
+            "value": true
+          }
+        ],
+        []
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "evidence",
+      "name": "8GB VRAM and 16GB RAM",
+      "input": "8GB VRAM and 16GB RAM",
+      "expected": {
+        "video_memory_gb": 8,
+        "memory_gb": 16
+      },
+      "actual": [
+        [],
+        [
+          "RAM: confirm one value with the correct unit; ranges and alternatives need review",
+          "graphics memory: confirm one value with the correct unit; ranges and alternatives need review"
+        ]
+      ],
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Laptop supports storage up to 1TB",
+      "input": "Laptop supports storage up to 1TB",
+      "expected": {
+        "attribute": "storage_gb",
+        "value": null
+      },
+      "actual": {
+        "storage_gb": {
+          "value": 1000.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 1000.0,
+              "quote": "Laptop supports storage up to 1TB",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Laptop expandable storage up to 1TB",
+      "input": "Laptop expandable storage up to 1TB",
+      "expected": {
+        "attribute": "storage_gb",
+        "value": null
+      },
+      "actual": {
+        "storage_gb": {
+          "value": 1000.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 1000.0,
+              "quote": "Laptop expandable storage up to 1TB",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Phone 512GB iCloud included",
+      "input": "Phone 512GB iCloud included",
+      "expected": {
+        "attribute": "storage_gb",
+        "value": null
+      },
+      "actual": {
+        "storage_gb": {
+          "value": 512.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 512.0,
+              "quote": "Phone 512GB iCloud included",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Laptop supports RAM up to 32GB",
+      "input": "Laptop supports RAM up to 32GB",
+      "expected": {
+        "attribute": "memory_gb",
+        "value": null
+      },
+      "actual": {
+        "memory_gb": {
+          "value": 32.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 32.0,
+              "quote": "Laptop supports RAM up to 32GB",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Laptop storage 512GB minimum",
+      "input": "Laptop storage 512GB minimum",
+      "expected": {
+        "attribute": "storage_gb",
+        "value": null
+      },
+      "actual": {
+        "storage_gb": {
+          "value": 512.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 512.0,
+              "quote": "Laptop storage 512GB minimum",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "listing_fact",
+      "name": "Laptop 2x1TB SSD",
+      "input": "Laptop 2x1TB SSD",
+      "expected": {
+        "attribute": "storage_gb",
+        "value": null
+      },
+      "actual": {
+        "storage_gb": {
+          "value": 1000.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 1000.0,
+              "quote": "Laptop 2x1TB SSD",
+              "source": "eBay title"
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "kind": "defect"
+    },
+    {
+      "group": "query_reuse",
+      "name": "Galaxy S24+ / Galaxy S24",
+      "input": [
+        "Galaxy S24+",
+        "Galaxy S24"
+      ],
+      "expected": false,
+      "actual": true,
+      "passed": false,
+      "kind": "defect"
+    }
+  ]
+}

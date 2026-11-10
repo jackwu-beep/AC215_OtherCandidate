@@ -1,9 +1,13 @@
 import unittest
 
-from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value, suggest_query, analysis_error_message
+from inspectbeforebuy_app.goal_board import presentation, image_source, evidence_value, suggest_query, analysis_error_message,display_label
 
 
 class GoalBoardTests(unittest.TestCase):
+    def test_all_supported_product_fields_have_human_labels(self):
+        for attr,label in [('memory_gb','RAM'),('video_memory_gb','Graphics memory'),('cpu_model','Processor'),('lens_mount','Lens mount'),('lens_included','Lens included')]:
+            self.assertEqual(display_label(attr),label)
+
     def test_accepted_exception_remains_distinct_from_purchase_approval(self):
         candidate={'candidate_id':'one','accepted_exceptions':[{'attribute':'battery_health_pct'}]}
         card=presentation({'recommendations':[]},candidate)

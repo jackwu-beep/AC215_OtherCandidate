@@ -18,7 +18,9 @@ class GoalService:
 
     def view(self, owner, identity):
         goal = self.repo.get(owner, identity)
-        from .goal_conditions import condition_labels
+        from .goal_conditions import condition_labels,product_conditions,review_conditions
+        goal['search_conditions']=product_conditions(goal.get('search_query'))
+        goal['condition_warnings']=review_conditions(goal)
         goal['condition_labels']=condition_labels((goal.get('intent') or {}).get('requirements',goal['requirements']))
         from .goal_memory import GoalMemory
         goal['experience_context'] = GoalMemory(self.repo).validate_context(owner, goal, goal.get('experience_context', []))
@@ -291,6 +293,10 @@ class GoalService:
 
     def evidence(self, owner, identity, candidate_id, payload, *, checkout=None, signature=None):
         entries = [Evidence.model_validate(e).model_dump() for e in payload['evidence']]
+        from .spec_context import fact_issue
+        for entry in entries:
+            if entry['time']=='current' and entry['certainty']=='asserted' and fact_issue(entry['text']):
+                raise ValueError('Confirm a current exact-unit fact; questions, uncertain statements and historical readings cannot be saved as asserted evidence.')
         event_id = payload['event_id']
         def apply(db, goal):
             if goal['lifecycle'] != 'OPEN':

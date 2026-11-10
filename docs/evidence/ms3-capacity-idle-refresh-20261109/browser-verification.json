@@ -1,0 +1,33 @@
+{
+  "environment": "local simulated API and real Streamlit 1.65 browser; no production mutation",
+  "delay": {
+    "client_request_ms": 650,
+    "new_session_delivery_ms": 650,
+    "first_delta_ms": 1100
+  },
+  "before": {
+    "frames": 2200,
+    "elapsed_ms": 12350,
+    "stale_frames": 366,
+    "faded_frames": 164,
+    "min_opacity": 0.712074
+  },
+  "after_idle": {
+    "frames": 2300,
+    "elapsed_ms": 13312,
+    "stale_frames": 0,
+    "faded_frames": 0,
+    "images_always_loaded": true
+  },
+  "after_visible_update": {
+    "frames": 2700,
+    "elapsed_ms": 15057,
+    "stale_frames": 161,
+    "faded_frames": 0,
+    "statuses": [
+      "Evidence needed",
+      "Analysis needs attention"
+    ],
+    "images_always_loaded": true
+  }
+}

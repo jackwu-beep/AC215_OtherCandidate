@@ -20,7 +20,7 @@ from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
-QUESTION_POLICY_VERSION = 'grounded-seller-questions-v2'
+QUESTION_POLICY_VERSION = 'grounded-seller-questions-v3'
 PROMPT_VERSION = PLANNER_PROMPT_VERSION
 LEGACY_PROMPT_VERSION = 'research-prompt-v9'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check', 'search_community', 'read_comments')

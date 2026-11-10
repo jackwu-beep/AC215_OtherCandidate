@@ -9,14 +9,15 @@ COMMON = [
     {'attribute':'condition','label':'Condition','unit':'','type':'text'},
 ]
 FIELDS = {
-    'phone':[{'attribute':'storage_gb','label':'Storage','unit':'GB','type':'number','min':1},
+    'phone':[{'attribute':'storage_gb','label':'Storage','unit':'GB','type':'number','min':.001},
         {'attribute':'battery_health_pct','label':'Battery health','unit':'%','type':'number','min':0,'max':100},
         {'attribute':'carrier_unlocked','label':'Carrier unlocked','unit':'','type':'boolean'}],
     'camera':[{'attribute':'shutter_count','label':'Shutter count','unit':'actuations','type':'number','min':0},
         {'attribute':'lens_mount','label':'Lens mount','unit':'','type':'text'},
         {'attribute':'lens_included','label':'Lens included','unit':'','type':'boolean'}],
-    'computer':[{'attribute':'memory_gb','label':'RAM','unit':'GB','type':'number','min':1},
-        {'attribute':'storage_gb','label':'Storage','unit':'GB','type':'number','min':1},
+    'computer':[{'attribute':'memory_gb','label':'RAM','unit':'GB','type':'number','min':.001},
+        {'attribute':'video_memory_gb','label':'Graphics memory','unit':'GB','type':'number','min':.001},
+        {'attribute':'storage_gb','label':'Storage','unit':'GB','type':'number','min':.001},
         {'attribute':'battery_health_pct','label':'Battery health','unit':'%','type':'number','min':0,'max':100},
         {'attribute':'cpu_model','label':'Processor','unit':'','type':'text'}],
 }
@@ -34,8 +35,8 @@ def schema():
 
 def evidence_policy(attribute, text=''):
     from .goal_listing_assessment import METADATA
-    labels = {'storage_gb': r'storage|capacity|存储|容量', 'memory_gb': r'RAM|memory|内存', 'model': r'model|型号',
-        'cpu_model': r'processor|CPU|处理器', 'lens_mount': r'mount|卡口', 'condition': r'condition|成色'}
+    labels = {'storage_gb': r'storage|capacity|存储|容量', 'memory_gb': r'RAM|memory|内存', 'video_memory_gb':r'VRAM|video memory|graphics memory|显存', 'model': r'model|型号',
+        'cpu_model': r'processor|CPU|处理器', 'lens_mount': r'mount|卡口', 'lens_included':r'lens|镜头', 'condition': r'condition|成色'}
     label = labels.get(attribute, re.escape(attribute))
     proof = r'screenshot|photo|independent(?:ly)? verif\w*|截图|实机|独立验证'
     explicit = re.search(r'(?:' + label + r')[^.;。；\n]{0,60}(?:' + proof + r')|(?:' + proof + r')[^.;。；\n]{0,60}(?:' + label + r')', text, re.I)
@@ -81,89 +82,138 @@ def canonical_request(query,rows,notes=''):
 
 
 def parse_price(text):
-    number=r'(\d[\d,]*(?:\.\d+)?)'
+    from .spec_values import normalize,number,NUMBER,DIRECTIONS,DIRECTION
+    text=normalize(text)
+    amount='('+NUMBER+r')(?![A-Za-z0-9_.,])'
     currency=r'(?:USD\s*|\$\s*)?'
-    patterns=[r'(?:budget|price|预算|价格)\s*(?:is|of|为|是|:|：)?\s*(?:between|from)?\s*'+currency+number+r'\s*(?:USD|美元|dollars)?\s*(?:to|and|到|至|[-–—~])\s*'+currency+number,
-        r'(?:between|from)\s*'+currency+number+r'\s*(?:to|and|[-–—])\s*'+currency+number+r'\s*(?:USD|dollars)']
+    patterns=[r'(?:budget|price|预算|价格)\s*(?:is|of|为|是|:|：)?\s*(?:between|from)?\s*'+currency+amount+r'\s*(?:USD|美元|dollars)?\s*(?:to|and|到|至|[-–—~])\s*'+currency+amount,
+        r'(?:between|from)\s*'+currency+amount+r'\s*(?:to|and|[-–—])\s*'+currency+amount+r'\s*(?:USD|dollars)']
     for pattern in patterns:
         match=re.search(pattern,text,re.I)
         if match:
             return {'requirement_id':'price','attribute':'total_price_usd','operator':'between',
-                'target':[float(match[1].replace(',','')),float(match[2].replace(',',''))],'evidence_kind':'seller_statement'}
-    directions={'at least':'gte','no less than':'gte','至少':'gte','不低于':'gte','>=':'gte','≥':'gte',
-        'at most':'lte','no more than':'lte','maximum':'lte','最多':'lte','不超过':'lte','<=':'lte','≤':'lte',
-        'more than':'gt','over':'gt','大于':'gt','超过':'gt','>':'gt','less than':'lt','under':'lt','小于':'lt','低于':'lt','<':'lt',
-        'exactly':'eq','等于':'eq','=':'eq'}
-    direction='|'.join(re.escape(v) for v in sorted(directions,key=len,reverse=True))
-    match=re.search(r'('+direction+r')\s*(?:(?:USD|\$)\s*'+number+'|'+number+r'\s*(?:USD|美元|dollars))',text,re.I)
+                'target':[number(match[1]),number(match[2])],'evidence_kind':'seller_statement'}
+    match=re.search(r'('+DIRECTION+r')\s*(?:(?:USD|\$)\s*'+amount+'|'+amount+r'\s*(?:USD|美元|dollars))',text,re.I)
     if match:
-        return {'requirement_id':'price','attribute':'total_price_usd','operator':directions[match[1].lower()],
-            'target':float((match[2] or match[3]).replace(',','')),'evidence_kind':'seller_statement'}
+        if match[1].casefold()=='max' and re.search(r'\b(?:pro|m\d+|iphone\s*\d+)\s+$',text[:match.start()],re.I):
+            return None
+        return {'requirement_id':'price','attribute':'total_price_usd','operator':DIRECTIONS[match[1].casefold()],
+            'target':number(match[2] or match[3]),'evidence_kind':'seller_statement'}
+    match=re.search(r'(?:budget|预算)\s*(?:is|of|为|是|:|：)?\s*'+currency+amount,text,re.I)
+    if match:
+        return {'requirement_id':'price','attribute':'total_price_usd','operator':'lte','target':number(match[1]),'evidence_kind':'seller_statement'}
     return None
 
 
-def parse_explicit(text,*,with_spans=False):
-    text=re.sub(r'\bbatery\b','battery',text,flags=re.I)
-    output={}
-    spans=[]
-    direction=r'(>=|<=|≥|≤|>|<|=|at least|at most|no more than|no less than|more than|less than|above|below|under|over|exactly|minimum|maximum|至少|最多|不低于|不超过|大于等于|小于等于|大于|小于|等于)?'
-    operators={'>=':'gte','≥':'gte','at least':'gte','minimum':'gte','至少':'gte','不低于':'gte',
-        '<=':'lte','≤':'lte','at most':'lte','maximum':'lte','最多':'lte','不超过':'lte',
-        'no less than':'gte','大于等于':'gte','no more than':'lte','小于等于':'lte',
-        '>':'gt','more than':'gt','above':'gt','over':'gt','大于':'gt','<':'lt','less than':'lt','below':'lt','under':'lt','小于':'lt','=':'eq','exactly':'eq','等于':'eq'}
-    suffix=r'\s*(\+|or more|or less|plus|及以上|及以下|以上|以下)?'
-    battery=r'(?:battery(?:\s+health|\s+capacity)?|电池(?:健康(?:度)?|容量)?)'
-    number=r'(\d+(?:\.\d+)?)'
-    ranges=[('battery_health_pct',battery+r'\s*(?:between\s*)?'+number+r'\s*[%％]?\s*(?:to|and|到|至|[-–—~])\s*'+number+r'\s*[%％]',1),
-        ('storage_gb',r'(?:between\s*)?'+number+r'\s*(?:GB)?\s*(?:to|and|到|至|[-–—~])\s*'+number+r'\s*GB(?![A-Za-z])',1)]
-    for attribute,pattern,scale in ranges:
-        for match in re.finditer(pattern,text,re.I):
-            field='memory_gb' if attribute=='storage_gb' and re.search(r'(?:RAM|memory|内存)\s*$',text[:match.start()],re.I) else attribute
-            target=[float(match[1])*scale,float(match[2])*scale]
-            if target[0]>target[1]:
+def parsed_conditions(text,category=None):
+    from .spec_conditions import scan
+    return scan(text,category)
+
+
+def parse_explicit(text,*,with_spans=False,all_matches=False,category=None):
+    rows,records,_=parsed_conditions(text,category)
+    source=records if all_matches else rows
+    identities={'storage_gb':'storage','memory_gb':'memory','battery_health_pct':'battery'}
+    result=[{'requirement_id':identities.get(r['attribute'],r['attribute']),'attribute':r['attribute'],
+        'operator':r['operator'],'target':r['target'],'evidence_kind':evidence_policy(r['attribute'],text)} for r in source]
+    spans=[(r['start'],r['end']) for r in records]
+    return (result,spans) if with_spans else result
+
+
+def product_conditions(query):
+    from .spec_values import FOREIGN_CURRENCY
+    rows=parse_explicit(query or '')
+    price=parse_price(query or '')
+    if price and not re.search(FOREIGN_CURRENCY,query or '',re.I):
+        rows.append(price)
+    return rows
+
+
+def condition_coverage(text,rows):
+    from .spec_context import clauses
+    from .spec_values import DIRECTION,NUMBER
+    questions=[]
+    definitions={f['attribute']:f['label'] for category in FIELDS for f in fields(category)}
+    for clause in clauses(text):
+        marker=re.search(r'\b(?:must(?:\s+not)?|requires?|required)\b|必须|一定要|需要',clause,re.I)
+        if not marker:
+            marker=re.search(r'\bneeds?\b',clause,re.I)
+            if marker and re.fullmatch(r'\s*(?:a|an)\s+(?:(?:reliable|everyday|working|good|used|new|affordable)\s+)*(?:phone|camera|computer|laptop)(?:\s+for\s+(?!.*\b(?:with|that)\b).+)?',clause[marker.end():],re.I):
                 continue
-            spans.append(match.span())
-            output[field]={'requirement_id':field,'attribute':field,'operator':'between','target':target,'evidence_kind':evidence_policy(field,text)}
-    storage_unit=r'(GB|TB|[GT](?=\s*(?:[+,.;，。；]|$|with\b|battery\b|carrier\b|unlocked\b|and\b|SSD\b|HDD\b|or more\b|or less\b|plus\b|以上|以下|及以上|及以下|容量|存储)))'
-    patterns=[('battery_health_pct',battery+r'\s*'+direction+r'\s*'+number+r'\s*[%％]'+suffix),
-        ('battery_health_pct',direction+r'\s*'+number+r'\s*[%％]'+suffix+r'\s*'+battery),
-        ('storage_gb',direction+r'\s*'+number+r'\s*'+storage_unit+r'(?![A-Za-z])'+suffix),
-        ('shutter_count',r'(?:shutter(?: count)?|快门(?:数|次数)?)\s*'+direction+r'\s*(\d[\d,]*)')]
-    for attribute,pattern in patterns:
-        for match in re.finditer(pattern,text,re.I):
-            if any(start<=match.start()<end or match.start()<=start<match.end() for start,end in spans):
-                continue
-            before=text[:match.start()]
-            if attribute=='storage_gb' and len(match[3])==1 and (float(match[2])<16 and match[3].lower()=='g'
-                    or re.search(r'(?:weigh(?:s|ing)?|weight|mass|重|重量)\s*[:=]?\s*$',before,re.I)):
-                continue
-            ram_prefix=re.search(r'(?:RAM|memory|内存)\s*$',before,re.I) and not re.search(r'\d+\s*GB\s*(?:RAM|memory|内存)\s*$',before,re.I)
-            if attribute=='storage_gb' and (ram_prefix or re.match(r'\s*(?:RAM|memory|内存)\b',text[match.end():],re.I)):
-                continue
-            spans.append(match.span())
-            op=operators.get((match[1] or '').lower(),'gte' if attribute=='battery_health_pct' else 'eq')
-            value=float(match[2].replace(',',''))
-            if attribute=='storage_gb' and match[3].lower() in ('tb','t'):
-                value*=1024
-            tail=match[4] if attribute=='storage_gb' else match[3] if attribute=='battery_health_pct' else None
-            if tail:
-                op='lte' if tail.lower() in ('or less','以下','及以下') else 'gte'
-            output[attribute]={'requirement_id':'battery' if attribute=='battery_health_pct' else 'storage' if attribute=='storage_gb' else attribute,
-                'attribute':attribute,'operator':op,'target':value,'evidence_kind':evidence_policy(attribute,text)}
-    for pattern in [r'(?:RAM|memory|内存)\s*'+direction+r'\s*(\d+(?:\.\d+)?)\s*GB\b',direction+r'\s*(\d+(?:\.\d+)?)\s*GB\s*(?:RAM|memory|内存)\b']:
-        for match in re.finditer(pattern,text,re.I):
-            spans.append(match.span())
-            output['memory_gb']={'requirement_id':'memory','attribute':'memory_gb','operator':operators.get((match[1] or '').lower(),'eq'),
-                'target':float(match[2]),'evidence_kind':evidence_policy('memory_gb',text)}
-    return (list(output.values()),spans) if with_spans else list(output.values())
+        if not marker:
+            continue
+        parsed,records,_=parsed_conditions(clause)
+        masked=clause
+        for row in sorted(records,key=lambda r:r['start'],reverse=True):
+            masked=masked[:row['start']]+' '*(row['end']-row['start'])+masked[row['end']:]
+        remainder=masked[marker.end():] if masked[marker.end():].strip(' .') else masked[:marker.start()]
+        for row in [*rows,*parsed]:
+            attribute=row['attribute']
+            names=[definitions.get(attribute,''),attribute.replace('_',' ')]
+            for name in names:
+                if name:
+                    remainder=re.sub(r'(?<!\w)'+re.escape(name)+r'(?!\w)',' ',remainder,flags=re.I)
+            if isinstance(row.get('target'),str):
+                remainder=re.sub(re.escape(row['target']),' ',remainder,flags=re.I)
+            if attribute=='total_price_usd':
+                remainder=re.sub(r'(?:USD|\$)\s*'+NUMBER+'|'+NUMBER+r'\s*(?:USD|dollars|美元)',' ',remainder,flags=re.I)
+        remainder=re.sub(DIRECTION,' ',remainder,flags=re.I)
+        remainder=re.sub(r'\b(?:a|an|the|i|we|my|our|it|with|and|be|have|has|support|supports|to|is|of|used|new|phone|iphone|camera|computer|laptop|macbook|air|pro|max|plus|mini|pixel|galaxy|sony|nikon|canon|eos|fujifilm|battery|health|storage|capacity|ram|ssd|hdd|gb|tb|percent|processor)\b',' ',remainder,flags=re.I)
+        remainder=re.sub(r'\b(?:m\d+|z\d+|r\d+|a7[crs]?\d*|s\d+|[ivx]+|\d+)\b',' ',remainder,flags=re.I)
+        remainder=re.sub(r'[^\w\u3400-\u9fff]+',' ',remainder).strip()
+        if remainder:
+            questions.append('This required condition is not covered by the available checks: '+remainder[:120]+'. Review or remove it before starting this search.')
+    return list(dict.fromkeys(questions))
+
+
+def align_product_conditions(query,rows,category):
+    from contracts.conditions import compatible
+    result=list(rows)
+    indexed={r['attribute']:r for r in rows}
+    supported={f['attribute']:f for f in fields(category)}
+    questions=[]
+    for row in product_conditions(query):
+        attribute=row['attribute']
+        if attribute not in supported:
+            continue
+        old=indexed.get(attribute)
+        if old is None:
+            result.append(row)
+        elif not compatible(old,row):
+            label=supported[attribute]['label'].lower()
+            questions.append('The product name specifies '+label+' '+describe(row)+'. Update the product name or its '+label+' condition so they agree.')
+    return result,questions
+
+
+def review_conditions(goal):
+    from .goal_listing_assessment import METADATA
+    from .spec_conditions import LABELS
+    saved=(goal.get('intent') or {}).get('requirements',goal.get('requirements',[]))
+    indexed={r['attribute'] for r in saved}
+    source=goal.get('search_query') or ''
+    if not goal.get('conditions_confirmed'):
+        source+='; '+goal.get('request','')
+    rows,questions=align_product_conditions(source,saved,goal.get('category','unknown'))
+    questions.extend(condition_coverage((goal.get('search_query') or '')+'; '+goal.get('request','')+'; '+goal.get('purchase_notes',''),saved))
+    questions.extend(parsed_conditions(goal.get('search_query') or '',goal.get('category'))[2])
+    from .spec_values import FOREIGN_CURRENCY
+    if re.search(FOREIGN_CURRENCY,goal.get('search_query') or '',re.I):
+        questions.append('Confirm the budget currency before relying on this search; foreign amounts are not assumed to be USD.')
+    for row in rows:
+        if row['attribute'] not in indexed and (row['attribute'] not in METADATA or row['evidence_kind']!='seller_statement'):
+            questions.append('Review and save the '+LABELS.get(row['attribute'],row['attribute'].replace('_',' '))+' condition before relying on purchase recommendations.')
+    return list(dict.fromkeys(questions))
 
 
 def remaining_context(text,query):
-    text=re.sub(r'\bbatery\b','battery',text,flags=re.I)
+    from .spec_values import normalize
+    text=re.sub(r'\bbatery\b','battery',normalize(text),flags=re.I)
+    query=normalize(query)
+    if query.strip():
+        text=re.sub(r'(?<!\w)'+re.escape(query)+r'(?!\w)',' ',text,flags=re.I)
     _,spans=parse_explicit(text,with_spans=True)
     for start,end in sorted(spans,reverse=True):
         text=text[:start]+' '*(end-start)+text[end:]
-    text=re.sub(re.escape(query),' ',text,flags=re.I)
     text=re.sub(r'(?:(?:at most|at least|under|over|maximum|minimum|budget|预算|不超过|至少)\s*(?:is|of|为|是|:|：)?\s*)?(?:(?:USD|\$)\s*\d[\d,.]*|\d[\d,.]*\s*(?:dollars|美元))',' ',text,flags=re.I)
     text=re.sub(r'\s+',' ',text).strip(' ,.;，。;')
     return '' if re.fullmatch(r'(?:with|and|battery|capacity|storage|buy|i want to|我想买|和|的|\s)*',text,re.I) else text[:1200]
