@@ -15,6 +15,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 - **Cloud integration:** private API/worker, public web UI and a narrowly scoped listing redirect, backed by PostgreSQL, object storage, Cloud Tasks and Scheduler.
 - **Automatic releases:** [GitHub Actions deployment](docs/github-cloud-run.md) separates **PR Checks** from **Production Deploy**. PRs into `main` or `milestoneX` run tests; accepted application/configuration changes on `main` build API/UI images, check candidate revisions and attempt to restore previous traffic on failure. Use `main` for production and `milestoneX` for development, releasing through a tested pull request into `main`. The first hosted release still requires verification. Preserve the final `milestone3` commit for the required submission.
 - **Replaceable model services:** role-specific JSON language-model configuration and a versioned Vision prediction boundary; model changes retain provenance and require acceptance tests.
+- **Shared Vision candidate weights:** the selected [layer4.pt](artifacts/vision/resnet18-layer4-gray-v1/layer4.pt), [classifier head](artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt) and [manifest](artifacts/vision/resnet18-layer4-gray-v1/manifest.json) are committed together. See [exact file paths and installation](docs/vision_serving_release.md#shared-weight-files-and-paths); W&B access is optional, and model activation remains explicit.
 
 ## Milestone 3 requirements
 

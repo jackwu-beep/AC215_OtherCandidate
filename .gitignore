@@ -66,6 +66,9 @@ hf_cache/
 !artifacts/vision/*_head.pt
 !artifacts/vision/**/classifier_head.pt
 
+# Selected serving weights are shared with teammates through Git.
+!artifacts/vision/resnet18-layer4-gray-v1/layer4.pt
+
 
 # Local validation reports and temporary test environments.
 test/output/
