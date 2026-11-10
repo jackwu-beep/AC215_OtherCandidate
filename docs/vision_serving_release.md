@@ -28,6 +28,22 @@ previously used test images are not an independent seller-photo benchmark.
 | Inspection provenance and cache handling | `services/api/src/inspectbeforebuy_api/inspections.py` |
 | Packaging and regression replay | `scripts/prepare_vision_release.py` |
 
+## Shared weight files and paths
+
+These files are included in Git and arrive when this branch is pulled:
+
+| Component | Exact path from the repository root |
+|---|---|
+| Fine-tuned ResNet-18 layer4 | [artifacts/vision/resnet18-layer4-gray-v1/layer4.pt](../artifacts/vision/resnet18-layer4-gray-v1/layer4.pt) |
+| Trained classifier head | [artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt](../artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt) |
+| Serving manifest and checksums | [artifacts/vision/resnet18-layer4-gray-v1/manifest.json](../artifacts/vision/resnet18-layer4-gray-v1/manifest.json) |
+
+The [GitHub file permalink for layer4.pt](https://github.com/jackwu-beep/AC215_OtherCandidate/blob/82dcf86442d6b69d5649365c697ec4752019426c/artifacts/vision/resnet18-layer4-gray-v1/layer4.pt)
+points to the verified 33,603,557-byte file. Its SHA-256 is
+`64243ac73f313ba8f484729bd99d5a637a4c11c64f55f8cf068cf5334d821764`.
+The GitHub file page offers **Download raw file**. Keep all components in the
+paths above; use the installation and candidate-verification commands below.
+
 Photos are EXIF-corrected and converted to grayscale RGB **before** the existing
 224×224 letterbox and ImageNet normalization. Colored padding is applied after
 conversion, matching training. The version is `gray-letterbox-imagenet-v1`; the
