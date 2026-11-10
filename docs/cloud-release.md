@@ -151,7 +151,13 @@ resource.labels.service_name=("ibb-goals-api" OR "ibb-goals-worker" OR "ibb-goal
 
 Filter `jsonPayload.event` for `http.completed`, `goal.step_started`, `goal.step_finished`, `goal.step_failed` and `model.completed`. Correlate request/goal/job/model-call IDs, service revision and code reference. Monitor status, latency, failures, token usage and queue progress. Application telemetry omits private request/evidence bodies and credentials. Public redirect capability exchange uses POST bodies so capabilities are not URL query parameters in managed request logs. Limit log access appropriately.
 
+## Teaching staff access
+
+Open the [hosted buyer workspace](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) in a browser and enter the dedicated course trial token in **Private access token**. The team can provide the token privately to the assigned TF. The course account passed the hosted authentication check. Its workspace and saved goals are isolated from team trial accounts. The web app calls the private Agent API and the API invokes the private Vision service using Cloud Run service identities.
+
 ## Deployed acceptance
+
+The [November 10 hosted acceptance](evidence/ms3-production-20261110/) records the production revision and a successful browser photo prediction.
 
 The zero-model-cost readiness checker validates services, configured storage/models, invalid-user rejection and the narrow redirect surface:
 

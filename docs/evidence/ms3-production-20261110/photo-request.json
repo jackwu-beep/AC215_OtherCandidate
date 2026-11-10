@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "browser": {
+    "started_at_utc": "2026-11-10T22:27:15.253Z",
+    "observed_at_utc": "2026-11-10T22:28:16.155Z",
+    "fixture": "ibb-screen-cracked.png",
+    "bytes": 2271554,
+    "sha256": "6a326809b7049417718f38710c56987570bbb9ba35dd6fc55c285ad4b0575e89",
+    "finding": "crack",
+    "provisional_image_signal": true
+  },
+  "api_requests": [
+    {
+      "httpRequest": {
+        "latency": "1.199023029s",
+        "requestUrl": "/v1/goals/{goal_id}/candidates/{candidate_id}/inspect-photo",
+        "status": 200
+      },
+      "resource": {
+        "labels": {
+          "revision_name": "ibb-goals-api-00008-kic"
+        }
+      },
+      "timestamp": "2026-11-10T22:27:15.597Z"
+    }
+  ],
+  "vision_requests": [
+    {
+      "jsonPayload": {
+        "duration_ms": 206.8,
+        "finding": "crack",
+        "http_status": 200,
+        "image_bytes": 2271554,
+        "message": "request.completed",
+        "model_version": "resnet18-layer4-gray-v1",
+        "request_id": "545cc1e0058e487e9a1ea350d9ea7bcf"
+      },
+      "resource": {
+        "labels": {
+          "revision_name": "ibb-vision-gray-v1-f6c4867"
+        }
+      },
+      "timestamp": "2026-11-10T22:27:16.802Z"
+    }
+  ],
+  "model_version": "resnet18-layer4-gray-v1",
+  "correlation": "browser click timestamp, exact goal/candidate API path, image byte count and API request window",
+  "fixture_source": {
+    "sample_id": "b3648debda31e5cf",
+    "source_path": "data/raw/screen_crack_v1/project_data/train/cracked/s-l1600.png",
+    "label": "crack"
+  }
+}

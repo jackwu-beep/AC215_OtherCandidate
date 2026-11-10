@@ -1,0 +1,50 @@
+{
+  "environment": "Chrome, local Streamlit and goal API, fixture marketplace, real Vision weights",
+  "max_photo_bytes": 4194304,
+  "browser_predictions": [
+    {
+      "case": "exact-limit.jpeg",
+      "time": "2026-11-10T23:44:57.211+00:00",
+      "image_bytes": 4194304,
+      "finding": "no_crack",
+      "http_status": 200,
+      "model_version": "resnet18-layer4-gray-v1"
+    },
+    {
+      "case": "png",
+      "time": "2026-11-10T23:45:08.457+00:00",
+      "image_bytes": 2271554,
+      "finding": "crack",
+      "http_status": 200,
+      "model_version": "resnet18-layer4-gray-v1"
+    },
+    {
+      "case": "jpg",
+      "time": "2026-11-10T23:45:09.980+00:00",
+      "image_bytes": 1803044,
+      "finding": "crack",
+      "http_status": 200,
+      "model_version": "resnet18-layer4-gray-v1"
+    },
+    {
+      "case": "jpeg",
+      "time": "2026-11-10T23:45:11.306+00:00",
+      "image_bytes": 8516,
+      "finding": "no_crack",
+      "http_status": 200,
+      "model_version": "resnet18-layer4-gray-v1"
+    }
+  ],
+  "oversize": {
+    "image_bytes": 4194305,
+    "browser_rejected": true,
+    "inspect_photo_http": 422,
+    "evidence_preview_http": 422
+  },
+  "jpeg_evidence_preview": true,
+  "tests": {
+    "ui": 47,
+    "api_postgres_deployment": 282,
+    "vision": 37
+  }
+}
