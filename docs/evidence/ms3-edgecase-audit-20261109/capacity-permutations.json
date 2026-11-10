@@ -1,0 +1,1926 @@
+{
+  "total": 96,
+  "passed": 96,
+  "cases": [
+    {
+      "text": "Laptop RAM 16GB SSD 512GB VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, SSD 512GB, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB SSD 512GB 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, SSD 512GB, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB 512GB SSD VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, 512GB SSD, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB 512GB SSD 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, 512GB SSD, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM SSD 512GB VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, SSD 512GB, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM SSD 512GB 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, SSD 512GB, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM 512GB SSD VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, 512GB SSD, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, 512GB SSD, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB VRAM 8GB SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, VRAM 8GB, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB VRAM 8GB 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, VRAM 8GB, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB 8GB VRAM SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, 8GB VRAM, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB 8GB VRAM 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop RAM 16GB, 8GB VRAM, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM VRAM 8GB SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, VRAM 8GB, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM VRAM 8GB 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, VRAM 8GB, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM 8GB VRAM SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, 8GB VRAM, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM 8GB VRAM 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 16GB RAM, 8GB VRAM, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB RAM 16GB VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, RAM 16GB, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB RAM 16GB 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, RAM 16GB, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB 16GB RAM VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, 16GB RAM, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB 16GB RAM 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, 16GB RAM, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD RAM 16GB VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, RAM 16GB, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD RAM 16GB 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, RAM 16GB, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD 16GB RAM VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, 16GB RAM, VRAM 8GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD 16GB RAM 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, 16GB RAM, 8GB VRAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB VRAM 8GB RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, VRAM 8GB, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB VRAM 8GB 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, VRAM 8GB, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB 8GB VRAM RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, 8GB VRAM, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB 8GB VRAM 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop SSD 512GB, 8GB VRAM, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD VRAM 8GB RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, VRAM 8GB, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD VRAM 8GB 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, VRAM 8GB, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD 8GB VRAM RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, 8GB VRAM, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD 8GB VRAM 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 512GB SSD, 8GB VRAM, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "storage_gb": 512.0,
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB RAM 16GB SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, RAM 16GB, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB RAM 16GB 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, RAM 16GB, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB 16GB RAM SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, 16GB RAM, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB 16GB RAM 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, 16GB RAM, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM RAM 16GB SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, RAM 16GB, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM RAM 16GB 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, RAM 16GB, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM 16GB RAM SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, 16GB RAM, SSD 512GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM 16GB RAM 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, 16GB RAM, 512GB SSD",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "memory_gb": 16.0,
+        "storage_gb": 512.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB SSD 512GB RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, SSD 512GB, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB SSD 512GB 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, SSD 512GB, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB 512GB SSD RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, 512GB SSD, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB 512GB SSD 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop VRAM 8GB, 512GB SSD, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM SSD 512GB RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, SSD 512GB, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM SSD 512GB 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, SSD 512GB, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM 512GB SSD RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, 512GB SSD, RAM 16GB",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM 512GB SSD 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    },
+    {
+      "text": "Laptop 8GB VRAM, 512GB SSD, 16GB RAM",
+      "expected": {
+        "memory_gb": 16,
+        "storage_gb": 512,
+        "video_memory_gb": 8
+      },
+      "buyer": {
+        "video_memory_gb": 8.0,
+        "storage_gb": 512.0,
+        "memory_gb": 16.0
+      },
+      "issues": [],
+      "listing": {
+        "storage_gb": 512.0,
+        "memory_gb": 16.0,
+        "video_memory_gb": 8.0
+      },
+      "passed": true
+    }
+  ]
+}

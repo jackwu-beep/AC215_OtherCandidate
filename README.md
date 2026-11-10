@@ -15,6 +15,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 - **Cloud integration:** private API/worker, public web UI and a narrowly scoped listing redirect, backed by PostgreSQL, object storage, Cloud Tasks and Scheduler.
 - **Automatic releases:** [GitHub Actions deployment](docs/github-cloud-run.md) separates **PR Checks** from **Production Deploy**. PRs into `main` or `milestoneX` run tests; accepted application/configuration changes on `main` build API/UI images, check candidate revisions and attempt to restore previous traffic on failure. Use `main` for production and `milestoneX` for development, releasing through a tested pull request into `main`. The first hosted release still requires verification. Preserve the final `milestone3` commit for the required submission.
 - **Replaceable model services:** role-specific JSON language-model configuration and a versioned Vision prediction boundary; model changes retain provenance and require acceptance tests.
+- **Shared Vision candidate weights:** the selected [layer4.pt](artifacts/vision/resnet18-layer4-gray-v1/layer4.pt), [classifier head](artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt) and [manifest](artifacts/vision/resnet18-layer4-gray-v1/manifest.json) are committed together. See [exact file paths and installation](docs/vision_serving_release.md#shared-weight-files-and-paths); W&B access is optional, and model activation remains explicit.
 
 ## Milestone 3 requirements
 
@@ -38,6 +39,7 @@ Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 | Evaluation | Offline and real-provider evidence distinguished; repeatable database, API, model-contract and browser checks |
 | Vision dataset expansion | [Reviewed 607-image dataset](docs/vision_dataset_expansion.md), [class-weighted comparison](docs/vision_expansion_training.md), and [locked evaluation](docs/vision_expansion_evaluation.md). Original/expanded validation macro F1 0.9820/0.9630; selected original-data model test accuracy 56/58, macro F1 0.9627. Runs logged in W&B; [layer4 candidate and installation](docs/vision_serving_release.md) retained. The repository default and deployed Vision remain the verified RGB baseline until explicit promotion |
 | Investigation recovery | [Local fixes and acceptance evidence](docs/evidence/ms3-investigation-recovery-20261109/README.md): seller-ready prose with bounded length recovery, storage shorthand, stable cards and faster selected-listing review; release through tested PRs |
+| General specification handling | [Cross-category repair and verification](docs/evidence/ms3-general-specifications-20261109/README.md): shared quantity/unit parsing, attribute ownership, boolean/text conditions, model identity, conservative evidence intake, versioned edits and account-isolated form drafts. Verified locally; not yet released. Follow-up edge-case repairs and complete test results: [repair report](docs/evidence/ms3-edgecase-repair-20261109/README.md). |
 
 ## Agent workflow
 

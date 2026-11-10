@@ -32,7 +32,7 @@ class CapacityRecoveryTests(unittest.TestCase):
     def test_shorthand_capacity_is_explicit_and_preserves_comparison(self):
         for text, operator, value in [('iPhone 15 Pro 512g', 'eq', 512), ('iPhone 15 Pro 512G. Battery health 90% plus', 'eq', 512),
                 ('iPhone 15 Pro 512 GB', 'eq', 512), ('iPhone 15 Pro at least 512g', 'gte', 512),
-                ('iPhone 15 Pro 512G+', 'gte', 512), ('MacBook 1t SSD', 'eq', 1024), ('iPhone 15 Pro 1TB', 'eq', 1024)]:
+                ('iPhone 15 Pro 512G+', 'gte', 512), ('MacBook 1t SSD', 'eq', 1000), ('iPhone 15 Pro 1TB', 'eq', 1000)]:
             with self.subTest(text=text):
                 row = next(r for r in parse_explicit(text) if r['attribute'] == 'storage_gb')
                 self.assertEqual((row['operator'], row['target']), (operator, value))

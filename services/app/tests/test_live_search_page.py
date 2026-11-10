@@ -23,7 +23,7 @@ class LiveSearchPageTests(unittest.TestCase):
             app.session_state['goal_access_token']='1'
             app.run()
             self.assertFalse(app.exception)
-            app.text_area(key='goal_request_draft').set_value('Nikon Z6 II for travel').run()
+            next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('Nikon Z6 II for travel').run()
             query = next(w for w in app.text_input if w.label=='eBay search phrase')
             self.assertEqual(query.value,'Nikon Z6 II')
             next(w for w in app.button if w.label=='Review requirements').click().run()

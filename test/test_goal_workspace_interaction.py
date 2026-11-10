@@ -85,7 +85,7 @@ st.write(st.session_state['renders'])
             app = AppTest.from_file(str(file),default_timeout=10)
             app.session_state['goal_access_token']='test-only'
             app.run()
-            app.text_area(key='goal_request_draft').set_value('iPhone 15 Pro 512g, battery health 90% plus, carrier unlocked').run()
+            next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('iPhone 15 Pro 512g, battery health 90% plus, carrier unlocked').run()
             self.assertFalse(app.exception)
             storage = next(w for w in app.number_input if w.label=='Storage value (GB)')
             self.assertEqual(storage.value,512)

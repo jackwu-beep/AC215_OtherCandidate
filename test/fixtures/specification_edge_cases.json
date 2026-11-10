@@ -1,0 +1,733 @@
+[
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro 512G",
+    "input": "iPhone 15 Pro 512G",
+    "expected": {
+      "attribute": "storage_gb",
+      "target": 512,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro 512GB",
+    "input": "iPhone 15 Pro 512GB",
+    "expected": {
+      "attribute": "storage_gb",
+      "target": 512,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro ５１２ＧＢ",
+    "input": "iPhone 15 Pro ５１２ＧＢ",
+    "expected": {
+      "attribute": "storage_gb",
+      "target": 512,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook Air M2 16G RAM 1T SSD",
+    "input": "MacBook Air M2 16G RAM 1T SSD",
+    "expected": {
+      "attribute": "storage_gb",
+      "target": 1000,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "Nikon Z6 II shutter count under 20k",
+    "input": "Nikon Z6 II shutter count under 20k",
+    "expected": {
+      "attribute": "shutter_count",
+      "target": 20000,
+      "operator": "lt"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "相机快门不超过2万次",
+    "input": "相机快门不超过2万次",
+    "expected": {
+      "attribute": "shutter_count",
+      "target": 20000,
+      "operator": "lte"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone not unlocked",
+    "input": "phone not unlocked",
+    "expected": {
+      "attribute": "carrier_unlocked",
+      "target": false,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone not carrier locked",
+    "input": "phone not carrier locked",
+    "expected": {
+      "attribute": "carrier_unlocked",
+      "target": true,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone not network unlocked",
+    "input": "phone not network unlocked",
+    "expected": {
+      "attribute": "carrier_unlocked",
+      "target": false,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro storage 512GB minimum",
+    "input": "iPhone 15 Pro storage 512GB minimum",
+    "expected": {
+      "attribute": "storage_gb",
+      "target": 512,
+      "operator": "gte"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone battery health no less than 90%",
+    "input": "phone battery health no less than 90%",
+    "expected": {
+      "attribute": "battery_health_pct",
+      "target": 90,
+      "operator": "gte"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook no more than 16GB RAM",
+    "input": "MacBook no more than 16GB RAM",
+    "expected": {
+      "attribute": "memory_gb",
+      "target": 16,
+      "operator": "lte"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone battery health no more than 90%",
+    "input": "phone battery health no more than 90%",
+    "expected": {
+      "attribute": "battery_health_pct",
+      "target": 90,
+      "operator": "lte"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "Nikon Z6 II no lens included",
+    "input": "Nikon Z6 II no lens included",
+    "expected": {
+      "attribute": "lens_included",
+      "target": false,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "Nikon Z6 II without lens cap",
+    "input": "Nikon Z6 II without lens cap",
+    "expected": "do not infer lens inclusion from a lens-cap statement"
+  },
+  {
+    "group": "buyer",
+    "name": "phone battery health >90% and <95%",
+    "input": "phone battery health >90% and <95%",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone battery health >=90% and <=95%",
+    "input": "phone battery health >=90% and <=95%",
+    "expected": {
+      "attribute": "battery_health_pct",
+      "target": [
+        90,
+        95
+      ],
+      "operator": "between"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook RAM16GB SSD512GB VRAM8GB",
+    "input": "MacBook RAM16GB SSD512GB VRAM8GB",
+    "expected": {
+      "attribute": "memory_gb",
+      "target": 16,
+      "operator": "eq"
+    }
+  },
+  {
+    "group": "buyer",
+    "name": "phone storage 128-256-512GB",
+    "input": "phone storage 128-256-512GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone storage 128GB to 256GB to 512GB",
+    "input": "phone storage 128GB to 256GB to 512GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone storage 1,5GB plus RAM 16GB",
+    "input": "phone storage 1,5GB plus RAM 16GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook storage 1,5GB RAM 16GB",
+    "input": "MacBook storage 1,5GB RAM 16GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone not 512GB",
+    "input": "phone not 512GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook storage not 512GB",
+    "input": "MacBook storage not 512GB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone 512GB preferred",
+    "input": "phone 512GB preferred",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone 512GB optional",
+    "input": "phone 512GB optional",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone 512GB or more if cheap",
+    "input": "phone 512GB or more if cheap",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "phone 512GB not required",
+    "input": "phone 512GB not required",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook 2x1TB SSD",
+    "input": "MacBook 2x1TB SSD",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "MacBook storage 128 to 512GB or 1TB",
+    "input": "MacBook storage 128 to 512GB or 1TB",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro must be blue",
+    "input": "iPhone 15 Pro must be blue",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "iPhone 15 Pro must support eSIM",
+    "input": "iPhone 15 Pro must support eSIM",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "Nikon Z6 II must have clean sensor",
+    "input": "Nikon Z6 II must have clean sensor",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "buyer",
+    "name": "laptop must have touchscreen",
+    "input": "laptop must have touchscreen",
+    "expected": "clarification required; do not activate an incorrect filter"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro 512GB",
+    "input": {
+      "query": "iPhone 15 Pro 512GB",
+      "title": "iPhone 15 Pro 512GB"
+    },
+    "expected": "MATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro 128GB",
+    "input": {
+      "query": "iPhone 15 Pro 512GB",
+      "title": "iPhone 15 Pro 128GB"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "MacBook Pro M2",
+    "input": {
+      "query": "MacBook Air M2",
+      "title": "MacBook Pro M2"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Nikon Z6 II",
+    "input": {
+      "query": "Nikon Z6 Mark II",
+      "title": "Nikon Z6 II"
+    },
+    "expected": "MATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Nikon Z6 III",
+    "input": {
+      "query": "Nikon Z6 II",
+      "title": "Nikon Z6 III"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro Max",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro Max"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Samsung Galaxy S24",
+    "input": {
+      "query": "Samsung Galaxy S24+",
+      "title": "Samsung Galaxy S24"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Samsung Galaxy S24+",
+    "input": {
+      "query": "Samsung Galaxy S24 Plus",
+      "title": "Samsung Galaxy S24+"
+    },
+    "expected": "MATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Google Pixel 9 Pro Fold",
+    "input": {
+      "query": "Pixel 9 Pro",
+      "title": "Google Pixel 9 Pro Fold"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Lenovo ThinkPad T14 Gen 2",
+    "input": {
+      "query": "ThinkPad T14 Gen 3",
+      "title": "Lenovo ThinkPad T14 Gen 2"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro replacement screen",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro replacement screen"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro dummy display phone",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro dummy display phone"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro parts or repair",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro parts or repair"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro / iPhone 14 Pro",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro / iPhone 14 Pro"
+    },
+    "expected": "UNCERTAIN"
+  },
+  {
+    "group": "scope",
+    "name": "Nikon Z6 II / Z6 III body",
+    "input": {
+      "query": "Nikon Z6 II",
+      "title": "Nikon Z6 II / Z6 III body"
+    },
+    "expected": "UNCERTAIN"
+  },
+  {
+    "group": "scope",
+    "name": "MacBook Air M2 M3 select model",
+    "input": {
+      "query": "MacBook Air M2",
+      "title": "MacBook Air M2 M3 select model"
+    },
+    "expected": "UNCERTAIN"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro case",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro case"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro BOX ONLY",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro BOX ONLY"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Replacement screen for iPhone 15 Pro",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "Replacement screen for iPhone 15 Pro"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "Sony A7C II cage",
+    "input": {
+      "query": "Sony A7C II",
+      "title": "Sony A7C II cage"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "scope",
+    "name": "iPhone 15 Pro battery",
+    "input": {
+      "query": "iPhone 15 Pro",
+      "title": "iPhone 15 Pro battery"
+    },
+    "expected": "MISMATCH"
+  },
+  {
+    "group": "evidence",
+    "name": "Storage: 1TB",
+    "input": "Storage: 1TB",
+    "expected": {
+      "storage_gb": 1000
+    }
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90%",
+    "input": "Battery health: 90%",
+    "expected": {
+      "battery_health_pct": 90
+    }
+  },
+  {
+    "group": "evidence",
+    "name": "RAM: 16GB; Graphics memory: 8GB",
+    "input": "RAM: 16GB; Graphics memory: 8GB",
+    "expected": {
+      "memory_gb": 16,
+      "video_memory_gb": 8
+    }
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90 mAh",
+    "input": "Battery health: 90 mAh",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% or 85%",
+    "input": "Battery health: 90% or 85%",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Maybe battery health: 90%",
+    "input": "Maybe battery health: 90%",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Is carrier unlocked?",
+    "input": "Is carrier unlocked?",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Please confirm lens included",
+    "input": "Please confirm lens included",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Carrier unlocked: yes?",
+    "input": "Carrier unlocked: yes?",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90%?",
+    "input": "Battery health: 90%?",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% on my old phone",
+    "input": "Battery health: 90% on my old phone",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% before battery replacement",
+    "input": "Battery health: 90% before battery replacement",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% last year",
+    "input": "Battery health: 90% last year",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% is guaranteed",
+    "input": "Battery health: 90% is guaranteed",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Battery health: 90% not measured",
+    "input": "Battery health: 90% not measured",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "It is not true that carrier unlocked: yes",
+    "input": "It is not true that carrier unlocked: yes",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Seller has not confirmed carrier unlocked",
+    "input": "Seller has not confirmed carrier unlocked",
+    "expected": {}
+  },
+  {
+    "group": "evidence",
+    "name": "Storage: 512GB, RAM: 16GB",
+    "input": "Storage: 512GB, RAM: 16GB",
+    "expected": {
+      "storage_gb": 512,
+      "memory_gb": 16
+    }
+  },
+  {
+    "group": "evidence",
+    "name": "8GB VRAM and 16GB RAM",
+    "input": "8GB VRAM and 16GB RAM",
+    "expected": {
+      "video_memory_gb": 8,
+      "memory_gb": 16
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+    "input": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": 512
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop supports storage up to 1TB",
+    "input": "Laptop supports storage up to 1TB",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop expandable storage up to 1TB",
+    "input": "Laptop expandable storage up to 1TB",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Phone 512GB iCloud included",
+    "input": "Phone 512GB iCloud included",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop supports RAM up to 32GB",
+    "input": "Laptop supports RAM up to 32GB",
+    "expected": {
+      "attribute": "memory_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop RAM not 16GB",
+    "input": "Laptop RAM not 16GB",
+    "expected": {
+      "attribute": "memory_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop storage 512GB minimum",
+    "input": "Laptop storage 512GB minimum",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "listing_fact",
+    "name": "Laptop 2x1TB SSD",
+    "input": "Laptop 2x1TB SSD",
+    "expected": {
+      "attribute": "storage_gb",
+      "value": null
+    }
+  },
+  {
+    "group": "query_reuse",
+    "name": "iPhone 15 Pro 512GB / IPHONE 15 PRO 512g",
+    "input": [
+      "iPhone 15 Pro 512GB",
+      "IPHONE 15 PRO 512g"
+    ],
+    "expected": true
+  },
+  {
+    "group": "query_reuse",
+    "name": "Galaxy S24+ / Galaxy S24",
+    "input": [
+      "Galaxy S24+",
+      "Galaxy S24"
+    ],
+    "expected": false
+  },
+  {
+    "group": "query_reuse",
+    "name": "Pixel 9 Pro / Pixel 9 Pro Fold",
+    "input": [
+      "Pixel 9 Pro",
+      "Pixel 9 Pro Fold"
+    ],
+    "expected": false
+  },
+  {
+    "group": "query_reuse",
+    "name": "ThinkPad T14 Gen 2 / ThinkPad T14 Gen 3",
+    "input": [
+      "ThinkPad T14 Gen 2",
+      "ThinkPad T14 Gen 3"
+    ],
+    "expected": false
+  },
+  {
+    "group": "query_reuse",
+    "name": "MacBook Air M2 / MacBook Air M3",
+    "input": [
+      "MacBook Air M2",
+      "MacBook Air M3"
+    ],
+    "expected": false
+  },
+  {
+    "group": "query_reuse",
+    "name": "iPhone 15 Pro blue / iPhone 15 Pro red",
+    "input": [
+      "iPhone 15 Pro blue",
+      "iPhone 15 Pro red"
+    ],
+    "expected": false
+  },
+  {
+    "group": "ui_refresh",
+    "name": "evidence",
+    "input": "evidence",
+    "expected": true
+  },
+  {
+    "group": "ui_refresh",
+    "name": "receipt_only",
+    "input": "receipt_only",
+    "expected": false
+  },
+  {
+    "group": "ui_refresh",
+    "name": "real_title",
+    "input": "real_title",
+    "expected": true
+  }
+]

@@ -21,8 +21,9 @@ from inspectbeforebuy_app.ui import guarded
 
 
 def act(goal, operation, candidate_id=None):
-    call('POST', '/v1/goals/' + goal['goal_id'] + '/actions', {'event_id': uuid4().hex,
+    updated=call('POST', '/v1/goals/' + goal['goal_id'] + '/actions', {'event_id': uuid4().hex,
         'expected_revision': goal['revision'], 'action': operation, 'candidate_id': candidate_id})
+    goal_refresh.remember(updated)
     st.rerun()
 
 
@@ -34,23 +35,38 @@ def stop_search(goal):
         act(goal, 'cancel')
 
 
-@st.dialog('Edit purchase conditions',width='large')
+@st.dialog('Edit purchase conditions',width='large',on_dismiss=goal_refresh.close_editor)
 @guarded
 def edit_conditions(goal):
-    query=st.text_input('Product or model',value=goal.get('search_query') or goal['request'][:300],max_chars=300,key='spec_product_'+goal['goal_id'])
+    st.session_state['goal_editing_conditions']=True
+    version=goal['goal_id']+'_'+str(goal['requirements_revision'])
+    query=st.text_input('Product or model',value=goal.get('search_query') or goal['request'][:300],max_chars=300,key='spec_product_'+version)
     category=goal['category']
     if category=='unknown':
-        category=st.selectbox('Product category',['unknown','phone','camera','computer'],key='spec_category_'+goal['goal_id'])
+        category=st.selectbox('Product category',['unknown','phone','camera','computer'],key='spec_category_'+version)
     definitions=st.session_state.get('goal_condition_schema',{}).get('categories',{}).get(category,[])
     st.caption('Saving updates this purchase. Existing results are checked against the new conditions.')
     existing=(goal.get('intent') or {}).get('requirements',goal.get('requirements',[]))
     if not existing:
         parsed=call('POST','/v1/input/analyze',{'request':goal['request'],'category':goal['category']})
         existing=parsed['requirements']
-    rows,errors=render_conditions(definitions,existing,'edit_'+goal['goal_id']+'_'+str(goal['requirements_revision'])+'_')
+    parse_key=[goal['goal_id'],query,category]
+    cached=st.session_state.get('goal_edit_condition_parse')
+    if not cached or cached[0]!=parse_key:
+        parsed=call('POST','/v1/input/analyze',{'request':query,'search_query':query,'category':category}) if len(query.strip())>=3 else {}
+        cached=(parse_key,parsed.get('search_conditions',[]),parsed.get('clarifications',[]))
+        st.session_state['goal_edit_condition_parse']=cached
+    configuration=cached[1]
+    indexed={r['attribute']:r for r in existing}
+    for row in configuration:
+        if row['attribute'] not in indexed or query.strip()!=(goal.get('search_query') or '').strip():
+            indexed[row['attribute']]=row
+    rows,errors=render_conditions(definitions,list(indexed.values()),'edit_'+goal['goal_id']+'_'+str(goal['requirements_revision'])+'_',configuration=configuration)
+    errors+=cached[2]
+    st.caption('Conditions written in the product name also apply. Edit the product name to remove them.')
     scope=st.selectbox('Price includes',['all_in','before_tax'],index=0 if goal['budget_scope']=='all_in' else 1,
-        format_func=lambda v:'Item, shipping and tax' if v=='all_in' else 'Item and shipping, before tax',key='spec_scope_'+goal['goal_id'])
-    notes=st.text_area('Other needs or preferences (optional)',value=goal.get('purchase_notes',''),key='spec_notes_'+goal['goal_id'])
+        format_func=lambda v:'Item, shipping and tax' if v=='all_in' else 'Item and shipping, before tax',key='spec_scope_'+version)
+    notes=st.text_area('Other needs or preferences (optional)',value=goal.get('purchase_notes',''),key='spec_notes_'+version)
     for error in errors:
         st.warning(error)
     if st.button('Save conditions',type='primary',disabled=bool(errors) or len(query.strip())<2):
@@ -58,9 +74,11 @@ def edit_conditions(goal):
         if current['requirements_revision']!=goal['requirements_revision']:
             st.warning('Conditions changed while you were editing. Review the latest version before saving.')
             return
-        call('PUT','/v1/goals/'+goal['goal_id']+'/specification',{'event_id':uuid4().hex,'expected_revision':current['revision'],
+        updated=call('PUT','/v1/goals/'+goal['goal_id']+'/specification',{'event_id':uuid4().hex,'expected_revision':current['revision'],
             'search_query':query.strip(),'category':category,'conditions':rows,'budget_scope':scope,'notes':notes})
+        goal_refresh.remember(updated)
         st.session_state['goal_notice']=(goal['goal_id'],'Conditions updated. Your purchase history is retained.')
+        goal_refresh.close_editor()
         st.rerun()
 
 
@@ -491,7 +509,7 @@ def candidate_details(goal, candidate, record,focus='findings'):
                 show_evidence(goal,candidate,record['evidence'])
         with st.expander('Original seller description'):
             st.text(item.get('description','No description captured.'))
-    has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
+    has_budget=any(r['attribute']=='total_price_usd' for r in [*(goal.get('intent') or {}).get('requirements',goal.get('requirements',[])),*goal.get('search_conditions',[])])
     if has_budget and goal['budget_scope'] == 'all_in' and goal['lifecycle'] == 'OPEN':
         with st.expander('Confirm the checkout total'):
             st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
@@ -631,6 +649,8 @@ def workspace(identity):
         else:
             goal_refresh.close_listing()
     goal_design.header(goal)
+    for warning in goal.get('condition_warnings',[]):
+        st.warning(warning)
     has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
     if goal['lifecycle']=='OPEN':
         if not has_budget:
@@ -852,6 +872,8 @@ def page():
         st.session_state['goal_owner'] = account['owner_id']
         st.rerun()
     st.session_state['goal_owner'] = account['owner_id']
+    owner_scope=str(account['owner_id'])
+    draft_key='goal_request_draft_'+owner_scope
     st.session_state['goal_seller_send_enabled'] = account['seller_send_enabled']
     st.session_state['goal_experience_memory_enabled'] = account.get('experience_memory_enabled', False)
     st.session_state['goal_condition_schema']=account.get('condition_schema',{})
@@ -864,9 +886,9 @@ def page():
                 st.session_state['goal_oauth_url'] = call('POST', '/v1/account/connect', {})['url']
             if st.session_state.get('goal_oauth_url'):
                 st.link_button('Authorize on eBay', st.session_state['goal_oauth_url'])
-            with st.form('owner_oauth_callback'):
-                code = st.text_input('Authorization code', type='password')
-                state = st.text_input('Returned authorization state', type='password')
+            with st.form('owner_oauth_callback_'+owner_scope):
+                code = st.text_input('Authorization code', type='password',key='oauth_code_'+owner_scope)
+                state = st.text_input('Returned authorization state', type='password',key='oauth_state_'+owner_scope)
                 complete = st.form_submit_button('Finish account connection')
             if complete:
                 call('POST', '/v1/account/callback', {'code': code, 'state': state})
@@ -893,29 +915,29 @@ def page():
         with st.expander('Give a purchase instruction', expanded=not bool(st.query_params.get('goal_id'))):
             if not account['transcription_enabled']:
                 with st.expander('Voice input (optional)'):
-                    st.audio_input('Describe your purchase by voice',disabled=True)
+                    st.audio_input('Describe your purchase by voice',disabled=True,key='disabled_voice_'+owner_scope)
                     st.caption('Voice transcription is not enabled for this trial. You can type the same request below.')
             if account['transcription_enabled']:
-                language = st.selectbox('Recording language', ['en-US', 'cmn-Hans-CN'], format_func=lambda v: 'English' if v == 'en-US' else '普通话')
-                recording = st.audio_input('Speak your purchase request', sample_rate=16000)
-                if recording and st.button('Transcribe recording'):
+                language = st.selectbox('Recording language', ['en-US', 'cmn-Hans-CN'], format_func=lambda v: 'English' if v == 'en-US' else '普通话',key='voice_language_'+owner_scope)
+                recording = st.audio_input('Speak your purchase request', sample_rate=16000,key='voice_input_'+owner_scope)
+                if recording and st.button('Transcribe recording',key='transcribe_'+owner_scope):
                     transcript = call('POST', '/v1/transcribe', {'event_id': uuid4().hex, 'audio_base64': base64.b64encode(recording.getvalue()).decode(), 'language': language})
-                    st.session_state['goal_request_draft'] = transcript['text']
+                    st.session_state[draft_key] = transcript['text']
                     st.session_state['goal_from_transcript'] = True
             with st.container():
                 choices = {'new': 'New purchase', **{g['goal_id']: (g.get('title') or g['request'][:70]) for g in goals if g['lifecycle'] == 'OPEN'}}
-                selected = 'new' if account.get('structured_conditions') else st.selectbox('Apply instruction to', list(choices), format_func=choices.get)
+                selected = 'new' if account.get('structured_conditions') else st.selectbox('Apply instruction to', list(choices), format_func=choices.get,key='apply_to_'+owner_scope)
                 if account.get('structured_conditions'):
                     st.caption('Start a new purchase here. To change the current purchase, use Edit conditions on its page.')
-                request = st.text_area('What do you want to buy, and what matters?', key='goal_request_draft', placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
+                request = st.text_area('What do you want to buy, and what matters?', key=draft_key, placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
                 selected_goal=next((g for g in goals if g['goal_id']==selected),None)
                 search_query = None
-                choose_model=st.checkbox('Help me choose a model',key='choose_model_'+selected) if account.get('discovery_first') else False
+                choose_model=st.checkbox('Help me choose a model',key='choose_model_'+owner_scope+'_'+selected) if account.get('discovery_first') else False
                 if choose_model:
                     st.caption('Describe your use and preferences. The agent will select models and search terms before looking for listings.')
                 if account.get('discovery_first') and not choose_model:
                     search_query = st.text_input('eBay search phrase',value=(selected_goal or {}).get('search_query') or suggest_query(request),
-                        key='search_phrase_' + selected + '_' + str(hash(request)),
+                        key='search_phrase_' + owner_scope + '_' + selected + '_' + str(hash(request)),
                         max_chars=300,help='Product name or keywords only. Your budget and other requirements are checked after listings arrive. Edit this if the suggested phrase misses what you want.')
                     if not account.get('marketplace_configured'):
                         st.warning('eBay search is not configured. A search cannot start until the connection is available.')
@@ -923,40 +945,40 @@ def page():
                 budget=None
                 if not account.get('structured_conditions'):
                     budget=st.number_input('Maximum budget (USD, optional)',min_value=0.01,value=float(existing_budget) if type(existing_budget) in (int,float) else None,format='%.2f',
-                        key='request_budget_' + selected,help='Leave blank to explore prices first. You can add or change a budget from the purchase page later.')
-                category = st.selectbox('Category', ['unknown', 'phone', 'camera', 'computer'],format_func=lambda c:'Auto detect' if c=='unknown' else c.capitalize())
+                        key='request_budget_' + owner_scope + '_' + selected,help='Leave blank to explore prices first. You can add or change a budget from the purchase page later.')
+                category = st.selectbox('Category', ['unknown', 'phone', 'camera', 'computer'],format_func=lambda c:'Auto detect' if c=='unknown' else c.capitalize(),key='request_category_'+owner_scope)
                 conditions=None
                 form_errors=[]
                 if account.get('structured_conditions'):
                     parsed={}
                     if len(request.strip())>=3:
-                        parse_key=json.dumps([request,category])
+                        parse_key=json.dumps([request,category,search_query])
                         cached=st.session_state.get('request_condition_parse')
                         if not cached or cached[0]!=parse_key:
-                            cached=(parse_key,call('POST','/v1/input/analyze',{'request':request,'category':category}))
+                            cached=(parse_key,call('POST','/v1/input/analyze',{'request':request,'category':category,'search_query':search_query or None}))
                             st.session_state['request_condition_parse']=cached
                         parsed=cached[1]
                     if category=='unknown':
                         category=parsed.get('category','unknown')
                     definitions=account['condition_schema']['categories'].get(category,account['condition_schema']['categories']['unknown'])
                     seed=parsed.get('requirements',[])
-                    key='new_filters_'+hashlib.sha256(json.dumps([request,category]).encode()).hexdigest()[:12]+'_'
+                    key='new_filters_'+hashlib.sha256(json.dumps([owner_scope,request,category]).encode()).hexdigest()[:12]+'_'
                     prices,errors=render_conditions([f for f in definitions if f['attribute']=='total_price_usd'],seed,key)
                     form_errors+=errors
                     with st.expander('Advanced search',expanded=bool(seed)):
-                        st.caption('Choose exact values, strict comparisons or inclusive ranges. Only enabled conditions apply.')
-                        others,errors=render_conditions([f for f in definitions if f['attribute']!='total_price_usd'],seed,key)
+                        st.caption('Choose exact values, strict comparisons or inclusive ranges. Conditions in the search phrase also apply; edit that phrase to remove them.')
+                        others,errors=render_conditions([f for f in definitions if f['attribute']!='total_price_usd'],seed,key,configuration=parsed.get('search_conditions',[]))
                         form_errors+=errors
                     conditions=prices+others
                     for error in form_errors:
                         st.warning(error)
-                beneficiary = st.selectbox('Who is this purchase for?', ['self', 'other'], format_func=lambda v: 'Myself' if v == 'self' else 'Someone else; do not use my personal preferences')
-                person = st.text_input('Person this is for (optional)', help='For example, mother. Preferences for other people remain separate.')
-                days = st.number_input('Decision period in days (optional)', min_value=1, max_value=30, value=None,help='Leave blank to keep exploring until you pause or stop tracking.')
-                scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s]) if budget is not None or any(r['attribute']=='total_price_usd' for r in conditions or []) or any(word in request.lower() for word in ('usd','$','美元')) else 'all_in'
-                postal = st.text_input('US delivery ZIP code (optional)')
-                reviewed = st.checkbox('I reviewed the recording transcript', value=False) if st.session_state.get('goal_from_transcript') else False
-                create = st.button('Review new purchase' if account.get('structured_conditions') else 'Review requirements', type='primary', disabled=bool(form_errors) or len(request.strip())<3 or bool(account.get('discovery_first') and not account.get('marketplace_configured')))
+                beneficiary = st.selectbox('Who is this purchase for?', ['self', 'other'], format_func=lambda v: 'Myself' if v == 'self' else 'Someone else; do not use my personal preferences',key='beneficiary_'+owner_scope)
+                person = st.text_input('Person this is for (optional)',key='beneficiary_name_'+owner_scope, help='For example, mother. Preferences for other people remain separate.')
+                days = st.number_input('Decision period in days (optional)', min_value=1, max_value=30, value=None,key='decision_days_'+owner_scope,help='Leave blank to keep exploring until you pause or stop tracking.')
+                scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s],key='budget_scope_'+owner_scope) if budget is not None or any(r['attribute']=='total_price_usd' for r in conditions or []) or any(word in request.lower() for word in ('usd','$','美元')) else 'all_in'
+                postal = st.text_input('US delivery ZIP code (optional)',key='delivery_zip_'+owner_scope)
+                reviewed = st.checkbox('I reviewed the recording transcript', value=False,key='transcript_reviewed_'+owner_scope) if st.session_state.get('goal_from_transcript') else False
+                create = st.button('Review new purchase' if account.get('structured_conditions') else 'Review requirements', type='primary', key='review_purchase_'+owner_scope, disabled=bool(form_errors) or len(request.strip())<3 or bool(account.get('discovery_first') and not account.get('marketplace_configured')))
             signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed, budget, search_query,conditions]
             if st.session_state.get('goal_input_signature') != signature:
                 st.session_state.pop('goal_input_preview', None)

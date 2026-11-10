@@ -7,7 +7,8 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from contracts.purchase_goals import CreateGoal, GoalInputRequest
 from .agent.tools import digest
-from .numeric_evidence import NUMBER, validate_numeric_anchor
+from .numeric_evidence import validate_numeric_anchor
+from .spec_values import NUMBER,FOREIGN_CURRENCY,normalize,number as spec_number
 from .tracking_store import Conflict, now
 
 
@@ -35,7 +36,7 @@ def rewrite_budget(text, previous, value):
     def replace(match):
         nonlocal count
         amount = next(v for v in match.groupdict().values() if v is not None)
-        if float(amount.replace(',', '')) != previous:
+        if spec_number(amount) != previous:
             return match[0]
         count += 1
         return '' if value is None else 'maximum budget USD ' + format(value, 'g')
@@ -46,35 +47,22 @@ def rewrite_budget(text, previous, value):
 def observations(text, kind, subject, event_id, allowed):
     if kind == 'observation' and re.search(r'seller|卖家|OCR|model prediction|模型预测', text, re.I):
         raise ValueError('seller_or_machine_text_is_not_an_observation')
-    if re.search(r'\bnot\b|不是|并非|locked|锁机|损坏|broken', text, re.I):
+    if re.search(r'\bnot\b|不是|并非|\blocked\b|锁机|损坏|broken', text, re.I):
         raise ValueError('use_the_detailed_evidence_form_for_negation_or_other_conditions')
-    result = []
-    for attribute, pattern in [('battery_health_pct', r'(?:battery(?: health)?|maximum capacity|电池健康(?:度)?)\s*[:=为]?\s*(\d+(?:\.\d+)?)\s*[%％]'),
-            ('storage_gb', r'(?:storage|存储|容量)\s*[:=为]?\s*(\d+)\s*GB')]:
-        matches = list(re.finditer(pattern, text, re.I))
-        if len(matches) > 1:
-            raise ValueError('ambiguous_observation_values')
-        if not matches:
-            continue
-        if attribute not in allowed:
-            raise ValueError('observation_not_in_current_checks')
-        value = float(matches[0][1])
-        validate_numeric_anchor(value, text, attribute=attribute)
-        if attribute == 'battery_health_pct' and not 0 <= value <= 100 or attribute == 'storage_gb' and value <= 0:
-            raise ValueError('observation_value_out_of_range')
-        result.append({'evidence_id': 'user_' + digest([event_id, attribute])[:24], 'attribute': attribute,
-            'value': value, 'kind': kind, 'text': text, 'subject': subject, 'time': 'current', 'certainty': 'asserted'})
-    if not result:
-        raise ValueError('record_battery_health_percent_or_storage_gb_with_the_attribute_name')
-    return result
+    from .spec_evidence import suggestions
+    rows,warnings=suggestions(text,set(allowed))
+    if warnings or not rows:
+        raise ValueError('Confirm one supported exact-unit fact with its unit before saving.')
+    return [{'evidence_id':'user_'+digest([event_id,row['attribute']])[:24],**row,'kind':kind,'text':text,
+        'subject':subject,'time':'current','certainty':'asserted'} for row in rows]
 
 
 def analyze(payload, current=None, *, clock=None):
     payload = GoalInputRequest.model_validate(payload).model_dump()
-    text = payload['request'].strip()
+    text = normalize(payload['request']).strip()
     query = payload['search_query']
     if query is not None:
-        query = ' '.join(query.split())
+        query = ' '.join(normalize(query).split())
         if len(query) < 2:
             raise ValueError('marketplace_search_phrase_required')
     clock = datetime.now(timezone.utc) if clock is None else clock
@@ -97,7 +85,7 @@ def analyze(payload, current=None, *, clock=None):
     category = payload['category']
     if category == 'unknown':
         category = next((c for c, p in [('camera', r'相机|camera|\b(?:A7C?\s*(?:II|III|IV|2|3|4)?|Z\s*[5-9](?:\s*II)?|EOS|X-T\d+)\b'), ('computer', r'电脑|laptop|computer|MacBook|ThinkPad|Chromebook'),
-            ('phone', r'手机|phone|Pixel|Galaxy')] if re.search(p, text, re.I)), current['category'] if current else 'unknown')
+            ('phone', r'手机|phone|Pixel|Galaxy')] if re.search(p, text+' '+(query or ''), re.I)), current['category'] if current else 'unknown')
     beneficiary = payload['beneficiary_id']
     if not beneficiary and re.search(r'给妈妈|for (?:my )?(?:mother|mom)', text, re.I):
         beneficiary = 'mother'
@@ -111,13 +99,11 @@ def analyze(payload, current=None, *, clock=None):
         questions.append('Choose New purchase for another person so their requirements and preferences stay separate.')
     rows = []
     if operation != 'update_preference':
-        if re.search(r"(?:don't|do not|not|不是|不需要|无需)[^.;。；]{0,35}(?:battery|storage|电池|存储|\d+\s*GB)", text, re.I):
-            questions.append('Restate the desired battery or storage condition without negation before applying it.')
-        money = list(re.finditer(r'(?:USD|\$)\s*(' + NUMBER + ')|(' + NUMBER + r')\s*(?:dollars|美元)', text, re.I))
+        money = list(re.finditer(r'(?:USD|\$)\s*(' + NUMBER + r')(?![\w.,])|(' + NUMBER + r')\s*(?:dollars|美元)', text, re.I))
         if not money:
-            match = re.search(r'(?:budget|预算|提高到|增加到)\s*(?:is|of|为|是|:|：)?\s*(' + NUMBER + ')', text, re.I)
+            match = re.search(r'(?:budget|预算|提高到|增加到)\s*(?:is|of|为|是|:|：)?\s*(' + NUMBER + r')(?![\w.,])', text, re.I)
             money = [match] if match else []
-        amounts = {float((m[1] or (m[2] if m.lastindex and m.lastindex > 1 else '')).replace(',', '')) for m in money}
+        amounts = {spec_number(m[1] or (m[2] if m.lastindex and m.lastindex > 1 else '')) for m in money}
         if len(amounts) > 1:
             questions.append('State one current budget; multiple amounts are ambiguous.')
         if money and len(amounts) == 1:
@@ -140,12 +126,17 @@ def analyze(payload, current=None, *, clock=None):
                 questions = [question for question in questions if question not in ('Is that a preference or a hard maximum budget?', 'Confirm whether the stated amount is your maximum budget.')]
         if payload['clear_budget'] and money:
             questions.append('Remove the amount from this instruction before choosing no budget.')
-        if re.search(r'EUR|GBP|CNY|人民币|欧元|英镑|€|£|￥', text, re.I):
+        foreign_currency=bool(re.search(FOREIGN_CURRENCY,text+' '+(query or ''),re.I))
+        if foreign_currency:
             questions.append('Currency conversion is not inferred. Leave the budget unset or enter a maximum in USD.')
         if re.search(r'\bunder\b|\b(?:more|less) than\b|严格|超过|低于|大于|小于', text, re.I) and not re.search(r'no more than|不超过', text, re.I):
             questions.append('Strict comparisons need clarification; they will not be changed to inclusive boundaries.')
         from .goal_conditions import parse_explicit,parse_price
-        extracted={r['attribute']:r for r in parse_explicit(text)}
+        extracted={r['attribute']:r for r in parse_explicit(text,category=category)}
+        from .goal_conditions import parsed_conditions
+        questions.extend(parsed_conditions(text,category)[2])
+        if query:
+            questions.extend(parsed_conditions(query,category)[2])
         price=parse_price(text)
         if price:
             extracted['total_price_usd']=price
@@ -153,6 +144,9 @@ def analyze(payload, current=None, *, clock=None):
             questions=[q for q in questions if not q.startswith(prefixes)]
         elif extracted:
             questions=[q for q in questions if not q.startswith('Strict comparisons')]
+        if foreign_currency and payload['budget_usd'] is None:
+            extracted.pop('total_price_usd',None)
+            rows=[r for r in rows if r['attribute']!='total_price_usd']
         rows=[r for r in rows if r['attribute'] not in extracted]+list(extracted.values())
     requirements = list((current.get('intent') or {}).get('requirements', current['requirements'])) if current else []
     indexed = {r['attribute']: r for r in requirements}
@@ -165,6 +159,31 @@ def analyze(payload, current=None, *, clock=None):
         from .goal_conditions import validate_conditions
         requirements=validate_conditions(payload['conditions'],category,payload['budget_scope'],text)
         questions=[q for q in questions if not q.startswith(('Strict comparisons','Is that a preference','Confirm whether the stated amount','State one current budget'))]
+    from .goal_conditions import align_product_conditions,product_conditions
+    effective_query=query if query is not None else (current or {}).get('search_query')
+    requirements,product_questions=align_product_conditions(effective_query,requirements,category)
+    questions.extend(product_questions)
+    from .goal_conditions import condition_coverage
+    questions.extend(condition_coverage(text+'; '+(effective_query or ''),requirements))
+    from .goal_scope import model_keys
+    if effective_query and len(model_keys(effective_query))>1:
+        questions.append('Choose one exact model and variant for this search before confirming its conditions.')
+    for row in requirements[:]:
+        if row['attribute']=='total_price_usd':
+            values=row['target'] if row['operator']=='between' else [row['target']]
+            if any(v<=0 for v in values) or row['operator']=='between' and values[0]>values[1]:
+                questions.append('Enter a positive USD budget with the lower bound no greater than the upper bound.')
+                requirements.remove(row)
+    if payload['conditions'] is not None:
+        from .goal_conditions import fields
+        supported={r['attribute'] for r in fields(category)}
+        unsupported={r['attribute'] for r in rows}-supported
+        if unsupported:
+            from .spec_conditions import LABELS
+            questions.append('Choose a supported product category or review these conditions before confirming this search: '+', '.join(LABELS.get(a,a.replace('_',' ')) for a in sorted(unsupported))+'.')
+    if operation!='update_preference' and re.search(r'(?:budget|预算|USD|\$)\s*[:：]?\s*\d',text,re.I) and not money and payload['budget_usd'] is None:
+        questions.append('Enter an unambiguous USD budget, for example 1,000 or 1k.')
+    questions=list(dict.fromkeys(questions))
     if payload['clear_budget']:
         requirements = [row for row in requirements if row['attribute'] != 'total_price_usd']
     deadline = current.get('deadline_at') if current else None
@@ -231,6 +250,7 @@ def analyze(payload, current=None, *, clock=None):
         'conditions_confirmed':payload['conditions'] is not None,
         'purchase_notes':notes,
         'search_query': query if query is not None else (current or {}).get('search_query'),
+        'search_conditions':product_conditions(query if query is not None else (current or {}).get('search_query')),
         'soft_preferences': preferences(text) or (current or {}).get('soft_preferences', []), 'deadline_at': deadline,
         'beneficiary': 'other' if beneficiary else (current or {}).get('beneficiary', payload['beneficiary']), 'beneficiary_id': beneficiary,
         'budget_scope': scope,

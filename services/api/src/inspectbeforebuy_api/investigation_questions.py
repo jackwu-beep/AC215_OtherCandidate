@@ -90,6 +90,7 @@ def grounded_question(record, checks, question, findings):
         and f.get('requirement_status')=='MET' and f.get('evidence_status')=='SUPPORTED'}
     patterns = {'storage_gb': r'\bstorage\b|\b\d+\s*(?:GB|TB)\b|存储|储存|容量',
         'memory_gb': r'\bRAM\b|\bmemory\b|内存', 'model': r'\bmodel\b|型号',
+        'video_memory_gb':r'\bVRAM\b|\b(?:video|graphics)\s+memory\b|显存', 'lens_included':r'\blens\b|镜头',
         'cpu_model': r'\bCPU\b|\bprocessor\b|处理器', 'lens_mount': r'\bmount\b|卡口', 'condition': r'\bcondition\b|成色'}
     if not any(re.search(patterns[a],question,re.I) for a in resolved):
         return question
@@ -112,7 +113,7 @@ def natural_seller_questions(checks):
         elif attribute == 'activation_lock_disabled' and isinstance(target,bool):
             text = 'Has Activation Lock been removed?' if target else 'Is Activation Lock still enabled?'
         else:
-            label = attribute
+            label = {'cpu_model':'processor','lens_included':'included lens'}.get(attribute,attribute)
             unit = next((u.strip() for suffix,u in UNITS.items() if attribute.endswith(suffix)), '')
             for suffix in UNITS:
                 label = label.removesuffix(suffix)
@@ -169,7 +170,11 @@ def seller_question_message(record, checks, question, findings):
     question = battery_question(record, checks, question)
     limit = SELLER_MESSAGE_LIMIT if goal else 2000
     natural = natural_seller_questions(checks)
-    alternatives = [question, natural, natural.replace("For the exact unit you'd ship, ",'',1)]
+    compact=natural.replace("For the exact unit you'd ship, ",'',1)
+    screens=[name for attr,name in [('battery_health_pct','Battery Health'),('carrier_unlocked','Carrier Lock')] if any(c['attribute']==attr for c in checks)]
+    proof='Please send '+' and '.join(screens)+' screenshots.' if screens else 'Please send current proof for that unit.'
+    shorter=re.sub(r'Please send (?:a )?current screenshot.*$',proof,compact)
+    alternatives = [question, natural, compact,shorter]
     for attempt, body in enumerate(alternatives):
         if attempt == 0 and body.startswith("Please confirm for the exact unit you'd ship:"):
             continue

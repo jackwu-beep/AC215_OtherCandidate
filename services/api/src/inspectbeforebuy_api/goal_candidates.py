@@ -30,22 +30,6 @@ def advertised(candidate):
     item = (candidate.get('snapshot') or {}).get('item') or {}
     summary = candidate.get('summary') or {}
     facts = dict(item.get('listing_facts') or {})
-    aspects = item.get('aspects') or summary.get('localizedAspects') or []
-    aliases={'model':('model',),'storage_gb':('storage capacity','ssd capacity','hard drive capacity'),
-        'memory_gb':('ram size','installed ram','memory'),'shutter_count':('shutter count','shutter actuations'),
-        'lens_mount':('lens mount','mount'),'cpu_model':('processor','processor model','cpu')}
-    normalize=lambda value:re.sub(r'[^a-z0-9]','',value.lower())
-    for key, names in aliases.items():
-        values = [r['value'] for r in aspects if normalize(str(r.get('name',''))) in {normalize(n) for n in names} and isinstance(r.get('value'), str)]
-        if len(set(values)) == 1 and not facts.get(key):
-            if key.endswith('_gb'):
-                match = re.fullmatch(r'\s*(\d+(?:\.\d+)?)\s*(GB|TB)\s*', values[0], re.I)
-                facts[key] = float(match[1])*(1024 if match[2].lower()=='tb' else 1) if match else None
-            elif key=='shutter_count':
-                match=re.fullmatch(r'\s*([\d,]+)\s*(?:actuations|shots)?\s*',values[0],re.I)
-                facts[key]=int(match[1].replace(',','')) if match else None
-            else:
-                facts[key] = values[0]
     if not facts.get('item_price') and isinstance(summary.get('price'), dict):
         from .ebay import usd
         facts['item_price'] = usd(summary['price'])

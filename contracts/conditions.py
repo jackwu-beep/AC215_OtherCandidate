@@ -1,4 +1,6 @@
 import math
+import re
+import unicodedata
 
 
 OPERATORS = ('eq','gt','gte','lt','lte','between','known')
@@ -27,12 +29,40 @@ def matches(value,condition):
     if value is None:
         return None
     if op=='eq':
+        if isinstance(value,str) and isinstance(target,str):
+            return canonical_value(value,condition.get('attribute'))==canonical_value(target,condition.get('attribute'))
         return (type(value)==type(target) or numeric(value) and numeric(target)) and value==target
     if not numeric(value):
         return None
     if op=='between':
         return target[0]<=value<=target[1]
     return {'gt':lambda:value>target,'gte':lambda:value>=target,'lt':lambda:value<target,'lte':lambda:value<=target}[op]()
+
+
+def canonical_value(value,attribute=None):
+    if not isinstance(value,str):
+        return value
+    text=' '.join(unicodedata.normalize('NFKC',value).casefold().split())
+    if attribute=='lens_mount':
+        text=re.sub(r'[- ]?mount$','',text).strip()
+        return {'e':'sony e','sony e':'sony e','x':'fujifilm x','fujifilm x':'fujifilm x'}.get(text,text)
+    if attribute=='cpu_model' and re.fullmatch(r'(?:apple )?m\d+(?: (?:pro|max|ultra))?',text):
+        return text.removeprefix('apple ')
+    return text
+
+
+def compatible(first,second):
+    if first['operator']=='known' or second['operator']=='known':
+        return True
+    if not numeric(first.get('target')) and first['operator']!='between' or not numeric(second.get('target')) and second['operator']!='between':
+        return matches(first.get('target'),second) is True
+    lows=[v for r in (first,second) if (v:=lower_bound(r)) is not None]
+    highs=[v for r in (first,second) if (v:=upper_bound(r)) is not None]
+    if not lows or not highs:
+        return True
+    low=max(v[0] for v in lows)
+    high=min(v[0] for v in highs)
+    return low<high or low==high and all(v[1] for v in lows if v[0]==low) and all(v[1] for v in highs if v[0]==high)
 
 
 def upper_bound(condition):

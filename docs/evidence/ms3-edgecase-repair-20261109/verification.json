@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-09",
+  "base_commit": "3cb57ec132dd5a18749f5ce150d7c74c3b210d6b",
+  "reported_defects_resolved": true,
+  "all_project_tests_green": false,
+  "production_changed": false,
+  "pr_created": false,
+  "checks": {
+    "adversarial_matrix": {
+      "total": 91,
+      "passed": 91,
+      "failed": 0
+    },
+    "capacity_permutations": {
+      "total": 96,
+      "passed": 96
+    },
+    "full_api_agent_postgres": {
+      "run": 1342,
+      "passed": 1341,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "stage": "After final API changes, before the final UI-only cache update"
+    },
+    "additional_api": {
+      "run": 6,
+      "passed": 6
+    },
+    "post_cache_update_flows": {
+      "run": 76,
+      "passed": 76
+    },
+    "app": {
+      "run": 44,
+      "passed": 44
+    },
+    "vision": {
+      "executed_tests": 66,
+      "passed": 66,
+      "setup_errors": 1,
+      "blocked_tests": 4,
+      "reason": "Optional resnet18-layer4-gray-v1/layer4.pt is absent; the locked checksum must not be bypassed"
+    }
+  },
+  "limitations": [
+    "Historical OCR photo4 original bytes are absent; one existing regression skipped",
+    "Optional gray/layer4 Vision release needs the documented W&B artifact; all four ServingReleaseTests are blocked",
+    "No hosted marketplace/model/cloud acceptance performed"
+  ],
+  "sources": {
+    "services/api/src/inspectbeforebuy_api/spec_values.py": "f06caac5f2cbc9c01a5433c024c6db983ddfdcc8b63bdc4cfbe03b05ec81c4eb",
+    "services/api/src/inspectbeforebuy_api/spec_conditions.py": "76b3b80ff177f17c7b841aa44120ec07b6453fcf4694ad27fcb13c5837905d21",
+    "services/api/src/inspectbeforebuy_api/spec_context.py": "7a52d6205b02115f6ca468746b7a5c6cf14d48f8a976f551ed2d9653f3b4f647",
+    "services/api/src/inspectbeforebuy_api/spec_evidence.py": "d458718ef6b22a47d3443d1f7c817bece58e6ccf8934281bd5e07bfee1e8679d",
+    "services/api/src/inspectbeforebuy_api/goal_scope.py": "3f8cf1ffd8cb4455ce97c6a8bf9c49c001b6dd3a3356fa9f5a47ea1775398e75",
+    "services/api/src/inspectbeforebuy_api/goal_conditions.py": "fb16b3d7accf9279ccfa18c7f80d61b0ae968e5e7cf7c6e88527eff34683d7da",
+    "services/api/src/inspectbeforebuy_api/goal_input.py": "efb67a9375845a3c0c296237770fe80d54bfbeb4c5c798dcb8c8b34c106dbd19",
+    "services/api/src/inspectbeforebuy_api/goal_listing_assessment.py": "8e82a120faee42390a9f038847837a249cf29b0beb2d97efcc73fb7981a73968",
+    "services/api/src/inspectbeforebuy_api/goal_specification.py": "06adc7d5245d7d63813d18b9bf84bfab5c420aeceaf759b3a18d0f6ebd2d75da",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "5d93306f059adece72461c07c5502e6355d1f4146688662a26ec185959d72481",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "027fbb6cb8a4f035a4970458e52b9f0aea5381273832a8b50ab5ea36c1f54f3f",
+    "test/test_spec_edge_cases.py": "31ceca4d7bde5b93ec44589a656d15aff712274e3fa5ed862089bca944f4611b",
+    "test/test_general_specifications.py": "67d203aaf3f6be317270ca46024218d96500097cd5bb6e565f84b9b92e89726e",
+    "test/fixtures/specification_edge_cases.json": "f5a79b9a970f797e2c67d5f295033cabf7466a3ffd9c34edb56027873a90ed49"
+  }
+}

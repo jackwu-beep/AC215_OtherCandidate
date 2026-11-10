@@ -10,14 +10,23 @@ from .ui import guarded
 
 def signature(goal):
     fields = ('lifecycle','requirements_revision','title','request','category','budget_scope','recommendations',
-        'condition_labels','last_error','quota_wait','intent','deadline_at','model_requests_remaining',
-        'allowances','value_priorities','search_query','purchase_notes','final_summary','deadline_summary')
+        'condition_labels','condition_warnings','last_error','quota_wait','intent','deadline_at','model_requests_remaining',
+        'allowances','value_priorities','search_query','search_conditions','purchase_notes','final_summary','deadline_summary')
     candidate_fields = ('candidate_id','title','status','active_step','queued_step','result','result_fresh',
-        'result_invalidated','display_group','display_item','listing_assessment','user_feedback','decision_summary',
+        'result_invalidated','display_group','display_item','marketplace_url','listing_assessment','user_feedback','decision_summary',
         'near_match_options','accepted_exceptions','investigation_summary','snapshot','analysis_reason','failure_reason')
     value = {key: goal.get(key) for key in fields}
-    value['candidates'] = sorted([{key: c.get(key) for key in candidate_fields} for c in goal.get('candidates', [])],
-        key=lambda c: c['candidate_id'])
+    candidates=[]
+    for candidate in goal.get('candidates',[]):
+        row={key:candidate.get(key) for key in candidate_fields}
+        if row['investigation_summary']:
+            row['investigation_summary']={k:v for k,v in row['investigation_summary'].items() if k!='revision'}
+        if row['snapshot']:
+            row['snapshot']={'item':row['snapshot'].get('item')}
+        if row['listing_assessment']:
+            row['listing_assessment']={k:v for k,v in row['listing_assessment'].items() if k not in ('snapshot_sha256','read_at')}
+        candidates.append(row)
+    value['candidates'] = sorted(candidates,key=lambda c:c['candidate_id'])
     value['progress'] = {k: v for k,v in goal.get('progress', {}).items() if k != 'last_progress_at'}
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',',':')).encode()).hexdigest()
 
@@ -45,6 +54,10 @@ def close_listing():
     st.session_state.pop('goal_workspace_cache', None)
 
 
+def close_editor():
+    st.session_state.pop('goal_editing_conditions',None)
+
+
 def stable_order(goal, previous):
     candidates = {c['candidate_id']: c for c in goal['candidates'] if c.get('display_group','candidate') == 'candidate'}
     identities = list(dict.fromkeys([*previous, *candidates]))
@@ -54,7 +67,7 @@ def stable_order(goal, previous):
 @st.fragment(run_every='5s')
 @guarded
 def poll(identity):
-    if st.session_state.get('goal_open_listing'):
+    if st.session_state.get('goal_open_listing') or st.session_state.get('goal_editing_conditions'):
         return
     previous = st.session_state.get('goal_workspace_cache')
     if previous and time.monotonic() - previous['checked_at'] < 4:

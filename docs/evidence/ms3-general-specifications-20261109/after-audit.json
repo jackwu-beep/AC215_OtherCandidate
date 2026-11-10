@@ -1,0 +1,559 @@
+{
+  "requests": [
+    {
+      "id": "computer_shorthand",
+      "text": "MacBook Air M2 16G RAM 1T SSD",
+      "requirements": [
+        {
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0
+        },
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1000.0
+        },
+        {
+          "attribute": "cpu_model",
+          "operator": "eq",
+          "target": "Apple M2"
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "shutter_k",
+      "text": "Nikon Z6 II shutter count under 20k",
+      "requirements": [
+        {
+          "attribute": "shutter_count",
+          "operator": "lt",
+          "target": 20000.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "shutter_wan",
+      "text": "相机快门不超过2万次",
+      "requirements": [
+        {
+          "attribute": "shutter_count",
+          "operator": "lte",
+          "target": 20000.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "storage_thousands",
+      "text": "MacBook storage 1,024 GB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1024.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "mixed_unit_range",
+      "text": "MacBook storage between 512GB and 1TB",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "between",
+          "target": [
+            512.0,
+            1000.0
+          ]
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "alternatives",
+      "text": "iPhone 15 Pro 128GB or 512GB",
+      "requirements": [],
+      "ready": false,
+      "clarifications": [
+        "Choose one storage condition or an explicit range; multiple values are not selected automatically."
+      ]
+    },
+    {
+      "id": "percent_word",
+      "text": "iPhone battery health at least 90 percent",
+      "requirements": [
+        {
+          "attribute": "battery_health_pct",
+          "operator": "gte",
+          "target": 90.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "unlock_boolean",
+      "text": "iPhone 15 Pro factory unlocked",
+      "requirements": [
+        {
+          "attribute": "carrier_unlocked",
+          "operator": "eq",
+          "target": true
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "camera_bundle",
+      "text": "Sony A7C II, Sony E mount, lens included",
+      "requirements": [
+        {
+          "attribute": "lens_included",
+          "operator": "eq",
+          "target": true
+        },
+        {
+          "attribute": "lens_mount",
+          "operator": "eq",
+          "target": "Sony E mount"
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "computer_cpu",
+      "text": "MacBook Air with Apple M2 processor",
+      "requirements": [
+        {
+          "attribute": "cpu_model",
+          "operator": "eq",
+          "target": "Apple M2"
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "fullwidth",
+      "text": "iPhone 15 Pro ５１２ＧＢ",
+      "requirements": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "budget_k",
+      "text": "A camera budget USD 1k",
+      "requirements": [
+        {
+          "attribute": "total_price_usd",
+          "operator": "lte",
+          "target": 1000.0
+        }
+      ],
+      "ready": true,
+      "clarifications": []
+    },
+    {
+      "id": "foreign_dollar",
+      "text": "A camera budget C$500",
+      "requirements": [],
+      "ready": false,
+      "clarifications": [
+        "Currency conversion is not inferred. Leave the budget unset or enter a maximum in USD."
+      ]
+    }
+  ],
+  "cross_path_capacity": [
+    {
+      "text": "iPhone 15 Pro 512G",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "listing_storage": [
+        512.0
+      ],
+      "listing_ram": []
+    },
+    {
+      "text": "iPhone 15 Pro 512GB",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0
+        }
+      ],
+      "listing_storage": [
+        512.0
+      ],
+      "listing_ram": []
+    },
+    {
+      "text": "MacBook 16G RAM 1T SSD",
+      "request": [
+        {
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0
+        },
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1000.0
+        }
+      ],
+      "listing_storage": [
+        1000.0
+      ],
+      "listing_ram": [
+        16.0
+      ]
+    },
+    {
+      "text": "MacBook 16GB RAM 1TB SSD",
+      "request": [
+        {
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0
+        },
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1000.0
+        }
+      ],
+      "listing_storage": [
+        1000.0
+      ],
+      "listing_ram": [
+        16.0
+      ]
+    },
+    {
+      "text": "MacBook 1,024 GB SSD",
+      "request": [
+        {
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1024.0
+        }
+      ],
+      "listing_storage": [
+        1024.0
+      ],
+      "listing_ram": []
+    }
+  ],
+  "evidence_intake": [
+    {
+      "text": "Storage: 1TB",
+      "suggestions": [
+        {
+          "attribute": "storage_gb",
+          "value": 1000.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Storage: 512MB",
+      "suggestions": [
+        {
+          "attribute": "storage_gb",
+          "value": 0.512
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "RAM: 1TB",
+      "suggestions": [
+        {
+          "attribute": "memory_gb",
+          "value": 1000.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Shutter count: 20k",
+      "suggestions": [
+        {
+          "attribute": "shutter_count",
+          "value": 20000.0
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "text": "Battery health: 90 mAh",
+      "suggestions": [],
+      "warnings": [
+        "battery health: confirm one value with the correct unit; ranges and alternatives need review"
+      ]
+    },
+    {
+      "text": "Battery health: 90% or 85%",
+      "suggestions": [],
+      "warnings": [
+        "battery health: confirm one value with the correct unit; ranges and alternatives need review"
+      ]
+    },
+    {
+      "text": "Storage: 256GB or 512GB",
+      "suggestions": [],
+      "warnings": [
+        "storage: confirm one value with the correct unit; ranges and alternatives need review"
+      ]
+    }
+  ],
+  "scope": [
+    {
+      "query": "MacBook Air M2 16GB RAM 512GB SSD",
+      "title": "MacBook Pro M2 16GB RAM 512GB SSD",
+      "result": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      }
+    },
+    {
+      "query": "Nikon Z6 Mark II",
+      "title": "Nikon Z6 II",
+      "result": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      }
+    },
+    {
+      "query": "iPhone 15 Pro 512GB battery health 90%",
+      "title": "Apple iPhone 14 Pro 512GB",
+      "result": {
+        "status": "MISMATCH",
+        "reason": "Different model or variant from your requested product.",
+        "basis": "model_identity"
+      }
+    },
+    {
+      "query": "Nikon Z6 II with lens",
+      "title": "Lens for Nikon Z6 II",
+      "result": {
+        "status": "MISMATCH",
+        "reason": "The title offers a compatible accessory for the requested model.",
+        "basis": "title_compatibility"
+      }
+    },
+    {
+      "query": "Sony A7C II",
+      "title": "Sony A7C II BOX ONLY",
+      "result": {
+        "status": "MISMATCH",
+        "reason": "This listing offers packaging or parts rather than the requested product.",
+        "basis": "offered_product"
+      }
+    }
+  ],
+  "text_equivalence": [
+    {
+      "value": "sony e",
+      "target": "Sony E",
+      "result": true,
+      "attribute": "lens_mount"
+    },
+    {
+      "value": "Used",
+      "target": "used",
+      "result": true,
+      "attribute": "condition"
+    },
+    {
+      "value": "E-mount",
+      "target": "Sony E",
+      "result": true,
+      "attribute": "lens_mount"
+    }
+  ],
+  "boundary_sync": [],
+  "seller_question": {
+    "natural_length": 276,
+    "final_length": 288,
+    "message": "Hi, For the exact unit you'd ship, does it have at least 16 GB of RAM? Does it have at least 512 GB of total storage? Is its battery health at least 90%? Is its processor Apple M2? Is its condition Used - Very Good? Please send current screenshots of Battery Health for that unit. Thanks."
+  },
+  "attribute_ownership": [
+    {
+      "text": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+      "requirements": [
+        {
+          "requirement_id": "memory",
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0,
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "storage",
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0,
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "video_memory_gb",
+          "attribute": "video_memory_gb",
+          "operator": "eq",
+          "target": 8.0,
+          "evidence_kind": "seller_statement"
+        }
+      ],
+      "listing_claims": {
+        "storage_gb": {
+          "value": 512.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 512.0,
+              "quote": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+              "source": "eBay title"
+            }
+          ]
+        },
+        "memory_gb": {
+          "value": 16.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 16.0,
+              "quote": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+              "source": "eBay title"
+            }
+          ]
+        },
+        "video_memory_gb": {
+          "value": 8.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 8.0,
+              "quote": "Laptop 16GB RAM 512GB SSD 8GB VRAM",
+              "source": "eBay title"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "text": "Laptop RAM 16GB SSD 512GB VRAM 8GB",
+      "requirements": [
+        {
+          "requirement_id": "memory",
+          "attribute": "memory_gb",
+          "operator": "eq",
+          "target": 16.0,
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "storage",
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 512.0,
+          "evidence_kind": "seller_statement"
+        },
+        {
+          "requirement_id": "video_memory_gb",
+          "attribute": "video_memory_gb",
+          "operator": "eq",
+          "target": 8.0,
+          "evidence_kind": "seller_statement"
+        }
+      ],
+      "listing_claims": {
+        "storage_gb": {
+          "value": 512.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 512.0,
+              "quote": "Laptop RAM 16GB SSD 512GB VRAM 8GB",
+              "source": "eBay title"
+            }
+          ]
+        },
+        "memory_gb": {
+          "value": 16.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 16.0,
+              "quote": "Laptop RAM 16GB SSD 512GB VRAM 8GB",
+              "source": "eBay title"
+            }
+          ]
+        },
+        "video_memory_gb": {
+          "value": 8.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 8.0,
+              "quote": "Laptop RAM 16GB SSD 512GB VRAM 8GB",
+              "source": "eBay title"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "text": "MacBook SSD 1TB, free space 128GB",
+      "requirements": [
+        {
+          "requirement_id": "storage",
+          "attribute": "storage_gb",
+          "operator": "eq",
+          "target": 1000.0,
+          "evidence_kind": "seller_statement"
+        }
+      ],
+      "listing_claims": {
+        "storage_gb": {
+          "value": 1000.0,
+          "state": "CLAIM",
+          "entries": [
+            {
+              "value": 1000.0,
+              "quote": "MacBook SSD 1TB, free space 128GB",
+              "source": "eBay title"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "text": "Sony A7C II 500g",
+      "requirements": [],
+      "listing_claims": {}
+    }
+  ]
+}

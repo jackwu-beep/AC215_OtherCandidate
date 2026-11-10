@@ -1,4 +1,6 @@
 import math
+import hashlib
+import json
 
 import streamlit as st
 
@@ -13,20 +15,26 @@ def condition_text(row):
     return {'eq':'=','gt':'>','gte':'≥','lt':'<','lte':'≤'}[op]+' '+number(target)
 
 
-def render_conditions(definitions,existing,prefix):
+def render_conditions(definitions,existing,prefix,*,configuration=None):
     indexed={r['attribute']:r for r in existing}
     labels={'eq':'Exactly (=)','gt':'Greater than (>)','gte':'At least (≥)','lt':'Less than (<)','lte':'At most (≤)','between':'Range, inclusive'}
     result,errors=[],[]
     for definition in definitions:
         attr,label=definition['attribute'],definition['label']
+        field_prefix=prefix
+        if configuration is not None:
+            version=next((r for r in configuration if r['attribute']==attr),None)
+            field_prefix+=hashlib.sha256(json.dumps(version,sort_keys=True).encode()).hexdigest()[:12]+'_'
         old=indexed.get(attr)
-        enabled=st.checkbox('Set a price condition (optional)' if attr=='total_price_usd' else label,value=old is not None,key=prefix+'on_'+attr)
+        specified=any(r['attribute']==attr for r in configuration or [])
+        enabled=st.checkbox('Set a price condition (optional)' if attr=='total_price_usd' else label,value=old is not None,key=field_prefix+'on_'+attr,
+            disabled=specified,help='Specified in the product or search phrase. Remove it there to broaden this search.' if specified else None)
         if not enabled:
             continue
         if definition['type']=='number':
             ops=list(labels)
             default=(old or {}).get('operator', 'lte' if attr in ('total_price_usd','shutter_count') else 'gte' if attr=='battery_health_pct' else 'eq')
-            op=st.selectbox(label+' comparison',ops,index=ops.index(default) if default in ops else 0,format_func=labels.get,key=prefix+'op_'+attr)
+            op=st.selectbox(label+' comparison',ops,index=ops.index(default) if default in ops else 0,format_func=labels.get,key=field_prefix+'op_'+attr)
             oldvalue=(old or {}).get('target')
             bounds=oldvalue if isinstance(oldvalue,list) else [oldvalue,oldvalue]
             values=[]
@@ -38,7 +46,7 @@ def render_conditions(definitions,existing,prefix):
                     default=None
                 value=st.number_input(text,min_value=float(definition.get('min',0)),max_value=float(definition['max']) if 'max' in definition else None,
                     value=default,step=.01 if attr=='total_price_usd' else 1.,
-                    key=prefix+'value_'+attr+'_'+op+'_'+str(n))
+                    key=field_prefix+'value_'+attr+'_'+op+'_'+str(n))
                 values.append(value)
             if any(v is None or not math.isfinite(v) for v in values):
                 errors.append('Enter '+label.lower()+'.')
@@ -54,9 +62,9 @@ def render_conditions(definitions,existing,prefix):
             op='eq'
             if definition['type']=='boolean':
                 target=st.selectbox(label+' requirement',[True,False],index=0 if (old or {}).get('target',True) else 1,
-                    format_func=lambda v:'Yes' if v else 'No',key=prefix+'text_'+attr)
+                    format_func=lambda v:'Yes' if v else 'No',key=field_prefix+'text_'+attr)
             else:
-                target=st.text_input(label+' requirement',value=str((old or {}).get('target') or ''),key=prefix+'text_'+attr).strip()
+                target=st.text_input(label+' requirement',value=str((old or {}).get('target') or ''),key=field_prefix+'text_'+attr).strip()
                 if not target:
                     errors.append('Enter '+label.lower()+'.')
                     continue

@@ -1,0 +1,74 @@
+{
+  "environment": "local simulated marketplace, no paid model calls",
+  "goal_id": "pg_949e4d65ee623646d257177790e66740",
+  "search_query": "iphone 15pro 512g",
+  "saved_attributes": [
+    "battery_health_pct",
+    "carrier_unlocked"
+  ],
+  "search_conditions": [
+    {
+      "requirement_id": "storage",
+      "attribute": "storage_gb",
+      "operator": "eq",
+      "target": 512.0,
+      "evidence_kind": "seller_statement"
+    }
+  ],
+  "candidates": [
+    {
+      "title": "Fixture iPhone 15 Pro 128GB 1",
+      "display_group": "hidden",
+      "scope_match": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      }
+    },
+    {
+      "title": "Fixture iPhone 15 Pro 512GB 2",
+      "display_group": "candidate",
+      "scope_match": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      }
+    },
+    {
+      "title": "Fixture iPhone 15 Pro 128GB 256GB 512GB 3",
+      "display_group": "configuration",
+      "scope_match": {
+        "status": "UNCERTAIN",
+        "reason": "Select or confirm a matching storage variant and its exact price.",
+        "basis": "configuration"
+      }
+    },
+    {
+      "title": "Fixture iPhone 15 Pro 128GB 4",
+      "display_group": "hidden",
+      "scope_match": {
+        "status": "MISMATCH",
+        "reason": "Listed storage does not match your current condition.",
+        "basis": "configuration"
+      }
+    },
+    {
+      "title": "Fixture iPhone 15 Pro 512GB 5",
+      "display_group": "candidate",
+      "scope_match": {
+        "status": "MATCH",
+        "reason": "Returned for your search phrase; condition still needs investigation.",
+        "basis": "search_result"
+      }
+    },
+    {
+      "title": "Fixture iPhone 15 Pro 128GB 256GB 512GB 6",
+      "display_group": "configuration",
+      "scope_match": {
+        "status": "UNCERTAIN",
+        "reason": "Select or confirm a matching storage variant and its exact price.",
+        "basis": "configuration"
+      }
+    }
+  ]
+}

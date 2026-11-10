@@ -38,6 +38,21 @@ class GoalRefreshTests(unittest.TestCase):
                 changed['recommendations'] = ['a']
             self.assertNotEqual(signature(goal), signature(changed))
 
+    def test_receipt_revisions_and_identical_listing_rereads_do_not_redraw_cards(self):
+        goal=self.goal()
+        candidate=goal['candidates'][0]
+        candidate['investigation_summary']['revision']=1
+        candidate['snapshot']={'item':{'title':'iPhone 512GB','gallery':['https://i.ebayimg.com/photo.jpg']},'fetched_at':'before','sha256':'a','raw':{'receipt':1}}
+        candidate['listing_assessment']={'read_at':'before','snapshot_sha256':'a','claims':{'storage_gb':512}}
+        changed=copy.deepcopy(goal)
+        candidate=changed['candidates'][0]
+        candidate['investigation_summary']['revision']=2
+        candidate['snapshot'].update(fetched_at='after',sha256='b',raw={'receipt':2})
+        candidate['listing_assessment'].update(read_at='after',snapshot_sha256='b')
+        self.assertEqual(signature(goal),signature(changed))
+        candidate['snapshot']['item']['gallery']=['https://i.ebayimg.com/new-photo.jpg']
+        self.assertNotEqual(signature(goal),signature(changed))
+
     def test_existing_cards_stay_put_when_a_different_item_starts_investigation(self):
         goal = self.goal()
         first, order = stable_order(goal, [])
