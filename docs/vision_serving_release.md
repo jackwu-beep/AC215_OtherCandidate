@@ -1,12 +1,28 @@
-# Optional Vision candidate release
+# Vision layer4 serving release
 
-The candidate model is **`resnet18-layer4-gray-v1`**, packaged from the
+The selected model is **`resnet18-layer4-gray-v1`**, packaged from the
 validation-selected `ms3-expansion-20261108-r1-original` experiment. It loads the
 ImageNet ResNet-18, replaces `layer4` with its saved fine-tuned weights, then loads
 the saved two-class head. All parameters and batch-normalization statistics are
-frozen during inference. The repository default and deployed Cloud Run model remain
-`resnet18-head-v2`. The activation receipts below describe the author's local
-experiment; pulling this branch does not activate a model automatically.
+frozen during inference. The repository default and goal API configuration select
+`resnet18-layer4-gray-v1`. The previous `resnet18-head-v2` bundle is retained for
+rollback. The original experiment receipts below predate the production promotion.
+Changing the repository pointer alone does not deploy Cloud Run.
+
+## Production promotion
+
+The goal deployment pins the new model identity in
+`config/goals.vision.example.json` and calls the `layer4-gray-v1` revision tag on
+`ibb-vision`. Its IAM audience remains the canonical service URL. Deploy that
+tagged Vision revision without production traffic, verify readiness and predictions,
+then release the API/UI configuration through `milestone3` and `main`. Finally,
+promote the verified Vision revision to the service's default traffic. This order
+keeps the old API on its old model until the new API can call the new revision.
+
+For rollback, restore the previous default Vision revision before restoring API
+traffic to a release pinned to `resnet18-head-v2`. Keep the new revision tag while
+any API revision still uses it. Deployment receipts and hosted acceptance determine
+which revision is actually serving; the historical receipts below are not live state.
 
 This model used **274 original training images**. The expanded-data model was
 not selected. Its [locked historical test result](vision_expansion_evaluation.md)
@@ -113,8 +129,8 @@ layer4 checkpoints remain ignored. Both selected components were also uploaded
 and checksum-verified in the [W&B model artifact](https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-expansion-20261108-r1-original),
 `yifanxu322-harvard-university/inspectbeforebuy-ms3/ms3-expansion-20261108-r1-original:v0`.
 Restore the head and layer4 together and verify their manifest hashes on another
-machine. Deployment staging now includes and checks layer4. **No cloud deployment
-was performed**; the previously deployed Cloud Run service retains its earlier model.
+machine. Deployment staging includes and checks layer4. The original November 9
+preparation did not deploy Cloud Run; its receipts describe that earlier local run.
 
 ## Teammate installation after pulling this branch
 

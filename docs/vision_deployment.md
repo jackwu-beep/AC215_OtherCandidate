@@ -10,22 +10,24 @@ and monitored on Cloud Run.
 | Service | `ibb-vision` (Cloud Run, region `us-east1`, the same region as the team artifacts bucket) |
 | Image | `REGION-docker.pkg.dev/PROJECT/inspectbeforebuy/vision:MODEL_VERSION` |
 | Dockerfile | `services/vision/Dockerfile.cloudrun` |
-| Model | Whatever `artifacts/vision/current.json` points to (now `resnet18-head-v2`) |
+| Model | Whatever `artifacts/vision/current.json` points to (now `resnet18-layer4-gray-v1`) |
 | Resources | 2 vCPU, 2 GiB, concurrency 4, 0–2 instances, 60 s request timeout, startup CPU boost |
 | Access | Private by default (IAM `roles/run.invoker`); `--public` makes it unauthenticated |
 
 The local Compose image mounts `data/`, `config/` and `artifacts/` from the laptop. Cloud Run has no
-such mounts, so `scripts/deploy_vision.py` stages a small build context (about 130 KB):
+such mounts, so `scripts/deploy_vision.py` stages only the service and selected model
+(about 32 MiB for the layer4 release):
 
 ```text
 Dockerfile                       ← services/vision/Dockerfile.cloudrun
 pyproject.toml, uv.lock, .python-version, src/
 model/artifacts/vision/current.json
 model/artifacts/vision/<active model>/manifest.json, classifier_head.pt
+model/artifacts/vision/<active model>/layer4.pt   # layer4 releases only
 model/data/manifests/vision_backbone_v1.json
 ```
 
-Staging refuses to continue if the head's SHA-256 differs from its manifest or the manifest disagrees
+Staging refuses to continue if a head/layer4 SHA-256 differs from its manifest or the manifest disagrees
 with the backbone lock. During the build the pinned ImageNet backbone (`resnet18-f37072fd.pth`, 46.8 MB)
 is downloaded from `download.pytorch.org`, checked against the frozen hash, and the full model is loaded
 once, so a bad asset fails the build rather than the first request. No raw data, other experiments,
