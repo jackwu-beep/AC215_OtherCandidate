@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "dataset_version": "screen_crack_v1",
+  "archive_sha256": "05217bfe5c7d04ca7a47ce10959596e0a82a0816447177312150b1f38182f904",
+  "files": 1053,
+  "expanded_bytes": 336467687,
+  "cached": false,
+  "directory": "data/raw/screen_crack_v1"
+}

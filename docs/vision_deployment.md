@@ -129,7 +129,11 @@ CPU and memory without extra setup. To alert on errors, create a log-based metri
 `severity>=ERROR` for this service and attach an alerting policy to it. Teaching staff need
 `roles/logging.viewer` (and `roles/run.viewer` for the Metrics tab) on the project to see these.
 
-## Current deployment (November 6, 2026)
+## Current deployment (November 10, 2026)
+
+`ibb-vision-gray-v1-f6c4867` serves `resnet18-layer4-gray-v1` at 100% default traffic in `us-east1`. The [production receipt](evidence/ms3-production-20261110/final-cloud-version-proof.json) records the image digest, prediction metadata and private access checks. The [hosted app](cloud-release.md#teaching-staff-access) gives the TF a path to exercise predictions through the Agent API.
+
+## Initial RGB baseline deployment (November 6, 2026)
 
 | Item | Value |
 |---|---|

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "model_version": "resnet18-layer4-gray-v1",
+  "vision_revision": "ibb-vision-gray-v1-f6c4867",
+  "traffic_percent": 100,
+  "tag_url": "https://layer4-gray-v1---ibb-vision-rkftlu6lmq-ue.a.run.app",
+  "service_url": "https://ibb-vision-rkftlu6lmq-ue.a.run.app",
+  "ready": {
+    "service": "vision",
+    "status": "ok",
+    "stage": "screen-crack-baseline",
+    "model_ready": true,
+    "model_version": "resnet18-layer4-gray-v1"
+  },
+  "prediction": {
+    "image_id": "ms3-final-smoke-intact",
+    "image_sha256": "017885afe6d8862a20eac71c588f6ff6d1469d93e8e81a829208cfb46d564ef9",
+    "scope": "image",
+    "finding": "no_crack",
+    "model_score": 0.9999986886978149,
+    "score_type": "softmax_uncalibrated",
+    "probabilities": {
+      "no_crack": 0.9999986886978149,
+      "crack": 1.28581746139389e-06
+    },
+    "reason": null,
+    "model_version": "resnet18-layer4-gray-v1",
+    "dataset_version": "screen_crack_original_gray_v1",
+    "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "preprocessing_version": "gray-letterbox-imagenet-v1",
+    "threshold": 0.5,
+    "execution_mode": "live",
+    "independent_device_verification": false
+  },
+  "invalid_base64_status": 422,
+  "unauthenticated_vision_status": 403,
+  "private_service_statuses": {
+    "ibb-goals-api": 403,
+    "ibb-goals-worker": 403
+  },
+  "vision_invoker_policy": [
+    {
+      "members": [
+        "serviceAccount:ibb-goals-runtime@ac215-507917.iam.gserviceaccount.com"
+      ],
+      "role": "roles/run.invoker"
+    }
+  ],
+  "main_commit": "2ed461a012ba4e64b938ccab6374b001d71f40bd",
+  "milestone3_commit": "031b079de542b4c9b7cfdd5f7bfc8020ecdba14f",
+  "vision_image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision@sha256:20e546b22ee3ce1e4b2ca58caf6693af8d1e84a9d498426214adcdcbc3064ec2",
+  "vision_cloud_build": "535e8803-21e0-414a-81f7-07024b3452cc",
+  "app_release_run": 42867957714
+}
