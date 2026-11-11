@@ -1,0 +1,37 @@
+{
+  "recorded": "2026-11-11T02:50:52+00:00",
+  "project": "ac215-507917",
+  "service": "ibb-vision",
+  "region": "us-east1",
+  "window": [
+    "2026-11-04T02:50:52+00:00",
+    "2026-11-11T02:50:52+00:00"
+  ],
+  "source": "Cloud Monitoring API, built-in Cloud Run metrics (no custom instrumentation)",
+  "request_count_by_response_class_per_day": {
+    "2xx": {
+      "2026-11-11": 37,
+      "2026-11-08": 2,
+      "2026-11-07": 15
+    },
+    "4xx": {
+      "2026-11-11": 13,
+      "2026-11-08": 1,
+      "2026-11-07": 7
+    }
+  },
+  "request_count_total": {
+    "2xx": 54,
+    "4xx": 21
+  },
+  "request_latency_7d": {
+    "p50_ms": 48.2,
+    "p95_ms": 1650.4,
+    "p99_ms": 1705.0
+  },
+  "notes": [
+    "Daily keys are the UTC end date of each 24-hour window.",
+    "Latency percentiles are the highest value across revisions over the 7-day window, as measured by Cloud Run (excludes client upload time).",
+    "4xx responses are expected: they come from contract checks that send invalid input and from unauthenticated probes."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "recorded": "2026-11-10",
+  "project": "ac215-507917",
+  "log_based_metric": {
+    "name": "ibb_vision_errors",
+    "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"ibb-vision\" AND severity>=ERROR"
+  },
+  "alert_policy": {
+    "name": "projects/ac215-507917/alertPolicies/800159614172670956",
+    "display_name": "ibb-vision errors",
+    "enabled": true,
+    "condition": "sum of ibb_vision_errors over 5 minutes > 0",
+    "auto_close": "30 minutes",
+    "definition": "config/monitoring.vision-errors.json"
+  },
+  "notification_channel": {
+    "type": "email",
+    "display_name": "Vision alerts (Yuan)",
+    "recipient": "one team member (address not recorded here)"
+  },
+  "verification": {
+    "resources_listed_after_creation": true,
+    "error_entries_matching_filter_last_30_days": 0,
+    "warning_or_higher_entries_last_30_days": 38,
+    "end_to_end_notification_tested": false,
+    "note": "The service has logged no ERROR entries since deployment, so no alert has fired and email delivery is untested. No artificial error was injected into production."
+  }
+}
