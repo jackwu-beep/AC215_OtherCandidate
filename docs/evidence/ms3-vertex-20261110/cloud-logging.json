@@ -1,0 +1,31 @@
+[
+  {
+    "timestamp": "2026-11-10T21:40:48.913Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "ibb-vision",
+        "location": "us-east1",
+        "project_id": "ac215-507917",
+        "revision_name": "ibb-vision-gray-v1-f6c4867",
+        "service_name": "ibb-vision"
+      },
+      "type": "cloud_run_revision"
+    },
+    "severity": "INFO",
+    "jsonPayload": {
+      "duration_ms": 852.2,
+      "finding": "crack",
+      "http_status": 200,
+      "image_bytes": 1803044,
+      "message": "request.completed",
+      "method": "POST",
+      "model_version": "resnet18-layer4-gray-v1",
+      "reason": null,
+      "request_id": "check-d80a02f62cfd4e5b8da64c308feab3ef",
+      "revision_name": "ibb-vision-gray-v1-f6c4867",
+      "route": "/predict",
+      "service": "vision",
+      "view_type": "front_screen"
+    }
+  }
+]

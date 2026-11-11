@@ -44,7 +44,7 @@ def environment_versions():
 def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3', mode='online',
                    tracking_root=None, sdk=None, trainer=None, evaluator=None,
                    split_reader=verified_split, evaluate_test=True, experiment_parameters=None,
-                   training_mode='frozen_backbone', config_file='config/vision_v1.json'):
+                   training_mode='frozen_backbone', config_file='config/vision_v1.json', execution_context=None):
     """One real train/evaluate workflow in one W&B run, with an immutable local receipt.
 
     Offline runs are explicitly labelled and are not evidence of a cloud upload.
@@ -85,6 +85,8 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         except ImportError as error:
             raise RuntimeError('W&B SDK missing. Use make vision-track or install wandb in the training environment.') from error
     provenance = git_state(root)
+    if execution_context:
+        provenance = execution_context['git']
     source_paths = [
         'services/vision/src/inspectbeforebuy_vision/training.py',
         'services/vision/src/inspectbeforebuy_vision/wandb_tracking.py',
@@ -98,6 +100,7 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         'scripts/compare_vision_finetuning.py',
         'services/vision/src/inspectbeforebuy_vision/expansion_training.py',
         'scripts/compare_vision_expansion.py',
+        'services/vision/src/inspectbeforebuy_vision/vertex_workflow.py',
     ]
     source_hashes = {name: sha256(root / name) for name in source_paths if (root / name).is_file()}
     params = {
@@ -111,6 +114,7 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         'git_dirty': provenance['dirty'], 'selection_data': 'validation_only',
         'evaluation_scope': 'held_out_test' if evaluate_test else 'validation_only',
         'experiment': experiment_parameters or {},
+        'execution_context': execution_context,
     }
     if experiment_parameters and 'head_learning_rate' in experiment_parameters:
         params['learning_rate'] = experiment_parameters['head_learning_rate']
@@ -130,6 +134,10 @@ def run_experiment(root, run_id, *, entity=None, project='inspectbeforebuy-ms3',
         'epoch_count': 0, 'activation': 'not_activated', 'online_sync_finished': False,
         'training_mode': training_mode,
     }
+    if execution_context:
+        platform = 'Cloud Run Jobs' if execution_context.get('execution') == 'cloud_run_job' else 'Vertex CustomJob'
+        receipt['scope'] = platform + ' CPU training; validation-only selection; test not evaluated'
+        receipt['execution_context'] = execution_context
 
     def on_epoch(row):
         values = {'epoch': row['epoch'], 'train/loss': row['train_loss'],

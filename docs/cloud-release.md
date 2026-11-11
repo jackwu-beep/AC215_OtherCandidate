@@ -109,7 +109,7 @@ The stable agent endpoint is `POST /v1/goals/{id}/candidates/{candidate}/inspect
 
 The current model-service protocol is `screen-crack-v1`: `POST /predict` accepts those fields plus `image_id`. Its full output schema is `PredictionOutput` in [Vision serving](../services/vision/src/inspectbeforebuy_vision/main.py): submitted image ID/hash, image scope, crack/no-crack/abstain, consistent scores/probabilities, model/dataset/preprocessing versions, weight hashes, threshold and `independent_device_verification=false`.
 
-The [Vision service](vision_deployment.md) is already deployed privately in the team project `ac215-507917` / `us-east1`. Its recorded model is `resnet18-head-v2`, matching the approved example manifest. Add these deployment options when deploying the goal application in the same project:
+The [Vision service](vision_deployment.md) is already deployed privately in the team project `ac215-507917` / `us-east1`. November 10 live checks confirm `resnet18-layer4-gray-v1`; the approved example manifest now pins that identity. The November 6 RGB receipt is historical. Add these deployment options when deploying the goal application in the same project:
 
 ```sh
 --vision-url https://ibb-vision-721196866177.us-east1.run.app --vision-service ibb-vision \

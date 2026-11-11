@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-11-10T22:20:48.210753+00:00",
+  "method": "POST",
+  "url": "https://ibb-vision-rkftlu6lmq-ue.a.run.app/predict",
+  "http_status": 200,
+  "request_id": "check-86e177e6172d420d96bcee9e97f068f4",
+  "input": "screen_cracked.jpg / front_screen",
+  "response": {
+    "image_id": "check-cracked",
+    "image_sha256": "9549b7354af8ea6cf95daa62f19b8c64cdabf144fa1008c317fe7c11e385d7ba",
+    "scope": "image",
+    "finding": "crack",
+    "model_score": 0.9960277080535889,
+    "score_type": "softmax_uncalibrated",
+    "probabilities": {
+      "no_crack": 0.003972328267991543,
+      "crack": 0.9960277080535889
+    },
+    "reason": null,
+    "model_version": "resnet18-layer4-gray-v1",
+    "dataset_version": "screen_crack_original_gray_v1",
+    "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "preprocessing_version": "gray-letterbox-imagenet-v1",
+    "threshold": 0.5,
+    "execution_mode": "live",
+    "independent_device_verification": false
+  }
+}

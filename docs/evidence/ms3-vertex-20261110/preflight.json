@@ -1,0 +1,368 @@
+{
+  "billing_enabled": true,
+  "checked_at": "2026-11-10T21:29:56.193189+00:00",
+  "cpu_quotas": [
+    {
+      "defaultLimit": "40",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "40",
+      "metric": "aiplatform.googleapis.com/agent_environment_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_a2_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_a3_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_a4_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c2_cpus"
+    },
+    {
+      "defaultLimit": "8",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "8",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c2d_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c3_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c3d_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c4_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c4a_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_c4d_cpus"
+    },
+    {
+      "defaultLimit": "8",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "8",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_g2_cpus"
+    },
+    {
+      "defaultLimit": "8",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "8",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_n2_cpus"
+    },
+    {
+      "defaultLimit": "8",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "8",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_n2d_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_n4_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_serving_n4a_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/custom_model_serving_preemptible_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_a2_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_a3_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_c2_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_training_c3_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_training_c4_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_training_c4d_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_g2_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/custom_model_training_m1_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_n2_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/custom_model_training_n2d_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_n4_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_n4d_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/custom_model_training_preemptible_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_a2_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_a3_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_c2_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_c3_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_c4_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_c4d_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_cpus"
+    },
+    {
+      "defaultLimit": "-1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "-1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_g2_cpus"
+    },
+    {
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "metric": "aiplatform.googleapis.com/restricted_image_training_m1_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_n2_cpus"
+    },
+    {
+      "defaultLimit": "7",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "7",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_n2d_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_n4_cpus"
+    },
+    {
+      "defaultLimit": "1",
+      "dimensions": {
+        "region": "us-east1"
+      },
+      "effectiveLimit": "1",
+      "metric": "aiplatform.googleapis.com/restricted_image_training_n4d_cpus"
+    }
+  ],
+  "missing_apis": [],
+  "project": "ac215-507917",
+  "public_access_prevention": "enforced",
+  "ready": false,
+  "region": "us-east1",
+  "scope": "Read-only resource/credential checks; quota limits do not reserve capacity or establish IAM execution permissions",
+  "service_accounts": {
+    "pipeline_account": true,
+    "training_account": true
+  },
+  "training_cpu_quota_at_least_four": false,
+  "uniform_bucket_level_access": true,
+  "verified_images": 391,
+  "wandb_secret_exists": true
+}

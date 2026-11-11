@@ -1,0 +1,75 @@
+{
+  "url": "https://ibb-vision-rkftlu6lmq-ue.a.run.app",
+  "passed": true,
+  "checks": [
+    {
+      "check": "health returns 200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "check": "model is ready",
+      "passed": true,
+      "detail": {
+        "service": "vision",
+        "status": "ok",
+        "stage": "screen-crack-baseline",
+        "model_ready": true,
+        "model_version": "resnet18-layer4-gray-v1"
+      }
+    },
+    {
+      "check": "front-screen prediction returns 200",
+      "passed": true,
+      "detail": 200
+    },
+    {
+      "check": "response has the documented fields",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "finding is crack, no_crack or abstain",
+      "passed": true,
+      "detail": "crack"
+    },
+    {
+      "check": "classification has an uncalibrated score",
+      "passed": true
+    },
+    {
+      "check": "never claims device verification",
+      "passed": true
+    },
+    {
+      "check": "model version matches /ready",
+      "passed": true,
+      "detail": "resnet18-layer4-gray-v1"
+    },
+    {
+      "check": "request ID is echoed for log lookup",
+      "passed": true,
+      "detail": "check-86e177e6172d420d96bcee9e97f068f4"
+    },
+    {
+      "check": "small-photo prediction under 10 s",
+      "passed": true,
+      "detail": 271
+    },
+    {
+      "check": "non-front view abstains",
+      "passed": true,
+      "detail": "front_screen_view_required"
+    },
+    {
+      "check": "invalid base64 is rejected with 422",
+      "passed": true,
+      "detail": 422
+    },
+    {
+      "check": "unknown fields are rejected with 422",
+      "passed": true,
+      "detail": 422
+    }
+  ]
+}

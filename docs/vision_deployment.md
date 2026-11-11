@@ -129,9 +129,19 @@ CPU and memory without extra setup. To alert on errors, create a log-based metri
 `severity>=ERROR` for this service and attach an alerting policy to it. Teaching staff need
 `roles/logging.viewer` (and `roles/run.viewer` for the Metrics tab) on the project to see these.
 
-## Current deployment (November 10, 2026)
+## Current deployment and verification (November 10, 2026)
 
-`ibb-vision-gray-v1-f6c4867` serves `resnet18-layer4-gray-v1` at 100% default traffic in `us-east1`. The [production receipt](evidence/ms3-production-20261110/final-cloud-version-proof.json) records the image digest, prediction metadata and private access checks. The [hosted app](cloud-release.md#teaching-staff-access) gives the TF a path to exercise predictions through the Agent API.
+`ibb-vision-gray-v1-f6c4867` serves `resnet18-layer4-gray-v1` at 100% default traffic
+in `us-east1`, matching the repository pointer. The [production receipt](evidence/ms3-production-20261110/final-cloud-version-proof.json)
+records the image digest, prediction metadata and private access checks. The
+[hosted app](cloud-release.md#teaching-staff-access) gives teaching staff a path
+to exercise predictions through the Agent API.
+
+A separate owner-side check passed all 13 live tests. [Response, screenshot,
+service state and correlated logs](evidence/ms3-vertex-20261110/README.md) preserve
+that verification. New cloud training did not promote or deploy this revision.
+Direct invocation of the private Vision endpoint requires Google Cloud IAM access;
+the hosted course trial account is a separate access path.
 
 ## Initial RGB baseline deployment (November 6, 2026)
 

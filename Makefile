@@ -9,6 +9,31 @@ BACKUP_ID ?= ms2-runtime-v1
 MODEL_ID ?= resnet18-head-v2
 TRACKING_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project services/vision --locked --group tracking
 VERSION_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/versioning --frozen --python 3.11 python
+VERTEX_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/vertex --locked --python 3.11 python
+
+.PHONY: cloud-training-preflight cloud-training-compile cloud-training-deploy cloud-training-run cloud-training-verify
+cloud-training-preflight:
+	$(VERTEX_RUN) scripts/cloud_training.py preflight $(CLOUD_TRAINING_ARGS)
+cloud-training-compile:
+	$(VERTEX_RUN) scripts/cloud_training.py compile $(CLOUD_TRAINING_ARGS)
+cloud-training-deploy:
+	$(VERTEX_RUN) scripts/cloud_training.py deploy $(CLOUD_TRAINING_ARGS)
+cloud-training-run:
+	$(VERTEX_RUN) scripts/cloud_training.py run --run-id "$(RUN_ID)" $(CLOUD_TRAINING_ARGS)
+cloud-training-verify:
+	$(VERTEX_RUN) scripts/cloud_training.py verify --run-id "$(RUN_ID)" $(CLOUD_TRAINING_ARGS)
+
+.PHONY: vertex-preflight vertex-build vertex-compile vertex-run vertex-verify
+vertex-preflight:
+	$(VERTEX_RUN) scripts/vertex.py preflight $(VERTEX_ARGS)
+vertex-build:
+	$(VERTEX_RUN) scripts/vertex.py build --run-id "$(RUN_ID)" $(VERTEX_ARGS)
+vertex-compile:
+	$(VERTEX_RUN) scripts/vertex.py compile $(VERTEX_ARGS)
+vertex-run:
+	$(VERTEX_RUN) scripts/vertex.py run --run-id "$(RUN_ID)" $(VERTEX_ARGS)
+vertex-verify:
+	$(VERTEX_RUN) scripts/vertex.py verify --run-id "$(RUN_ID)" $(VERTEX_ARGS)
 
 .PHONY: version-setup version-export version-push version-pull version-verify version-restore version-roundtrip version-cloud-check runtime-backup runtime-upload runtime-restore vision-compare vision-activate version-check
 
