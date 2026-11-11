@@ -160,7 +160,7 @@ A model prediction concerns its submitted image; it does not verify the entire d
 
 ## Presentation and submission evidence
 
-The six slides and 15-minute speaker notes walk through the buyer experience, the complete Super Agent architecture and the deployed Vision model. [Presentation on Google Docs](https://docs.google.com/document/d/1NmgYTi2kMDno70V-CTKt9o-sMuCFARoQRMh0cP1PI1w/edit?usp=drivesdk) · [Presentation PDF](docs/presentation/InspectBeforeBuy-Milestone-3.pdf)
+The six slides and 15-minute speaker notes walk through the buyer experience, the complete Super Agent architecture and the deployed Vision model. [Presentation on Google Slides](https://docs.google.com/presentation/d/1gMrO7kipXqFFFwoJbH6QsaDcZWFR9jF1Tav3acmZz40/edit?usp=drivesdk) · [Presentation PDF](docs/presentation/InspectBeforeBuy-Milestone-3.pdf)
 
 Open the buyer workspace for the live demo and follow the access guide for the course trial account. [Hosted demo](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) · [Teaching staff access](docs/cloud-release.md#teaching-staff-access)
 
