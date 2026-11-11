@@ -1,0 +1,11 @@
+{
+  "checkpoint_fixed_before_test": true,
+  "confidence_threshold": 0.5,
+  "config_sha256": "1734bdae53171092429a37a1185f8cdd13f773d933700246c7ee9697ee0ffcbf",
+  "head_sha256": "144ea086e4a9794fead8cc62fe6ca7d052285371782d53f8005b8cc1d35a1d55",
+  "layer4_sha256": "988460573a97b1e1f544e1e408e1ba75b2748c40c761bb36019bcb31c8ca9c49",
+  "model_run": "ms3-cloudrun-20261110-r2",
+  "original_test_previously_reported": true,
+  "selected_epoch": 4,
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299"
+}

@@ -1,0 +1,8 @@
+{
+  "descriptor": {
+    "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/cloudrun-runs/ms3-cloudrun-20261110-r2/prepare/manifest.json",
+    "sha256": "2d520c2d6b69876997ed03f435215f596472a75b65b16e09cc5ffc3732b6e876"
+  },
+  "file_count": 1201,
+  "archive_sha256": "5c4eec243c201bb9607c1dceac9c6c95223c7e2439a03e2a5fdfa76bd76a57fc"
+}

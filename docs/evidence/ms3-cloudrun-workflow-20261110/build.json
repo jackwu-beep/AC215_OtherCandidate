@@ -1,0 +1,44 @@
+{
+  "build": "81891f9b-a3fc-41c8-bd3f-dc95774b950e",
+  "config_sha256": "6e4f24134c3f4eebbe96fbe24a02473aea30ef4288839cd31b29ccff702284b8",
+  "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:1dd9a1b129e34fe7f78a6e7c3f143a98996a97dce89ff4b6c3199f9efc73d9e4",
+  "input": {
+    "sha256": "04b6601501db7f9474484eb418b9b66e65309516e87b9ca3d66af0367ea618c5",
+    "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-cloudrun-build-20261110-v2/manifest.json"
+  },
+  "source": {
+    "build_id": "ms3-cloudrun-build-20261110-v2",
+    "created_at": "2026-11-10T22:27:43.813601+00:00",
+    "git": {
+      "dirty": true,
+      "revision": "031b079de542b4c9b7cfdd5f7bfc8020ecdba14f"
+    },
+    "input": {
+      "sha256": "04b6601501db7f9474484eb418b9b66e65309516e87b9ca3d66af0367ea618c5",
+      "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-cloudrun-build-20261110-v2/manifest.json"
+    },
+    "source_hashes": {
+      "config/vertex.json": "6e4f24134c3f4eebbe96fbe24a02473aea30ef4288839cd31b29ccff702284b8",
+      "services/vision/.python-version": "49a506dd32096b010d75205acf3430c9ae6c40351888129499e5a5e487126c93",
+      "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+      "services/vision/src/inspectbeforebuy_vision/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+      "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+      "services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py": "8ebf391074cefcb70cc9d7ab7818eb4bb9f4a18b7e7159e9fc40394beb71956f",
+      "services/vision/src/inspectbeforebuy_vision/data_audit.py": "54aedb8ccccd5947a892f849013a0bf4cab202e4c20275d0c770f722cb91c14c",
+      "services/vision/src/inspectbeforebuy_vision/dataset.py": "57052ec9e352763aad452ee1471a64e015ccd1bbeedf55e9de65f42e6f20d1bb",
+      "services/vision/src/inspectbeforebuy_vision/expansion_evaluation.py": "b82becfeb55178ae47250bab5b164dfa486ab6a4bbf33aee9028e551c6ac311a",
+      "services/vision/src/inspectbeforebuy_vision/expansion_training.py": "5e7c0ba2024fb8821b83da43ea1eb009a6440c5f9a6fe5497b5dfbe1a9478c24",
+      "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+      "services/vision/src/inspectbeforebuy_vision/main.py": "c0f3c8f60e46d7e29acd2b6b3e4ca62bf2306f95b7ae5c72e963e2bb380390dc",
+      "services/vision/src/inspectbeforebuy_vision/model.py": "80a8741af82de52f0b9a101a94da7dc2a87c7c0118cd5b35f01dae6dc2eae66e",
+      "services/vision/src/inspectbeforebuy_vision/preparation.py": "8394b48ff656604a8607342fc465d4c4bff9b9805c935d8d33f8b8056887250a",
+      "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "b8b445970ab73f4daebefa0cab1c0bf3b2722eb70d36e1af8b5a1aea9d31d599",
+      "services/vision/src/inspectbeforebuy_vision/training.py": "f508274f2ed69a781e8f5fab132a2d9b0a08fbf700f7a013456917690e6ac9e8",
+      "services/vision/src/inspectbeforebuy_vision/vertex_workflow.py": "5569130ae3dc80d47f4d6d8390bb6b24e3c7f8b2cd580b2891c810691bf6f370",
+      "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "d0c8798893969545eb31cab93b78fded86282386447482061c5e4821a84e3d7a",
+      "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d",
+      "tools/vertex/pyproject.toml": "5d22bbcb1bb284b2d5a2a0e4ed03a9fdb79931fd04f455dd85cfe0273a4b456a",
+      "tools/vertex/uv.lock": "a99b48627c1af6c4814f42d1123a72c9ff8ad51764f0ae64ab1f40d77b0f5730"
+    }
+  }
+}

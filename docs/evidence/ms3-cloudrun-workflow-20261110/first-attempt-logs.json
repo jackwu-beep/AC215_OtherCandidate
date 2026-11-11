@@ -1,0 +1,324 @@
+[
+  {
+    "insertId": "-mfjahvdp8pu",
+    "labels": {
+      "run.googleapis.com/execution_name": "ibb-ms3-cpu1-v1-prepare-tdlbt"
+    },
+    "logName": "projects/ac215-507917/logs/cloudaudit.googleapis.com%2Fsystem_event",
+    "protoPayload": {
+      "@type": "type.googleapis.com/google.cloud.audit.AuditLog",
+      "methodName": "/Jobs.RunJob",
+      "resourceName": "namespaces/ac215-507917/executions/ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "response": {
+        "@type": "type.googleapis.com/google.cloud.run.v1.Execution",
+        "apiVersion": "run.googleapis.com/v1",
+        "kind": "Execution",
+        "metadata": {
+          "annotations": {
+            "run.googleapis.com/client-name": "gcloud",
+            "run.googleapis.com/client-version": "583.0.0",
+            "run.googleapis.com/creator": "ibb-vertex-pipeline@ac215-507917.iam.gserviceaccount.com",
+            "run.googleapis.com/execution-environment": "gen2",
+            "run.googleapis.com/lastModifier": "ibb-vertex-pipeline@ac215-507917.iam.gserviceaccount.com",
+            "run.googleapis.com/operation-id": "04566e0c-332c-4d4c-9ad2-176ac89ae241"
+          },
+          "creationTimestamp": "2026-11-10T22:18:02.537052Z",
+          "generation": 1,
+          "labels": {
+            "client.knative.dev/nonce": "bub_hot_kid",
+            "cloud.googleapis.com/location": "us-east1",
+            "milestone": "ms3",
+            "project": "inspectbeforebuy",
+            "run.googleapis.com/job": "ibb-ms3-cpu1-v1-prepare",
+            "run.googleapis.com/jobGeneration": "1",
+            "run.googleapis.com/jobResourceVersion": "1794349010675537",
+            "run.googleapis.com/jobUid": "2ace0927-c2ab-4b5e-b7a2-9f260c1a5dc8"
+          },
+          "name": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+          "namespace": "721196866177",
+          "ownerReferences": [
+            {
+              "apiVersion": "serving.knative.dev/v1",
+              "blockOwnerDeletion": true,
+              "controller": true,
+              "kind": "Job",
+              "name": "ibb-ms3-cpu1-v1-prepare",
+              "uid": "2ace0927-c2ab-4b5e-b7a2-9f260c1a5dc8"
+            }
+          ],
+          "resourceVersion": "AAZf83ms0fw",
+          "selfLink": "/apis/run.googleapis.com/v1/namespaces/721196866177/executions/ibb-ms3-cpu1-v1-prepare-tdlbt",
+          "uid": "49173f11-55ef-449f-8e1c-cf00055555c4"
+        },
+        "spec": {
+          "parallelism": 1,
+          "taskCount": 1,
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "args": [
+                    "-m",
+                    "inspectbeforebuy_vision.cloudrun_workflow",
+                    "prepare"
+                  ],
+                  "command": [
+                    "python"
+                  ],
+                  "env": [
+                    {
+                      "name": "IBB_IMAGE_DIGEST",
+                      "value": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:0f7aff58b55fc962fb50907034bf0bee1099118f47d1e40b11e2c81d5f8a1389"
+                    },
+                    {
+                      "name": "OMP_NUM_THREADS",
+                      "value": "1"
+                    },
+                    {
+                      "name": "MKL_NUM_THREADS",
+                      "value": "1"
+                    },
+                    {
+                      "name": "OPENBLAS_NUM_THREADS",
+                      "value": "1"
+                    },
+                    {
+                      "name": "IBB_RUN_ID",
+                      "value": "ms3-cloudrun-20261110-r1"
+                    },
+                    {
+                      "name": "IBB_WORKFLOW_EXECUTION",
+                      "value": "759f528c-b30f-493f-b32e-315cbff7a0f1"
+                    }
+                  ],
+                  "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:0f7aff58b55fc962fb50907034bf0bee1099118f47d1e40b11e2c81d5f8a1389",
+                  "resources": {
+                    "limits": {
+                      "cpu": "1",
+                      "memory": "4Gi"
+                    }
+                  }
+                }
+              ],
+              "maxRetries": 0,
+              "sandboxes": {},
+              "serviceAccountName": "ibb-vertex-training@ac215-507917.iam.gserviceaccount.com",
+              "timeoutSeconds": "7200"
+            }
+          }
+        },
+        "status": {
+          "completionTime": "2026-11-10T22:19:40.847394Z",
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-11-10T22:19:40.847394Z",
+              "message": "Task ibb-ms3-cpu1-v1-prepare-tdlbt-task0 failed with exit code: 1 and message: The container exited with an error.",
+              "reason": "NonZeroExitCode",
+              "status": "False",
+              "type": "Completed"
+            },
+            {
+              "lastTransitionTime": "2026-11-10T22:18:38.604440Z",
+              "message": "Provisioned imported containers.",
+              "status": "True",
+              "type": "ResourcesAvailable"
+            },
+            {
+              "lastTransitionTime": "2026-11-10T22:18:43.700901Z",
+              "message": "Started deployed execution in 5.09s.",
+              "status": "True",
+              "type": "Started"
+            },
+            {
+              "lastTransitionTime": "2026-11-10T22:18:38.492484Z",
+              "message": "Imported container image in 35.95s.",
+              "status": "True",
+              "type": "ContainerReady"
+            },
+            {
+              "lastTransitionTime": "2026-11-10T22:19:43.324668Z",
+              "message": "System will retry after 00:00 from lastTransitionTime for attempt 0.",
+              "reason": "ImmediateRetry",
+              "severity": "Info",
+              "status": "True",
+              "type": "Retry"
+            }
+          ],
+          "failedCount": 1,
+          "logUri": "https://console.cloud.google.com/logs/viewer?project=ac215-507917&advancedFilter=resource.type%3D%22cloud_run_job%22%0Aresource.labels.job_name%3D%22ibb-ms3-cpu1-v1-prepare%22%0Aresource.labels.location%3D%22us-east1%22%0Alabels.%22run.googleapis.com/execution_name%22%3D%22ibb-ms3-cpu1-v1-prepare-tdlbt%22",
+          "observedGeneration": 1,
+          "startTime": "2026-11-10T22:18:40.098779Z"
+        }
+      },
+      "serviceName": "run.googleapis.com",
+      "status": {
+        "code": 10,
+        "message": "Execution ibb-ms3-cpu1-v1-prepare-tdlbt has failed to complete, 0/1 tasks were a success."
+      }
+    },
+    "receiveTimestamp": "2026-11-10T22:19:44.155029959Z",
+    "resource": {
+      "labels": {
+        "job_name": "ibb-ms3-cpu1-v1-prepare",
+        "location": "us-east1",
+        "project_id": "ac215-507917"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-11-10T22:19:43.345672Z"
+  },
+  {
+    "insertId": "6af39879000cd72d5c755d81",
+    "labels": {
+      "container_name": "worker",
+      "instanceId": "00e8a408bd2605f462bc8604015808d5b934c4631890450585019dd2fa344d131e96229ca788338a2c1b48d396bd5d5ae6e405078042eab932cda35a7616fe6b491ce299c20ae6db2ebfe5a05e0cc59318a8440e9174a26eaee7acca",
+      "milestone": "ms3",
+      "project": "inspectbeforebuy",
+      "run.googleapis.com/execution_name": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/ac215-507917/logs/run.googleapis.com%2Fvarlog%2Fsystem",
+    "receiveTimestamp": "2026-11-10T22:19:37.846241661Z",
+    "resource": {
+      "labels": {
+        "job_name": "ibb-ms3-cpu1-v1-prepare",
+        "location": "us-east1",
+        "project_id": "ac215-507917"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "WARNING",
+    "textPayload": "Container called exit(1).",
+    "timestamp": "2026-11-10T22:19:37.841465Z"
+  },
+  {
+    "insertId": "6af398630001c9bc5bccad72",
+    "jsonPayload": {
+      "error_type": "CalledProcessError",
+      "message": "stage.failed",
+      "run_id": "ms3-cloudrun-20261110-r1",
+      "stage": "prepare"
+    },
+    "labels": {
+      "instanceId": "00e8a408bd2605f462bc8604015808d5b934c4631890450585019dd2fa344d131e96229ca788338a2c1b48d396bd5d5ae6e405078042eab932cda35a7616fe6b491ce299c20ae6db2ebfe5a05e0cc59318a8440e9174a26eaee7acca",
+      "milestone": "ms3",
+      "project": "inspectbeforebuy",
+      "run.googleapis.com/execution_name": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/ac215-507917/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-11-10T22:19:15.121975235Z",
+    "resource": {
+      "labels": {
+        "job_name": "ibb-ms3-cpu1-v1-prepare",
+        "location": "us-east1",
+        "project_id": "ac215-507917"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "ERROR",
+    "timestamp": "2026-11-10T22:19:15.117180Z"
+  },
+  {
+    "errorGroups": [
+      {
+        "id": "CLrwksC3tZOtEA"
+      }
+    ],
+    "insertId": "6af39862000804f36caf3fc5",
+    "labels": {
+      "instanceId": "00e8a408bd2605f462bc8604015808d5b934c4631890450585019dd2fa344d131e96229ca788338a2c1b48d396bd5d5ae6e405078042eab932cda35a7616fe6b491ce299c20ae6db2ebfe5a05e0cc59318a8440e9174a26eaee7acca",
+      "milestone": "ms3",
+      "project": "inspectbeforebuy",
+      "run.googleapis.com/execution_name": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/ac215-507917/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-11-10T22:19:14.536569285Z",
+    "resource": {
+      "labels": {
+        "job_name": "ibb-ms3-cpu1-v1-prepare",
+        "location": "us-east1",
+        "project_id": "ac215-507917"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "ERROR",
+    "textPayload": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/app/services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py\", line 120, in <module>\n    main()\n  File \"/app/services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py\", line 56, in main\n    local_stage(args.stage, args.local_root, identifier)\n  File \"/app/services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py\", line 39, in local_stage\n    prepare(root)\n  File \"/app/services/vision/src/inspectbeforebuy_vision/vertex_workflow.py\", line 81, in prepare\n    raise ValueError('grayscale export differs from frozen recipe: ' + row['sample_id'])\nValueError: grayscale export differs from frozen recipe: 00d8e504e5e8734d",
+    "timestamp": "2026-11-10T22:19:14.525555Z"
+  },
+  {
+    "insertId": "6af39846000b944a2eb4320b",
+    "jsonPayload": {
+      "build_id": "ms3-cloudrun-build-20261110-v1",
+      "cloud_run_execution": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "cloud_run_job": "ibb-ms3-cpu1-v1-prepare",
+      "cpu_limit": 1,
+      "created_at": "2026-11-10T22:11:12.537078+00:00",
+      "execution": "cloud_run_job",
+      "git": {
+        "dirty": true,
+        "revision": "031b079de542b4c9b7cfdd5f7bfc8020ecdba14f"
+      },
+      "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:0f7aff58b55fc962fb50907034bf0bee1099118f47d1e40b11e2c81d5f8a1389",
+      "input": {
+        "sha256": "2f8eeaf62f3502490eafd2670e91adaadaa20361f03947c5e71a333824cf97a7",
+        "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-vertex-build-20261110-v1/manifest.json"
+      },
+      "memory_limit": "4Gi",
+      "message": "stage.started",
+      "run_id": "ms3-cloudrun-20261110-r1",
+      "source_hashes": {
+        "config/vertex.json": "6e4f24134c3f4eebbe96fbe24a02473aea30ef4288839cd31b29ccff702284b8",
+        "services/vision/.python-version": "49a506dd32096b010d75205acf3430c9ae6c40351888129499e5a5e487126c93",
+        "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+        "services/vision/src/inspectbeforebuy_vision/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+        "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+        "services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py": "8ebf391074cefcb70cc9d7ab7818eb4bb9f4a18b7e7159e9fc40394beb71956f",
+        "services/vision/src/inspectbeforebuy_vision/data_audit.py": "54aedb8ccccd5947a892f849013a0bf4cab202e4c20275d0c770f722cb91c14c",
+        "services/vision/src/inspectbeforebuy_vision/dataset.py": "57052ec9e352763aad452ee1471a64e015ccd1bbeedf55e9de65f42e6f20d1bb",
+        "services/vision/src/inspectbeforebuy_vision/expansion_evaluation.py": "b82becfeb55178ae47250bab5b164dfa486ab6a4bbf33aee9028e551c6ac311a",
+        "services/vision/src/inspectbeforebuy_vision/expansion_training.py": "5e7c0ba2024fb8821b83da43ea1eb009a6440c5f9a6fe5497b5dfbe1a9478c24",
+        "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+        "services/vision/src/inspectbeforebuy_vision/main.py": "c0f3c8f60e46d7e29acd2b6b3e4ca62bf2306f95b7ae5c72e963e2bb380390dc",
+        "services/vision/src/inspectbeforebuy_vision/model.py": "80a8741af82de52f0b9a101a94da7dc2a87c7c0118cd5b35f01dae6dc2eae66e",
+        "services/vision/src/inspectbeforebuy_vision/preparation.py": "8394b48ff656604a8607342fc465d4c4bff9b9805c935d8d33f8b8056887250a",
+        "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "b8b445970ab73f4daebefa0cab1c0bf3b2722eb70d36e1af8b5a1aea9d31d599",
+        "services/vision/src/inspectbeforebuy_vision/training.py": "f508274f2ed69a781e8f5fab132a2d9b0a08fbf700f7a013456917690e6ac9e8",
+        "services/vision/src/inspectbeforebuy_vision/vertex_workflow.py": "ecd012b478fd147697a83306ff68d10bd5263a4ee0a3390101d5c0b51f323f54",
+        "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "d0c8798893969545eb31cab93b78fded86282386447482061c5e4821a84e3d7a",
+        "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d",
+        "tools/vertex/pyproject.toml": "5d22bbcb1bb284b2d5a2a0e4ed03a9fdb79931fd04f455dd85cfe0273a4b456a",
+        "tools/vertex/uv.lock": "a99b48627c1af6c4814f42d1123a72c9ff8ad51764f0ae64ab1f40d77b0f5730"
+      },
+      "stage": "prepare",
+      "task_index": "0",
+      "torch_threads": 1,
+      "workflow_execution": "759f528c-b30f-493f-b32e-315cbff7a0f1"
+    },
+    "labels": {
+      "instanceId": "00e8a408bd2605f462bc8604015808d5b934c4631890450585019dd2fa344d131e96229ca788338a2c1b48d396bd5d5ae6e405078042eab932cda35a7616fe6b491ce299c20ae6db2ebfe5a05e0cc59318a8440e9174a26eaee7acca",
+      "milestone": "ms3",
+      "project": "inspectbeforebuy",
+      "run.googleapis.com/execution_name": "ibb-ms3-cpu1-v1-prepare-tdlbt",
+      "run.googleapis.com/task_attempt": "0",
+      "run.googleapis.com/task_index": "0"
+    },
+    "logName": "projects/ac215-507917/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-11-10T22:18:46.767694106Z",
+    "resource": {
+      "labels": {
+        "job_name": "ibb-ms3-cpu1-v1-prepare",
+        "location": "us-east1",
+        "project_id": "ac215-507917"
+      },
+      "type": "cloud_run_job"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-10T22:18:46.758858Z"
+  }
+]

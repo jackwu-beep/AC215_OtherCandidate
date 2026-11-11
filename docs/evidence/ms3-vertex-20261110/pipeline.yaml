@@ -1,0 +1,301 @@
+# PIPELINE DEFINITION
+# Name: ibb-vision-reproduction
+# Inputs:
+#    input_descriptor: str
+#    prefix: str
+#    run_id: str
+components:
+  comp-evaluate:
+    executorLabel: exec-evaluate
+    inputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+      parameters:
+        prefix:
+          parameterType: STRING
+        run_id:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        evaluation:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-prepare:
+    executorLabel: exec-prepare
+    inputDefinitions:
+      parameters:
+        input_descriptor:
+          parameterType: STRING
+        prefix:
+          parameterType: STRING
+        run_id:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        prepared:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+  comp-train:
+    executorLabel: exec-train
+    inputDefinitions:
+      artifacts:
+        prepared:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+      parameters:
+        base_output_directory:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+        display_name:
+          defaultValue: ibb-vision-layer4-training
+          isOptional: true
+          parameterType: STRING
+        enable_web_access:
+          defaultValue: false
+          isOptional: true
+          parameterType: BOOLEAN
+        encryption_spec_key_name:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+        labels:
+          isOptional: true
+          parameterType: STRUCT
+        location:
+          defaultValue: '{{$.pipeline_google_cloud_location}}'
+          isOptional: true
+          parameterType: STRING
+        max_wait_duration:
+          defaultValue: 86400s
+          isOptional: true
+          parameterType: STRING
+        network:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+        persistent_resource_id:
+          defaultValue: '{{$.pipeline_persistent_resource_id}}'
+          isOptional: true
+          parameterType: STRING
+        prefix:
+          parameterType: STRING
+        project:
+          defaultValue: '{{$.pipeline_google_cloud_project_id}}'
+          isOptional: true
+          parameterType: STRING
+        psc_interface_config:
+          isOptional: true
+          parameterType: STRUCT
+        reserved_ip_ranges:
+          isOptional: true
+          parameterType: LIST
+        restart_job_on_worker_restart:
+          defaultValue: false
+          isOptional: true
+          parameterType: BOOLEAN
+        run_id:
+          parameterType: STRING
+        service_account:
+          defaultValue: ibb-vertex-training@ac215-507917.iam.gserviceaccount.com
+          isOptional: true
+          parameterType: STRING
+        strategy:
+          defaultValue: STANDARD
+          isOptional: true
+          parameterType: STRING
+        tensorboard:
+          defaultValue: ''
+          isOptional: true
+          parameterType: STRING
+        timeout:
+          defaultValue: 7200s
+          isOptional: true
+          parameterType: STRING
+        worker_pool_specs:
+          defaultValue:
+          - container_spec:
+              args:
+              - train
+              - --input
+              - '{{$.inputs.artifacts[''prepared''].path}}'
+              - --output
+              - '{{$.outputs.artifacts[''model''].path}}'
+              - --run-id
+              - '{{$.inputs.parameters[''run_id'']}}'
+              - --prefix
+              - '{{$.inputs.parameters[''prefix'']}}'
+              command:
+              - python
+              - -m
+              - inspectbeforebuy_vision.vertex_workflow
+              env: []
+              image_uri: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:44e7304071e9eadd40be5892440eca6b71c854627e0196c688e1928f7e5713a5
+            disk_spec:
+              boot_disk_size_gb: 100.0
+              boot_disk_type: pd-ssd
+            machine_spec:
+              machine_type: n1-standard-4
+            replica_count: 1.0
+          isOptional: true
+          parameterType: LIST
+    outputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Artifact
+            schemaVersion: 0.0.1
+      parameters:
+        gcp_resources:
+          parameterType: STRING
+deploymentSpec:
+  executors:
+    exec-evaluate:
+      container:
+        args:
+        - evaluate
+        - --input
+        - '{{$.inputs.artifacts[''model''].path}}'
+        - --output
+        - '{{$.outputs.artifacts[''evaluation''].path}}'
+        - --run-id
+        - '{{$.inputs.parameters[''run_id'']}}'
+        - --prefix
+        - '{{$.inputs.parameters[''prefix'']}}'
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_vision.vertex_workflow
+        image: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:44e7304071e9eadd40be5892440eca6b71c854627e0196c688e1928f7e5713a5
+        resources:
+          cpuLimit: 4.0
+          memoryLimit: 16.10612736
+          resourceCpuLimit: '4'
+          resourceMemoryLimit: 15Gi
+    exec-prepare:
+      container:
+        args:
+        - prepare
+        - --input
+        - '{{$.inputs.parameters[''input_descriptor'']}}'
+        - --output
+        - '{{$.outputs.artifacts[''prepared''].path}}'
+        - --run-id
+        - '{{$.inputs.parameters[''run_id'']}}'
+        - --prefix
+        - '{{$.inputs.parameters[''prefix'']}}'
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_vision.vertex_workflow
+        image: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:44e7304071e9eadd40be5892440eca6b71c854627e0196c688e1928f7e5713a5
+        resources:
+          cpuLimit: 4.0
+          memoryLimit: 16.10612736
+          resourceCpuLimit: '4'
+          resourceMemoryLimit: 15Gi
+    exec-train:
+      container:
+        args:
+        - --type
+        - CustomJob
+        - --payload
+        - '{"display_name": "{{$.inputs.parameters[''display_name'']}}", "job_spec":
+          {"worker_pool_specs": {{$.inputs.parameters[''worker_pool_specs'']}}, "scheduling":
+          {"timeout": "{{$.inputs.parameters[''timeout'']}}", "restart_job_on_worker_restart":
+          {{$.inputs.parameters[''restart_job_on_worker_restart'']}}, "strategy":
+          "{{$.inputs.parameters[''strategy'']}}", "max_wait_duration": "{{$.inputs.parameters[''max_wait_duration'']}}"},
+          "service_account": "{{$.inputs.parameters[''service_account'']}}", "tensorboard":
+          "{{$.inputs.parameters[''tensorboard'']}}", "enable_web_access": {{$.inputs.parameters[''enable_web_access'']}},
+          "network": "{{$.inputs.parameters[''network'']}}", "reserved_ip_ranges":
+          {{$.inputs.parameters[''reserved_ip_ranges'']}}, "base_output_directory":
+          {"output_uri_prefix": "{{$.inputs.parameters[''base_output_directory'']}}"},
+          "persistent_resource_id": "{{$.inputs.parameters[''persistent_resource_id'']}}",
+          "psc_interface_config": {{$.inputs.parameters[''psc_interface_config'']}}},
+          "labels": {{$.inputs.parameters[''labels'']}}, "encryption_spec": {"kms_key_name":
+          "{{$.inputs.parameters[''encryption_spec_key_name'']}}"}}'
+        - --project
+        - '{{$.inputs.parameters[''project'']}}'
+        - --location
+        - '{{$.inputs.parameters[''location'']}}'
+        - --gcp_resources
+        - '{{$.outputs.parameters[''gcp_resources''].output_file}}'
+        command:
+        - python3
+        - -u
+        - -m
+        - google_cloud_pipeline_components.container.v1.custom_job.launcher
+        image: gcr.io/ml-pipeline/google-cloud-pipeline-components:2.22.0
+pipelineInfo:
+  name: ibb-vision-reproduction
+root:
+  dag:
+    tasks:
+      evaluate:
+        cachingOptions: {}
+        componentRef:
+          name: comp-evaluate
+        dependentTasks:
+        - train
+        inputs:
+          artifacts:
+            model:
+              taskOutputArtifact:
+                outputArtifactKey: model
+                producerTask: train
+          parameters:
+            prefix:
+              componentInputParameter: prefix
+            run_id:
+              componentInputParameter: run_id
+        taskInfo:
+          name: evaluate
+      prepare:
+        cachingOptions: {}
+        componentRef:
+          name: comp-prepare
+        inputs:
+          parameters:
+            input_descriptor:
+              componentInputParameter: input_descriptor
+            prefix:
+              componentInputParameter: prefix
+            run_id:
+              componentInputParameter: run_id
+        taskInfo:
+          name: prepare
+      train:
+        cachingOptions: {}
+        componentRef:
+          name: comp-train
+        dependentTasks:
+        - prepare
+        inputs:
+          artifacts:
+            prepared:
+              taskOutputArtifact:
+                outputArtifactKey: prepared
+                producerTask: prepare
+          parameters:
+            prefix:
+              componentInputParameter: prefix
+            run_id:
+              componentInputParameter: run_id
+        taskInfo:
+          name: train
+  inputDefinitions:
+    parameters:
+      input_descriptor:
+        parameterType: STRING
+      prefix:
+        parameterType: STRING
+      run_id:
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.0

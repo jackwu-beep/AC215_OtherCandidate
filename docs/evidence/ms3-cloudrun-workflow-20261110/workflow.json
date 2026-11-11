@@ -1,0 +1,109 @@
+{
+  "main": {
+    "params": [
+      "args"
+    ],
+    "steps": [
+      {
+        "prepare": {
+          "args": {
+            "body": {
+              "overrides": {
+                "containerOverrides": [
+                  {
+                    "env": [
+                      {
+                        "name": "IBB_RUN_ID",
+                        "value": "${args.run_id}"
+                      },
+                      {
+                        "name": "IBB_WORKFLOW_EXECUTION",
+                        "value": "${sys.get_env(\"GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID\")}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "connector_params": {
+              "timeout": 7500
+            },
+            "name": "projects/ac215-507917/locations/us-east1/jobs/ibb-ms3-cpu1-v2-prepare"
+          },
+          "call": "googleapis.run.v2.projects.locations.jobs.run",
+          "result": "prepare_result"
+        }
+      },
+      {
+        "train": {
+          "args": {
+            "body": {
+              "overrides": {
+                "containerOverrides": [
+                  {
+                    "env": [
+                      {
+                        "name": "IBB_RUN_ID",
+                        "value": "${args.run_id}"
+                      },
+                      {
+                        "name": "IBB_WORKFLOW_EXECUTION",
+                        "value": "${sys.get_env(\"GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID\")}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "connector_params": {
+              "timeout": 7500
+            },
+            "name": "projects/ac215-507917/locations/us-east1/jobs/ibb-ms3-cpu1-v2-train"
+          },
+          "call": "googleapis.run.v2.projects.locations.jobs.run",
+          "result": "train_result"
+        }
+      },
+      {
+        "evaluate": {
+          "args": {
+            "body": {
+              "overrides": {
+                "containerOverrides": [
+                  {
+                    "env": [
+                      {
+                        "name": "IBB_RUN_ID",
+                        "value": "${args.run_id}"
+                      },
+                      {
+                        "name": "IBB_WORKFLOW_EXECUTION",
+                        "value": "${sys.get_env(\"GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID\")}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "connector_params": {
+              "timeout": 7500
+            },
+            "name": "projects/ac215-507917/locations/us-east1/jobs/ibb-ms3-cpu1-v2-evaluate"
+          },
+          "call": "googleapis.run.v2.projects.locations.jobs.run",
+          "result": "evaluate_result"
+        }
+      },
+      {
+        "complete": {
+          "return": {
+            "evaluate": "${evaluate_result}",
+            "prepare": "${prepare_result}",
+            "run_id": "${args.run_id}",
+            "train": "${train_result}"
+          }
+        }
+      }
+    ]
+  }
+}

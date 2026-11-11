@@ -1,0 +1,11 @@
+{
+  "run_id": "ms3-cloudrun-20261110-r1",
+  "state": "FAILED",
+  "training_started": false,
+  "issues": [
+    "Workflow polling lacked run.operations.get; added a custom read-only role.",
+    "Linux PNG encoding differed from the frozen Mac file; subsequent inputs preserve frozen PNG bytes and verify exact decoded pixels."
+  ],
+  "superseded_by": "ms3-cloudrun-20261110-r2",
+  "evidence": "first-attempt-logs.json"
+}

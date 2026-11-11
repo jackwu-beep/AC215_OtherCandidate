@@ -1,0 +1,10 @@
+{
+  "ready": true,
+  "missing_apis": [],
+  "bucket_not_public": true,
+  "billing_enabled": true,
+  "project": "ac215-507917",
+  "region": "us-east1",
+  "execution_platform": "Cloud Run Jobs + Cloud Workflows",
+  "scope": "Prerequisite checks; real job execution verifies runtime IAM, memory and capacity."
+}

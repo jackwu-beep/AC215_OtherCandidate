@@ -1,0 +1,16 @@
+{
+  "createTime": "2026-11-10T21:35:19.931352900Z",
+  "dimensions": {
+    "region": "us-east1"
+  },
+  "etag": "576q48g9jcLR6kniXIE86vo_6bigyRigTwzUdWZsAmI",
+  "name": "projects/ac215-507917/locations/global/quotaPreferences/ibb-ms3-training-cpus-us-east1",
+  "quotaConfig": {
+    "grantedValue": "1",
+    "preferredValue": "4",
+    "stateDetail": "We cannot grant the preferred quota '4' for limit 'CustomModelTrainingCPUsPerProjectPerRegion'  in service 'aiplatform.googleapis.com' at this moment. '1' was granted."
+  },
+  "quotaId": "CustomModelTrainingCPUsPerProjectPerRegion",
+  "service": "aiplatform.googleapis.com",
+  "updateTime": "2026-11-10T21:35:19.931352900Z"
+}

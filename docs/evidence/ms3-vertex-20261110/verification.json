@@ -1,0 +1,50 @@
+{
+  "checked_at": "2026-11-10T21:49:03.887827+00:00",
+  "source_commit": "031b079de542b4c9b7cfdd5f7bfc8020ecdba14f",
+  "working_tree_dirty": true,
+  "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:44e7304071e9eadd40be5892440eca6b71c854627e0196c688e1928f7e5713a5",
+  "build_id": "8df86e26-068e-4f34-ad4d-e8645dc2a7a4",
+  "image_source_matches_current_files": true,
+  "local_tests": {
+    "vision_training_integrity_deployment": 36,
+    "pipeline_compilation_submission": 3,
+    "passed": true
+  },
+  "gcs_input_roundtrip": {
+    "checked_at": "2026-11-10T21:48:35.449356+00:00",
+    "input": {
+      "sha256": "2f8eeaf62f3502490eafd2670e91adaadaa20361f03947c5e71a333824cf97a7",
+      "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-vertex-build-20261110-v1/manifest.json"
+    },
+    "fresh_directory": true,
+    "file_count": 399,
+    "verified_images": 391,
+    "all_file_hashes_verified": true,
+    "source": "Actual private GCS download; not a Vertex execution"
+  },
+  "managed_training_succeeded": false,
+  "pipeline_executed": false,
+  "blocker": "N1/E2 regional custom training quota is 1 CPU; request for 4 declined. User retained this project pending TF/GCP resolution.",
+  "tf_invocation_verified": false,
+  "serving_pointer_sha256": "b9f2f5b0a5a93f7666f6fa7c1969601a4f6e16d53247111473e446ceacc3ed4b",
+  "serving_activation_performed": false,
+  "cloud_run_traffic_changed": false,
+  "evidence_hashes": {
+    "deployed-check.json": "680be2e44bf9e130412ad0e70a7a2a4a849c011f07794785a088955f2d674123",
+    "local-training.json": "ba0be71224260d354b9b148759a0c9ce215094792a289b4c334fc8ec4f337334",
+    "service.json": "6f8a776d0aaf782c924cf1b935a73b42fd0710aa9b4ce0a148cf99f76ac0bb67",
+    "local-tests.txt": "f9bdee86d4378d141acaea10be4a669c103b298ea4353b72a3a70b5e0e293247",
+    "pipeline-tests.txt": "7c12d9761c82fa22f6bc1e109034e7b9d4b4a4b65b3b04fef3630e0d3569721e",
+    "cloud-run-revision.png": "0865ad3e6a5dea310bc72aad43c65864af70b0ca412b51c6424543bc910630cc",
+    "quota-request.json": "65208e2f82946e0ff660e9caa8285cf6df5756db645d09e54297cc9e32b09f3d",
+    "api-response.png": "6fefd9bb1eb88c45e0d54ed2c877104cd8814ab2aeeab29ea6df7c31e9dac4da",
+    "api-response.json": "f51125495e3ef9242db476e2d56c146caa2e89565abe4ce7934fd382398bac82",
+    "cloud-logging.json": "ab36f519e754da6d3ec5cd2805a9d58fa1e64bcc3a24e2d5da38dcb64fbd0123",
+    "pipeline.yaml": "89f552f3bd5642c7ce1908c441bf9f271c94f5a027e2074f6ca8f9a56c550a71",
+    "local-evaluation.json": "6e9bd42de933d37d88af9692841ed8f68b4bcc7fbc134c58a2d8d1d1d742e2b2",
+    "local-preparation.json": "7d295ec255fd22a3b2606f891a58928395037c14f970eb01b35af38c3156f6c9",
+    "preflight.json": "0cd7af712dfff508a02f1ec8a84985a3c236ab91e8e5bc98b4b0a86ba760f871",
+    "build.json": "3afc5c5e897347898d858fb9e50ae4e888c6428196f5099034568a0c531dd976",
+    "input-roundtrip.json": "5ef03994ba762292b12c4fc3a4223795726f5d2898b6e4a1e088e234c22533c5"
+  }
+}

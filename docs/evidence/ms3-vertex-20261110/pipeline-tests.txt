@@ -1,0 +1,6 @@
+/Users/jackwu/Desktop/AC215/IBB/InspectBeforeBuy/tools/vertex/.venv/lib/python3.11/site-packages/kfp/compiler/compiler.py:89: DeprecationWarning: Compiling to JSON is deprecated and will be removed in a future version. Please compile to a YAML file by providing a file path with a .yaml extension instead.
+  builder.write_pipeline_spec_to_file(
+----------------------------------------------------------------------
+Ran 3 tests in 0.617s
+
+OK

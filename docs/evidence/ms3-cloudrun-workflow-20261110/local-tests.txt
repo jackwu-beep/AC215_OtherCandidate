@@ -1,0 +1,31 @@
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.701s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
+./Users/jackwu/Desktop/AC215/IBB/InspectBeforeBuy/tools/vertex/.venv/lib/python3.11/site-packages/kfp/compiler/compiler.py:89: DeprecationWarning: Compiling to JSON is deprecated and will be removed in a future version. Please compile to a YAML file by providing a file path with a .yaml extension instead.
+  builder.write_pipeline_spec_to_file(
+..
+----------------------------------------------------------------------
+Ran 3 tests in 0.598s
+
+OK
+epoch=1 loss=0.70788 val_macro_f1=0.20000
+epoch=2 loss=0.70107 val_macro_f1=0.20000
+..epoch=1 loss=0.70788 val_macro_f1=0.73333
+epoch=2 loss=0.63761 val_macro_f1=1.00000
+...
+----------------------------------------------------------------------
+Ran 5 tests in 0.714s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.162s
+
+OK

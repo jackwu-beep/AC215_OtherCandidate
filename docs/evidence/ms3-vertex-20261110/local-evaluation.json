@@ -1,0 +1,438 @@
+{
+  "activation": "not_activated",
+  "checkpoint_fixed_before_test": true,
+  "confidence_threshold": 0.5,
+  "config_sha256": "4fdb96e0ca3bbe6e6e30f669a4e9761df3b7e968940f41c92b9511134f943b6c",
+  "head_sha256": "bcfa0b794f5288125f40403468b8a8f76eef3d1697f17b70c6e0ef7ae78299c0",
+  "layer4_sha256": "990ce1bd0e8b37a6b2c49f58a2542c65d7b32014e52a7c4abe1f7ea879642270",
+  "model_run": "vertex-local-r2",
+  "original_test_previously_reported": true,
+  "predictions": [
+    {
+      "gated": 1,
+      "label": 0,
+      "prediction": 1,
+      "sample_id": "07581cda581ffa1a"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "08640e1b75a86fdb"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "08c83e9734cf82ff"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "09ff9920363ab719"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "0d280ad9411ea35e"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "0d3a1d37a0c7775f"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "0edfc642312feafe"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "151368e4dfe438a4"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "1a644458b8924b2b"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "1be848acc34655e2"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "1fee14adddaf3bce"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "258af6f4c565edcb"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "3152f4b26e274f8a"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "3375ffdfb420dbde"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "36c7e60e532cf332"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "3865638cd6abce26"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "3a8e4ef1755ffeb7"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "3c8a3c52f49fcdf3"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "3e43ec6a4adbf401"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "3f0299e2c8d68bb7"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "471387b1fe9fadbc"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "486d1d843c0f0227"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "49997c2738b4f1f6"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "52315509a92432c5"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "537b028e5ba5666d"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "5618e48c68a80a15"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "5627bc2ec9358b20"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "58cfcc0f4dd341b2"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "5908f534ae251403"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "5ba97b393fd75987"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "60df87e737c2039f"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "6b0e1a3292e4e993"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "769bd00f7a084894"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "84d126537fd8dd2b"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "85c30dffa1a62a98"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "884dba845a144d26"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "8f7c17cccf1ec28d"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "93b2b979cf57d71e"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "97df8399c617c5a0"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "9b3e84c4c22106e8"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "9bab8e1f13d73a5a"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "a053c49764819dbc"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "a17acb54f7e8a3e3"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "a919774852aa3cbd"
+    },
+    {
+      "gated": 1,
+      "label": 0,
+      "prediction": 1,
+      "sample_id": "ae8419526b98ddc8"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "b29c2770c8dc88ea"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "b30a2db81dd99c59"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "b3648debda31e5cf"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "c7c982c30164cab6"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "da7c2771db3f2ff7"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "e01ac47d17f91c6b"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "e1cc7d16aebd49d0"
+    },
+    {
+      "gated": 1,
+      "label": 1,
+      "prediction": 1,
+      "sample_id": "e959f202bf0a7eb7"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "ed4b74f5c5d7b0db"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "ef13de8f7d4fdcd1"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "eff48752262f9b52"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "f3461e1e09b0d15f"
+    },
+    {
+      "gated": 0,
+      "label": 0,
+      "prediction": 0,
+      "sample_id": "fbe74e9b857db8e3"
+    }
+  ],
+  "selected_epoch": 4,
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299",
+  "test": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9655172413793104,
+    "classes": {
+      "crack": {
+        "f1": 0.972972972972973,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9626769626769627,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  },
+  "test_with_abstention": {
+    "abstentions_by_class": [
+      0,
+      0
+    ],
+    "accuracy": 0.9655172413793104,
+    "classes": {
+      "crack": {
+        "f1": 0.972972972972973,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "support": 36
+      },
+      "no_crack": {
+        "f1": 0.9523809523809523,
+        "precision": 1.0,
+        "recall": 0.9090909090909091,
+        "support": 22
+      }
+    },
+    "confusion_matrix": [
+      [
+        20,
+        2
+      ],
+      [
+        0,
+        36
+      ]
+    ],
+    "coverage": 1.0,
+    "macro_f1": 0.9626769626769627,
+    "matrix_order": [
+      "no_crack",
+      "crack"
+    ],
+    "samples": 58
+  }
+}
