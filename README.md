@@ -6,6 +6,8 @@ An evidence-based purchase assistant for used electronics. Users describe what t
 
 Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
 
+[Presentation and demo links](#presentation-and-submission-evidence)
+
 ## Key points
 
 - **One workflow across products:** phones, cameras and computers share typed requirements and an investigation API; budget and deadline are optional.
@@ -157,6 +159,10 @@ A model prediction concerns its submitted image; it does not verify the entire d
 
 ## Presentation and submission evidence
 
-The 15-minute presentation should cover the user workflow, Vision training lineage, agent architecture, deployment/API, monitoring, evaluation and tradeoffs. Every member should be able to explain each component.
+The six slides and 15-minute speaker notes walk through the buyer experience, the complete Super Agent architecture and the deployed Vision model. [Presentation on Google Slides](https://docs.google.com/presentation/d/1gMrO7kipXqFFFwoJbH6QsaDcZWFR9jF1Tav3acmZz40/edit?usp=drivesdk) · [Presentation PDF](docs/presentation/InspectBeforeBuy-Milestone-3.pdf)
 
-Submit the full commit hash from the final `milestone3` branch to Canvas by the deadline above. The evidence table links the screenshots, run receipts, service URLs and log instructions. [MS2 report](docs/InspectBeforeBuy_MS2.md) and [MS2 video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing) provide the previous milestone baseline.
+Open the buyer workspace for the live demo and follow the access guide for the course trial account. [Hosted demo](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) · [Teaching staff access](docs/cloud-release.md#teaching-staff-access)
+
+The [requirements table](#milestone-3-requirements) links the training records, workflow, deployment, logs and API examples. [Milestone 3 rubric](https://harvard-iacs.github.io/2026-AC215/milestone3/)
+
+Submit the full commit hash from the final `milestone3` branch to Canvas by the deadline above. [MS2 report](docs/InspectBeforeBuy_MS2.md) and [MS2 video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing) provide the previous milestone baseline.
