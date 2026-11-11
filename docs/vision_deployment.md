@@ -131,6 +131,14 @@ CPU and memory without extra setup. Teaching staff need `roles/logging.viewer` (
 (November 4–11) records 54 successful and 21 rejected (4xx) requests, no 5xx responses, and a
 median service latency of 48 ms (p95 1.65 s).
 
+Console screenshots of the same week (Cloud Run → `ibb-vision` → Observability → Metrics):
+[requests and latency](evidence/ms3-vision-monitoring-20261110/metrics-1-requests-latency.webp),
+[instances, CPU and memory](evidence/ms3-vision-monitoring-20261110/metrics-2-instances-cpu-memory.webp),
+[startup time and health checks](evidence/ms3-vision-monitoring-20261110/metrics-3-startup-health.png),
+[network and concurrency](evidence/ms3-vision-monitoring-20261110/metrics-4-network-concurrency.png).
+They show only 2xx and 4xx responses, 0–2 instances (scaling to zero when idle), CPU under 20%,
+memory around 25–30% of 2 GiB and container startup of about 20–25 s.
+
 ### Alerting
 
 | Resource | Value |
