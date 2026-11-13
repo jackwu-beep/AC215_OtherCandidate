@@ -118,7 +118,7 @@ The full Vision/RAG development stack uses [Docker Compose](compose.yaml); the P
 
 End-user identity comes from server-validated credentials. Event IDs and expected revisions prevent duplicate or stale writes. Cloud Run service identity and end-user authentication are separate. Examples and the Vision request/response contract are in the [deployment guide](docs/cloud-release.md#api).
 
-The separate [Vision prediction API](docs/prediction_api.md) is deployed at `https://ibb-vision-721196866177.us-east1.run.app`. It requires a Google identity token and `roles/run.invoker`. The goal API attaches its own service identity when configured with `VISION_URL` and `IBB_GOAL_VISION_IAM=1`; runtime-account access and the full hosted agent journey still require acceptance.
+The separate [Vision prediction API](docs/prediction_api.md) is deployed at `https://ibb-vision-721196866177.us-east1.run.app`. It requires a Google identity token and `roles/run.invoker`. The goal API attaches its own service identity when configured with `VISION_URL` and `IBB_GOAL_VISION_IAM=1`; runtime-account access and the full hosted photo journey (browser → goal API → Vision) are verified in the [production evidence](docs/evidence/ms3-production-20261110/photo-request.json).
 
 ## Repository and service layout
 
