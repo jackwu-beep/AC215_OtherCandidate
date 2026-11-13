@@ -1,83 +1,82 @@
 # InspectBeforeBuy — Milestone 3
 
-An evidence-based purchase assistant for used electronics. Users describe what they want, receive real eBay candidates, investigate missing facts, compare alternatives, and open the exact listing while keeping their purchase workspace open.
+A purchase assistant for used electronics: describe requirements, discover real eBay listings, investigate missing evidence, compare candidates, and inspect phone-screen photos.
 
-**Harvard AC215 · Integration and Deployment**
+## Start the evaluation here
 
-Submission branch: `milestone3` · Due: **November 12, 2026, 10:00 PM ET**
+1. Open the [hosted buyer workspace](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) and enter the course trial token supplied privately by the team. [Staff access instructions](docs/cloud-release.md#teaching-staff-access).
+2. Open the [slides](https://docs.google.com/presentation/d/1gMrO7kipXqFFFwoJbH6QsaDcZWFR9jF1Tav3acmZz40/edit?usp=drivesdk) or [submitted PDF](docs/presentation/InspectBeforeBuy-Milestone-3.pdf).
+3. Follow the checklist below. Screenshots and receipts are dated evidence; authenticated cloud consoles require team/staff permissions.
 
-[Presentation and demo links](#presentation-and-submission-evidence)
+The **Vision model endpoint remains private**. The public UI authenticates the user, invokes the private Agent API with its service identity, and the API invokes private Vision. Staff can test predictions through the course workspace; direct Vision calls additionally require Google Cloud `roles/run.invoker`. GitHub collaborator access does not grant cloud access.
 
-## Key points
+## MS3 deliverable checklist
 
-- **One workflow across products:** phones, cameras and computers share typed requirements and an investigation API; budget and deadline are optional.
-- **Persistent agent execution:** a shared worker pool advances separate long-running goals with leases, checkpoints, scoped working memory and duplicate-call protection.
-- **Separate planner and reviewer:** independent prompts, output contracts and configurable models; deterministic code controls evidence acceptance and recommendation eligibility.
-- **Evidence before a recommendation:** advertised specifications, seller statements and actual-unit observations retain distinct meanings; corrections invalidate old conclusions.
-- **Cloud integration:** private API/worker, public web UI and a narrowly scoped listing redirect, backed by PostgreSQL, object storage, Cloud Tasks and Scheduler.
-- **Automatic releases:** [GitHub Actions deployment](docs/github-cloud-run.md) separates **PR Checks** from **Production Deploy**. PRs into `main` or `milestoneX` run tests; accepted application/configuration changes on `main` build API/UI images, check candidate revisions and attempt to restore previous traffic on failure. Use `main` for production and `milestoneX` for development, releasing through a tested pull request into `main`. The current release passed hosted acceptance. [Production verification](docs/evidence/ms3-production-20261110/)
-- **Replaceable model services:** role-specific JSON language-model configuration and a versioned Vision prediction boundary; model changes retain provenance and require acceptance tests.
-- **Serving weights:** the selected [layer4.pt](artifacts/vision/resnet18-layer4-gray-v1/layer4.pt), [classifier head](artifacts/vision/resnet18-layer4-gray-v1/classifier_head.pt) and [manifest](artifacts/vision/resnet18-layer4-gray-v1/manifest.json) are committed together. See [exact file paths and installation](docs/vision_serving_release.md#shared-weight-files-and-paths); W&B access is optional, and model activation remains explicit.
-
-## Milestone 3 requirements
-
-| Requirement | Implementation / reproducibility | Evidence and current status |
+| Requirement | Code / reproduction instructions | Evidence for evaluation |
 |---|---|---|
-| Experiment tracking | [W&B setup and tracked training](docs/experiment_tracking.md), `make vision-track`; epoch metrics, configuration, provenance and model artifacts | Real 10-epoch run uploaded to W&B; [remote verification and screenshot](docs/evidence/ms3-experiment-tracking-20261108/) recorded. Test accuracy 91.38%, macro F1 0.9034; 20 targeted tests passed. The [cloud layer4 run](docs/evidence/ms3-cloudrun-workflow-20261110/wandb-verification.json) separately verifies ten validation rounds and uploaded checkpoint hashes. |
-| Serverless training | [One-CPU Cloud Run Jobs + Workflows](docs/cloud_training.md) reproduces grayscale layer4 training; [Cloud Build](docs/vision_cloud_training.md) reproduces the RGB frozen-head baseline | [Cloud Run/W&B evidence](docs/evidence/ms3-cloudrun-workflow-20261110/): 56/58 correct, macro F1 0.9627. [Cloud Build evidence](docs/evidence/ms3-cloud-training-20261110/): 53/58 correct, macro F1 0.9034. These are separate recipes; neither automatically activates a model. Vertex CustomJob execution remains quota-blocked |
-| Serverless deployment | [Agent redeploy](docs/cloud-release.md#build-and-deploy), [GitHub Actions](docs/github-cloud-run.md), [Vision redeploy](docs/vision_deployment.md#redeploy) | [Hosted app](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) and private API, worker and Vision in `us-east1`. [Access instructions](docs/cloud-release.md#teaching-staff-access) and [live evidence](docs/evidence/ms3-production-20261110/) |
-| Automated ML workflow | [Workflows prepare → train → evaluate](docs/cloud_training.md), `make cloud-training-run`, `make cloud-training-verify`; also [Cloud Build workflow](config/cloudbuild.vision-training.yaml) | [Successful workflow and three jobs](docs/evidence/ms3-cloudrun-workflow-20261110/verification.json), [graph screenshot](docs/evidence/ms3-cloudrun-workflow-20261110/workflow-succeeded.png), 1,225 verified output hashes and W&B checkpoint checks; separate [Cloud Build receipt](docs/evidence/ms3-cloud-training-20261110/build.json). The compiled Vertex pipeline awaits sufficient quota |
-| Production monitoring | [Agent Cloud Logging](docs/cloud-release.md#monitoring) and [Vision Cloud Logging](docs/vision_deployment.md#monitoring-and-logs) | [Correlated live API and Vision logs](docs/evidence/ms3-production-20261110/photo-request.json) show HTTP status, latency, revision and model version |
-| Working API | [Agent endpoints and examples](docs/cloud-release.md#api), [Vision request/response and curl examples](docs/prediction_api.md), [tests](test/README.md) | [Live prediction and error responses](docs/evidence/ms3-production-20261110/final-cloud-version-proof.json) and [hosted prediction screenshot](docs/evidence/ms3-production-20261110/hosted-browser-photo.png) |
+| Experiment tracking | [W&B integration](services/vision/src/inspectbeforebuy_vision/wandb_tracking.py), [setup](docs/experiment_tracking.md) | [Live W&B run](https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-cloudrun-20261110-r2), [training curves](docs/evidence/ms3-cloudrun-workflow-20261110/wandb-training.png), [validation curves](docs/evidence/ms3-cloudrun-workflow-20261110/wandb-validation.png), [remote artifact verification](docs/evidence/ms3-cloudrun-workflow-20261110/wandb-verification.json) |
+| Reproducible serverless training | [Cloud Run Jobs + Workflows guide](docs/cloud_training.md), [training image](services/vision/Dockerfile.training), [shared ML stages](services/vision/src/inspectbeforebuy_vision/vertex_workflow.py) | [Successful run and receipts](docs/evidence/ms3-cloudrun-workflow-20261110/README.md): one CPU, 160 updates, ten validation rounds, 56/58 test predictions correct, macro F1 **0.9627** |
+| Automated ML workflow | [Orchestrator](scripts/cloud_training.py), [job configuration](config/cloud_training.json): **prepare → train → evaluate** | [Successful graph screenshot](docs/evidence/ms3-cloudrun-workflow-20261110/workflow-succeeded.png), [execution](docs/evidence/ms3-cloudrun-workflow-20261110/workflow-execution.json), [verification of all three jobs and 1,225 file hashes](docs/evidence/ms3-cloudrun-workflow-20261110/verification.json) |
+| Cloud Run deployment and staff access | [Agent build/redeploy](docs/cloud-release.md#build-and-deploy), [Vision deploy/redeploy](docs/vision_deployment.md), [CI/CD](docs/github-cloud-run.md) | [Hosted acceptance](docs/evidence/ms3-production-20261110/README.md), [browser prediction screenshot](docs/evidence/ms3-production-20261110/hosted-browser-photo.png), [serving revision/model receipt](docs/evidence/ms3-production-20261110/final-cloud-version-proof.json) |
+| Production monitoring | [Agent log queries](docs/cloud-release.md#monitoring), [Vision logs, metrics and alert setup](docs/vision_deployment.md#monitoring-and-logs) | [Correlated API/Vision request logs](docs/evidence/ms3-production-20261110/photo-request.json), [latency/request dashboard](docs/evidence/ms3-vision-monitoring-20261110/metrics-1-requests-latency.webp), [CPU/memory dashboard](docs/evidence/ms3-vision-monitoring-20261110/metrics-2-instances-cpu-memory.webp), [error alert configuration](docs/evidence/ms3-vision-monitoring-20261110/alerting.json) |
+| Documented and tested prediction API | [Vision endpoints, schemas, examples and tests](docs/prediction_api.md), [Agent API examples](docs/cloud-release.md#api), [test commands](test/README.md) | [13 live Vision checks](docs/evidence/ms3-cloudrun-workflow-20261110/deployed-check.json), [saved response](docs/evidence/ms3-cloudrun-workflow-20261110/api-response.json), [response screenshot](docs/evidence/ms3-cloudrun-workflow-20261110/api-response.png), [hosted PNG/JPEG upload acceptance](docs/evidence/ms3-photo-upload-20261110/README.md) |
 
-## Changes since Milestone 2
+**Vertex status:** [CustomJob/Pipeline code and compiled graph](docs/vertex_training.md) are implemented, but execution was blocked by the project's CPU quota. The completed workflow above is the rubric's **documented equivalent**, not a successful Vertex run; confirm this substitution with the TF given the evaluation email's Vertex wording. A separate [Cloud Build run](docs/vision_cloud_training.md) reproduced the older RGB frozen-head baseline (**53/58**, macro F1 **0.9034**); it is a different training recipe.
 
-| Area | Added functionality |
-|---|---|
-| Agent architecture | Goal coordinator, shared leased workers, goal planner, candidate planner, independent reviewer and watchdog |
-| State and memory | Durable multi-user goals, scoped goal memory, explicit preference updates, evidence corrections and invalidation |
-| User workflow | Real candidates and photos first, automatic assessment, investigation progress, editable conditions, comparison and recorded listing visits |
-| Deployment | PostgreSQL/GCS persistence, Cloud Tasks/Scheduler execution, private service identity, public signed listing redirect, configurable model adapters and a self-contained Vision image deployed privately on Cloud Run |
-| Evaluation | Reproducible [cloud training and held-out evaluation](docs/vision_cloud_training.md), tracked W&B experiments and repeatable database, API, model-contract and browser checks |
-| Photo upload | Both goal photo inputs accept PNG, JPG and JPEG and enforce the API limit of 4,194,304 bytes (4 MiB). Screen predictions include the serving model provenance. [Chrome acceptance](docs/evidence/ms3-photo-upload-20261110/) |
-| Vision dataset expansion | [Reviewed 607-image dataset](docs/vision_dataset_expansion.md), [class-weighted comparison](docs/vision_expansion_training.md), and [locked evaluation](docs/vision_expansion_evaluation.md). Original/expanded validation macro F1 0.9820/0.9630; selected original-data model test accuracy 56/58, macro F1 0.9627. Runs logged in W&B. [Layer4 grayscale model](docs/vision_serving_release.md) is the repository default and the active Cloud Run model |
-| Cloud training reproducibility | Locked Vertex tooling, private immutable inputs, digest-pinned images, Secret Manager W&B access, duplicate-run protection, exact-pixel preprocessing validation and independently verified artifacts. [One-CPU workflow and TA walkthrough](docs/cloud_training.md); [Vertex implementation and quota boundary](docs/vertex_training.md) |
-| Investigation recovery | [Local fixes and acceptance evidence](docs/evidence/ms3-investigation-recovery-20261109/README.md): seller-ready prose with bounded length recovery, storage shorthand, stable cards and faster selected-listing review; release through tested PRs |
-| General specification handling | [Cross-category repair and verification](docs/evidence/ms3-general-specifications-20261109/README.md): shared quantity/unit parsing, attribute ownership, boolean/text conditions, model identity, conservative evidence intake, versioned edits and account-isolated form drafts. Follow-up edge-case repairs and test results: [repair report](docs/evidence/ms3-edgecase-repair-20261109/README.md). |
+## What changed since MS2
 
-## Agent workflow
+- Managed training and evaluation, online W&B tracking, immutable GCS inputs, digest-pinned images, duplicate-run protection and independently verified artifacts.
+- Private Cloud Run Vision and Agent services, public purchase UI, PostgreSQL/GCS persistence, Cloud Tasks/Scheduler workers, service authentication, deployment automation, logs, metrics and an error alert.
+- Goal planning, candidate investigation and independent review; scoped memory, revision checks, evidence corrections, comparison and marketplace handoff. [Architecture diagram](docs/figures/agent-workflow-en.png), [runtime design](docs/agent-v2.md).
+- Controlled grayscale ResNet-18 layer4/head fine-tuning, reviewed dataset expansion and validation-based model selection. [Training comparison](docs/vision_expansion_training.md), [serving release](docs/vision_serving_release.md). Photo upload supports PNG/JPG/JPEG up to 4 MiB in the purchase UI.
 
-```mermaid
-flowchart TB
-    POOL["Shared worker pool"]
-    POOL --> GOAL_PLANNER["Goal Planner · LLM<br/>Product selection and search strategy"]
-    POOL --> DISCOVERY["Search, read listing details<br/>and rank candidates"]
-    POOL --> PLANNER["Candidate Planner · LLM<br/>Plan and advance the investigation"]
-    USER["User input<br/>Text or confirmed speech transcript"] --> ENTRY["Unified Investigate entry"]
-    ENTRY --> COORD["Goal Coordinator · code<br/>Identity, command routing, lifecycle and budgets"]
-    MEMORY["Scoped preferences<br/>User / category / beneficiary"] --> COORD
-    COORD --> GOALS[("Persistent goals and working memory<br/>Phone, camera and other purchase goals")]
-    GOAL_PLANNER --> GOALS
-    DISCOVERY --> GOALS
-    PLANNER <--> TOOLS["Tool execution<br/>and evidence logging"]
-    PLANNER --> REVIEWER["Independent Reviewer · LLM<br/>Read-only audit"]
-    REVIEWER --> CONTROL["Deterministic Controller · code<br/>Validate evidence, revisions, price and review"]
-    CONTROL --> GOALS
-    CONTROL -->|REVISE: queue a correction| QUEUE
-    GOALS --> WATCH["Watchdog · code policy<br/>Stalls, deadlines, freshness and recovery"]
-    GOALS --> RESULTS["Recommendations, alternatives,<br/>missing evidence and stop reasons"]
-    GOALS --> QUEUE[("Persistent task queue<br/>Revisions, leases and execution receipts")]
-    WATCH --> QUEUE
-    QUEUE -->|Asynchronously claim one short step| POOL
+## Reproduce training and the ML workflow
+
+Requires Python 3.11, `uv`, `gcloud`, team GCS/Workflows permissions and local Application Default Credentials. Runtime training reads its W&B credential from Secret Manager. [Full setup, build and recovery instructions](docs/cloud_training.md).
+
+```sh
+uv sync --project tools/vertex --locked
+uv sync --project services/vision --locked --group tracking
+gcloud auth application-default login
+
+# Verify the recorded run without starting another training execution.
+make cloud-training-verify RUN_ID=ms3-cloudrun-20261110-r2
+
+# Reproduce the saved immutable deployment (billable; use a NEW run ID).
+make cloud-training-run RUN_ID=YOUR_UNIQUE_RUN_ID CLOUD_TRAINING_ARGS='--deployment docs/evidence/ms3-cloudrun-workflow-20261110/deployment.json'
+make cloud-training-verify RUN_ID=YOUR_UNIQUE_RUN_ID
 ```
 
-[Download PNG](docs/figures/agent-workflow-en.png) · [SVG](docs/figures/agent-workflow-en.svg) · [Mermaid source](docs/figures/agent-workflow-en.mmd)
+Inputs preserve **391 images** and grouped **274/59/58** train/validation/test membership. Training updates layer4 and the classifier while freezing the earlier trunk and BatchNorm. Validation selects the checkpoint/threshold; a separate stage evaluates the locked checkpoint. The run reproduces an already-used test set, rather than establishing independent seller-photo generalization.
 
-A goal is persisted state, not a dedicated process. Workers claim short steps from the shared queue. New evidence or changed requirements schedules reassessment; waiting for evidence does not consume a worker or repeatedly call a model. The reviewer has no tools or write authority. The controller applies evidence, revision, price and review checks before accepting a recommendation.
+The approved serving model is **`resnet18-layer4-gray-v1`**, from the earlier validation-selected release. The new cloud reproduction is an **unactivated experiment**. Training never changes the [active pointer](artifacts/vision/current.json) or Cloud Run traffic. [Weights, provenance, activation and rollback](docs/vision_serving_release.md).
 
-## Open the application locally
+## Deploy, call and monitor
 
-Requires Python 3.11 and [uv](https://docs.astral.sh/uv/). This demonstration uses explicitly labelled synthetic model/marketplace data and makes no paid model requests.
+Project: `ac215-507917` · Region: `us-east1`. Local Compose builds images from service Dockerfiles; cloud builds publish them to Artifact Registry and Cloud Run deploys those images as revisions. [Agent build configuration](config/cloudbuild.goals.yaml), [deployment configuration](config/goals.cloud.json), [Vision packaging](scripts/deploy_vision.py).
+
+```sh
+# Preview Vision deployment commands; omit --apply for a dry run.
+python3 scripts/deploy_vision.py --project ac215-507917 --region us-east1
+# Apply a reviewed private deployment using the invoker settings in the guide.
+python3 scripts/deploy_vision.py --project ac215-507917 --region us-east1 --apply
+
+# Authenticated live prediction/contract checks; requires Vision invoker access.
+python3 scripts/check_vision_deployment.py \
+  --url https://ibb-vision-rkftlu6lmq-ue.a.run.app --gcloud-token
+
+# Read model-service logs.
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="ibb-vision"' \
+  --project ac215-507917 --limit 10 --format json
+```
+
+The Vision API provides `GET /health`, `GET /ready`, and `POST /predict`; `/docs` exposes OpenAPI. A request includes `data_base64`, `view_type` and optional `image_id`. Responses include `finding` (`crack`, `no_crack`, `abstain`), scores, image hash and model provenance. [Complete curl request and response examples](docs/prediction_api.md#examples).
+
+The Agent exposes goal creation/revision, evidence intake, comparison and `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo`. Service IAM and end-user tokens are separate. Share the dedicated course trial token privately; never put credentials in the repository or slides. [Access and API instructions](docs/cloud-release.md#teaching-staff-access).
+
+## Local demo, tests and repository navigation
+
+For a synthetic, no-model-cost UI demo, run from the repository root:
 
 ```sh
 uv sync --locked --project services/api
@@ -90,7 +89,7 @@ PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/run_goals_fi
   --root test/output/local-demo --port 18090
 ```
 
-In a second terminal, from the repository root:
+In a second terminal:
 
 ```sh
 IBB_GOALS_UI=1 API_URL=http://127.0.0.1:18090 \
@@ -99,71 +98,26 @@ services/app/.venv/bin/streamlit run services/app/src/inspectbeforebuy_app/main.
   --server.address 127.0.0.1 --server.port 18590 --server.headless true
 ```
 
-Open **http://127.0.0.1:18590**, enter the generated token, and create a goal. The API schema is **http://127.0.0.1:18090/docs**. For real eBay/model configuration and Cloud Run URLs, use the [deployment guide](docs/cloud-release.md); the demonstration is not evidence of marketplace recommendation quality.
+Open **http://127.0.0.1:18590**, enter the generated token; OpenAPI is at **http://127.0.0.1:18090/docs**. This fixture demo is separate from real-market acceptance. [Goal Compose stack](config/compose.goals.yaml), [local RAG/Vision stack](compose.yaml), [service setup](docs/setup.md).
 
-The full Vision/RAG development stack uses [Docker Compose](compose.yaml); the PostgreSQL goal stack uses [config/compose.goals.yaml](config/compose.goals.yaml). See [setup](docs/setup.md).
+Run `make api-check`, `make app-check`, `make rag-unit-check`, and `make vision-check` in the prepared Docker environments. [Test prerequisites and integration commands](test/README.md) identify real PostgreSQL, dataset/weight and opt-in RAG requirements; a skipped integration is not a pass. Targeted cloud tests live in [workflow tests](test/test_cloud_training.py), [pipeline tests](test/test_vertex_pipeline.py) and [input-integrity tests](services/vision/tests/test_vertex_workflow.py).
 
-## API
-
-| Endpoint | Purpose |
+| Location | Responsibility |
 |---|---|
-| `POST /v1/input/preview`, `POST /v1/input/commit` | Review an instruction before creating/updating a goal |
-| `POST /v1/goals`, `GET /v1/goals/{id}` | Create a goal and read candidates/progress |
-| `PUT /v1/goals/{id}/specification` | Edit product and numeric/range conditions |
-| `POST /v1/goals/{id}/candidates/{candidate}/feedback` | Prioritize investigation or record rejection |
-| `POST /v1/goals/{id}/candidates/{candidate}/evidence` | Add/correct attributable evidence |
-| `POST /v1/goals/{id}/comparison` | Compare saved candidate findings |
-| `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo` | Provisional Vision prediction for an uploaded image |
-| `GET /v1/goals/{id}/working-memory`, `GET /v1/goals/{id}/trace` | Scoped memory and execution audit |
+| `services/api/`, `services/app/` | Goal API, worker/controller, source/model adapters; Streamlit UI |
+| `services/vision/`, `services/rag/` | Training/serving; document chunking, embeddings and Qdrant retrieval |
+| `contracts/`, `config/`, `scripts/` | Typed contracts, deployment/pipeline configuration and execution tools |
+| `data/`, `artifacts/`, `docs/evidence/` | Dataset manifests, model releases and dated evidence; [DVC/recovery guide](docs/data_versioning.md) |
 
-End-user identity comes from server-validated credentials. Event IDs and expected revisions prevent duplicate or stale writes. Cloud Run service identity and end-user authentication are separate. Examples and the Vision request/response contract are in the [deployment guide](docs/cloud-release.md#api).
+A screen prediction concerns one submitted image, not the phone's overall condition, battery health or offered-unit identity. Missing evidence stays unresolved; visiting a listing is not a purchase. [Evaluation boundaries](docs/system-limitations.md), [next evaluation work](docs/purchase-quality-v2.md).
 
-The separate [Vision prediction API](docs/prediction_api.md) is deployed at `https://ibb-vision-721196866177.us-east1.run.app`. It requires a Google identity token and `roles/run.invoker`. The goal API attaches its own service identity when configured with `VISION_URL` and `IBB_GOAL_VISION_IAM=1`; runtime-account access and the full hosted photo journey (browser → goal API → Vision) are verified in the [production evidence](docs/evidence/ms3-production-20261110/photo-request.json).
+## Contributions and submission
 
-## Repository and service layout
-
-```text
-services/api/       Goal API, shared workers, model/source adapters and redirect service
-services/app/       Streamlit purchase workspace and API client
-services/vision/    Image-model training, evaluation and serving
-services/rag/       Knowledge ingestion and retrieval
-contracts/          Typed input/output and evidence contracts
-config/             Cloud Build, Compose and example model configuration
-scripts/            Training, deployment, verification and data tools
-test/               Shared workflow, database and contract tests
-artifacts/          Versioned model artifacts and experiment reports
-data/               Dataset/index manifests and local development assets
-docs/               Architecture, deployment instructions and evaluation evidence
-```
-
-## Validation and limitations
-
-Purchase quality uses [the v2 evaluation protocol](docs/purchase-quality-v2.md): full-pool screening recall, investigation precision, purchase recommendation recall/precision, value ranking and requests per successful goal. Known prices remain visible when shipping or totals are unknown. Natural search pools and positive/negative challenge sets are evaluated separately.
-
-[Candidate lifecycle controls](docs/candidate-lifecycle.md) stop investigations for unavailable listings and support explicit buyer-approved exceptions for one listing, with unchanged evidence requirements and shared worker memory.
-
-Run the [shared and service tests](test/README.md), including the [isolated PostgreSQL suite](docs/postgres-tests.md). The [Milestone 3 predeployment report](docs/evidence/predeployment-final-20261106/verification.json) distinguishes local tests, real baseline Vision inference, container builds and the original cloud acceptance checklist. [Production evidence](docs/evidence/ms3-production-20261110/) records the subsequent release.
-
-The [Vision PR integration verification](docs/evidence/vision-merge-20261107/verification.json) records 153 passing checks with no skips and 18 current schemas, including real baseline weights, Vision API/logging and agent compatibility.
-
-A model prediction concerns its submitted image; it does not verify the entire device, battery health or unit identity. Missing seller evidence remains unresolved. A listing visit is not a completed purchase. Real-market recommendation Recall/Precision needs independently labelled positive examples; local workflow tests do not establish that quality. See [evaluation scope](docs/system-limitations.md).
-
-## Contributions
-
-| Member | Contributions |
+| Member | Implementation areas |
 |---|---|
-| Zheng Ma | Listing review/evidence UI, RAG chunking and retrieval, shared image preprocessing, container startup and real-photo testing |
-| Zhuolun (Jack) Wu | eBay integration, guided workflow and photo inspection, Vision baseline/data preparation, OCR and seller-reply workflow testing |
-| Yifan Xu | Buyer profiles and versioned requirements, evidence/conflict assessment, data versioning, recovery verification and evaluation fixtures |
-| Yanle Lyu | Project setup, RAG/container integration and Vision testing; goal-agent orchestration, scoped memory, purchase workspace, model/API integration and cloud-readiness verification |
-| Yuan Zhang | Streamlit routing/pages, frontend–backend connection, safe resubmission, assessment presentation, local API integration testing and Vision Cloud Run deployment/API documentation/monitoring |
+| Zhuolun (Jack) Wu | eBay import, guided inspection/OCR, Vision baseline, reproducible cloud training/workflow tooling and evidence, UI styling |
+| Yanle Lyu | Goal-agent orchestration, scoped memory, purchase workspace, model/API integration and hosted deployment acceptance |
+| Zheng Ma | Listing/evidence UI, RAG chunking/retrieval, shared image preprocessing, container and real-photo verification |
+| Yifan Xu | Buyer profiles, versioned requirements, evidence/conflict assessment, data versioning and recovery/evaluation fixtures |
+| Yuan Zhang | UI routing/integration, Vision Cloud Run deployment, prediction API documentation/tests, monitoring and alerting |
 
-## Presentation and submission evidence
-
-The six slides and 15-minute speaker notes walk through the buyer experience, the complete Super Agent architecture and the deployed Vision model. [Presentation on Google Slides](https://docs.google.com/presentation/d/1gMrO7kipXqFFFwoJbH6QsaDcZWFR9jF1Tav3acmZz40/edit?usp=drivesdk) · [Presentation PDF](docs/presentation/InspectBeforeBuy-Milestone-3.pdf)
-
-Open the buyer workspace for the live demo and follow the access guide for the course trial account. [Hosted demo](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) · [Teaching staff access](docs/cloud-release.md#teaching-staff-access)
-
-The [requirements table](#milestone-3-requirements) links the training records, workflow, deployment, logs and API examples. [Milestone 3 rubric](https://harvard-iacs.github.io/2026-AC215/milestone3/)
-
-Submit the full commit hash from the final `milestone3` branch to Canvas by the deadline above. [MS2 report](docs/InspectBeforeBuy_MS2.md) and [MS2 video](https://drive.google.com/file/d/1Hx6BJobbJMSl_5s36BcrgkFZJZN-FGgg/view?usp=sharing) provide the previous milestone baseline.
