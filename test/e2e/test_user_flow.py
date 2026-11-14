@@ -115,7 +115,13 @@ class UserFlowTests(unittest.TestCase):
         return next(row for row in goal['candidates'] if row['title'] in headings)
 
     def upload(self, name, raw, mime='image/jpeg'):
-        self.page.get_by_role('group', name='Photo of the offered unit').locator('input[type=file]').set_input_files(
+        picker = self.page.get_by_role('group', name='Photo of the offered unit')
+        remove = picker.get_by_role('button', name='Remove', exact=True)
+        if remove.count():
+            remove.click()
+            expect(remove).to_have_count(0)
+            expect(self.page.get_by_text('Model finding:', exact=False)).to_have_count(0)
+        picker.locator('input[type=file]').set_input_files(
             {'name': name, 'mimeType': mime, 'buffer': raw})
 
     def photo_path(self, goal, candidate, sha=None):
