@@ -1,4 +1,5 @@
 .git
+.cache
 gha-creds-*.json
 .dvc
 tools/versioning/.venv
