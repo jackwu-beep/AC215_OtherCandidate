@@ -8,7 +8,7 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
 COPY --chown=app:app src ./src
 RUN chmod -R a+rX /app/src
-ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src
+ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src VISION_ROOT=/workspace
 USER app
 EXPOSE 8002
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=4)"]
