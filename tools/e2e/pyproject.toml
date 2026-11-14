@@ -1,0 +1,13 @@
+[project]
+name = "inspectbeforebuy-e2e"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "playwright==1.65.2",
+  "httpx==0.28.1",
+  "pillow==12.1.0",
+  "unittest-xml-reporting==4.0.0",
+]
+
+[tool.uv]
+package = false

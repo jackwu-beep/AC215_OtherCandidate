@@ -98,31 +98,54 @@ Request and response schemas are available in the authenticated `/docs` and
 
 [CI](.github/workflows/pr-checks.yml) builds all four service images, runs Python
 lint and the existing API/App/Vision/RAG/Vertex suites, and requires at least 50%
-line coverage across all API source files. [Scope, reports and local commands](test/README.md#continuous-integration).
+line coverage across all API source files. It also starts the complete local stack
+and runs Chromium user journeys against real Vision and RAG services. [Scope, reports and local commands](test/README.md#continuous-integration).
 
-For a synthetic, no-model-cost UI demo, run from the repository root:
-
-```sh
-uv sync --locked --project services/api
-uv sync --locked --project services/app
-export IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline IBB_GOAL_AUTH_MODE=token
-export IBB_DEMO_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-export IBB_GOAL_USER_TOKENS="{\"demo\":\"$IBB_DEMO_TOKEN\"}"
-printf 'Demo access token: %s\n' "$IBB_DEMO_TOKEN"
-PYTHONPATH=services/api/src:. services/api/.venv/bin/python scripts/run_goals_fixture.py \
-  --root test/output/local-demo --port 18090
-```
-
-In a second terminal:
+With Docker Desktop (or Docker Engine with Compose v2), Python 3.11 and Make,
+start the complete local application from the repository root:
 
 ```sh
-IBB_GOALS_UI=1 API_URL=http://127.0.0.1:18090 \
-GOALS_PUBLIC_API_URL=http://127.0.0.1:18090 PYTHONPATH=services/app/src \
-services/app/.venv/bin/streamlit run services/app/src/inspectbeforebuy_app/main.py \
-  --server.address 127.0.0.1 --server.port 18590 --server.headless true
+make demo
 ```
 
-Open **http://127.0.0.1:18590**, enter the generated token; OpenAPI is at **http://127.0.0.1:18090/docs**. This fixture demo is separate from real-market acceptance. [Goal Compose stack](config/compose.goals.yaml), [local RAG/Vision stack](compose.yaml), [service setup](docs/setup.md).
+This builds and starts the purchase UI, API/workers, PostgreSQL, Vision, RAG and
+Qdrant. The first launch downloads pinned public dependencies and model weights,
+checks their hashes and creates the retrieval index. No `.env`, provider keys or
+cloud login are needed. The terminal prints the UI address and a generated private
+access token. Default addresses are **http://127.0.0.1:18590** and
+**http://127.0.0.1:18090/docs**; enter the token in the UI.
+
+Try **iPhone 13 at most USD 200 before tax**, confirm the instruction, open a
+candidate under **Meets conditions**, then upload a PNG/JPG/JPEG under
+**Inspect a phone screen photo**. Listings and planning responses are fixed local
+fixtures; the frozen Vision model, reference retrieval, database and original-photo
+storage run as real services. The UI labels this local demo. Real-market/cloud
+configuration is documented in the [deployment guide](docs/cloud-release.md).
+
+```sh
+make demo-status
+make demo-stop
+make demo
+```
+
+Stopping retains goals, photos, credentials and the retrieval index in this Docker
+project's volumes. Repeating `make demo` reuses them. Generated configuration stays
+in ignored `.cache/local/ibb-local/` with private file permissions. To choose other
+ports, use `python3 scripts/run_local.py up --app-port 18591 --api-port 18091`;
+port `0` asks Docker to choose an available port. Startup reports port conflicts and
+waits for the database, models and retrieval index before opening the UI.
+
+Run the same full stack and Chromium acceptance in an isolated project:
+
+```sh
+make e2e
+```
+
+This requires `uv`, installs the locked browser dependencies, starts the application,
+runs browser and HTTP checks, then removes only its own test containers and volumes.
+On Linux, first install browser OS libraries with
+`uv run --project tools/e2e --locked python -m playwright install --with-deps chromium`.
+[Acceptance cases and artifacts](test/README.md#full-application-acceptance).
 
 Run `make api-check`, `make app-check`, `make rag-unit-check`, and `make vision-check` in the prepared Docker environments. [Test prerequisites and integration commands](test/README.md) identify real PostgreSQL, dataset/weight and opt-in RAG requirements; a skipped integration is not a pass. Targeted cloud tests live in [workflow tests](test/test_cloud_training.py), [pipeline tests](test/test_vertex_pipeline.py) and [input-integrity tests](services/vision/tests/test_vertex_workflow.py).
 

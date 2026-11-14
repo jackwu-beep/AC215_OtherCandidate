@@ -53,6 +53,23 @@ class MarketFixture:
 
 
 class GoalWorkerTests(unittest.TestCase):
+    def test_child_claim_contention_does_not_leave_a_candidate_queued_forever(self):
+        from inspectbeforebuy_api.investigation_store import InvestigationRepository
+        original = InvestigationRepository.claim
+        missed = []
+        def claim(repo, *args, **kwargs):
+            if kwargs.get('only_case') and not missed:
+                missed.append(kwargs['only_case'])
+                return None
+            return original(repo, *args, **kwargs)
+        goal = self.goal()
+        with patch.object(InvestigationRepository, 'claim', claim):
+            self.drain()
+        self.assertEqual(len(missed), 1)
+        current = self.repo.get('alice', goal['goal_id'])
+        self.assertEqual(len(current['recommendations']), 2)
+        self.assertEqual(len(self.repo.requests('alice', goal['goal_id'])), 5)
+
     def test_known_item_price_is_not_hidden_by_unknown_shipping_or_long_descriptions(self):
         for snapshot in self.market.items.values():
             snapshot['item']['listing_facts']['shipping_price']=None

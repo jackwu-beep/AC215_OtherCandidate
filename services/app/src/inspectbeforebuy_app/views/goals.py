@@ -652,6 +652,13 @@ def workspace(identity):
         else:
             goal_refresh.close_listing()
     goal_design.header(goal)
+    if goal.get('model_guidance'):
+        with st.expander('Reference guidance'):
+            st.caption('General reference material; review the offered unit separately.')
+            for source in goal['model_guidance']:
+                st.markdown('[' + source.get('title', 'Reference') + '](' + source['url'] + ')')
+    elif goal.get('catalog_receipt', {}).get('error_type'):
+        st.warning('Reference guidance is temporarily unavailable. Saved listings and evidence are retained.')
     for warning in goal.get('condition_warnings',[]):
         st.warning(warning)
     has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
@@ -867,6 +874,8 @@ def page():
                 st.caption('Use your own trial access token. Goals and preferences are private to your account.')
                 return
     account = call('GET', '/v1/me')
+    if account.get('local_demo'):
+        st.info('Local demo · fixed iPhone 13 listings and planning responses. Photo analysis and reference retrieval run locally.')
     if st.session_state.get('goal_owner') not in (None, account['owner_id']):
         for key in list(st.session_state):
             if key != 'goal_access_token':

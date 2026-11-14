@@ -73,6 +73,51 @@ uv sync --project tools/ci --locked --no-dev
 tools/ci/.venv/bin/ruff check .
 ```
 
+## Full application acceptance
+
+```sh
+make demo
+make e2e
+```
+
+`make demo` uses [the local startup entry](../scripts/run_local.py) and
+[Compose configuration](../config/compose.local.yaml). `make e2e` starts that same
+entry with an isolated `ibb-e2e-*` project, generated credentials and available
+loopback ports. It uses Chromium and actual HTTP requests with no browser routes
+or service responses mocked. The local catalogue and goal/investigation planning
+are deterministic; the Vision model and frozen RAG index run real inference.
+CI requires this job in addition to the unit suites and image builds.
+
+[Browser/system cases](e2e/test_user_flow.py) cover:
+
+- Token login, purchase instruction, confirmation, search, recommendations,
+  reference-source links, investigation, photo inference and recording a purchase.
+- PNG/JPG/JPEG uploads through the actual picker, original-byte/hash retrieval,
+  exactly 4 MiB acceptance, oversized/empty/unsupported files and malformed images.
+- Missing credentials, another owner's goals/photos, and account switching.
+- Duplicate submission and stale-revision rejection.
+- Empty results, stopped Vision/RAG services, visible errors and recovery.
+- Restarting all persistent services without losing goals, recommendations,
+  model-call counts, credentials or saved photos.
+
+[Startup tests](test_local_startup.py) check private generated files, credential
+reuse, concurrent-command locking, invalid ports, unmanaged directories and Compose
+wiring. Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
+screenshots/traces, service logs and container status. A skip fails this job.
+CI uploads these artifacts even on failure. Startup errors and cleanup errors
+return a nonzero exit code; test failures remain failures after cleanup.
+
+For local debugging, keep a disposable stack after the run:
+
+```sh
+uv run --project tools/e2e --locked python scripts/e2e.py --keep
+uv run --project tools/e2e --locked python scripts/e2e.py --state-dir .cache/local/ibb-e2e-PROJECT --keep
+```
+
+The generated state includes private demo tokens. Test artifacts belong to a local
+fixture run; cloud/live-market acceptance remains in the deployment guide.
+
+
 Unit tests must work without another machine's ignored `test/output/` files.
 Memory fixtures never read live provider ledgers; mocked generalization retests
 create temporary ledgers and read [committed historical baselines](../docs/evidence/generalization-baseline-20261028/README.md).

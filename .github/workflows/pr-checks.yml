@@ -184,10 +184,33 @@ jobs:
           MODULE: ${{ matrix.module }}
         run: docker run --rm --env IBB_ENV_FILE=/dev/null --env LLM_PROVIDER=offline --entrypoint python "$IMAGE" -c 'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])' "$MODULE"
 
+  e2e:
+    name: Full browser user flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - name: Install locked browser test dependencies
+        run: |
+          python -m pip install uv==0.12.23
+          uv sync --project tools/e2e --locked --no-dev
+          tools/e2e/.venv/bin/python -m playwright install --with-deps chromium
+      - name: Start the complete app and test browser journeys
+        run: tools/e2e/.venv/bin/python scripts/e2e.py
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: e2e-test-reports
+          path: test/output/ci/e2e/
+          if-no-files-found: error
+
   ci:
     name: CI passed
     if: always()
-    needs: [lint, api, services, build]
+    needs: [lint, api, services, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

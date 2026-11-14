@@ -1,6 +1,20 @@
 .PHONY: run ms2-check doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check ebay-check guided-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
+
+.PHONY: demo demo-stop demo-status e2e
+demo:
+	$(PYTHON) scripts/run_local.py up
+
+demo-stop:
+	$(PYTHON) scripts/run_local.py down
+
+demo-status:
+	$(PYTHON) scripts/run_local.py status
+
+e2e:
+	uv run --project tools/e2e --locked python scripts/e2e.py
+
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
 VISION_RUN = docker compose -f compose.yaml -f config/compose.vision-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e VISION_GIT_REVISION="$(shell git rev-parse HEAD)" -e VISION_GIT_CHANGE_COUNT="$(shell git status --porcelain | wc -l | tr -d ' ')" -w /workspace vision
 VISION_ARGS ?=

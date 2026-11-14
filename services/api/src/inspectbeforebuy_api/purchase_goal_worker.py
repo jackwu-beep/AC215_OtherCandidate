@@ -599,6 +599,10 @@ class GoalWorker:
                 thread.join(timeout=1)
         current = engine.repo.get(record['case_id'])
         recover_child = False
+        if not child and current['status'] in ('QUEUED', 'RESEARCHING'):
+            with self.repo.store.connect() as db:
+                recover_child = bool(db.execute("SELECT 1 FROM research_jobs WHERE case_id=? AND status='QUEUED'",
+                    (record['case_id'],)).fetchone())
         if child:
             with self.repo.store.connect() as db:
                 pending = db.execute('SELECT status,lease_until FROM research_jobs WHERE id=?', (child['execution_id'],)).fetchone()
