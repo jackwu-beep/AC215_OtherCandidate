@@ -172,6 +172,8 @@ class UserFlowTests(unittest.TestCase):
         self.stack.run('up', '-d', '--wait', '--wait-timeout', '180')
         bootstrap = self.stack.run('exec', '-T', 'rag', 'cat', '/workspace/bootstrap.json', capture_output=True, text=True)
         self.assertTrue(json.loads(bootstrap.stdout)['reused'])
+        self.urls.update(self.stack.urls())
+        self.client.base_url = self.urls['api']
         after = self.goal(identity)
         self.assertEqual(before['recommendations'], after['recommendations'])
         self.assertEqual(before['model_requests_used'], after['model_requests_used'])
