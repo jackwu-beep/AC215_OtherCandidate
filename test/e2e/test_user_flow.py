@@ -181,7 +181,8 @@ class UserFlowTests(unittest.TestCase):
         self.assert_original(goal, candidate, jpg)
         self.open_photo(identity)
         self.page.get_by_text('Optional purchase history', exact=True).click()
-        self.page.get_by_role('checkbox', name='I bought this item on eBay', exact=True).check()
+        self.page.get_by_text('I bought this item on eBay', exact=True).click()
+        expect(self.page.get_by_role('checkbox', name='I bought this item on eBay', exact=True)).to_be_checked()
         self.page.get_by_role('button', name='Save purchase outcome', exact=True).click()
         self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
 
