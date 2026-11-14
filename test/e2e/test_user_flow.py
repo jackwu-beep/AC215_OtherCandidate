@@ -100,14 +100,19 @@ class UserFlowTests(unittest.TestCase):
         token.press('Enter')
         expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
 
-    def open_photo(self, identity):
+    def open_photo(self, identity, candidate=None):
         self.login(identity)
         self.page.get_by_role('tab', name='Meets conditions', exact=False).click()
-        self.page.get_by_role('button', name='Review investigation', exact=True).first.click()
+        card = self.page.locator('.st-key-candidate_card_' + candidate['candidate_id']) if candidate else self.page
+        card.get_by_role('button', name='Review investigation', exact=True).first.click()
         expect(self.page.get_by_role('dialog')).to_be_visible()
         self.page.get_by_text('Questions and evidence', exact=True).click()
         self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
         expect(self.page.get_by_role('group', name='Photo of the offered unit')).to_be_visible()
+
+    def selected_candidate(self, goal):
+        headings = self.page.get_by_role('dialog').get_by_role('heading').all_text_contents()
+        return next(row for row in goal['candidates'] if row['title'] in headings)
 
     def upload(self, name, raw, mime='image/jpeg'):
         self.page.get_by_role('group', name='Photo of the offered unit').locator('input[type=file]').set_input_files(
@@ -147,7 +152,7 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_role('button', name='Review investigation', exact=True).first.click()
         self.page.get_by_text('Questions and evidence', exact=True).click()
         self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
-        candidate = next(row for row in goal['candidates'] if row['candidate_id'] == goal['recommendations'][0])
+        candidate = self.selected_candidate(goal)
         jpg = (ASSETS / 'screen_cracked.jpg').read_bytes()
         png_stream = BytesIO()
         png = Image.open(BytesIO(jpg))
@@ -179,17 +184,18 @@ class UserFlowTests(unittest.TestCase):
         self.assertEqual(before['model_requests_used'], after['model_requests_used'])
         self.assertEqual(self.config, self.stack.config())
         self.assert_original(goal, candidate, jpg)
-        self.open_photo(identity)
+        self.open_photo(identity, candidate)
         self.page.get_by_text('Optional purchase history', exact=True).click()
         self.page.get_by_text('I bought this item on eBay', exact=True).click()
         expect(self.page.get_by_role('checkbox', name='I bought this item on eBay', exact=True)).to_be_checked()
         self.page.get_by_role('button', name='Save purchase outcome', exact=True).click()
-        self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
+        purchased = self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
+        self.assertEqual(purchased['selected_candidate_id'], candidate['candidate_id'])
 
     def test_upload_limits_invalid_images_and_owner_isolation(self):
         goal = self.ready(self.create()['goal_id'])
-        candidate = next(row for row in goal['candidates'] if row['candidate_id'] == goal['recommendations'][0])
         self.open_photo(goal['goal_id'])
+        candidate = self.selected_candidate(goal)
         jpg = (ASSETS / 'screen_cracked.jpg').read_bytes()
         for name, raw, error in [('bad.gif', jpg, 'Choose a PNG, JPG, or JPEG photo.'),
                 ('large.jpg', jpg + b'\0' * (MAX_PHOTO + 1 - len(jpg)), 'Choose a photo up to 4,194,304 bytes (4 MiB).'),
