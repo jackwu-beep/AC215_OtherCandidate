@@ -1,0 +1,10 @@
+epoch=1 loss=0.70788 val_macro_f1=0.20000
+epoch=2 loss=0.70107 val_macro_f1=0.20000
+epoch=1 loss=0.70788 val_macro_f1=0.73333
+epoch=2 loss=0.63761 val_macro_f1=1.00000
+round=1 updates=2 loss=0.60617 val_macro_f1=1.00000 val_loss=0.54725
+round=2 updates=4 loss=0.47962 val_macro_f1=1.00000 val_loss=0.43229
+----------------------------------------------------------------------
+Ran 36 tests in 1.158s
+
+OK

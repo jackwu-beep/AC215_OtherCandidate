@@ -1,0 +1,111 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: inspectbeforebuy
+      POSTGRES_USER: inspectbeforebuy
+      POSTGRES_PASSWORD: ${IBB_LOCAL_DB_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U inspectbeforebuy]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  qdrant:
+    image: docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863
+    volumes:
+      - vectors:/qdrant/storage
+  rag-init:
+    image: ${IBB_LOCAL_PROJECT:?}-rag:local
+    healthcheck:
+      disable: true
+    environment: &rag-env
+      RAG_ROOT: /workspace
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - retrieval:/workspace
+    command: [python, -m, inspectbeforebuy_rag.local_bootstrap]
+    depends_on:
+      qdrant:
+        condition: service_started
+  rag:
+    image: ${IBB_LOCAL_PROJECT:?}-rag:local
+    build:
+      context: ${IBB_LOCAL_RAG_CONTEXT:?}
+    environment: *rag-env
+    volumes:
+      - retrieval:/workspace
+    depends_on:
+      rag-init:
+        condition: service_completed_successfully
+  vision:
+    image: ${IBB_LOCAL_PROJECT:?}-vision:local
+    build:
+      context: ${IBB_LOCAL_VISION_CONTEXT:?}
+    environment:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/ready', timeout=8)"]
+      interval: 5s
+      timeout: 10s
+      start_period: 30s
+      retries: 30
+  api:
+    image: ${IBB_LOCAL_PROJECT:?}-api:local
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+      args:
+        IBB_WITH_POSTGRES: '1'
+        IBB_WITH_IAP: '1'
+    environment:
+      IBB_ENV_FILE: /dev/null
+      IBB_LOCAL_DEMO: '1'
+      LLM_PROVIDER: offline
+      IBB_CODE_REF: ${IBB_LOCAL_CODE_REF:-unknown}
+      IBB_DATABASE_URL: postgresql://inspectbeforebuy:${IBB_LOCAL_DB_PASSWORD}@db/inspectbeforebuy
+      TRACKING_ROOT: /app/runtime
+      IBB_GOAL_AUTH_MODE: token
+      IBB_GOAL_USER_TOKENS: ${IBB_LOCAL_USER_TOKENS:?}
+      IBB_GOAL_SELLER_CONNECTOR: disabled
+      IBB_INVESTIGATOR_LIVE_MESSAGES: '0'
+      RAG_URL: http://rag:8001
+      VISION_URL: http://vision:8080
+      VISION_TIMEOUT_SECONDS: '10'
+      WEB_SEARCH_PROVIDER: disabled
+      COMMUNITY_SEARCH_PROVIDER: public_web
+      XHS_RETRIEVAL_ENABLED: '0'
+    volumes:
+      - originals:/app/runtime
+    ports:
+      - 127.0.0.1:${IBB_LOCAL_API_PORT:-18090}:8000
+    command: [uvicorn, inspectbeforebuy_api.local_entry:app, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+      vision:
+        condition: service_healthy
+      rag:
+        condition: service_healthy
+  app:
+    image: ${IBB_LOCAL_PROJECT:?}-app:local
+    build:
+      context: ../services/app
+    environment:
+      IBB_GOALS_UI: '1'
+      API_URL: http://api:8000
+      GOALS_PUBLIC_API_URL: ${IBB_LOCAL_PUBLIC_API_URL:-http://127.0.0.1:18090}
+    ports:
+      - 127.0.0.1:${IBB_LOCAL_APP_PORT:-18590}:8501
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  database:
+  originals:
+  vectors:
+  retrieval:

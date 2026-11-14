@@ -1,6 +1,20 @@
 .PHONY: run ms2-check doctor lock-check validate validate-runtime contracts-check data-install data-audit rag-import rag-models rag-index rag-eval rag-check agent-check demos-check ebay-check guided-check docker-check profile-fixes-check native-run build infra-up infra-down infra-logs
 
 PYTHON ?= python3
+
+.PHONY: demo demo-stop demo-status e2e
+demo:
+	$(PYTHON) scripts/run_local.py up
+
+demo-stop:
+	$(PYTHON) scripts/run_local.py down
+
+demo-status:
+	$(PYTHON) scripts/run_local.py status
+
+e2e:
+	uv run --project tools/e2e --locked python scripts/e2e.py
+
 RAG_RUN = docker compose -f compose.yaml -f config/compose.rag-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -w /workspace rag
 VISION_RUN = docker compose -f compose.yaml -f config/compose.vision-tools.yaml run --rm --no-deps --entrypoint python --user "$(shell id -u):$(shell id -g)" -e VISION_GIT_REVISION="$(shell git rev-parse HEAD)" -e VISION_GIT_CHANGE_COUNT="$(shell git status --porcelain | wc -l | tr -d ' ')" -w /workspace vision
 VISION_ARGS ?=
@@ -9,6 +23,31 @@ BACKUP_ID ?= ms2-runtime-v1
 MODEL_ID ?= resnet18-head-v2
 TRACKING_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project services/vision --locked --group tracking
 VERSION_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/versioning --frozen --python 3.11 python
+VERTEX_RUN = UV_CACHE_DIR=$(CURDIR)/.cache/uv uv run --project tools/vertex --locked --python 3.11 python
+
+.PHONY: cloud-training-preflight cloud-training-compile cloud-training-deploy cloud-training-run cloud-training-verify
+cloud-training-preflight:
+	$(VERTEX_RUN) scripts/cloud_training.py preflight $(CLOUD_TRAINING_ARGS)
+cloud-training-compile:
+	$(VERTEX_RUN) scripts/cloud_training.py compile $(CLOUD_TRAINING_ARGS)
+cloud-training-deploy:
+	$(VERTEX_RUN) scripts/cloud_training.py deploy $(CLOUD_TRAINING_ARGS)
+cloud-training-run:
+	$(VERTEX_RUN) scripts/cloud_training.py run --run-id "$(RUN_ID)" $(CLOUD_TRAINING_ARGS)
+cloud-training-verify:
+	$(VERTEX_RUN) scripts/cloud_training.py verify --run-id "$(RUN_ID)" $(CLOUD_TRAINING_ARGS)
+
+.PHONY: vertex-preflight vertex-build vertex-compile vertex-run vertex-verify
+vertex-preflight:
+	$(VERTEX_RUN) scripts/vertex.py preflight $(VERTEX_ARGS)
+vertex-build:
+	$(VERTEX_RUN) scripts/vertex.py build --run-id "$(RUN_ID)" $(VERTEX_ARGS)
+vertex-compile:
+	$(VERTEX_RUN) scripts/vertex.py compile $(VERTEX_ARGS)
+vertex-run:
+	$(VERTEX_RUN) scripts/vertex.py run --run-id "$(RUN_ID)" $(VERTEX_ARGS)
+vertex-verify:
+	$(VERTEX_RUN) scripts/vertex.py verify --run-id "$(RUN_ID)" $(VERTEX_ARGS)
 
 .PHONY: version-setup version-export version-push version-pull version-verify version-restore version-roundtrip version-cloud-check runtime-backup runtime-upload runtime-restore vision-compare vision-activate version-check
 

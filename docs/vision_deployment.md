@@ -125,11 +125,57 @@ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.serv
 ```
 
 Cloud Run's **Metrics** tab shows request count, latency percentiles, 4xx/5xx rates, instance count,
-CPU and memory without extra setup. To alert on errors, create a log-based metric on
-`severity>=ERROR` for this service and attach an alerting policy to it. Teaching staff need
-`roles/logging.viewer` (and `roles/run.viewer` for the Metrics tab) on the project to see these.
+CPU and memory without extra setup. Teaching staff need `roles/logging.viewer` (and
+`roles/run.viewer` for the Metrics tab) on the project to see these. A
+[7-day export of those metrics](evidence/ms3-vision-monitoring-20261110/cloud-run-metrics.json)
+(November 4–11) records 54 successful and 21 rejected (4xx) requests, no 5xx responses, and a
+median service latency of 48 ms (p95 1.65 s).
 
-## Current deployment (November 6, 2026)
+Console screenshots of the same week (Cloud Run → `ibb-vision` → Observability → Metrics):
+[requests and latency](evidence/ms3-vision-monitoring-20261110/metrics-1-requests-latency.webp),
+[instances, CPU and memory](evidence/ms3-vision-monitoring-20261110/metrics-2-instances-cpu-memory.webp),
+[startup time and health checks](evidence/ms3-vision-monitoring-20261110/metrics-3-startup-health.png),
+[network and concurrency](evidence/ms3-vision-monitoring-20261110/metrics-4-network-concurrency.png).
+They show only 2xx and 4xx responses, 0–2 instances (scaling to zero when idle), CPU under 20%,
+memory around 25–30% of 2 GiB and container startup of about 20–25 s.
+
+### Alerting
+
+| Resource | Value |
+|---|---|
+| Log-based metric | `ibb_vision_errors`: counts entries matching `resource.type="cloud_run_revision" AND resource.labels.service_name="ibb-vision" AND severity>=ERROR` |
+| Alert policy | `ibb-vision errors`: opens an incident when the 5-minute sum is above 0; closes automatically after 30 minutes without errors. Definition: [`config/monitoring.vision-errors.json`](../config/monitoring.vision-errors.json) |
+| Notification | One email channel (a team member). Incidents also appear under **Monitoring → Alerting** |
+
+ERROR entries are 5xx responses, unhandled exceptions (`request.failed`) and model load failures
+(`model.unavailable`). To recreate the alert in another project:
+
+```bash
+gcloud logging metrics create ibb_vision_errors --project $PROJECT \
+  --description="ERROR log entries from the ibb-vision Cloud Run service" \
+  --log-filter='resource.type="cloud_run_revision" AND resource.labels.service_name="ibb-vision" AND severity>=ERROR'
+gcloud monitoring policies create --project $PROJECT --policy-from-file=config/monitoring.vision-errors.json
+```
+
+Then attach a notification channel to the policy in **Monitoring → Alerting**. The service has logged
+no ERROR entries since deployment, so the alert has not fired and email delivery is untested; see the
+[alerting record](evidence/ms3-vision-monitoring-20261110/alerting.json).
+
+## Current deployment and verification (November 10, 2026)
+
+`ibb-vision-gray-v1-f6c4867` serves `resnet18-layer4-gray-v1` at 100% default traffic
+in `us-east1`, matching the repository pointer. The [production receipt](evidence/ms3-production-20261110/final-cloud-version-proof.json)
+records the image digest, prediction metadata and private access checks. The
+[hosted app](cloud-release.md#teaching-staff-access) gives teaching staff a path
+to exercise predictions through the Agent API.
+
+A separate owner-side check passed all 13 live tests. [Response, screenshot,
+service state and correlated logs](evidence/ms3-vertex-20261110/README.md) preserve
+that verification. New cloud training did not promote or deploy this revision.
+Direct invocation of the private Vision endpoint requires Google Cloud IAM access;
+the hosted course trial account is a separate access path.
+
+## Initial RGB baseline deployment (November 6, 2026)
 
 | Item | Value |
 |---|---|

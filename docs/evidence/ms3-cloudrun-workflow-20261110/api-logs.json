@@ -1,0 +1,41 @@
+[
+  {
+    "insertId": "6af398c00003b1a628425be4",
+    "jsonPayload": {
+      "duration_ms": 1592.4,
+      "finding": "crack",
+      "http_status": 200,
+      "image_bytes": 1803044,
+      "message": "request.completed",
+      "method": "POST",
+      "model_version": "resnet18-layer4-gray-v1",
+      "reason": null,
+      "request_id": "check-86e177e6172d420d96bcee9e97f068f4",
+      "revision_name": "ibb-vision-gray-v1-f6c4867",
+      "route": "/predict",
+      "service": "vision",
+      "view_type": "front_screen"
+    },
+    "labels": {
+      "app": "inspectbeforebuy",
+      "code-ref": "f6c4867",
+      "component": "vision",
+      "instanceId": "00e8a408bdd2e8468887c3d099d9a5746def362794fd03ff2d7429129d32cbedd8dc42832229f7fb1e533a3e65f8f1d3bd1825db4ac7803c2c2fb6e13e63eab1c10ca9fcdeccf5acaf7f911798230d5d1865b58a6ce1ad76036e9fb8",
+      "model": "resnet18-layer4-gray-v1"
+    },
+    "logName": "projects/ac215-507917/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-11-10T22:20:48.358197683Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "ibb-vision",
+        "location": "us-east1",
+        "project_id": "ac215-507917",
+        "revision_name": "ibb-vision-gray-v1-f6c4867",
+        "service_name": "ibb-vision"
+      },
+      "type": "cloud_run_revision"
+    },
+    "severity": "INFO",
+    "timestamp": "2026-11-10T22:20:48.242Z"
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "verified_at": "2026-11-10T22:53:55.793859+00:00",
+  "verified": true,
+  "run_path": "yifanxu322-harvard-university/inspectbeforebuy-ms3/ms3-cloudrun-20261110-r2",
+  "run_url": "https://forge.coreweave.com/wandb/yifanxu322-harvard-university/inspectbeforebuy-ms3/runs/ms3-cloudrun-20261110-r2",
+  "remote_state": "finished",
+  "epoch_count": 10,
+  "metrics": {
+    "selected_epoch": 4,
+    "selected_threshold": 0.5,
+    "selected_validation/macro_f1": 0.9820395738203958
+  },
+  "model_artifact": {
+    "name": "ms3-cloudrun-20261110-r2:v0",
+    "digest": "0099b5aeb9b8f9f631cf364b7dc73661",
+    "head_sha256": "144ea086e4a9794fead8cc62fe6ca7d052285371782d53f8005b8cc1d35a1d55",
+    "download_verified": true,
+    "layer4_sha256": "988460573a97b1e1f544e1e408e1ba75b2748c40c761bb36019bcb31c8ca9c49",
+    "layer4_download_verified": true
+  },
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299",
+  "source_hashes": {
+    "services/vision/pyproject.toml": "f88677fae1297501da3651df40bfe908d6d86f30104f8abe4d6469a38c61f428",
+    "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+    "services/vision/src/inspectbeforebuy_vision/expansion_training.py": "5e7c0ba2024fb8821b83da43ea1eb009a6440c5f9a6fe5497b5dfbe1a9478c24",
+    "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+    "services/vision/src/inspectbeforebuy_vision/model.py": "80a8741af82de52f0b9a101a94da7dc2a87c7c0118cd5b35f01dae6dc2eae66e",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "b8b445970ab73f4daebefa0cab1c0bf3b2722eb70d36e1af8b5a1aea9d31d599",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "f508274f2ed69a781e8f5fab132a2d9b0a08fbf700f7a013456917690e6ac9e8",
+    "services/vision/src/inspectbeforebuy_vision/vertex_workflow.py": "5569130ae3dc80d47f4d6d8390bb6b24e3c7f8b2cd580b2891c810691bf6f370",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "d0c8798893969545eb31cab93b78fded86282386447482061c5e4821a84e3d7a",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "training_mode": "online",
+  "upload_method": "online SDK",
+  "scope": "Cloud Run Jobs CPU training; validation-only selection; test not evaluated",
+  "test_evaluated": false
+}

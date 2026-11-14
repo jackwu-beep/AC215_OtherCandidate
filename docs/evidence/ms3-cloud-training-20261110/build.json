@@ -1,0 +1,42 @@
+{
+  "id": "9e3d7514-18c6-470a-888f-5de5b44588eb",
+  "projectId": "ac215-507917",
+  "status": "SUCCESS",
+  "startTime": "2026-11-10T23:09:42.621712630Z",
+  "finishTime": "2026-11-10T23:12:28.298587Z",
+  "logUrl": "https://console.cloud.google.com/cloud-build/builds;region=us-east1/9e3d7514-18c6-470a-888f-5de5b44588eb?project=721196866177",
+  "substitutions": {
+    "_ARTIFACT_BUCKET": "ac215-507917-artifacts",
+    "_RUN_ID": "ms3-cloud-20261110-01",
+    "_SOURCE_REVISION": "031b079de542b4c9b7cfdd5f7bfc8020ecdba14f",
+    "_VISION_IMAGE": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision@sha256:20e546b22ee3ce1e4b2ca58caf6693af8d1e84a9d498426214adcdcbc3064ec2"
+  },
+  "region": "us-east1",
+  "steps": [
+    {
+      "id": "prepare-data",
+      "status": "SUCCESS",
+      "timing": {
+        "endTime": "2026-11-10T23:10:51.866725577Z",
+        "startTime": "2026-11-10T23:09:46.144312354Z"
+      }
+    },
+    {
+      "id": "train",
+      "status": "SUCCESS",
+      "timing": {
+        "endTime": "2026-11-10T23:11:44.725146857Z",
+        "startTime": "2026-11-10T23:10:51.866975628Z"
+      }
+    },
+    {
+      "id": "evaluate",
+      "status": "SUCCESS",
+      "timing": {
+        "endTime": "2026-11-10T23:12:03.516178971Z",
+        "startTime": "2026-11-10T23:11:44.725314603Z"
+      }
+    }
+  ],
+  "artifact_manifest": "gs://ac215-507917-artifacts/ms3-training/ms3-cloud-20261110-01/artifacts-9e3d7514-18c6-470a-888f-5de5b44588eb.json"
+}

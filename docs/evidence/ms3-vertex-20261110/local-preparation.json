@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "test": 58,
+    "train": 274,
+    "val": 59
+  },
+  "original_split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+  "preprocessing": {
+    "augmentation": null,
+    "color_mode": "grayscale_rgb",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "padding_rgb": [
+      123,
+      116,
+      103
+    ],
+    "resize": "bilinear",
+    "size": 224,
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "version": "gray-letterbox-imagenet-v1"
+  },
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299",
+  "verified_processed_images": 391,
+  "execution": "local"
+}

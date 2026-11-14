@@ -1,0 +1,64 @@
+steps:
+  - id: prepare-data
+    name: gcr.io/cloud-builders/docker
+    args:
+      - run
+      - --rm
+      - --user=0:0
+      - --volume=/workspace:/workspace
+      - --workdir=/workspace
+      - ${_VISION_IMAGE}
+      - sh
+      - -ec
+      - |
+        mkdir -p data/cache/vision
+        cp /app/model/data/cache/vision/resnet18-f37072fd.pth data/cache/vision/
+        python scripts/vision_data.py install
+        python scripts/vision.py models
+        python scripts/vision.py prepare
+  - id: train
+    waitFor: [prepare-data]
+    name: gcr.io/cloud-builders/docker
+    args:
+      - run
+      - --rm
+      - --user=0:0
+      - --volume=/workspace:/workspace
+      - --workdir=/workspace
+      - --env=VISION_GIT_REVISION=${_SOURCE_REVISION}
+      - --env=VISION_GIT_CHANGE_COUNT=0
+      - ${_VISION_IMAGE}
+      - python
+      - scripts/vision.py
+      - train
+      - --run-id
+      - ${_RUN_ID}
+  - id: evaluate
+    waitFor: [train]
+    name: gcr.io/cloud-builders/docker
+    args:
+      - run
+      - --rm
+      - --user=0:0
+      - --volume=/workspace:/workspace
+      - --workdir=/workspace
+      - ${_VISION_IMAGE}
+      - python
+      - scripts/vision.py
+      - evaluate
+      - --run-id
+      - ${_RUN_ID}
+artifacts:
+  objects:
+    location: gs://${_ARTIFACT_BUCKET}/ms3-training/${_RUN_ID}/
+    paths:
+      - artifacts/vision/${_RUN_ID}/manifest.json
+      - artifacts/vision/${_RUN_ID}/training.json
+      - artifacts/vision/${_RUN_ID}/evaluation.json
+      - artifacts/vision/${_RUN_ID}/classifier_head.pt
+      - data/manifests/vision_split_v2.json
+      - test/output/vision_data_install.json
+substitutions:
+  _ARTIFACT_BUCKET: ac215-507917-artifacts
+  _VISION_IMAGE: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision@sha256:20e546b22ee3ce1e4b2ca58caf6693af8d1e84a9d498426214adcdcbc3064ec2
+timeout: 1200s

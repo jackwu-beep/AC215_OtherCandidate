@@ -147,7 +147,7 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         from .ebay import EbayClient
         from .goal_conditions import schema
         allowance=worker.planner_model.budget.status() if hasattr(worker.planner_model,'budget') else None
-        return {'owner_id': user, 'goal_model': worker.goal_model.settings.public(),
+        return {'owner_id': user, 'local_demo': os.getenv('IBB_LOCAL_DEMO') == '1', 'goal_model': worker.goal_model.settings.public(),
             'model_roles': {role: model.settings.public() for role, model in [('goal',worker.goal_model),('planner',worker.planner_model),('reviewer',worker.reviewer_model)]},
             'vision': GoalVision().public(),
             'analysis_allowance':allowance,

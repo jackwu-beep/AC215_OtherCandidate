@@ -242,10 +242,9 @@ def analyze(payload, current=None, *, clock=None):
         base_query=query or (current or {}).get('search_query') or text[:300]
         notes=remaining_context(text,base_query)
         request=canonical_request(base_query,requirements,notes)
-    if scope == 'all_in':
-        for row in requirements:
-            if row['attribute'] == 'total_price_usd':
-                row['evidence_kind'] = 'buyer_confirmation'
+    for row in requirements:
+        if row['attribute'] == 'total_price_usd':
+            row['evidence_kind'] = 'buyer_confirmation' if scope == 'all_in' else 'seller_statement'
     return {'operation': operation, 'source_request': text, 'request': request, 'category': category, 'requirements': requirements,
         'conditions_confirmed':payload['conditions'] is not None,
         'purchase_notes':notes,

@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-11-10T22:33:32.175551+00:00",
+  "image": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy/vision-training@sha256:1dd9a1b129e34fe7f78a6e7c3f143a98996a97dce89ff4b6c3199f9efc73d9e4",
+  "input": {
+    "sha256": "04b6601501db7f9474484eb418b9b66e65309516e87b9ca3d66af0367ea618c5",
+    "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-cloudrun-build-20261110-v2/manifest.json"
+  },
+  "run_id": "ms3-cloudrun-20261110-r2",
+  "workflow": "projects/ac215-507917/locations/us-east1/workflows/ibb-ms3-training-v2",
+  "workflow_revision": "000001-cad",
+  "workflow_sha256": "29bceb0f2bfcff7ed227b82e751c3c09067f9b5c08bcadddd85b83abff9145b4"
+}

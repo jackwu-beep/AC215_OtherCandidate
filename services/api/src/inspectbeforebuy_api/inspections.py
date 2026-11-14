@@ -43,10 +43,14 @@ class InspectionInput(Input):
         return self
 
 
+ImageView = ImageInput.model_fields['view'].annotation
+ImageAssociation = ImageInput.model_fields['association'].annotation
+
+
 class ImageMetadata(Action):
     image_id: str
-    view: ImageInput.model_fields['view'].annotation
-    association: ImageInput.model_fields['association'].annotation
+    view: ImageView
+    association: ImageAssociation
     relevance: ImageInput.model_fields['relevance'].annotation = 'unknown'
     coverage: ImageInput.model_fields['coverage'].annotation = 'unknown'
     reason: str = Field(min_length=1, max_length=1000)

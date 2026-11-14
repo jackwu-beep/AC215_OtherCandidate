@@ -1,0 +1,13 @@
+{
+  "platform": "Linux Docker, one CPU",
+  "counts": {
+    "test": 58,
+    "train": 274,
+    "val": 59
+  },
+  "images": 391,
+  "exact_pixel_matches": 391,
+  "encoding_differences": 391,
+  "split_sha256": "69a05412a34a2482777c5612b5aabc0f15204461721931af9db6a1db2ba7f299",
+  "original_split_sha256": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1"
+}

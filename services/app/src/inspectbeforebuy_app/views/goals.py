@@ -17,6 +17,7 @@ from inspectbeforebuy_app.goal_client import call, headers
 from inspectbeforebuy_app.goal_board import display_label, evidence_value, presentation, suggest_query
 from inspectbeforebuy_app.goal_filters import render_conditions,condition_text,comparison_rows
 from inspectbeforebuy_app import goal_design, goal_refresh
+from inspectbeforebuy_app.photo_upload import PHOTO_UPLOAD_HINT, photo_upload
 from inspectbeforebuy_app.ui import guarded
 
 
@@ -212,14 +213,13 @@ def import_evidence(goal,candidate,investigation):
     st.markdown('**Add a seller reply or unit screenshot**')
     key='intake_'+candidate['candidate_id']+'_'
     reply=st.text_area('Paste the reply or describe the facts shown',key=key+'text',placeholder='Paste the actual seller reply, or describe facts shown in the attached image.')
-    image=st.file_uploader('Attach the original screenshot or photo (optional)',type=['png','jpg','jpeg'],key=key+'image',max_upload_size=4)
-    st.caption('PNG or JPEG, up to 4 MB. A screenshot supports only the facts it shows; it does not establish overall device condition.')
-    if image and image.size>4*1024*1024:
-        st.warning('Choose an image smaller than 4 MB.')
+    image_data,image,upload_error=photo_upload('Attach the original screenshot or photo (optional)',key+'image')
+    st.caption(PHOTO_UPLOAD_HINT + ' A screenshot supports only the facts it shows; it does not establish overall device condition.')
+    if upload_error:
+        st.warning(upload_error)
         return
     sources={'seller_statement':'Seller reply or promise','observation':'I checked the facts shown for this exact unit','buyer_confirmation':'My confirmation'}
     kind=st.selectbox('What is the source?',list(sources),format_func=sources.get,key=key+'kind')
-    image_data=base64.b64encode(image.getvalue()).decode() if image else None
     signature=hashlib.sha256(json.dumps([reply,kind,image_data,goal['requirements_revision']]).encode()).hexdigest()
     if st.button('Review facts before saving',key=key+'preview',disabled=not reply.strip() and not image):
         draft=call('POST','/v1/goals/'+goal['goal_id']+'/candidates/'+candidate['candidate_id']+'/evidence/preview',
@@ -232,7 +232,7 @@ def import_evidence(goal,candidate,investigation):
     for message in draft['warnings']:
         st.caption(message)
     if image:
-        st.image(image.getvalue(),caption='Original supplied image · identity and facts require your confirmation',width=300)
+        st.image(image,caption='Original supplied image · identity and facts require your confirmation',width=300)
     st.caption(draft['notice'])
     if not draft['evidence']:
         st.info('No unambiguous facts found. Enter labels such as Battery health: 93%, or use the detailed form below. The attachment remains saved with this listing.')
@@ -588,10 +588,13 @@ def candidate_details(goal, candidate, record,focus='findings'):
                             st.caption('The goal changed since this question. Review and transfer relevant evidence manually.')
             if goal.get('category') == 'phone':
                 with st.expander('Inspect a phone screen photo'):
-                    image = st.file_uploader('Photo of the offered unit', type=['png', 'jpg', 'jpeg'], key='goal_photo_' + candidate['candidate_id'])
-                    if image and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
+                    image_data, _, upload_error = photo_upload('Photo of the offered unit', 'goal_photo_' + candidate['candidate_id'])
+                    st.caption(PHOTO_UPLOAD_HINT)
+                    if upload_error:
+                        st.warning(upload_error)
+                    elif image_data and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
                         prediction = call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/inspect-photo',
-                            {'data_base64': base64.b64encode(image.getvalue()).decode(), 'view_type': 'front_screen'})
+                            {'data_base64': image_data, 'view_type': 'front_screen'})
                         st.write('Model finding:', prediction.get('finding', 'unavailable'))
                         st.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
             if goal['lifecycle'] == 'OPEN':
@@ -649,6 +652,13 @@ def workspace(identity):
         else:
             goal_refresh.close_listing()
     goal_design.header(goal)
+    if goal.get('model_guidance'):
+        with st.expander('Reference guidance'):
+            st.caption('General reference material; review the offered unit separately.')
+            for source in goal['model_guidance']:
+                st.markdown('[' + source.get('title', 'Reference') + '](' + source['url'] + ')')
+    elif goal.get('catalog_receipt', {}).get('error_type'):
+        st.warning('Reference guidance is temporarily unavailable. Saved listings and evidence are retained.')
     for warning in goal.get('condition_warnings',[]):
         st.warning(warning)
     has_budget=any(r['attribute']=='total_price_usd' for r in (goal.get('intent') or {}).get('requirements',goal.get('requirements',[])))
@@ -864,6 +874,8 @@ def page():
                 st.caption('Use your own trial access token. Goals and preferences are private to your account.')
                 return
     account = call('GET', '/v1/me')
+    if account.get('local_demo'):
+        st.info('Local demo · fixed iPhone 13 listings and planning responses. Photo analysis and reference retrieval run locally.')
     if st.session_state.get('goal_owner') not in (None, account['owner_id']):
         for key in list(st.session_state):
             if key != 'goal_access_token':

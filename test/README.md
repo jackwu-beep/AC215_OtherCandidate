@@ -2,6 +2,122 @@
 
 Purchase-goal startup is documented in the [README](../README.md). Cloud adapter checks and deployed acceptance are described in the [deployment guide](../docs/cloud-release.md).
 
+## Continuous integration
+
+[CI](../.github/workflows/pr-checks.yml) runs on pushes to `main`, `milestone*`
+and `release/**`, and on PRs targeting `main` or `milestone*`. PR runs check
+GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
+The CI workflow builds images locally on its runners; it does not publish images
+or deploy services. The existing Production Deploy workflow handles `main` releases.
+
+- Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
+  The initial rules (`E9`, `F63`, `F7`, `F82`) catch syntax, invalid control flow,
+  invalid comparisons and undefined names while retaining the existing formatting.
+- API: all root `test_*.py` modules except the two ML pipeline modules, plus
+  `services/api/tests/`. PostgreSQL is required; the runner exits before testing
+  if `IBB_TEST_POSTGRES_URL` is missing.
+- App: all `services/app/tests/`, including photo-picker runtime regressions.
+- Vision: all `services/vision/tests/` plus `test.test_cloud_training`. CI downloads
+  the manifest-pinned public dataset and backbone and checks their hashes before
+  running real checkpoint, activation/rollback and offline workflow tests.
+- RAG: `CorpusTests` covers the parser, scope, cache integrity and indexing contracts.
+  Real retrieval/model/index tests remain the opt-in `RAG_INTEGRATION=1` suite below.
+- Vertex: `test.test_vertex_pipeline` compiles the graph and tests submission
+  fencing with mocked transports, using the separate locked Vertex environment.
+- Containers: API (with PostgreSQL/IAP), App, RAG and Vision each build for
+  `linux/amd64`; packaged modules must import successfully as the non-root user.
+
+CI dependencies are isolated in [tools/ci](../tools/ci/pyproject.toml) and its lock.
+Service environments retain their own locks. No provider keys or cloud login are
+needed. The runner sets `IBB_ENV_FILE=/dev/null` and `LLM_PROVIDER=offline`.
+The original-photo4 test remains an explicit skip when its private fixture is absent;
+JUnit and JSON summaries list every skip.
+
+The API coverage denominator is **all Python source under `services/api/src`**,
+including unimported modules. Line coverage below 50% fails CI. JUnit, JSON summaries,
+coverage XML/JSON and HTML reports are uploaded even after test failures. Notebook,
+frontend, test and contract files do not dilute the API coverage gate.
+
+To reproduce the API job, use a disposable PostgreSQL database and Python 3.11:
+
+```sh
+uv sync --project services/api --locked --no-dev
+uv pip install --python services/api/.venv/bin/python --no-deps \
+  -r services/api/requirements-google-auth.txt \
+  -r services/api/requirements-postgres.txt \
+  -r services/api/requirements-iap.txt
+uv export --project services/app --locked --no-dev --no-hashes --no-emit-project \
+  --format requirements.txt --output-file /tmp/ibb-app-test-requirements.txt
+uv export --project tools/ci --locked --no-dev --no-hashes --no-emit-project \
+  --format requirements.txt --output-file /tmp/ibb-ci-requirements.txt
+uv pip install --python services/api/.venv/bin/python \
+  -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
+IBB_TEST_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/TEST_DATABASE' \
+  services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
+services/api/.venv/bin/python -m coverage xml --fail-under=0
+services/api/.venv/bin/python -m coverage json --fail-under=0
+services/api/.venv/bin/python -m coverage html --fail-under=0
+services/api/.venv/bin/python -m coverage report
+```
+
+Install Tesseract English OCR and DejaVu fonts as shown in the workflow. Reports go
+to ignored `test/output/ci/<suite>/`. To run another suite, sync its service project,
+install `/tmp/ibb-ci-requirements.txt` into that environment, then run
+`python scripts/ci_tests.py app`, `rag`, `vision`, or `vertex` with that environment's
+Python. Vision needs `python scripts/vision_data.py install` and the hash-checked
+`inspectbeforebuy_vision.model.bootstrap(Path('.'))` first. Use `tools/vertex` for
+Vertex so its protobuf/KFP dependencies stay separate from Vision.
+
+```sh
+uv sync --project tools/ci --locked --no-dev
+tools/ci/.venv/bin/ruff check .
+```
+
+## Full application acceptance
+
+```sh
+make demo
+make e2e
+```
+
+`make demo` uses [the local startup entry](../scripts/run_local.py) and
+[Compose configuration](../config/compose.local.yaml). `make e2e` starts that same
+entry with an isolated `ibb-e2e-*` project, generated credentials and available
+loopback ports. It uses Chromium and actual HTTP requests with no browser routes
+or service responses mocked. The local catalogue and goal/investigation planning
+are deterministic; the Vision model and frozen RAG index run real inference.
+CI requires this job in addition to the unit suites and image builds.
+
+[Browser/system cases](e2e/test_user_flow.py) cover:
+
+- Token login, purchase instruction, confirmation, search, recommendations,
+  reference-source links, investigation, photo inference and recording a purchase.
+- PNG/JPG/JPEG uploads through the actual picker, original-byte/hash retrieval,
+  exactly 4 MiB acceptance, oversized/empty/unsupported files and malformed images.
+- Missing credentials, another owner's goals/photos, and account switching.
+- Duplicate submission and stale-revision rejection.
+- Empty results, stopped Vision/RAG services, visible errors and recovery.
+- Restarting all persistent services without losing goals, recommendations,
+  model-call counts, credentials or saved photos.
+
+[Startup tests](test_local_startup.py) check private generated files, credential
+reuse, concurrent-command locking, invalid ports, unmanaged directories and Compose
+wiring. Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
+screenshots/traces, service logs and container status. A skip fails this job.
+CI uploads these artifacts even on failure. Startup errors and cleanup errors
+return a nonzero exit code; test failures remain failures after cleanup.
+
+For local debugging, keep a disposable stack after the run:
+
+```sh
+uv run --project tools/e2e --locked python scripts/e2e.py --keep
+uv run --project tools/e2e --locked python scripts/e2e.py --state-dir .cache/local/ibb-e2e-PROJECT --keep
+```
+
+The generated state includes private demo tokens. Test artifacts belong to a local
+fixture run; cloud/live-market acceptance remains in the deployment guide.
+
+
 Unit tests must work without another machine's ignored `test/output/` files.
 Memory fixtures never read live provider ledgers; mocked generalization retests
 create temporary ledgers and read [committed historical baselines](../docs/evidence/generalization-baseline-20261028/README.md).

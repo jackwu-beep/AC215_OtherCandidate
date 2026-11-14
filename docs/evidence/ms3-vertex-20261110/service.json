@@ -1,0 +1,14 @@
+{
+  "status": {
+    "latestReadyRevisionName": "ibb-vision-gray-v1-f6c4867",
+    "traffic": [
+      {
+        "percent": 100,
+        "revisionName": "ibb-vision-gray-v1-f6c4867",
+        "tag": "layer4-gray-v1",
+        "url": "https://layer4-gray-v1---ibb-vision-rkftlu6lmq-ue.a.run.app"
+      }
+    ],
+    "url": "https://ibb-vision-rkftlu6lmq-ue.a.run.app"
+  }
+}

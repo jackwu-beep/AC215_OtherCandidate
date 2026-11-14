@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-10T21:48:35.449356+00:00",
+  "input": {
+    "sha256": "2f8eeaf62f3502490eafd2670e91adaadaa20361f03947c5e71a333824cf97a7",
+    "uri": "gs://ac215-507917-artifacts/inspectbeforebuy/ms3/inputs/ms3-vertex-build-20261110-v1/manifest.json"
+  },
+  "fresh_directory": true,
+  "file_count": 399,
+  "verified_images": 391,
+  "all_file_hashes_verified": true,
+  "source": "Actual private GCS download; not a Vertex execution"
+}

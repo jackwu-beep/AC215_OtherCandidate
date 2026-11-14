@@ -109,7 +109,7 @@ The stable agent endpoint is `POST /v1/goals/{id}/candidates/{candidate}/inspect
 
 The current model-service protocol is `screen-crack-v1`: `POST /predict` accepts those fields plus `image_id`. Its full output schema is `PredictionOutput` in [Vision serving](../services/vision/src/inspectbeforebuy_vision/main.py): submitted image ID/hash, image scope, crack/no-crack/abstain, consistent scores/probabilities, model/dataset/preprocessing versions, weight hashes, threshold and `independent_device_verification=false`.
 
-The [Vision service](vision_deployment.md) is already deployed privately in the team project `ac215-507917` / `us-east1`. Its recorded model is `resnet18-head-v2`, matching the approved example manifest. Add these deployment options when deploying the goal application in the same project:
+The [Vision service](vision_deployment.md) is already deployed privately in the team project `ac215-507917` / `us-east1`. November 10 live checks confirm `resnet18-layer4-gray-v1`; the approved example manifest now pins that identity. The November 6 RGB receipt is historical. Add these deployment options when deploying the goal application in the same project:
 
 ```sh
 --vision-url https://ibb-vision-721196866177.us-east1.run.app --vision-service ibb-vision \
@@ -151,7 +151,13 @@ resource.labels.service_name=("ibb-goals-api" OR "ibb-goals-worker" OR "ibb-goal
 
 Filter `jsonPayload.event` for `http.completed`, `goal.step_started`, `goal.step_finished`, `goal.step_failed` and `model.completed`. Correlate request/goal/job/model-call IDs, service revision and code reference. Monitor status, latency, failures, token usage and queue progress. Application telemetry omits private request/evidence bodies and credentials. Public redirect capability exchange uses POST bodies so capabilities are not URL query parameters in managed request logs. Limit log access appropriately.
 
+## Teaching staff access
+
+Open the [hosted buyer workspace](https://ibb-goals-app-rkftlu6lmq-ue.a.run.app/) in a browser and enter the dedicated course trial token in **Private access token**. The team can provide the token privately to the assigned TF. The course account passed the hosted authentication check. Its workspace and saved goals are isolated from team trial accounts. The web app calls the private Agent API and the API invokes the private Vision service using Cloud Run service identities.
+
 ## Deployed acceptance
+
+The [November 10 hosted acceptance](evidence/ms3-production-20261110/) records the production revision and a successful browser photo prediction.
 
 The zero-model-cost readiness checker validates services, configured storage/models, invalid-user rejection and the narrow redirect surface:
 

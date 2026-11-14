@@ -1,13 +1,12 @@
 # Vision prediction API
 
-The Vision service exposes the screen-crack model over HTTP. The
-[optional candidate](vision_serving_release.md), `resnet18-layer4-gray-v1`, restores
-fine-tuned ResNet-18 layer4/head weights with grayscale preprocessing. The repository
-default and Cloud Run deployment use the RGB `resnet18-head-v2` baseline. Installing
-the complete candidate bundle and explicit activation are required to change models.
-It is the same FastAPI app locally (port 8002 in
-Compose) and on Cloud Run (port 8080). Deployment is in [vision_deployment.md](vision_deployment.md);
-the model itself is in [vision_baseline.md](vision_baseline.md).
+The Vision service exposes the screen-crack model over HTTP. The repository default
+(`artifacts/vision/current.json`) and the Cloud Run deployment both serve
+[`resnet18-layer4-gray-v1`](vision_serving_release.md): fine-tuned ResNet-18 layer4/head weights
+with grayscale preprocessing. The earlier RGB `resnet18-head-v2` baseline
+([vision_baseline.md](vision_baseline.md)) remains in the repository; changing models requires
+explicit activation and a redeploy. It is the same FastAPI app locally (port 8002 in Compose) and
+on Cloud Run (port 8080). Deployment is in [vision_deployment.md](vision_deployment.md).
 
 A prediction is a **provisional signal about one image**. It never establishes that the photo shows the
 offered phone or the whole device's condition (`independent_device_verification` is always `false`).
@@ -17,7 +16,7 @@ The interactive OpenAPI schema is at `/docs` on any running instance.
 
 | Method and path | Purpose | Success | Failure |
 |---|---|---|---|
-| `GET /health` | Process is up; reports whether the model loaded | `200` `{"service":"vision","status":"ok","stage":"screen-crack-baseline","model_ready":true,"model_version":"resnet18-head-v2"}` | — |
+| `GET /health` | Process is up; reports whether the model loaded | `200` `{"service":"vision","status":"ok","stage":"screen-crack-baseline","model_ready":true,"model_version":"resnet18-layer4-gray-v1"}` | — |
 | `GET /ready` | Model assets loaded and hash-checked | `200`, same body as `/health` | `503` when model files are missing or fail integrity checks |
 | `POST /predict` | Classify one front-screen photo | `200` prediction | `422` invalid input, `503` model not ready |
 
@@ -70,7 +69,7 @@ curl -s -X POST "$URL/predict" \
   -d "{\"data_base64\": \"$IMAGE\", \"view_type\": \"front_screen\", \"image_id\": \"demo\"}"
 ```
 
-Example classification:
+Example classification (scores are illustrative; provenance fields are those of the deployed model):
 
 ```json
 {
@@ -82,11 +81,11 @@ Example classification:
   "score_type": "softmax_uncalibrated",
   "probabilities": {"no_crack": 0.03, "crack": 0.97},
   "reason": null,
-  "model_version": "resnet18-head-v2",
-  "dataset_version": "screen_crack_v1",
-  "head_sha256": "b9e00f90b846…",
+  "model_version": "resnet18-layer4-gray-v1",
+  "dataset_version": "screen_crack_original_gray_v1",
+  "head_sha256": "231736f22bfc…",
   "backbone_sha256": "f37072fd47e8…",
-  "preprocessing_version": "rgb-letterbox-imagenet-v1",
+  "preprocessing_version": "gray-letterbox-imagenet-v1",
   "threshold": 0.5,
   "execution_mode": "live",
   "independent_device_verification": false

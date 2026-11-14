@@ -1,0 +1,18 @@
+[run]
+source = services/api/src
+relative_files = True
+data_file = test/output/ci/api/.coverage
+
+[report]
+fail_under = 50
+precision = 2
+show_missing = True
+
+[xml]
+output = test/output/ci/api/coverage.xml
+
+[html]
+directory = test/output/ci/api/htmlcov
+
+[json]
+output = test/output/ci/api/coverage.json

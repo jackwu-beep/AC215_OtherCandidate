@@ -1,0 +1,10 @@
+{
+  "workflow": "ibb-ms3-training-v2",
+  "job_prefix": "ibb-ms3-cpu1-v2",
+  "cpu": 1,
+  "memory": "4Gi",
+  "task_count": 1,
+  "parallelism": 1,
+  "max_retries": 0,
+  "timeout": "7200s"
+}
