@@ -74,7 +74,31 @@ The Vision API provides `GET /health`, `GET /ready`, and `POST /predict`; `/docs
 
 The Agent exposes goal creation/revision, evidence intake, comparison and `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo`. Service IAM and end-user tokens are separate. Share the dedicated course trial token privately; never put credentials in the repository or slides. [Access and API instructions](docs/cloud-release.md#teaching-staff-access).
 
+| Agent endpoint | Purpose |
+|---|---|
+| `GET /v1/me` | Current owner, configured models and capabilities |
+| `POST /v1/input/analyze` | Parse the proposed search conditions |
+| `POST /v1/input/preview` | Review an instruction before applying it |
+| `POST /v1/input/commit` | Apply the confirmed instruction |
+| `POST /v1/goals` | Create a saved purchase goal |
+| `GET /v1/goals` | List the current owner's goals |
+| `GET /v1/goals/{id}` | Read progress, candidates and recommendations |
+| `PUT /v1/goals/{id}` | Revise a goal with an event ID and expected revision |
+| `POST /v1/goals/{id}/actions` | Pause, resume or close a goal |
+| `POST /v1/goals/{id}/comparison` | Compare selected candidates |
+| `GET /v1/goals/{id}/candidates/{candidate}` | Read an investigation |
+| `POST /v1/goals/{id}/candidates/{candidate}/evidence` | Save supplied evidence |
+| `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo` | Inspect a PNG/JPEG screen image |
+| `GET /v1/goals/{id}/trace` | Read the saved execution trace |
+
+Request and response schemas are available in the authenticated `/docs` and
+`/openapi.json`. The local API address and test commands are below.
+
 ## Local demo, tests and repository navigation
+
+[CI](.github/workflows/pr-checks.yml) builds all four service images, runs Python
+lint and the existing API/App/Vision/RAG/Vertex suites, and requires at least 50%
+line coverage across all API source files. [Scope, reports and local commands](test/README.md#continuous-integration).
 
 For a synthetic, no-model-cost UI demo, run from the repository root:
 

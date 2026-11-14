@@ -84,7 +84,8 @@ class GoalWorker:
                 emit('goal.step_finished', tool=job['kind'], duration_ms=round((time.monotonic() - started) * 1000, 3))
             except Exception as error:
                 code = getattr(error, 'code', None) or (str(error) if re.fullmatch(r'[a-z][a-z0-9_]{1,100}', str(error)) else type(error).__name__)
-                emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=type(error).__name__, error_code=code)
+                exception_type = type(error).__name__
+                emit('goal.step_failed', severity='ERROR', tool=job['kind'], exception_type=exception_type, error_code=code)
                 def failed(db, goal):
                     goal.update(phase='NEEDS_ATTENTION', last_error=code)
                     if code == 'daily_goal_model_budget_exhausted' and job['kind'] in ('PLAN','REFINE'):
@@ -99,7 +100,7 @@ class GoalWorker:
                         goal['provider_retry_after'] = self.repo.backoff_until(db, self.goal_model.settings.execution_config())
                     self.repo.notice(db, goal, 'step_failed:' + job['job_id'], 'A saved step needs attention. Your evidence is retained; no automatic model retry was made.')
                     db.execute('UPDATE purchase_goal_jobs SET payload=? WHERE id=?',
-                        (json.dumps({**job['payload'], 'exception_type': type(error).__name__}), job['job_id']))
+                        (json.dumps({**job['payload'], 'exception_type': exception_type}), job['job_id']))
                 self.repo.finish(job, failed)
             finally:
                 done.set()

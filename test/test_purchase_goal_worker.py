@@ -172,6 +172,9 @@ class GoalWorkerTests(unittest.TestCase):
         self.assertEqual(native.call_count, 1)
         self.assertEqual(self.repo.requests('alice', goal['goal_id'])[0]['status'], 'UNKNOWN')
         self.assertEqual(self.repo.get('alice', goal['goal_id'])['phase'], 'NEEDS_ATTENTION')
+        with self.store.connect() as db:
+            row = db.execute('SELECT payload FROM purchase_goal_jobs WHERE goal_id=? AND kind=?', (goal['goal_id'], 'PLAN')).fetchone()
+        self.assertEqual(json.loads(row[0])['exception_type'], 'ModelError')
 
     def test_goal_budget_cannot_expand_through_candidate_parallelism(self):
         goal = self.goal(limits={'model_requests': 3})

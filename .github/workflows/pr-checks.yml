@@ -1,21 +1,45 @@
-name: PR Checks
-run-name: 'PR #${{ github.event.pull_request.number }} tests · ${{ github.head_ref }} → ${{ github.base_ref }}'
+name: CI
+run-name: 'CI · ${{ github.event_name }} · ${{ github.head_ref || github.ref_name }}'
 
 on:
+  push:
+    branches: [main, 'milestone*', 'release/**']
   pull_request:
     branches: [main, 'milestone*']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  IBB_ENV_FILE: /dev/null
+  LLM_PROVIDER: offline
+  WANDB_MODE: disabled
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
-  test:
+  lint:
+    name: Python lint
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install uv==0.12.23
+          uv sync --project tools/ci --locked --no-dev
+      - run: tools/ci/.venv/bin/ruff check . --output-format github
+
+  api:
+    name: API tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:15-alpine
@@ -29,59 +53,153 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
+    env:
+      IBB_TEST_POSTGRES_URL: postgresql://postgres:ci-local-only@127.0.0.1:5432/ibb_ci
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
-      - run: |
+      - name: Install locked test dependencies
+        run: |
           sudo apt-get update
           sudo apt-get install -y tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
           python -m pip install uv==0.12.23
           uv sync --project services/api --locked --no-dev
-          uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-postgres.txt
-          uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-iap.txt
-          uv sync --project services/app --locked --no-dev
+          uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-google-auth.txt -r services/api/requirements-postgres.txt -r services/api/requirements-iap.txt
           uv export --project services/app --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-app-test-requirements.txt
-          uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt
-      - name: API and deployment tests
-        env:
-          PYTHONPATH: services/api/src:services/app/src:.
-          IBB_TEST_POSTGRES_URL: postgresql://postgres:ci-local-only@127.0.0.1:5432/ibb_ci
+          uv export --project tools/ci --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-ci-requirements.txt
+          uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
+      - name: Run API, workflow and PostgreSQL tests
+        run: services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
+      - name: Publish API coverage and enforce 50 percent
+        if: ${{ !cancelled() }}
         run: |
-          services/api/.venv/bin/python -m unittest \
-            test.test_purchase_goal_api test.test_goal_handoff \
-            test.test_goal_cloud_deploy test.test_goal_cloud_checks \
-            test.test_goal_cloud_vision test.test_goal_cloud_redirect \
-            test.test_cloud_release test.test_investigation_recovery \
-            test.test_goal_question_limit test.test_goal_question_memory \
-            test.test_goal_input test.test_goal_shopping_controls test.test_goal_workspace_interaction test.test_goal_capacity_sync test.test_general_specifications test.test_spec_edge_cases \
-            test.test_seller_message test.test_messaging_loop \
-            test.test_vision_integration test.test_vision_deploy test.test_versioning
-      - name: UI tests
-        env:
-          PYTHONPATH: services/app/src:.
-        run: services/app/.venv/bin/python -m unittest discover -s services/app/tests
+          services/api/.venv/bin/python -m coverage xml --fail-under=0
+          services/api/.venv/bin/python -m coverage json --fail-under=0
+          services/api/.venv/bin/python -m coverage html --fail-under=0
+          services/api/.venv/bin/python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: api-test-reports
+          path: test/output/ci/api/
+          include-hidden-files: true
+          if-no-files-found: error
 
-  vision:
-    name: Vision training and tracking checks
+  services:
+    name: '${{ matrix.suite }} tests'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: app
+            project: services/app
+          - suite: vision
+            project: services/vision
+          - suite: rag
+            project: services/rag
+          - suite: vertex
+            project: tools/vertex
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
-      - run: |
-          python -m pip install uv==0.12.23
-          uv sync --project services/vision --locked --no-dev
-      - name: Offline Vision workflow checks
+      - name: Install locked service and reporting dependencies
         env:
-          PYTHONPATH: services/vision/src:services/vision/tests:scripts:.
-          WANDB_MODE: disabled
+          TEST_PROJECT: ${{ matrix.project }}
         run: |
-          services/vision/.venv/bin/python -m unittest \
-            test_experiment_tracking test_augmentation test_expansion \
-            test_expansion_evaluation test_expansion_training
+          python -m pip install uv==0.12.23
+          uv sync --project "$TEST_PROJECT" --locked --no-dev
+          uv export --project tools/ci --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-ci-requirements.txt
+          uv pip install --python "$TEST_PROJECT/.venv/bin/python" -r /tmp/ibb-ci-requirements.txt
+      - name: Run service suite
+        if: matrix.suite != 'vision'
+        env:
+          TEST_PROJECT: ${{ matrix.project }}
+          TEST_SUITE: ${{ matrix.suite }}
+        run: '"$TEST_PROJECT/.venv/bin/python" scripts/ci_tests.py "$TEST_SUITE"'
+      - name: Prepare hash-checked Vision test assets
+        if: matrix.suite == 'vision'
+        run: |
+          services/vision/.venv/bin/python scripts/vision_data.py install
+          PYTHONPATH=services/vision/src services/vision/.venv/bin/python -c 'from pathlib import Path; from inspectbeforebuy_vision.model import bootstrap; bootstrap(Path("."))'
+      - name: Run all Vision and cloud workflow tests
+        if: matrix.suite == 'vision'
+        run: services/vision/.venv/bin/python scripts/ci_tests.py vision
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: ${{ matrix.suite }}-test-reports
+          path: test/output/ci/${{ matrix.suite }}/
+          if-no-files-found: error
+
+  build:
+    name: 'Container build (${{ matrix.service }})'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api
+            context: .
+            dockerfile: services/api/Dockerfile
+            module: inspectbeforebuy_api.goals_app
+            args: |
+              IBB_WITH_POSTGRES=1
+              IBB_WITH_IAP=1
+          - service: app
+            context: services/app
+            dockerfile: services/app/Dockerfile
+            module: inspectbeforebuy_app.photo_upload
+          - service: rag
+            context: services/rag
+            dockerfile: services/rag/Dockerfile
+            module: inspectbeforebuy_rag.main
+          - service: vision
+            context: services/vision
+            dockerfile: services/vision/Dockerfile
+            module: inspectbeforebuy_vision.main
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ibb-ci-${{ matrix.service }}:${{ github.sha }}
+          build-args: ${{ matrix.args || '' }}
+          cache-from: type=gha,scope=ms3-ci-${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=ms3-ci-${{ matrix.service }}
+      - name: Check packaged module imports as the application user
+        env:
+          IMAGE: ibb-ci-${{ matrix.service }}:${{ github.sha }}
+          MODULE: ${{ matrix.module }}
+        run: docker run --rm --env IBB_ENV_FILE=/dev/null --env LLM_PROVIDER=offline --entrypoint python "$IMAGE" -c 'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])' "$MODULE"
+
+  ci:
+    name: CI passed
+    if: always()
+    needs: [lint, api, services, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          results = {name: job['result'] for name, job in json.loads(os.environ['RESULTS']).items()}
+          print(json.dumps(results, indent=2))
+          sys.exit(0 if all(result == 'success' for result in results.values()) else 1)
+          PY
