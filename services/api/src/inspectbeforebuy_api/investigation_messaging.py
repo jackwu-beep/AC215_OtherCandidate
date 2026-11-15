@@ -82,6 +82,9 @@ class InvestigationMessages:
         task = next((t for t in record['pending_tasks'] if t['task_id'] == task_id and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
         if not task:
             raise Conflict('review_current_investigation_question')
+        from .goal_negotiation import closes_price, PRICE_REQUEST
+        if closes_price(record) and PRICE_REQUEST.search(task['text']):
+            raise Conflict('price_discussion_closed_no_further_offers')
         with self.repo.store.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             db.lock('research-case', identity)
@@ -170,6 +173,9 @@ class InvestigationMessages:
                 db.execute('BEGIN IMMEDIATE')
                 db.lock('research-case', identity)
                 latest = self.repo.get(identity)
+                from .goal_negotiation import closes_price, PRICE_REQUEST
+                if closes_price(latest) and PRICE_REQUEST.search(session['approved_text']):
+                    raise MessageError('price_discussion_closed_no_further_offers')
                 task = next((t for t in latest['pending_tasks'] if t['task_id'] == key
                     and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
                 if (not latest['result_fresh'] or latest['lifecycle'] != 'OPEN' or latest.get('paused')

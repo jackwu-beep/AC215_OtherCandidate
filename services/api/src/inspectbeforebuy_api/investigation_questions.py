@@ -168,6 +168,12 @@ def seller_question_message(record, checks, question, findings):
     goal = bool(record.get('purchase_goal_id'))
     question = grounded_question(record, checks, question, findings) if goal else question
     question = battery_question(record, checks, question)
+    from .goal_negotiation import closes_price, PRICE_REQUEST
+    if closes_price(record) and PRICE_REQUEST.search(question):
+        question = natural_seller_questions(checks)
+        if any(c['attribute'] == 'total_price_usd' for c in checks):
+            question = 'Please confirm the current item price and shipping cost. ' + ' '.join(
+                natural_seller_questions([c]) for c in checks if c['attribute'] != 'total_price_usd')
     limit = SELLER_MESSAGE_LIMIT if goal else 2000
     natural = natural_seller_questions(checks)
     compact=natural.replace("For the exact unit you'd ship, ",'',1)

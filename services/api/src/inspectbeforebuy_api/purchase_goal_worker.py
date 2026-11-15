@@ -316,6 +316,8 @@ class GoalWorker:
             unchanged = digest(current.get('snapshot', {}).get('item')) == digest(snapshot['item'])
             reusable = (unchanged and current.get('result_fresh') and not current.get('evidence_pending')
                 and current['requirements_revision'] == goal['requirements_revision'])
+            from .goal_negotiation import refresh_price
+            refresh_price(goal, current, snapshot)
             current.update(snapshot=snapshot, status='UNAVAILABLE' if snapshot['item'].get('unavailable_reason') else current['status'] if reusable else 'DETAIL_READY',
                 result_invalidated=not reusable, version=current['version'] if unchanged else current['version'] + 1)
             from .goal_listing_assessment import assess_listing
@@ -436,6 +438,16 @@ class GoalWorker:
         checkout_id = candidate['checkout_total']['evidence_id'] if checked_quote(goal, candidate) else None
         if candidate.get('case_id'):
             record = engine.repo.get(candidate['case_id'])
+            negotiation = candidate.get('negotiation') or {}
+            from .goal_negotiation import current
+            negotiation = negotiation if current(goal, candidate) else {}
+            if record.get('seller_negotiation', {}) != negotiation:
+                with self.repo.store.connect() as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    db.lock('research-case', record['case_id'])
+                    record = engine.repo.get(record['case_id'])
+                    record['seller_negotiation'] = copy.deepcopy(negotiation)
+                    engine.repo._write(db, record)
             if record['limits']['model_requests']<goal['limits']['model_requests']:
                 with self.repo.store.connect() as db:
                     db.execute('BEGIN IMMEDIATE')
@@ -519,6 +531,7 @@ class GoalWorker:
             'is_simulated': goal['is_simulated'], 'initial_retrieval': True}, 'purchase-goal-candidate:' + candidate['candidate_id'],
             limits={'model_requests': goal['limits']['model_requests'], 'search_requests': 4, 'read_requests': 6, 'turns': 12},
             metadata={'purchase_goal_id': goal['goal_id'], 'purchase_goal_owner': goal['owner_id'],
+                'seller_negotiation': copy.deepcopy(candidate.get('negotiation') or {}),
                 'purchase_goal_budget_scope': goal['budget_scope'], 'price_evidence_scopes': candidate.get('price_evidence_scopes', {}),
                 'active_checkout_evidence_id': checkout_id,
                 'purchase_goal_requirements_revision': goal['requirements_revision'], 'purchase_goal_snapshot': digest(snapshot['item']),
@@ -653,6 +666,11 @@ class GoalWorker:
 
     @staticmethod
     def eligible(goal, candidate):
+        if goal.get('deadline_at') and datetime.fromisoformat(goal['deadline_at'].replace('Z', '+00:00')).timestamp() <= time.time():
+            return False
+        from .goal_negotiation import price_pending
+        if price_pending(goal, candidate):
+            return False
         from .goal_conditions import review_conditions
         if review_conditions(goal):
             return False

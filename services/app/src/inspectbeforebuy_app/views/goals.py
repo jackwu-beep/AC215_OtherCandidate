@@ -515,15 +515,18 @@ def candidate_details(goal, candidate, record,focus='findings'):
             st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
             with st.form('checkout_total_' + candidate['candidate_id']):
                 total = st.text_input('Checkout total in USD', placeholder='173.49')
+                negotiated = (candidate.get('negotiation_summary') or {}).get('scope_current') and (candidate.get('negotiation') or {}).get('status') in ('AGREED', 'PRICE_ACCEPTABLE', 'FIRM_PRICE') and (candidate.get('negotiation') or {}).get('quoted_item_minor') is not None
+                item_total = st.text_input('Item price shown at checkout in USD', placeholder='145.00') if negotiated else None
                 confirmed = st.checkbox('I checked this exact listing and delivery address; the total includes the item, shipping and tax')
                 save_total = st.form_submit_button('Save total and reassess', disabled=not bool(snapshot))
             if save_total:
                 import re
-                if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()):
+                if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()) or negotiated and not re.fullmatch(r'\d+(?:\.\d{1,2})?', (item_total or '').strip()):
                     st.warning('Confirm the complete checkout total in USD with at most two decimal places.')
                 else:
                     call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/checkout-total', {
                         'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'total_minor': int(Decimal(total.strip()) * 100),
+                        'item_minor': int(Decimal(item_total.strip()) * 100) if item_total else None,
                         'includes_item_shipping_and_tax': True})
                     st.rerun()
         if candidate.get('checkout_total'):
@@ -532,6 +535,8 @@ def candidate_details(goal, candidate, record,focus='findings'):
                 st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
     if candidate.get('source_mode') != 'captured_marketplace' and goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id'], disabled=goal['detail_count'] >= 40):
         act(goal, 'refresh_candidate', candidate['candidate_id'])
+    from inspectbeforebuy_app.negotiation_view import render as render_negotiation
+    render_negotiation(goal, candidate)
     with st.expander('Questions and evidence', expanded=not recommended):
         if candidate.get('case_id'):
             investigation = record

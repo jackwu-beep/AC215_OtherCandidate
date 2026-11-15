@@ -70,6 +70,8 @@ class GoalService:
             candidate['accepted_exceptions']=active(goal,candidate)
             from .goal_checkout import checked_quote
             candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
+            from .goal_negotiation import summary
+            candidate['negotiation_summary'] = summary(self, goal, candidate)
             from .goal_candidates import priority
             key, reasons, comparison = priority(goal, candidate)
             candidate.update(priority=list(key), priority_reasons=reasons, comparison=comparison)
@@ -116,6 +118,8 @@ class GoalService:
         invalid = {task['task_id'] for task in invalid_seller_drafts(record)}
         for task in record['pending_tasks']:
             task['message_ready'] = task['task_id'] not in invalid
+        from .goal_negotiation import blocks_message
+        record['pending_tasks'] = [t for t in record['pending_tasks'] if not blocks_message(goal, candidate, t.get('text', ''))]
         return {'candidate': candidate, 'investigation': record}
 
     def exception(self,owner,identity,candidate_id,payload):
@@ -295,7 +299,7 @@ class GoalService:
         entries = [Evidence.model_validate(e).model_dump() for e in payload['evidence']]
         from .spec_context import fact_issue
         for entry in entries:
-            if entry['time']=='current' and entry['certainty']=='asserted' and fact_issue(entry['text']):
+            if entry['attribute'] != 'seller_reply' and entry['time']=='current' and entry['certainty']=='asserted' and fact_issue(entry['text']):
                 raise ValueError('Confirm a current exact-unit fact; questions, uncertain statements and historical readings cannot be saved as asserted evidence.')
         event_id = payload['event_id']
         def apply(db, goal):
@@ -310,11 +314,37 @@ class GoalService:
                 raise Conflict('restore_rejected_option_before_adding_evidence')
             if any(e['subject'] != candidate['item_id'] for e in entries):
                 raise ValueError('goal_evidence_subject_mismatch')
+            from .goal_negotiation import apply_reply, price_only
+            useful = []
+            before = candidate.get('negotiation')
+            for entry in entries:
+                terms = apply_reply(goal, candidate, entry, created_at=(signature or {}).get('seller_message_time'))
+                if not price_only(entry, terms):
+                    useful.append(entry)
+            if before != candidate.get('negotiation') and candidate.get('case_id'):
+                from .goal_negotiation import blocks_message
+                db.lock('research-case', candidate['case_id'])
+                record = self.cases.get(candidate['case_id'])
+                record['seller_negotiation'] = candidate.get('negotiation')
+                retained = []
+                for task in record['pending_tasks']:
+                    if task['kind'] == 'seller_contact' and blocks_message(goal, candidate, task.get('text', '')):
+                        record.setdefault('task_history', []).append({**task, 'status': 'STALE', 'reason': 'price_discussion_closed'})
+                    else:
+                        retained.append(task)
+                record['pending_tasks'] = retained
+                self.cases._write(db, record)
+            if not useful:
+                if before != candidate.get('negotiation'):
+                    candidate['version'] += 1
+                    db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
+                self.worker.aggregate(db, goal)
+                return
             if candidate.get('evidence_pending'):
                 raise Conflict('candidate_evidence_is_processing')
             if checkout:
                 from .goal_checkout import checkout_metadata
-                candidate['checkout_total'] = checkout_metadata(goal, candidate, checkout['total_minor'], entries[0]['evidence_id'])
+                candidate['checkout_total'] = checkout_metadata(goal, candidate, checkout['total_minor'], entries[0]['evidence_id'], item_minor=checkout.get('item_minor'))
                 candidate.setdefault('price_evidence_scopes', {})[entries[0]['evidence_id']] = 'all_in'
                 previous = self.cases.get(candidate['case_id'])['evidence'] if candidate.get('case_id') else candidate.get('seed_evidence', [])
                 inactive = {identity for e in previous for identity in e.get('supersedes', [])}

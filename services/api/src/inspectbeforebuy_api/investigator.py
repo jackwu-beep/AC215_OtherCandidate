@@ -201,7 +201,7 @@ class Investigator:
         from .investigation_reconciliation import check_scope
         fields = ('revision', 'input_fingerprint', 'product', 'intent', 'context', 'evidence', 'checks', 'sources',
             'assertions', 'assumptions', 'pending_tasks', 'goal_progress', 'last_effective_decision',
-            'decision_reconciliation', 'action_feedback', 'reconciliation_blockers', 'source_backend_fingerprint', 'evidence_review_transition')
+            'decision_reconciliation', 'action_feedback', 'reconciliation_blockers', 'source_backend_fingerprint', 'evidence_review_transition', 'seller_negotiation')
         state = {key: record.get(key) for key in fields}
         state['checks'] = check_scope(record)
         if record.get('purchase_goal_budget_scope') == 'all_in' or record.get('price_evidence_scopes'):
@@ -236,6 +236,7 @@ class Investigator:
             state[key] = copy.deepcopy(record.get(key))
         state['evidence_review_transition'] = copy.deepcopy(record.get('evidence_review_transition'))
         state['validation_feedback']=record.get('validation_feedback')
+        state['seller_negotiation'] = copy.deepcopy(record.get('seller_negotiation'))
         if record.get('purchase_goal_id'):
             state['accepted_listing_exceptions']=copy.deepcopy(record.get('purchase_goal_exceptions',[]))
             state['scope_policy_notes']=copy.deepcopy(record.get('scope_policy_notes',[]))

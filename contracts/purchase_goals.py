@@ -91,7 +91,27 @@ class GoalCheckoutInput(Contract):
     event_id: str = Field(min_length=1, max_length=160)
     expected_revision: int = Field(ge=1)
     total_minor: int = Field(gt=0, le=10000000, strict=True)
+    item_minor: int | None = Field(default=None, gt=0, le=10000000, strict=True)
     includes_item_shipping_and_tax: Literal[True]
+
+
+class GoalNegotiationInput(Contract):
+    event_id: str = Field(min_length=1, max_length=160)
+    expected_revision: int = Field(ge=1)
+    action: Literal['start', 'cancel'] = 'start'
+    offer_item_minor: int | None = Field(default=None, gt=0, le=10000000, strict=True)
+    max_item_minor: int | None = Field(default=None, gt=0, le=10000000, strict=True)
+    max_rounds: int = Field(default=2, ge=1, le=3, strict=True)
+    reply_hours: int = Field(default=24, ge=1, le=72, strict=True)
+
+    @model_validator(mode='after')
+    def bounded_offer(self):
+        if self.action == 'start' and (self.offer_item_minor is None or self.max_item_minor is None
+                or self.offer_item_minor > self.max_item_minor):
+            raise ValueError('offer_and_limit_required_in_ascending_order')
+        if self.action == 'cancel' and (self.offer_item_minor is not None or self.max_item_minor is not None):
+            raise ValueError('cancel_does_not_change_offer_amounts')
+        return self
 
 
 class AddGoalCandidate(Contract):

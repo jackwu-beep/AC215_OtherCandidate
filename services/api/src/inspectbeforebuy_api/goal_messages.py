@@ -58,16 +58,19 @@ class GoalMessages:
             raise Conflict('restore_rejected_option_before_sending')
         from .seller_message import validate_seller_message
         validate_seller_message(payload['text'], limit=300)
-        record = detail['investigation']
-        if not record:
+        from .goal_negotiation import blocks_message, current as current_negotiation, draft, scope
+        negotiating = payload['task_id'].startswith('neg_')
+        record = detail['investigation'] or {}
+        if not record and not negotiating:
             raise ValueError('current_investigation_required')
         source = self.source(owner, goal_id, candidate_id)
         account = self.accounts.status(owner)
         if not account['connected']:
             raise ValueError('verified_owner_buyer_account_required')
-        if not self.injected and (goal['is_simulated'] or record['is_simulated']):
+        if not self.injected and (goal['is_simulated'] or record.get('is_simulated')):
             raise ValueError('real_listing_and_investigation_required')
-        identity = 'gmo_' + digest([goal_id, candidate_id, payload['task_id'], record['input_fingerprint']])[:32]
+        fingerprint = digest([(detail['candidate'].get('negotiation') or {}).get('scope'), payload['task_id']]) if negotiating else record['input_fingerprint']
+        identity = 'gmo_' + digest([goal_id, candidate_id, payload['task_id'], fingerprint])[:32]
         with self.repo.store.connect() as db:
             db.execute('BEGIN IMMEDIATE'); db.lock('purchase-goal', goal_id)
             current = self.repo.get(owner, goal_id, db)
@@ -79,26 +82,38 @@ class GoalMessages:
                 if old[0] != 'SENT':
                     raise Conflict('prior_send_outcome_unknown_do_not_resend')
                 return self.list(owner, goal_id, candidate_id)
-            if current['lifecycle'] != 'OPEN' or current['revision'] != payload['expected_revision'] or current['requirements_revision'] != record.get('purchase_goal_requirements_revision'):
+            if (current['lifecycle'] != 'OPEN' or current['revision'] != payload['expected_revision']
+                    or not negotiating and current['requirements_revision'] != record.get('purchase_goal_requirements_revision')):
                 raise Conflict('review_current_goal_before_sending')
+            if current.get('deadline_at') and datetime.fromisoformat(current['deadline_at'].replace('Z', '+00:00')).timestamp() <= time.time():
+                raise Conflict('purchase_goal_deadline_reached')
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, goal_id)).fetchone()
             candidate = json.loads(row[0])
             if candidate.get('status')=='UNAVAILABLE' or (candidate.get('snapshot') or {}).get('item',{}).get('unavailable_reason'):
                 raise Conflict('listing_unavailable_no_further_messages')
             if policy_block(current, candidate):
                 raise Conflict('restore_rejected_option_before_sending')
-            db.lock('research-case', candidate['case_id'])
-            latest = self.service.cases.get(candidate['case_id'])
-            task = next((t for t in latest['pending_tasks'] if t['task_id'] == payload['task_id'] and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
-            if candidate.get('result_invalidated') or candidate.get('evidence_pending') or latest['input_fingerprint'] != record['input_fingerprint'] or not task or task['text'] != payload['text']:
-                raise Conflict('review_current_exact_message')
+            if blocks_message(current, candidate, payload['text']):
+                raise Conflict('price_discussion_closed_no_further_offers')
+            if negotiating:
+                latest = record
+                task = draft(candidate.get('negotiation') or {}) if current_negotiation(current, candidate) else None
+                if not task or task['task_id'] != payload['task_id'] or task['text'] != payload['text']:
+                    raise Conflict('review_current_exact_message')
+            else:
+                db.lock('research-case', candidate['case_id'])
+                latest = self.service.cases.get(candidate['case_id'])
+                task = next((t for t in latest['pending_tasks'] if t['task_id'] == payload['task_id'] and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
+                if candidate.get('result_invalidated') or candidate.get('evidence_pending') or latest['input_fingerprint'] != record['input_fingerprint'] or not task or task['text'] != payload['text']:
+                    raise Conflict('review_current_exact_message')
             if db.execute("SELECT 1 FROM purchase_goal_outbox WHERE owner_id=? AND goal_id=? AND candidate_id=? AND status IN ('DISPATCHING','UNKNOWN')", (owner, goal_id, candidate_id)).fetchone():
                 raise Conflict('prior_send_outcome_unknown_do_not_resend')
             saved = {'candidate_id': candidate_id, 'source': source, 'buyer': account['buyer'], 'account_version': account['version'],
-                'text': payload['text'], 'task_id': payload['task_id'], 'case_revision': latest['revision'], 'input_fingerprint': latest['input_fingerprint'],
+                'text': payload['text'], 'task_id': payload['task_id'], 'kind': task['kind'], 'case_id': candidate.get('case_id'),
+                'case_revision': latest.get('revision'), 'input_fingerprint': fingerprint, 'listing_scope': scope(current, candidate),
                 'requirements_revision': current['requirements_revision'], 'authorized_at': now(), 'event_id': payload['event_id']}
             from .investigation_questions import question_signature
-            saved['memory_signature'] = question_signature(latest, 'seller_contact', task['check_ids'])
+            saved['memory_signature'] = None if negotiating else question_signature(latest, 'seller_contact', task['check_ids'])
             saved['check_ids'] = task['check_ids']
             db.execute('INSERT INTO purchase_goal_outbox VALUES(?,?,?,?,?,?)', (identity, owner, goal_id, candidate_id, 'DISPATCHING', json.dumps(saved)))
         try:
@@ -112,7 +127,16 @@ class GoalMessages:
                 db.execute("UPDATE purchase_goal_outbox SET status='UNKNOWN',payload=? WHERE id=?", (json.dumps({**saved, 'error_type': type(error).__name__}), identity))
             raise Conflict('send_outcome_unknown_do_not_resend') from None
         with self.repo.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE'); db.lock('purchase-goal', goal_id)
             db.execute("UPDATE purchase_goal_outbox SET status='SENT',payload=? WHERE id=?", (json.dumps({**saved, 'receipt': receipt}), identity))
+            if negotiating:
+                row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=? AND goal_id=?', (candidate_id, goal_id)).fetchone()
+                candidate = json.loads(row[0])
+                value = candidate.get('negotiation') or {}
+                if value.get('status') == 'DRAFT_READY' and value.get('task_id') == payload['task_id']:
+                    value.update(status='AWAITING_REPLY', sent_count=value['sent_count'] + 1, last_sent_at=now())
+                    candidate['version'] += 1
+                    db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
         return self.list(owner, goal_id, candidate_id)
 
     def poll(self, owner, goal_id, candidate_id):
@@ -184,6 +208,17 @@ class GoalMessages:
         source = sent['source']
         if reply.get('senderUsername') != source['seller'] or reply.get('recipientUsername') != sent['buyer']:
             raise ValueError('reply_party_mismatch')
+        if not isinstance(reply.get('messageId'), str) or not isinstance(reply.get('messageBody'), str) or not 0 < len(reply['messageBody']) <= 10000:
+            raise ValueError('reply_identity_or_text_invalid')
+        identity = 'gmi_' + digest([owner, reply['messageId']])[:32]
+        checksum = digest(reply)
+        with self.repo.store.connect() as db:
+            old = db.execute('SELECT goal_id,status,payload FROM purchase_goal_inbox WHERE id=? AND owner_id=?', (identity, owner)).fetchone()
+            if old and old[1] == 'APPLIED':
+                saved = json.loads(old[2])
+                if old[0] != goal_id or saved['candidate_id'] != candidate_id or saved['sha256'] != checksum:
+                    raise Conflict('reply_identity_changed')
+                return
         try:
             created = datetime.fromisoformat(reply['createdDate'].replace('Z', '+00:00'))
             authorized = datetime.fromisoformat(sent['authorized_at'])
@@ -191,10 +226,6 @@ class GoalMessages:
                 raise ValueError()
         except (ValueError, KeyError, TypeError):
             raise ValueError('reply_timestamp_invalid') from None
-        if not isinstance(reply.get('messageId'), str) or not isinstance(reply.get('messageBody'), str) or not 0 < len(reply['messageBody']) <= 10000:
-            raise ValueError('reply_identity_or_text_invalid')
-        identity = 'gmi_' + digest([owner, reply['messageId']])[:32]
-        checksum = digest(reply)
         with self.repo.store.connect() as db:
             row = db.execute('SELECT goal_id,status,payload FROM purchase_goal_inbox WHERE id=? AND owner_id=?', (identity, owner)).fetchone()
             if row:
@@ -214,12 +245,16 @@ class GoalMessages:
         detail = self.service.detail(owner, goal_id, candidate_id)
         record = detail['investigation']
         from .goal_review import policy_block
-        if goal['lifecycle'] != 'OPEN' or policy_block(goal, detail['candidate']) or goal['requirements_revision'] != sent['requirements_revision'] or record['input_fingerprint'] != sent['input_fingerprint']:
+        from .goal_negotiation import scope
+        scope_changed = sent.get('listing_scope') != scope(goal, detail['candidate']) if sent.get('listing_scope') else not record or record['input_fingerprint'] != sent['input_fingerprint']
+        if (goal['lifecycle'] != 'OPEN' or policy_block(goal, detail['candidate']) or goal['requirements_revision'] != sent['requirements_revision']
+                or scope_changed or sent.get('case_id') and sent['case_id'] != detail['candidate'].get('case_id')):
             with self.repo.store.connect() as db:
                 db.execute("UPDATE purchase_goal_inbox SET status='REVIEW_REQUIRED' WHERE id=?", (identity,))
             return
         evidence = {'evidence_id': identity, 'attribute': 'seller_reply', 'value': None, 'text': reply['messageBody'],
             'kind': 'seller_statement', 'subject': detail['candidate']['item_id'], 'time': 'current', 'certainty': 'asserted'}
-        self.service.evidence(owner, goal_id, candidate_id, {'event_id': identity, 'expected_revision': goal['revision'], 'evidence': [evidence]})
+        payload = {'event_id': identity, 'expected_revision': goal['revision'], 'evidence': [evidence]}
+        self.service.evidence(owner, goal_id, candidate_id, payload, signature={**payload, 'seller_message_time': created.isoformat()})
         with self.repo.store.connect() as db:
             db.execute("UPDATE purchase_goal_inbox SET status='APPLIED' WHERE id=?", (identity,))

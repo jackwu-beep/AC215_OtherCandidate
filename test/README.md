@@ -75,6 +75,11 @@ tools/ci/.venv/bin/ruff check .
 
 ## Full application acceptance
 
+Price negotiation has a separate four-repeat acceptance gate covering SQLite,
+PostgreSQL, API and Streamlit behavior. It requires zero failures, errors and skips.
+Run `python scripts/accept_negotiation.py` with `IBB_TEST_POSTGRES_URL` configured;
+see [negotiation rules and acceptance](../docs/negotiation.md).
+
 ```sh
 make demo
 make e2e
