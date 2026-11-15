@@ -52,6 +52,8 @@ IBB_TEST_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/TEST_DATABASE' 
 
 The default is four complete repetitions. Each repetition covers seller-language cases, business workflows in SQLite and PostgreSQL, authenticated API behavior and the actual Streamlit price-discussion component. Any failure, error or skip fails dedicated acceptance. Logs and a source-hashed JSON summary are written to `test/output/negotiation-acceptance/`.
 
+The API CI job also requires these four clean repetitions after its full regression suite. Dedicated logs are included in the API test artifacts, and a failed or skipped dedicated check fails the required CI gate.
+
 Required business checks include firm-price purchase advice, unresolved evidence, explicit buyer price limits, bounded counteroffers, no reply, cancellation, exact approval, duplicates, cold restart, unknown send outcomes, stale listing facts, out-of-order messages, timezone offsets, quote verification and blocked saved price drafts. Tests assert provider send counts and analysis request counts as well as the final decision.
 
 Run the complete API/database suite with coverage, the App suite and Ruff as described in [test/README.md](../test/README.md). Dedicated acceptance and the full regression results accompany the release evidence.

@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-15T18:18:02.108263-05:00",
+  "api": {
+    "suite": "api",
+    "revision": "a0296d97deb6863c5d14051a7ec36a3027bb8fed",
+    "tests": 1426,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [
+      {
+        "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      }
+    ],
+    "successful": true
+  },
+  "app": {
+    "suite": "app",
+    "revision": "a0296d97deb6863c5d14051a7ec36a3027bb8fed",
+    "tests": 52,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [],
+    "successful": true
+  },
+  "coverage": {
+    "all_api_source": {
+      "covered_lines": 13850,
+      "num_statements": 15555,
+      "percent_covered": 89.03889424622308,
+      "percent_covered_display": "89.04",
+      "missing_lines": 1705,
+      "excluded_lines": 0,
+      "percent_statements_covered": 89.03889424622308,
+      "percent_statements_covered_display": "89.04"
+    },
+    "goal_negotiation": {
+      "covered_lines": 234,
+      "num_statements": 250,
+      "percent_covered": 93.6,
+      "percent_covered_display": "93.60",
+      "missing_lines": 16,
+      "excluded_lines": 0,
+      "percent_statements_covered": 93.6,
+      "percent_statements_covered_display": "93.60"
+    }
+  },
+  "ruff": "passed",
+  "ci_gate": {
+    "workflow": ".github/workflows/pr-checks.yml",
+    "sha256": "34addc02ec9c2bcfbf45c4e7bc8cd3ed0742aa52a6df7854f5e283c28feab8ab",
+    "required_clean_repetitions": 4,
+    "output": "test/output/ci/api/negotiation"
+  }
+}

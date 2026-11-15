@@ -72,6 +72,8 @@ jobs:
           uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
       - name: Run API, workflow and PostgreSQL tests
         run: services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
+      - name: Require four clean negotiation acceptance runs
+        run: services/api/.venv/bin/python scripts/accept_negotiation.py --output test/output/ci/api/negotiation
       - name: Publish API coverage and enforce 50 percent
         if: ${{ !cancelled() }}
         run: |
