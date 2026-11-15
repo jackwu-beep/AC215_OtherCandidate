@@ -21,7 +21,7 @@ Ending a discussion does not remove its buyer price limit. A firm-price decision
 
 ## Enforced boundaries
 
-The controller rewrites a combined price-pressure/evidence question to request only the missing evidence after price discussions close. Both the goal message sender and the investigation message sender reject further price requests at dispatch. The goal sender checks current persisted negotiation state, exact text, revision, buyer identity, listing identity and prior send outcomes.
+The controller rewrites a combined price-pressure/evidence question to request only the missing evidence. Price proposals for a purchase goal must use the bounded negotiation channel; ordinary evidence messages and the older investigation sender cannot bypass its amount or round limits. Both senders reject further price requests after discussions close. The goal sender checks current persisted negotiation state, exact text, revision, buyer identity, listing identity and prior send outcomes.
 
 An outgoing request with an unknown provider outcome remains blocked from resend. Repeated inbox messages are applied once. Old messages encountered while polling a later proposal do not reapply earlier responses. Seller timestamps are compared as timezone-aware instants; an older price response cannot overwrite a newer final price.
 

@@ -169,7 +169,7 @@ def seller_question_message(record, checks, question, findings):
     question = grounded_question(record, checks, question, findings) if goal else question
     question = battery_question(record, checks, question)
     from .goal_negotiation import closes_price, PRICE_REQUEST
-    if closes_price(record) and PRICE_REQUEST.search(question):
+    if (goal or closes_price(record)) and PRICE_REQUEST.search(question):
         question = natural_seller_questions(checks)
         if any(c['attribute'] == 'total_price_usd' for c in checks):
             question = 'Please confirm the current item price and shipping cost. ' + ' '.join(

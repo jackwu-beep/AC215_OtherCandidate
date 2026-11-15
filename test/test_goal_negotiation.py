@@ -439,6 +439,44 @@ class NegotiationWorkflowTests(unittest.TestCase):
             self.messages.send('alice', self.goal_id, self.candidate_id, payload)
         self.assertEqual(self.service.detail('alice', self.goal_id, self.candidate_id)['investigation']['pending_tasks'], [])
 
+    def test_evidence_question_cannot_bypass_negotiation_limits(self):
+        self.create(battery=True)
+        record = self.service.detail('alice', self.goal_id, self.candidate_id)['investigation']
+        task = next(t for t in record['pending_tasks'] if t['kind'] == 'seller_contact')
+        task['text'] = 'Would you accept USD 100? Please send Battery Health proof.'
+        with self.repo.store.connect() as db:
+            db.execute('UPDATE research_cases SET payload=? WHERE id=?', (json.dumps(record), record['case_id']))
+        def attempt():
+            self.messages.send('alice', self.goal_id, self.candidate_id, {'event_id': 'bypass',
+                'expected_revision': self.repo.get('alice', self.goal_id)['revision'],
+                'task_id': task['task_id'], 'text': task['text'], 'confirmed': True})
+        with self.assertRaisesRegex(Conflict, 'bounded_negotiation'):
+            attempt()
+        from inspectbeforebuy_api.investigation_messaging import InvestigationMessages
+        from inspectbeforebuy_api.messaging import MessageError
+        legacy = InvestigationMessages(self.service.cases, client_factory=lambda *_: self.transport)
+        with self.assertRaisesRegex(Conflict, 'bounded_negotiation'):
+            legacy._approve(record, task['task_id'], 'buyer', {}, 'live')
+        with self.assertRaisesRegex(MessageError, 'bounded_negotiation'):
+            legacy.send(record, {'task_id': task['task_id'], 'approved_text': task['text'],
+                'input_fingerprint': record['input_fingerprint'], 'source': {}}, self.transport, None)
+        self.start(max_rounds=1)
+        self.send()
+        with self.assertRaisesRegex(Conflict, 'bounded_negotiation'):
+            attempt()
+        self.assertEqual(len(self.transport.sent), 1)
+
+    def test_controller_removes_price_pressure_before_a_negotiation_has_started(self):
+        from inspectbeforebuy_api.investigation_questions import seller_question_message
+        from inspectbeforebuy_api.investigator import assess
+        self.create(battery=True)
+        record = self.service.detail('alice', self.goal_id, self.candidate_id)['investigation']
+        findings = {f['check_id']: f for f in assess(copy.deepcopy(record))['findings']}
+        check = next(c for c in record['checks'].values() if c['attribute'] == 'battery_health_pct')
+        text, _ = seller_question_message(record, [check], 'Would you accept USD 100? Please send Battery Health proof.', findings)
+        self.assertIn('Battery Health', text)
+        self.assertNotIn('100', text)
+
     def test_firm_reply_with_product_information_still_runs_evidence_assessment(self):
         self.create(battery=True)
         self.evidence('Price is not negotiable. Battery health is 85%.')

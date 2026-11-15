@@ -95,6 +95,9 @@ class GoalMessages:
                 raise Conflict('restore_rejected_option_before_sending')
             if blocks_message(current, candidate, payload['text']):
                 raise Conflict('price_discussion_closed_no_further_offers')
+            from .goal_negotiation import PRICE_REQUEST
+            if not negotiating and PRICE_REQUEST.search(payload['text']):
+                raise Conflict('price_proposals_require_bounded_negotiation')
             if negotiating:
                 latest = record
                 task = draft(candidate.get('negotiation') or {}) if current_negotiation(current, candidate) else None
