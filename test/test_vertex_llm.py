@@ -15,6 +15,11 @@ from scripts.check_llm_live import BoundedModel, check, network_preflight
 
 
 class VertexProviderTests(unittest.TestCase):
+    def setUp(self):
+        binding = patch('inspectbeforebuy_api.llm.local_eval_campaign', return_value=None)
+        binding.start()
+        self.addCleanup(binding.stop)
+
     def settings(self, **values):
         env = {'LLM_PROVIDER': 'vertex', 'LLM_MODEL': 'configured-publisher/model-maas',
                'LLM_GOOGLE_PROJECT': 'fixture-project', 'LLM_GOOGLE_REGION': 'global',

@@ -63,14 +63,15 @@ def validate_plan(value, goal):
             raise ValueError('goal_currency_conversion_requires_clarification')
         if re.search(r'\b(?:prefer|ideally|around|roughly)\b|最好|优先|左右|尽量', row.buyer_quote, re.I):
             raise ValueError('goal_preference_cannot_be_requirement')
-        if re.search(r'\b(?:over|under|more than|less than)\b|超过|低于|大于|小于', row.buyer_quote, re.I):
+        strict_quote = re.sub(r'不(?:得)?(?:超过|高于|低于|大于|小于)', '', row.buyer_quote)
+        if re.search(r'\b(?:over|under|more than|less than)\b|超过|低于|大于|小于', strict_quote, re.I):
             if row.operator in ('gte', 'lte'):
                 raise ValueError('goal_strict_comparison_requires_clarification')
         if type(row.target) in (int, float) or isinstance(row.target,list):
             for bound in row.target if isinstance(row.target,list) else [row.target]:
                 validate_numeric_anchor(bound, row.buyer_quote, attribute=row.attribute)
-            directions = {'gte': r'at least|minimum|>=|≥|至少|不少于|不低于|以上',
-                'lte': r'at most|maximum|<=|≤|最多|不超过|以内|预算|budget',
+            directions = {'gte': r'at least|minimum|>=|≥|至少|不少于|不低于|不小于|以上',
+                'lte': r'at most|maximum|<=|≤|最多|不(?:得)?超过|不高于|不大于|以内|预算|budget',
                 'gt':r'more than|greater than|above|(?<![<>=])>(?!=)|大于|超过',
                 'lt':r'less than|below|under|(?<![<>=])<(?!=)|小于|低于',
                 'between':r'between|range|through|to|[–—-]|之间|至'}

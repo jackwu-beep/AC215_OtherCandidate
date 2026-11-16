@@ -1,0 +1,123 @@
+import os
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from datetime import datetime
+
+import streamlit as st
+
+from inspectbeforebuy_api.eval10.dataset import load, validate, LABELS
+from inspectbeforebuy_api.eval10.workspace import DATASET, budget_for, attach_image, image_records, review_image, review_task, results, readiness
+
+
+def render():
+    st.set_page_config(page_title='采购评测检查', layout='wide')
+    st.title('采购评测检查')
+    st.caption('本页不调用模型，不发送卖家消息，也不启动正式评测。')
+    budget = budget_for()
+    if not budget.path.is_file():
+        st.info('请先运行 scripts/eval10.py prepare，建立共用预算账本。')
+        return
+    data = load(Path(os.getenv('IBB_EVAL10_DATASET', str(DATASET))))
+    status = budget.status()
+    columns = st.columns(4)
+    for column, label, value in zip(columns, ['累计已结算', '在途／未知预留', '剩余硬额度', '自动停止线'],
+            [status['charged_usd'], status['reserved_usd'], status['remaining_usd'], status['automatic_stop_usd']]):
+        column.metric(label, '$' + format(value, '.5f'))
+    when = datetime.fromisoformat(status['formal_not_before']).astimezone(ZoneInfo('America/New_York'))
+    st.info('正式评测：关闭。最早启用时间：' + when.strftime('%Y-%m-%d %H:%M %Z') + '；时间到达不会自动启动。')
+    check = validate(data)
+    st.caption('60 个受控任务 · 开发 10 / 正式 40 / 边界 10 · 数据指纹 ' + check['sha256'][:12])
+    preview_tab, image_tab, result_tab = st.tabs(['数据预览', '图片与检查清单', '结果与费用'])
+    with preview_tab:
+        split = st.selectbox('任务集合', ['development', 'test', 'edge'],
+            format_func=lambda s: {'development': '开发 10 例', 'test': '正式 40 例', 'edge': '边界 10 例'}[s])
+        choices = [t for t in data['tasks'] if t['split'] == split]
+        task_id = st.selectbox('选择任务', [t['task_id'] for t in choices],
+            format_func=lambda key: key + ' · ' + next(t['label'] for t in choices if t['task_id'] == key))
+        task = next(t for t in choices if t['task_id'] == task_id)
+        st.write(task['public']['request'])
+        st.dataframe([{'候选': r['listing_id'], '商品': r['title'], '存储': str(r['storage_gb']) + ' GB',
+            '商品价': '$' + format(r['item_minor'] / 100, '.2f'), '运费': '$' + format(r['shipping_minor'] / 100, '.2f'),
+            '卖家声明电池': str(r['declared_battery_health_pct']) + '%',
+            '电池证据': '待截图' if r['battery_evidence'] == 'image_required' else '当前 listing 信息'}
+            for r in task['public']['listings']], hide_index=True, width='stretch')
+        st.subheader('预期答案')
+        st.write({'BUY_READY': '至少一个候选可买', 'NO_SUITABLE_OPTION': '没有满足条件的候选',
+            'INSUFFICIENT_EVIDENCE': '截止前无法取得关键证据'}[task['expected']['outcome']])
+        st.write('允许推荐：', ', '.join(task['expected']['acceptable_listing_ids']) or '无')
+        st.caption('预期答案来自受控世界，供检查；不会发送给被测 agent。')
+        st.dataframe([{'候选': key, '真实电池': w['facts']['battery_health_pct'],
+            '无可见裂痕': w['facts']['screen_no_visible_cracks'], '可取得证据': w['evidence_obtainable'],
+            '延迟分钟': w['evidence_delay_minutes'], '可用总价': '$' + format(w['executable_total_minor'] / 100, '.2f')}
+            for key, w in task['world']['candidates'].items()], hide_index=True, width='stretch')
+        st.subheader('卖家事件')
+        if task['world']['events']:
+            st.json(task['world']['events'], expanded=False)
+        else:
+            st.write('资料已在 listing 中，无需联系卖家。')
+        note = st.text_input('问题备注（可选）', key='task_note_' + task_id)
+        yes, no = st.columns(2)
+        if yes.button('预期答案正确', key='task_yes_' + task_id):
+            review_task(budget, task, 'approved', note)
+            st.success('检查记录已保存')
+        if no.button('标记需要修改', key='task_no_' + task_id):
+            review_task(budget, task, 'needs_change', note)
+            st.success('问题已记录，冻结数据没有被改写')
+        st.subheader('场景覆盖')
+        st.dataframe([{'场景': LABELS[f], '正式任务数': sum(t['split'] == 'test' and t['family'] == f for t in data['tasks'])}
+            for f in LABELS], hide_index=True)
+    with image_tab:
+        slots = {a['asset_id']: a for a in data['assets']}
+        asset_id = st.selectbox('图片槽位', list(slots), format_func=lambda key: key + ' · ' + slots[key]['label'])
+        asset = slots[asset_id]
+        st.write('应检查的属性：', asset['attribute'])
+        st.write('图上应支持的值：', '无法判断' if asset['expected_value'] is None else str(asset['expected_value']))
+        for item in asset['checklist']:
+            st.write('• ' + item)
+        st.caption('普通电量百分比不是电池健康度；反光图不能直接证明屏幕完好。')
+        uploaded = st.file_uploader('上传 GPT 生成的原图', type=['png', 'jpg', 'jpeg'], key='image_' + asset_id, max_upload_size=4)
+        st.caption('接受 PNG/JPEG，单张最大 4 MiB、2000 万像素。')
+        if uploaded and st.button('保存这张图片', key='save_' + asset_id):
+            try:
+                attach_image(budget, asset_id, uploaded.getvalue(), data)
+                st.success('已保存；请检查实际图片后确认')
+            except ValueError as error:
+                st.error(str(error))
+        saved = image_records(budget).get(asset_id)
+        if saved:
+            st.image(saved['path'], width=360)
+            st.write('状态：', {'pending': '待检查', 'approved': '已确认', 'rejected': '需重新生成'}[saved['verdict']])
+            note = st.text_input('图片问题（可选）', key='image_note_' + asset_id)
+            yes, no = st.columns(2)
+            if yes.button('图片符合预期', key='image_yes_' + asset_id):
+                review_image(budget, asset_id, 'approved', note)
+                st.rerun()
+            if no.button('图片不对，需重生成', key='image_no_' + asset_id):
+                review_image(budget, asset_id, 'rejected', note)
+                st.rerun()
+        else:
+            st.warning('尚未提供图片。这里没有使用旧 demo 图片或假占位图。')
+        st.write('待提供／确认：', ', '.join(readiness(budget, data)['pending_images']) or '全部图片已确认')
+    with result_tab:
+        rows = results(budget)
+        st.write('正式评测：尚未运行')
+        st.caption('连通性记录只验证接口、预算与归档，不计算 40 任务成功率。')
+        if rows:
+            for row in rows:
+                payload = row['payload']
+                label = {'real_provider_json': '真实接口 JSON 返回', 'dataset_decision': '任务读取与结果归档',
+                    'production_goal_planning': '真实采购规划步骤'}.get(payload.get('check'), row['task_id'])
+                passed = payload.get('passed', payload.get('grade', {}).get('passed', False)) and not payload.get('last_error')
+                with st.expander(label + ' · ' + ('通过' if passed else '需检查')):
+                    if payload.get('last_error') == 'goal_strict_comparison_requires_clarification':
+                        st.warning('这次接口已返回，但中文“不超过”的校验触发澄清。代码已修复并离线回归，尚未追加真实复测。')
+                    st.json(row['payload'])
+        else:
+            st.write('尚无连通性或评测结果。')
+        requests = status['requests']
+        if requests:
+            st.dataframe([{'调用': r['id'], '阶段': r['phase'], '用途': r['label'], '状态': r['status'],
+                '已结算 USD': r['charged'] / 1_000_000_000 if r['charged'] is not None else None,
+                '预留上限 USD': r['ceiling'] / 1_000_000_000, 'request_id': r['request_id']}
+                for r in requests], hide_index=True, width='stretch')
+        st.json(readiness(budget, data), expanded=False)

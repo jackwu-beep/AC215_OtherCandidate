@@ -6,6 +6,7 @@ No provider name, model ID, or credential is embedded in business logic.
 from dataclasses import dataclass, field, replace
 import json
 import os
+from pathlib import Path
 import re
 import time
 from urllib.parse import urlparse
@@ -123,6 +124,11 @@ class Completion:
     telemetry: dict = field(default_factory=dict)
 
 
+def local_eval_campaign():
+    binding = Path(__file__).resolve().parents[4] / '.eval10-campaign'
+    return json.loads(binding.read_text())['database'] if binding.is_file() else None
+
+
 class JsonModel:
     def __init__(self, settings=None, *, transport=None, token_provider=None):
         self.settings = settings or ModelSettings.from_env()
@@ -136,6 +142,13 @@ class JsonModel:
                                               quota_project=self.settings.google_project)
 
     def complete(self, messages):
+        campaign = os.getenv('IBB_EVAL10_BUDGET_DB')
+        if not campaign and self.settings.provider != 'offline' and not isinstance(self.transport, httpx.MockTransport):
+            campaign = local_eval_campaign()
+        if campaign:
+            from .eval10.budget import EvalBudget
+            return EvalBudget(campaign).complete(self, self._complete, messages,
+                os.getenv('IBB_EVAL10_PHASE', 'formal'), os.getenv('IBB_EVAL10_LABEL', 'unspecified'))
         if os.getenv('IBB_PROVIDER_BUDGET_DB'):
             from .provider_budget import ProviderBudget
             return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).complete(self._complete, messages,

@@ -1,0 +1,8 @@
+{
+  "tasks": 60,
+  "development": 10,
+  "test": 40,
+  "edge": 10,
+  "image_slots": 10,
+  "sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054"
+}
