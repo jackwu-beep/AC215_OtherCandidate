@@ -80,10 +80,20 @@ class UserFlowTests(unittest.TestCase):
 
     def close_goals(self):
         for identity in self.goals:
-            goal = self.goal(identity)
-            if goal['lifecycle'] == 'OPEN':
-                self.call('POST', '/v1/goals/' + identity + '/actions',
-                    {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'action': 'cancel'})
+            for attempt in range(8):
+                goal = self.goal(identity)
+                if goal['lifecycle'] != 'OPEN':
+                    break
+                response = self.client.post('/v1/goals/' + identity + '/actions',
+                    json={'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'action': 'cancel'})
+                if response.status_code == 409 and response.json().get('detail') == 'purchase_goal_changed':
+                    time.sleep(.05)
+                    continue
+                self.assertEqual(response.status_code, 200, response.text[:1000])
+                self.assertEqual(self.goal(identity)['lifecycle'], 'CANCELLED')
+                break
+            else:
+                self.fail('Goal kept changing during cancellation: ' + identity)
 
     def create(self, request='iPhone 13 at most USD 200 before tax', **values):
         data = {'event_id': uuid4().hex, 'request': request, 'category': 'phone', 'budget_scope': 'before_tax',
