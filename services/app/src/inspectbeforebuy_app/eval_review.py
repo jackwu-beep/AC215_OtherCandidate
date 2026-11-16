@@ -32,16 +32,23 @@ def show_partial(budget):
         payload = run['payload']
         assets = payload.get('waiting_assets', [])
         calls = payload.get('model_requests', payload.get('model_calls', 0))
-        summaries.append({'任务': run['task_id'], '状态': run['state'],
+        summaries.append({'任务': run['task_id'], '批次': payload.get('attempt', 'initial'), '状态': run['state'],
             '虚拟分钟': payload.get('virtual_minute', max((e['virtual_minute'] for e in events if e['run_id'] == run['identity']), default=0)),
             '等待素材': assets if isinstance(assets, str) else ', '.join(str(a) for a in assets),
             '模型请求数': len(calls) if isinstance(calls, (list, dict)) else calls,
             '采购任务': run['goal_id']})
     st.dataframe(summaries, hide_index=True, width='stretch')
     run_id = st.selectbox('查看阶段日志', [r['identity'] for r in runs],
-        format_func=lambda key: next(r['task_id'] + ' · ' + r['state'] for r in runs if r['identity'] == key))
+        format_func=lambda key: next(r['task_id'] + ' · ' + r['payload'].get('attempt', 'initial') + ' · ' + r['state'] for r in runs if r['identity'] == key))
     current = next(r for r in runs if r['identity'] == run_id)
     selected = [e for e in events if e['run_id'] == run_id]
+    decision = current['payload'].get('decision')
+    if decision:
+        st.subheader('购买建议' if decision['outcome'] == 'BUY_READY' else '停止结论')
+        st.success(decision['reason'])
+        if decision['recommendations']:
+            st.dataframe([{'推荐候选': c['listing_id'], '税前含运费': '$' + format(c['item_plus_shipping_minor'] / 100, '.2f'),
+                '逐项条件': '全部满足', '复核': '已完成'} for c in decision['recommendations']], hide_index=True, width='stretch')
     attributes = {'total_price_usd': '含运费总价', 'storage_gb': '存储容量',
         'battery_health_pct': '电池健康度', 'screen_no_visible_cracks': '屏幕无可见裂痕'}
     candidates = [c for c in current['payload'].get('candidates', []) if isinstance(c, dict)]
@@ -52,6 +59,10 @@ def show_partial(budget):
             description = '待确认 ' + '、'.join(unresolved) if unresolved else '已记录的条件均满足'
             if not candidate['checks']:
                 description = '筛选阶段已结束，未进入逐项询证'
+            if candidate.get('last_error'):
+                description = '分析未完成，需要复核：' + candidate['last_error']
+            elif candidate['checks'] and not unresolved and not candidate.get('coverage_reviewed', False):
+                description = '条件已记录，复核未完成'
             st.write(candidate['listing_id'] + '：' + description)
             for question in candidate.get('questions', []):
                 st.caption(question)

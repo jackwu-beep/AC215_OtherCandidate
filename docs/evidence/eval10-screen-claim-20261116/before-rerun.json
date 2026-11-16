@@ -1,0 +1,250 @@
+{
+  "budget": {
+    "hard_limit_usd": 10,
+    "automatic_stop_usd": 8,
+    "smoke_limit_usd": 0.03,
+    "charged_usd": 0.0434562,
+    "reserved_usd": 0.0,
+    "committed_usd": 0.0434562,
+    "remaining_usd": 9.9565438,
+    "created_at": "2026-11-16T02:34:28.043836+00:00",
+    "formal_not_before": "2026-11-16T12:34:28.043836+00:00",
+    "formal_enabled": false,
+    "halted": false,
+    "screening_enabled": true,
+    "requests": [
+      {
+        "id": 1,
+        "phase": "smoke",
+        "label": "minimal_json",
+        "status": "SETTLED",
+        "ceiling": 1638300,
+        "charged": 11700,
+        "created": 1794796583.142115,
+        "finished": 1794796587.6613162,
+        "request_id": "0650611f-5bd6-4e39-9441-b31d62753b80",
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 6
+        },
+        "error": null
+      },
+      {
+        "id": 2,
+        "phase": "smoke",
+        "label": "dataset_decision",
+        "status": "SETTLED",
+        "ceiling": 2201400,
+        "charged": 215100,
+        "created": 1794796587.66355,
+        "finished": 1794796590.450151,
+        "request_id": "5c7298fd-d976-4a18-bf22-85654616420a",
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 60
+        },
+        "error": null
+      },
+      {
+        "id": 3,
+        "phase": "smoke",
+        "label": "production_goal_planning",
+        "status": "SETTLED",
+        "ceiling": 5148000,
+        "charged": 1334400,
+        "created": 1794796590.621779,
+        "finished": 1794796594.1586251,
+        "request_id": "43f262e9-8e47-4356-942e-55486e0ca004",
+        "usage": {
+          "prompt_tokens": 2088,
+          "completion_tokens": 590
+        },
+        "error": null
+      },
+      {
+        "id": 4,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17703900,
+        "charged": 3393300,
+        "created": 1794833825.150454,
+        "finished": 1794833832.182438,
+        "request_id": "51ce708b-35e9-4774-831b-64b85d55c93c",
+        "usage": {
+          "prompt_tokens": 9807,
+          "completion_tokens": 376
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17905800,
+        "charged": 3516600,
+        "created": 1794833832.27148,
+        "finished": 1794833836.3775518,
+        "request_id": "5690acdd-fe32-4725-a7dc-fcd9038b4646",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 426
+        },
+        "error": null
+      },
+      {
+        "id": 6,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3559200,
+        "created": 1794833836.590785,
+        "finished": 1794833841.757084,
+        "request_id": "f84a378e-f06a-4af9-adcf-a818ecb66631",
+        "usage": {
+          "prompt_tokens": 9796,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 7,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3689100,
+        "created": 1794833841.818932,
+        "finished": 1794833846.470687,
+        "request_id": "874a1cd9-359a-48f4-aa36-877369592ca1",
+        "usage": {
+          "prompt_tokens": 10045,
+          "completion_tokens": 563
+        },
+        "error": null
+      },
+      {
+        "id": 8,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3498900,
+        "created": 1794833846.694002,
+        "finished": 1794833852.108325,
+        "request_id": "0ee75e41-9d10-4957-9a44-d1d1b41a07ce",
+        "usage": {
+          "prompt_tokens": 9787,
+          "completion_tokens": 469
+        },
+        "error": null
+      },
+      {
+        "id": 9,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3261300,
+        "created": 1794833852.188979,
+        "finished": 1794833855.309113,
+        "request_id": "8acd139e-766c-436a-a560-4d8c4d56bf51",
+        "usage": {
+          "prompt_tokens": 10067,
+          "completion_tokens": 201
+        },
+        "error": null
+      },
+      {
+        "id": 10,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18790200,
+        "charged": 4359000,
+        "created": 1794834015.51199,
+        "finished": 1794834022.5550148,
+        "request_id": "c05bd174-de44-4ee0-8746-9d9b3de41eac",
+        "usage": {
+          "prompt_tokens": 10986,
+          "completion_tokens": 886
+        },
+        "error": null
+      },
+      {
+        "id": 11,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18671400,
+        "charged": 3613200,
+        "created": 1794834022.6191208,
+        "finished": 1794834024.345048,
+        "request_id": "c581c151-b8d3-4170-b933-c7d1bd6a665c",
+        "usage": {
+          "prompt_tokens": 11888,
+          "completion_tokens": 39
+        },
+        "error": null
+      },
+      {
+        "id": 12,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18570600,
+        "charged": 3533400,
+        "created": 1794834025.083843,
+        "finished": 1794834028.3185549,
+        "request_id": "19c2419a-107e-4bd5-a3a0-24309bdecbbe",
+        "usage": {
+          "prompt_tokens": 10834,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 13,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 20671500,
+        "charged": 5306700,
+        "created": 1794834028.400854,
+        "finished": 1794834039.75564,
+        "request_id": "1f0716ea-fb76-4e7b-b139-b5ed9b724374",
+        "usage": {
+          "prompt_tokens": 13585,
+          "completion_tokens": 1026
+        },
+        "error": null
+      },
+      {
+        "id": 14,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 19960500,
+        "charged": 4164300,
+        "created": 1794834039.854903,
+        "finished": 1794834045.833534,
+        "request_id": "4facdddc-59c4-4142-9a7e-aea443ffa956",
+        "usage": {
+          "prompt_tokens": 11885,
+          "completion_tokens": 499
+        },
+        "error": null
+      }
+    ]
+  },
+  "dataset": {
+    "tasks": 60,
+    "development": 10,
+    "test": 40,
+    "edge": 10,
+    "image_slots": 10,
+    "sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054"
+  }
+}

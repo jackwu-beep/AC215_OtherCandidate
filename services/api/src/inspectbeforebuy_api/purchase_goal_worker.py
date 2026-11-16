@@ -314,13 +314,14 @@ class GoalWorker:
             row = db.execute('SELECT payload FROM purchase_goal_candidates WHERE id=?', (candidate['candidate_id'],)).fetchone()
             current = json.loads(row[0])
             unchanged = digest(current.get('snapshot', {}).get('item')) == digest(snapshot['item'])
+            from .goal_listing_assessment import assess_listing, VERSION
             reusable = (unchanged and current.get('result_fresh') and not current.get('evidence_pending')
-                and current['requirements_revision'] == goal['requirements_revision'])
+                and current['requirements_revision'] == goal['requirements_revision']
+                and (current.get('listing_assessment') or {}).get('version') == VERSION)
             from .goal_negotiation import refresh_price
             refresh_price(goal, current, snapshot)
             current.update(snapshot=snapshot, status='UNAVAILABLE' if snapshot['item'].get('unavailable_reason') else current['status'] if reusable else 'DETAIL_READY',
                 result_invalidated=not reusable, version=current['version'] if unchanged else current['version'] + 1)
-            from .goal_listing_assessment import assess_listing
             current['listing_assessment'] = assess_listing(goal, current)
             current['updated_at'] = now()
             if snapshot.get('raw', {}).get('itemWebUrl'):

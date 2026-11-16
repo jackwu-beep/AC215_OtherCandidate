@@ -75,9 +75,11 @@ class LocalSeller:
 
 
 class PartialRunner:
-    def __init__(self, budget, data, *, worker_factory=None):
+    def __init__(self, budget, data, *, worker_factory=None, attempt=''):
+        if attempt and not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}', attempt):
+            raise ValueError('partial_attempt_name_invalid')
         self.budget, self.data = budget, data
-        self.worker_factory = worker_factory
+        self.worker_factory, self.attempt = worker_factory, attempt
         self.root = budget.path.parent / 'partial'
         self.root.mkdir(parents=True, exist_ok=True)
         with budget.connect() as db:
@@ -139,7 +141,7 @@ class PartialRunner:
         task = next(t for t in self.data['tasks'] if t['task_id'] == task_id)
         if task['split'] != 'development':
             raise ValueError('partial_run_is_development_only')
-        identity = 'partial-' + task_id.lower() + '-' + digest(task)[:12]
+        identity = self.identity(task)
         existing = self.get(identity)
         if existing:
             return existing
@@ -163,13 +165,17 @@ class PartialRunner:
         run = {'identity': identity, 'task_id': task_id, 'goal_id': goal['goal_id'], 'state': 'CREATED',
             'payload': {'dataset_sha256': digest(self.data), 'task_sha256': digest(task), 'store': str(folder),
                 'mapping': market.mapping, 'virtual_minute': 0, 'delivered': {}, 'waiting_assets': [],
-                'model_requests': 0, 'mode': 'confirmed_criteria_screening', 'formal_evaluation': False}}
+                'model_requests': 0, 'mode': 'confirmed_criteria_screening', 'formal_evaluation': False,
+                'attempt': self.attempt or 'initial'}}
         with self.budget.connect() as db:
             db.execute('INSERT INTO partial_runs VALUES(?,?,?,?,?,?)', (identity, task_id, goal['goal_id'],
                 run['state'], json.dumps(run['payload'], ensure_ascii=False), time.time()))
         self.log(run, 'run_created', {'mode': 'production_workflow_with_frozen_market',
             'criteria_confirmed': True, 'scope': '筛选、询证、等待及图片恢复；不计完整采购成功率'})
         return run
+
+    def identity(self, task):
+        return 'partial-' + task['task_id'].lower() + '-' + digest(task)[:12] + ('-' + self.attempt if self.attempt else '')
 
     def advance(self, task_id, models, *, hold_images=False, max_steps=30):
         with (self.root / 'runner.lock').open('a') as lock:
@@ -185,7 +191,8 @@ class PartialRunner:
         worker, service, messages, _ = self.open_worker(task, run['payload']['store'], models)
         reverse = {value: key for key, value in run['payload']['mapping'].items()}
         with patch.dict(os.environ, {'IBB_EVAL10_BUDGET_DB': str(self.budget.path), 'IBB_EVAL10_PHASE': 'screening',
-                'IBB_EVAL10_LABEL': task_id + ':production_screening', 'IBB_GCS_BUCKET': '', 'IBB_DATABASE_URL': ''}):
+                'IBB_EVAL10_LABEL': task_id + ':production_screening' + (':' + self.attempt if self.attempt else ''),
+                'IBB_GCS_BUCKET': '', 'IBB_DATABASE_URL': ''}):
             self.save(run, 'SCREENING')
             for step in range(max_steps):
                 if not worker.run_once():
@@ -290,7 +297,7 @@ class PartialRunner:
                 delivered = True
                 self.save(run, 'IMAGE_RECEIVED')
             run['payload']['waiting_assets'] = sorted(set(waiting))
-            current = worker.repo.get(OWNER, run['goal_id'])
+            current = service.view(OWNER, run['goal_id'])
             run['payload']['recommendations'] = current.get('recommendations', [])
             run['payload']['production_phase'] = current['phase']
             run['payload']['candidates'] = []
@@ -301,18 +308,38 @@ class PartialRunner:
                     'checks': [{'attribute': c['attribute'], 'status': c.get('requirement_status', 'UNKNOWN'),
                         'evidence_ids': c.get('evidence_ids', [])} for c in record.get('checks', {}).values()],
                     'questions': [t['text'] for t in record.get('pending_tasks', []) if t['kind'] == 'seller_contact'],
-                    'result_fresh': candidate.get('result_fresh')})
+                    'result_fresh': candidate.get('result_fresh'), 'last_error': record.get('last_error'),
+                    'coverage_reviewed': (candidate.get('result') or {}).get('coverage_reviewed', False)})
+            recommendations = []
+            from ..goal_candidates import snapshot_total
+            for candidate in current['candidates']:
+                if candidate['candidate_id'] not in current['recommendations']:
+                    continue
+                detail = service.detail(OWNER, run['goal_id'], candidate['candidate_id'])
+                record = detail['investigation']
+                recommendations.append({'listing_id': reverse[candidate['item_id']], 'candidate_id': candidate['candidate_id'],
+                    'item_plus_shipping_minor': snapshot_total(candidate['snapshot']), 'currency': 'USD',
+                    'budget_scope': current['budget_scope'], 'coverage_reviewed': candidate['result']['coverage_reviewed'],
+                    'findings': candidate['result']['findings'], 'evidence': record['evidence']})
+            decision = None
+            if recommendations:
+                decision = {'outcome': 'BUY_READY', 'reason': '已复核的候选满足全部购买条件，可向买家提出购买建议。',
+                    'recommendations': recommendations, 'order_submitted': False, 'origin': 'production_goal_eligibility'}
+            elif current['phase'] == 'NO_MATCH_IN_SEARCHED_SCOPE':
+                decision = {'outcome': 'NO_SUITABLE_OPTION', 'reason': '本次搜索的候选均已排除，停止采购建议。',
+                    'recommendations': [], 'order_submitted': False, 'origin': 'production_goal_eligibility'}
+            run['payload']['decision'] = decision
             if waiting:
                 state = 'WAITING_ASSET'
             elif delivered:
                 state = 'IMAGE_RECEIVED'
-            elif current.get('recommendations'):
-                state = 'SCREENING_COMPLETE'
+            elif decision:
+                state = decision['outcome']
             else:
                 state = 'WAITING_SELLER'
             self.save(run, state)
             self.log(run, 'checkpoint', {'state': state, 'waiting_assets': run['payload']['waiting_assets'],
-                'recommendations': current.get('recommendations', []), 'formal_success_scored': False})
+                'recommendations': current.get('recommendations', []), 'decision': decision, 'formal_success_scored': False})
             if delivered and not waiting:
                 return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
             return run

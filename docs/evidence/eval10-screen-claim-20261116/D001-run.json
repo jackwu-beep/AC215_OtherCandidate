@@ -1,0 +1,275 @@
+{
+  "identity": "partial-d001-7e19a98eb116-screen-claim-v4",
+  "task_id": "D001",
+  "goal_id": "pg_617270be2616ba134bd4aa23fd87e363",
+  "state": "BUY_READY",
+  "payload": {
+    "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+    "task_sha256": "7e19a98eb1163f5366a3ffcb8ee5892be940c0ec777be1a0a449fad615d1589e",
+    "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d001-7e19a98eb116-screen-claim-v4",
+    "mapping": {
+      "d001-a": "v1|110176664185|0",
+      "d001-b": "v1|110176664186|0",
+      "d001-c": "v1|110176664187|0"
+    },
+    "virtual_minute": 0,
+    "delivered": {},
+    "waiting_assets": [],
+    "model_requests": 3,
+    "mode": "confirmed_criteria_screening",
+    "formal_evaluation": false,
+    "attempt": "screen-claim-v4",
+    "recommendations": [
+      "gc_ddc0a4b35c958b24cac91b57b14db6f4"
+    ],
+    "production_phase": "DECISION_READY",
+    "candidates": [
+      {
+        "listing_id": "d001-a",
+        "status": "RESPONSE_INCOMPLETE",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-7e027445c2810f79a284"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_a49cd6ff09c1a0a0f52046b0"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_bc6093d936d8f1c0adb05e63"
+            ]
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_e7ea5b3e9528907ea89b8d5f"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": false,
+        "last_error": "model_output_invalid",
+        "coverage_reviewed": false
+      },
+      {
+        "listing_id": "d001-b",
+        "status": "COMPLETE",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-35698dd3078cc6c12126"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_93d446127880e6ab66d1f63b"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_b92e5a302c5c3ab53a46eb83"
+            ]
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_1975290177d0efdf99ea1a6f"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": true,
+        "last_error": null,
+        "coverage_reviewed": true
+      },
+      {
+        "listing_id": "d001-c",
+        "status": "OUT_OF_SCOPE",
+        "checks": [],
+        "questions": [],
+        "result_fresh": null,
+        "last_error": null,
+        "coverage_reviewed": false
+      }
+    ],
+    "decision": {
+      "outcome": "BUY_READY",
+      "reason": "已复核的候选满足全部购买条件，可向买家提出购买建议。",
+      "recommendations": [
+        {
+          "listing_id": "d001-b",
+          "candidate_id": "gc_ddc0a4b35c958b24cac91b57b14db6f4",
+          "item_plus_shipping_minor": 17500,
+          "currency": "USD",
+          "budget_scope": "before_tax",
+          "coverage_reviewed": true,
+          "findings": [
+            {
+              "check_id": "check_5f47bb1d48286040b7bb35aa",
+              "attribute": "total_price_usd",
+              "requirement_id": "price",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "lte",
+              "target": 220.0,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "platform-price-35698dd3078cc6c12126"
+              ],
+              "related_evidence_ids": [
+                "platform-price-35698dd3078cc6c12126"
+              ]
+            },
+            {
+              "check_id": "check_15b9ada0ec1acce7269cff2c",
+              "attribute": "storage_gb",
+              "requirement_id": "storage",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "gte",
+              "target": 128,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_93d446127880e6ab66d1f63b"
+              ],
+              "related_evidence_ids": [
+                "listing_93d446127880e6ab66d1f63b"
+              ]
+            },
+            {
+              "check_id": "check_cd37a88c69d1a3ec4bc094f5",
+              "attribute": "battery_health_pct",
+              "requirement_id": "battery",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "gte",
+              "target": 90,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_b92e5a302c5c3ab53a46eb83"
+              ],
+              "related_evidence_ids": [
+                "listing_b92e5a302c5c3ab53a46eb83"
+              ]
+            },
+            {
+              "check_id": "check_3420501694ae6f7f60f279ab",
+              "attribute": "screen_no_visible_cracks",
+              "requirement_id": "screen",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "eq",
+              "target": true,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_1975290177d0efdf99ea1a6f"
+              ],
+              "related_evidence_ids": [
+                "listing_1975290177d0efdf99ea1a6f"
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "listing_93d446127880e6ab66d1f63b",
+              "attribute": "storage_gb",
+              "value": 128.0,
+              "kind": "seller_statement",
+              "text": "Storage Capacity: 128 GB",
+              "subject": "v1|110176664186|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "listing_b92e5a302c5c3ab53a46eb83",
+              "attribute": "battery_health_pct",
+              "value": 95.0,
+              "kind": "seller_statement",
+              "text": "Battery health is 95%.",
+              "subject": "v1|110176664186|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "listing_1975290177d0efdf99ea1a6f",
+              "attribute": "screen_no_visible_cracks",
+              "value": true,
+              "kind": "seller_statement",
+              "text": "The current offered phone has no visible screen cracks.",
+              "subject": "v1|110176664186|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "platform-price-35698dd3078cc6c12126",
+              "attribute": "total_price_usd",
+              "value": 175.0,
+              "kind": "seller_statement",
+              "text": "Platform listed item price plus known shipping before tax: USD 175.0",
+              "subject": "v1|110176664186|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            }
+          ]
+        }
+      ],
+      "order_submitted": false,
+      "origin": "production_goal_eligibility"
+    }
+  },
+  "updated": 1794848177.8593102
+}

@@ -40,7 +40,7 @@ class PartialTests(unittest.TestCase):
         self.assertEqual(first['payload']['model_requests'], second['payload']['model_requests'])
         with self.budget.connect() as db:
             count = db.execute("SELECT COUNT(*) FROM partial_events WHERE kind='seller_request_sent'").fetchone()[0]
-        self.assertEqual(count, 4)
+        self.assertEqual(count, 2)
         self.assertEqual(self.budget.status()['requests'], [])
 
     def test_resume_uses_actual_bytes_same_goal_and_receipt_then_runs_worker(self):
@@ -91,3 +91,33 @@ class PartialTests(unittest.TestCase):
     def test_screen_photo_does_not_trigger_battery_photo_event(self):
         self.assertFalse(requests_battery_photo('Confirm battery health. Send a photo of the screen glass.'))
         self.assertTrue(requests_battery_photo('Please send current screenshots of Battery Health for that unit.'))
+
+    def test_three_development_tasks_reach_reviewed_buy_advice_with_screen_claims(self):
+        self.image()
+        for task_id, expected in [('D001', ['d001-a', 'd001-b']), ('D004', ['d004-a', 'd004-b']), ('D006', ['d006-b'])]:
+            with self.subTest(task_id=task_id):
+                run = self.runner.advance(task_id, self.models)
+                self.assertEqual(run['state'], 'BUY_READY')
+                decision = run['payload']['decision']
+                self.assertEqual([c['listing_id'] for c in decision['recommendations']], expected)
+                self.assertFalse(decision['order_submitted'])
+                for candidate in decision['recommendations']:
+                    self.assertTrue(candidate['coverage_reviewed'])
+                    self.assertTrue(all(f['requirement_status'] == 'MET' for f in candidate['findings']))
+                    screen = next(e for e in candidate['evidence'] if e['attribute'] == 'screen_no_visible_cracks')
+                    self.assertEqual(screen['kind'], 'seller_statement')
+                    self.assertIn('no visible screen cracks', screen['text'])
+                with self.budget.connect() as db:
+                    requests = [row['payload'] for row in db.execute("SELECT payload FROM partial_events WHERE run_id=? AND kind='seller_request_sent'", (run['identity'],))]
+                self.assertFalse(any('crack' in request for request in requests))
+                repeated = self.runner.advance(task_id, self.models)
+                self.assertEqual(repeated['payload']['model_requests'], run['payload']['model_requests'])
+
+    def test_attempts_keep_previous_goal_and_log_history(self):
+        original = self.runner.advance('D001', self.models)
+        repeated_runner = PartialRunner(self.budget, self.data, attempt='screen-claim-v4')
+        repeated = repeated_runner.advance('D001', self.models)
+        self.assertNotEqual(original['identity'], repeated['identity'])
+        self.assertNotEqual(original['goal_id'], repeated['goal_id'])
+        self.assertEqual(self.runner.get(original['identity'])['goal_id'], original['goal_id'])
+        self.assertEqual(repeated['payload']['attempt'], 'screen-claim-v4')

@@ -88,6 +88,44 @@ class EvalReviewTests(unittest.TestCase):
         self.assertEqual(row[0], 'needs_change')
         self.assertEqual(load(ROOT / 'data/eval10/v1/dataset.json')['tasks'][0]['expected']['outcome'], 'BUY_READY')
 
+    def test_reviewed_buy_advice_shows_price_and_attempt_without_provider_calls(self):
+        from inspectbeforebuy_api.eval10.partial import PartialRunner
+        from inspectbeforebuy_api.staging import StagingModel
+        data = load(ROOT / 'data/eval10/v1/dataset.json')
+        runner = PartialRunner(self.budget, data, attempt='screen-claim-v4')
+        runner.advance('D001', [StagingModel()] * 3)
+        with patch('inspectbeforebuy_api.llm.JsonModel.complete', side_effect=AssertionError('page_must_not_call_model')):
+            app = self.app()
+        self.assertFalse(app.exception)
+        self.assertTrue(any('已复核的候选满足全部购买条件' in item.value for item in app.success))
+        advice = next(frame.value for frame in app.dataframe if '推荐候选' in frame.value.columns)
+        self.assertEqual(list(advice['推荐候选']), ['d001-a', 'd001-b'])
+        self.assertEqual(list(advice['税前含运费']), ['$155.00', '$175.00'])
+        runs = next(frame.value for frame in app.dataframe if '批次' in frame.value.columns)
+        self.assertEqual(list(runs['批次']), ['screen-claim-v4'])
+        self.assertEqual(self.budget.status()['requests'], [])
+
+    def test_failed_candidate_is_excluded_from_advice_and_shows_review_reason(self):
+        from inspectbeforebuy_api.eval10.partial import PartialRunner
+        from inspectbeforebuy_api.staging import StagingModel
+        from inspectbeforebuy_api.llm import ModelError
+        class FailOnce(StagingModel):
+            calls = 0
+            def complete(self, messages):
+                self.calls += 1
+                if self.calls == 1:
+                    raise ModelError('model_output_invalid')
+                return super().complete(messages)
+        data = load(ROOT / 'data/eval10/v1/dataset.json')
+        runner = PartialRunner(self.budget, data, attempt='failed-candidate')
+        runner.advance('D001', [StagingModel(), FailOnce(), StagingModel()])
+        app = self.app()
+        self.assertFalse(app.exception)
+        advice = next(frame.value for frame in app.dataframe if '推荐候选' in frame.value.columns)
+        self.assertEqual(list(advice['推荐候选']), ['d001-b'])
+        self.assertTrue(any('分析未完成，需要复核：model_output_invalid' in item.value for item in app.markdown))
+        self.assertEqual(self.budget.status()['requests'], [])
+
     def test_uploaded_image_can_be_reviewed_and_charge_only_is_unknown(self):
         from io import BytesIO
         from PIL import Image

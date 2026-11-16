@@ -10,7 +10,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
-from inspectbeforebuy_api.eval10.dataset import write, load, validate, grade, digest
+from inspectbeforebuy_api.eval10.dataset import write, load, validate, grade
 from inspectbeforebuy_api.eval10.workspace import DATASET, budget_for, save_result, readiness, attach_image
 from inspectbeforebuy_api.eval10.budget import MODEL
 from inspectbeforebuy_api.config_env import read_env_file
@@ -77,6 +77,7 @@ def main():
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--tasks', nargs='+', default=['D001', 'D004', 'D006'])
     parser.add_argument('--hold-images', action='store_true')
+    parser.add_argument('--attempt', default='')
     args = parser.parse_args()
     budget = budget_for()
     if args.command == 'prepare':
@@ -107,7 +108,7 @@ def main():
             raise ValueError('screening_requires_at_most_three_development_tasks')
         if not args.run:
             print(json.dumps({'mode': 'preview_no_provider_calls', 'tasks': args.tasks,
-                'hold_images': args.hold_images, 'screening_lifetime_limit_usd': .50,
+                'attempt': args.attempt or 'initial', 'hold_images': args.hold_images, 'screening_lifetime_limit_usd': .50,
                 'screening_lifetime_max_requests': 48, 'formal_evaluation_run': False}, ensure_ascii=False, indent=2))
             return
         from inspectbeforebuy_api.eval10.partial import PartialRunner
@@ -116,14 +117,14 @@ def main():
             raise ValueError('configured_project_deepseek_required')
         budget.initialize()
         budget.allow_screening()
-        runner = PartialRunner(budget, data)
+        runner = PartialRunner(budget, data, attempt=args.attempt)
         models = [JsonModel(replace(settings, max_output_tokens=4096, timeout=60)) for _ in range(3)]
         runs = []
         for task_id in args.tasks:
             try:
                 run = runner.advance(task_id, models, hold_images=args.hold_images)
             except Exception as error:
-                identity = 'partial-' + task_id.lower() + '-' + digest(next(t for t in selected if t['task_id'] == task_id))[:12]
+                identity = runner.identity(next(t for t in selected if t['task_id'] == task_id))
                 run = runner.get(identity)
                 if run:
                     runner.save(run, 'NEEDS_REVIEW')
