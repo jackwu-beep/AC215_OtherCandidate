@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from datetime import datetime
@@ -7,6 +8,65 @@ import streamlit as st
 
 from inspectbeforebuy_api.eval10.dataset import load, validate, LABELS
 from inspectbeforebuy_api.eval10.workspace import DATASET, budget_for, attach_image, image_records, review_image, review_task, results, readiness
+
+
+def partial_data(budget):
+    with budget.connect() as db:
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('partial_runs','partial_events')")}
+        if tables != {'partial_runs', 'partial_events'}:
+            return [], []
+        runs = [{**dict(r), 'payload': json.loads(r['payload'])} for r in db.execute('SELECT * FROM partial_runs ORDER BY updated DESC,identity')]
+        events = [{**dict(r), 'payload': json.loads(r['payload'])} for r in db.execute('SELECT * FROM partial_events ORDER BY virtual_minute,id')]
+    return runs, events
+
+
+def show_partial(budget):
+    st.write('阶段结果不计入完整采购成功率。')
+    st.caption('WAITING_ASSET：等待测试图片素材；WAITING_SELLER：场景中的卖家尚未回复。两种等待分别记录。')
+    runs, events = partial_data(budget)
+    if not runs:
+        st.info('尚无阶段运行。筛选开始后，日志会显示在这里。')
+        return
+    summaries = []
+    for run in runs:
+        payload = run['payload']
+        assets = payload.get('waiting_assets', [])
+        calls = payload.get('model_requests', payload.get('model_calls', 0))
+        summaries.append({'任务': run['task_id'], '状态': run['state'],
+            '虚拟分钟': payload.get('virtual_minute', max((e['virtual_minute'] for e in events if e['run_id'] == run['identity']), default=0)),
+            '等待素材': assets if isinstance(assets, str) else ', '.join(str(a) for a in assets),
+            '模型请求数': len(calls) if isinstance(calls, (list, dict)) else calls,
+            '采购任务': run['goal_id']})
+    st.dataframe(summaries, hide_index=True, width='stretch')
+    run_id = st.selectbox('查看阶段日志', [r['identity'] for r in runs],
+        format_func=lambda key: next(r['task_id'] + ' · ' + r['state'] for r in runs if r['identity'] == key))
+    current = next(r for r in runs if r['identity'] == run_id)
+    selected = [e for e in events if e['run_id'] == run_id]
+    attributes = {'total_price_usd': '含运费总价', 'storage_gb': '存储容量',
+        'battery_health_pct': '电池健康度', 'screen_no_visible_cracks': '屏幕无可见裂痕'}
+    candidates = [c for c in current['payload'].get('candidates', []) if isinstance(c, dict)]
+    if candidates:
+        st.subheader('当前还缺什么')
+        for candidate in candidates:
+            unresolved = [attributes.get(c['attribute'], c['attribute']) for c in candidate['checks'] if c['status'] != 'MET']
+            description = '待确认 ' + '、'.join(unresolved) if unresolved else '已记录的条件均满足'
+            if not candidate['checks']:
+                description = '筛选阶段已结束，未进入逐项询证'
+            st.write(candidate['listing_id'] + '：' + description)
+            for question in candidate.get('questions', []):
+                st.caption(question)
+    st.subheader('已保存的筛选与等待过程')
+    if selected:
+        st.dataframe([{'虚拟分钟': e['virtual_minute'], '事件': e['kind'],
+            '内容': json.dumps(e['payload'], ensure_ascii=False)} for e in selected],
+            hide_index=True, width='stretch')
+        for event in selected:
+            with st.expander(str(event['virtual_minute']) + ' 分钟 · ' + event['kind']):
+                st.json(event['payload'])
+    else:
+        st.write('该阶段运行尚无事件日志。')
+    with st.expander('阶段状态详情'):
+        st.json(current['payload'])
 
 
 def render():
@@ -27,7 +87,7 @@ def render():
     st.info('正式评测：关闭。最早启用时间：' + when.strftime('%Y-%m-%d %H:%M %Z') + '；时间到达不会自动启动。')
     check = validate(data)
     st.caption('60 个受控任务 · 开发 10 / 正式 40 / 边界 10 · 数据指纹 ' + check['sha256'][:12])
-    preview_tab, image_tab, result_tab = st.tabs(['数据预览', '图片与检查清单', '结果与费用'])
+    preview_tab, image_tab, partial_tab, result_tab = st.tabs(['数据预览', '图片与检查清单', '筛选与等待日志', '结果与费用'])
     with preview_tab:
         split = st.selectbox('任务集合', ['development', 'test', 'edge'],
             format_func=lambda s: {'development': '开发 10 例', 'test': '正式 40 例', 'edge': '边界 10 例'}[s])
@@ -87,6 +147,8 @@ def render():
         if saved:
             st.image(saved['path'], width=360)
             st.write('状态：', {'pending': '待检查', 'approved': '已确认', 'rejected': '需重新生成'}[saved['verdict']])
+            if saved['note']:
+                st.caption(saved['note'])
             note = st.text_input('图片问题（可选）', key='image_note_' + asset_id)
             yes, no = st.columns(2)
             if yes.button('图片符合预期', key='image_yes_' + asset_id):
@@ -98,6 +160,8 @@ def render():
         else:
             st.warning('尚未提供图片。这里没有使用旧 demo 图片或假占位图。')
         st.write('待提供／确认：', ', '.join(readiness(budget, data)['pending_images']) or '全部图片已确认')
+    with partial_tab:
+        show_partial(budget)
     with result_tab:
         rows = results(budget)
         st.write('正式评测：尚未运行')

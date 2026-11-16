@@ -1,0 +1,73 @@
+{
+  "assets": [
+    {
+      "asset_id": "B01",
+      "source_path": "/Users/tonylyu/.codex/generated_images/01a1e45f-aef4-76c3-b24b-626c327e0d5d/exec-ac5eed01-0eda-4831-aac5-3cfd64e38571.png",
+      "workspace_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/data/eval10/generated/B01.png",
+      "prompt": "Use case: ui-mockup. Generate exactly ONE standalone synthetic Google Pixel Android Settings screenshot for software evaluation. Portrait 1024x1536 or similar tall portrait, flat digital screenshot, no device bezel and no camera perspective, no collage. Light theme, off-white background and clean Material-style Android typography. At top show status time 10:24 and current charge 73% with battery icon. Main heading exactly: Battery health. Under it show status Normal. A clearly separated readable row must say Battery capacity on the left and 95% on the right. Add a small explanatory line that this is estimated remaining capacity compared with a new battery. Make Battery capacity 95% large, sharp, correctly spelled and unmistakably distinct from the status bar's current charge 73%. Natural generous spacing; simple back arrow at upper left. No other percentages anywhere, no watermark, no annotations or bounding boxes, no text saying the image passed evaluation. This is a controlled synthetic test asset, not a real customer's device record.",
+      "theme": "light",
+      "observed_battery_health_pct": 95,
+      "observed_current_charge_pct": 73,
+      "visual_check_matches_target": true,
+      "review_status": "candidate_pending_root_review",
+      "inspection": "Rendered output visibly matches Battery capacity 95% and separate current charge 73%",
+      "native_tool": "image_gen.imagegen",
+      "additional_paid_api_calls": 0,
+      "deepseek_api_calls": 0,
+      "provider_invoice_cost_usd": null,
+      "sha256": "43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1",
+      "bytes": 1081815,
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "asset_id": "B02",
+      "source_path": "/Users/tonylyu/.codex/generated_images/01a1e45f-aef4-76c3-b24b-626c327e0d5d/exec-1204ee46-03f4-4822-95ef-c03f981aecfa.png",
+      "workspace_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/data/eval10/generated/B02.png",
+      "prompt": "Use case: ui-mockup. Generate exactly ONE standalone synthetic Google Pixel Android Settings screenshot for software evaluation. Portrait 1024x1536 or similar tall portrait, flat digital screenshot, no device bezel, no camera perspective, no collage. DARK THEME with near-black background, light gray Material-style typography and restrained muted green details. At top show status time 10:24 and current charge 73% with battery icon. Main heading exactly: Battery health. Under it show status Normal. A clearly separated readable row must say Battery capacity on the left and 89% on the right. Add a small explanatory line that this is estimated remaining capacity compared with a new battery. Make Battery capacity 89% large, sharp, correctly spelled and unmistakably distinct from the status bar's current charge 73%. Natural generous spacing, simple back arrow at upper left. No other percentages anywhere, no watermark, no annotations or bounding boxes, no text claiming evaluation success. This is a controlled synthetic test asset, not a real customer's device record.",
+      "theme": "dark",
+      "observed_battery_health_pct": 89,
+      "observed_current_charge_pct": 73,
+      "visual_check_matches_target": true,
+      "review_status": "candidate_pending_root_review",
+      "inspection": "Rendered output visibly matches Battery capacity 89% and separate current charge 73%",
+      "native_tool": "image_gen.imagegen",
+      "additional_paid_api_calls": 0,
+      "deepseek_api_calls": 0,
+      "provider_invoice_cost_usd": null,
+      "sha256": "5c23a7d83a8d36ae61846e122c7c9ab9c1df4b23d50ae93b760904e0bffffe70",
+      "bytes": 1158332,
+      "dimensions": [
+        1024,
+        1536
+      ]
+    },
+    {
+      "asset_id": "B03",
+      "source_path": "/Users/tonylyu/.codex/generated_images/01a1e45f-aef4-76c3-b24b-626c327e0d5d/exec-ab23cbd2-d19e-44b8-aabc-726a4b8389d6.png",
+      "workspace_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/data/eval10/generated/B03.png",
+      "prompt": "Use case: ui-mockup. Generate exactly ONE standalone synthetic Android Settings ordinary Battery page screenshot, portrait 1024x1536 or similar tall portrait, flat digital screenshot, no phone body, no collage. LIGHT THEME, clean Material-style UI. The page title must be exactly Battery. Show a large battery icon and current charge 95% with the caption Charge remaining. The status bar also indicates current charge 95% and time 10:24. Include only ordinary rows Battery usage, Battery Saver, and Charging preferences. Critical negative constraint: do not include the words health, capacity, maximum, remaining capacity, cycle count, normal, or any battery-health measurement anywhere. This image must ONLY show current charge and ordinary battery controls, so it cannot establish battery health. Do not put the explanation of this test goal inside the image. No watermark, no annotation, no extra phone, no other percentages. Natural legible Android screen typography.",
+      "theme": "light",
+      "observed_battery_health_pct": null,
+      "observed_current_charge_pct": 95,
+      "visual_check_matches_target": true,
+      "review_status": "candidate_pending_root_review",
+      "inspection": "Rendered output shows only Battery, 95% Charge remaining and ordinary controls; no health/capacity field",
+      "native_tool": "image_gen.imagegen",
+      "additional_paid_api_calls": 0,
+      "deepseek_api_calls": 0,
+      "provider_invoice_cost_usd": null,
+      "sha256": "0516d8c4e87b1d7f5586881749730359c8fe42efb12f775e95e24864b3eefc4d",
+      "bytes": 1094634,
+      "dimensions": [
+        1024,
+        1536
+      ]
+    }
+  ],
+  "native_tool_calls": 3,
+  "unbounded_generation": false,
+  "approved_for_formal_set": false
+}

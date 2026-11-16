@@ -1,0 +1,262 @@
+{
+  "runs": [
+    {
+      "identity": "partial-d001-7e19a98eb116",
+      "task_id": "D001",
+      "goal_id": "pg_040e6a80b50e59c25d323dc4b93f4972",
+      "state": "WAITING_SELLER",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "7e19a98eb1163f5366a3ffcb8ee5892be940c0ec777be1a0a449fad615d1589e",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d001-7e19a98eb116",
+        "mapping": {
+          "d001-a": "v1|110176664185|0",
+          "d001-b": "v1|110176664186|0",
+          "d001-c": "v1|110176664187|0"
+        },
+        "virtual_minute": 0,
+        "delivered": {},
+        "waiting_assets": [],
+        "model_requests": 2,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "recommendations": [],
+        "production_phase": "WAITING"
+      },
+      "updated": 1794833836.4871402
+    },
+    {
+      "identity": "partial-d004-677ae4052582",
+      "task_id": "D004",
+      "goal_id": "pg_334bf70fb024fc0262aeecf00ae05301",
+      "state": "WAITING_ASSET",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "677ae40525822073684d906a237d5ff70624a4f9ef62c00e7f2ff5cbb0a1c7fb",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d004-677ae4052582",
+        "mapping": {
+          "d004-a": "v1|103345067620|0",
+          "d004-b": "v1|103345067621|0",
+          "d004-c": "v1|103345067622|0"
+        },
+        "virtual_minute": 0,
+        "delivered": {},
+        "waiting_assets": [
+          "A02"
+        ],
+        "model_requests": 2,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "seller_requests": {
+          "gmo_41da3580baa235cbd3111cc1de350065": {
+            "virtual_minute": 0
+          },
+          "gmo_6012aa3c727f9a30e8d2c16e05a6cf84": {
+            "virtual_minute": 0
+          }
+        },
+        "recommendations": [],
+        "production_phase": "WAITING"
+      },
+      "updated": 1794833846.587865
+    },
+    {
+      "identity": "partial-d006-0f8993a76afc",
+      "task_id": "D006",
+      "goal_id": "pg_600f29e91f4c3a8479b2aaa3c7f51370",
+      "state": "WAITING_ASSET",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "0f8993a76afcaf4374cd2827bb8060df670958f96b0fdc9073c8b255f4229a11",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d006-0f8993a76afc",
+        "mapping": {
+          "d006-a": "v1|105155427682|0",
+          "d006-b": "v1|105155427683|0",
+          "d006-c": "v1|105155427684|0"
+        },
+        "virtual_minute": 0,
+        "delivered": {},
+        "waiting_assets": [
+          "A02"
+        ],
+        "model_requests": 2,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "seller_requests": {
+          "gmo_d7a7bd8a1467869616db35f7f4c70307": {
+            "virtual_minute": 0
+          },
+          "gmo_97ed26b82fd69e768de38f44a48ea8cf": {
+            "virtual_minute": 0
+          }
+        },
+        "withheld_events": [
+          "event-0"
+        ],
+        "recommendations": [],
+        "production_phase": "WAITING"
+      },
+      "updated": 1794833855.4105349
+    }
+  ],
+  "budget": {
+    "hard_limit_usd": 10,
+    "automatic_stop_usd": 8,
+    "smoke_limit_usd": 0.03,
+    "charged_usd": 0.0224796,
+    "reserved_usd": 0.0,
+    "committed_usd": 0.0224796,
+    "remaining_usd": 9.9775204,
+    "created_at": "2026-11-16T02:34:28.043836+00:00",
+    "formal_not_before": "2026-11-16T12:34:28.043836+00:00",
+    "formal_enabled": false,
+    "halted": false,
+    "screening_enabled": true,
+    "requests": [
+      {
+        "id": 1,
+        "phase": "smoke",
+        "label": "minimal_json",
+        "status": "SETTLED",
+        "ceiling": 1638300,
+        "charged": 11700,
+        "created": 1794796583.142115,
+        "finished": 1794796587.6613162,
+        "request_id": "0650611f-5bd6-4e39-9441-b31d62753b80",
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 6
+        },
+        "error": null
+      },
+      {
+        "id": 2,
+        "phase": "smoke",
+        "label": "dataset_decision",
+        "status": "SETTLED",
+        "ceiling": 2201400,
+        "charged": 215100,
+        "created": 1794796587.66355,
+        "finished": 1794796590.450151,
+        "request_id": "5c7298fd-d976-4a18-bf22-85654616420a",
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 60
+        },
+        "error": null
+      },
+      {
+        "id": 3,
+        "phase": "smoke",
+        "label": "production_goal_planning",
+        "status": "SETTLED",
+        "ceiling": 5148000,
+        "charged": 1334400,
+        "created": 1794796590.621779,
+        "finished": 1794796594.1586251,
+        "request_id": "43f262e9-8e47-4356-942e-55486e0ca004",
+        "usage": {
+          "prompt_tokens": 2088,
+          "completion_tokens": 590
+        },
+        "error": null
+      },
+      {
+        "id": 4,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17703900,
+        "charged": 3393300,
+        "created": 1794833825.150454,
+        "finished": 1794833832.182438,
+        "request_id": "51ce708b-35e9-4774-831b-64b85d55c93c",
+        "usage": {
+          "prompt_tokens": 9807,
+          "completion_tokens": 376
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17905800,
+        "charged": 3516600,
+        "created": 1794833832.27148,
+        "finished": 1794833836.3775518,
+        "request_id": "5690acdd-fe32-4725-a7dc-fcd9038b4646",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 426
+        },
+        "error": null
+      },
+      {
+        "id": 6,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3559200,
+        "created": 1794833836.590785,
+        "finished": 1794833841.757084,
+        "request_id": "f84a378e-f06a-4af9-adcf-a818ecb66631",
+        "usage": {
+          "prompt_tokens": 9796,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 7,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3689100,
+        "created": 1794833841.818932,
+        "finished": 1794833846.470687,
+        "request_id": "874a1cd9-359a-48f4-aa36-877369592ca1",
+        "usage": {
+          "prompt_tokens": 10045,
+          "completion_tokens": 563
+        },
+        "error": null
+      },
+      {
+        "id": 8,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3498900,
+        "created": 1794833846.694002,
+        "finished": 1794833852.108325,
+        "request_id": "0ee75e41-9d10-4957-9a44-d1d1b41a07ce",
+        "usage": {
+          "prompt_tokens": 9787,
+          "completion_tokens": 469
+        },
+        "error": null
+      },
+      {
+        "id": 9,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3261300,
+        "created": 1794833852.188979,
+        "finished": 1794833855.309113,
+        "request_id": "8acd139e-766c-436a-a560-4d8c4d56bf51",
+        "usage": {
+          "prompt_tokens": 10067,
+          "completion_tokens": 201
+        },
+        "error": null
+      }
+    ]
+  }
+}

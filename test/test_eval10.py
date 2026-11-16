@@ -52,6 +52,42 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(again['formal_not_before'], before['formal_not_before'])
         self.assertEqual(again['charged_usd'], .00054)
 
+    def test_screening_has_its_own_gate_and_does_not_enable_formal(self):
+        with self.assertRaisesRegex(BudgetError, 'screening_evaluation_locked'):
+            self.budget.allow_screening()
+        self.clock += 36001
+        self.budget.allow_screening()
+        self.assertFalse(self.budget.status()['formal_enabled'])
+        self.assertIsInstance(self.reserve('screening'), int)
+        with self.assertRaisesRegex(BudgetError, 'formal_evaluation_locked'):
+            self.reserve('formal')
+
+    def test_screening_lifetime_money_and_attempt_caps_include_unknown_calls(self):
+        self.clock += 36001
+        self.budget.allow_screening()
+        with self.budget.connect() as db:
+            db.execute('INSERT INTO requests(phase,label,status,ceiling,charged,created) VALUES(?,?,?,?,?,?)',
+                ('screening', 'prior', 'UNKNOWN', 500_000_000, None, self.clock))
+        with self.assertRaisesRegex(BudgetError, 'screening_evaluation_budget_exhausted'):
+            self.reserve('screening')
+        with self.budget.connect() as db:
+            db.execute('DELETE FROM requests')
+            db.executemany('INSERT INTO requests(phase,label,status,ceiling,charged,created) VALUES(?,?,?,?,?,?)',
+                [('screening', 'prior', 'SETTLED', 1, 0, self.clock)] * 48)
+        with self.assertRaisesRegex(BudgetError, 'screening_evaluation_budget_exhausted'):
+            self.reserve('screening')
+
+    def test_screening_schema_migration_preserves_old_charges_and_hold(self):
+        identity = self.reserve()
+        self.budget.settle(identity, usage={'prompt_tokens': 1000, 'completion_tokens': 200})
+        before = self.budget.status()
+        with self.budget.connect() as db:
+            db.execute('ALTER TABLE campaign DROP COLUMN screening_enabled')
+        after = self.budget.initialize()
+        self.assertEqual(after['charged_usd'], before['charged_usd'])
+        self.assertEqual(after['formal_not_before'], before['formal_not_before'])
+        self.assertFalse(after['screening_enabled'])
+
     def test_smoke_is_three_attempts_including_errors(self):
         for _ in range(3):
             identity = self.reserve()

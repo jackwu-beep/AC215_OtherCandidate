@@ -10,8 +10,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 
-from inspectbeforebuy_api.eval10.dataset import write, load, validate, grade
-from inspectbeforebuy_api.eval10.workspace import DATASET, budget_for, save_result, readiness
+from inspectbeforebuy_api.eval10.dataset import write, load, validate, grade, digest
+from inspectbeforebuy_api.eval10.workspace import DATASET, budget_for, save_result, readiness, attach_image
 from inspectbeforebuy_api.eval10.budget import MODEL
 from inspectbeforebuy_api.config_env import read_env_file
 from inspectbeforebuy_api.llm import JsonModel, ModelSettings
@@ -73,8 +73,10 @@ def production_goal_probe(budget, settings, task):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke'])
+    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images'])
     parser.add_argument('--run', action='store_true')
+    parser.add_argument('--tasks', nargs='+', default=['D001', 'D004', 'D006'])
+    parser.add_argument('--hold-images', action='store_true')
     args = parser.parse_args()
     budget = budget_for()
     if args.command == 'prepare':
@@ -91,6 +93,44 @@ def main():
         print(json.dumps(validate(data), ensure_ascii=False, indent=2))
     elif args.command == 'status':
         print(json.dumps({'budget': budget.status(), 'readiness': readiness(budget, data)}, ensure_ascii=False, indent=2))
+    elif args.command == 'images':
+        paths = {asset['asset_id']: DATASET.parents[1] / 'generated' / (asset['asset_id'] + '.png') for asset in data['assets']}
+        available = {key: path for key, path in paths.items() if path.is_file()}
+        output = {'mode': 'attach_generated_images' if args.run else 'preview_no_changes',
+            'available': list(available), 'missing': sorted(set(paths) - set(available)), 'provider_calls': 0}
+        if args.run:
+            output['sha256'] = {key: attach_image(budget, key, path.read_bytes(), data) for key, path in available.items()}
+        print(json.dumps(output, ensure_ascii=False, indent=2))
+    elif args.command == 'screen':
+        selected = [t for t in data['tasks'] if t['task_id'] in args.tasks]
+        if len(selected) != len(set(args.tasks)) or any(t['split'] != 'development' for t in selected) or len(selected) > 3:
+            raise ValueError('screening_requires_at_most_three_development_tasks')
+        if not args.run:
+            print(json.dumps({'mode': 'preview_no_provider_calls', 'tasks': args.tasks,
+                'hold_images': args.hold_images, 'screening_lifetime_limit_usd': .50,
+                'screening_lifetime_max_requests': 48, 'formal_evaluation_run': False}, ensure_ascii=False, indent=2))
+            return
+        from inspectbeforebuy_api.eval10.partial import PartialRunner
+        settings = live_settings(budget)
+        if settings.provider != 'vertex' or settings.model != MODEL or not settings.configured:
+            raise ValueError('configured_project_deepseek_required')
+        budget.initialize()
+        budget.allow_screening()
+        runner = PartialRunner(budget, data)
+        models = [JsonModel(replace(settings, max_output_tokens=4096, timeout=60)) for _ in range(3)]
+        runs = []
+        for task_id in args.tasks:
+            try:
+                run = runner.advance(task_id, models, hold_images=args.hold_images)
+            except Exception as error:
+                identity = 'partial-' + task_id.lower() + '-' + digest(next(t for t in selected if t['task_id'] == task_id))[:12]
+                run = runner.get(identity)
+                if run:
+                    runner.save(run, 'NEEDS_REVIEW')
+                    runner.log(run, 'execution_error', {'type': type(error).__name__, 'error': str(error)[:300]})
+                raise
+            runs.append({'task_id': task_id, 'state': run['state'], 'payload': run['payload']})
+        print(json.dumps({'runs': runs, 'formal_evaluation_run': False, 'budget': budget.status()}, ensure_ascii=False, indent=2))
     elif not args.run:
         settings = live_settings(budget)
         print(json.dumps({'mode': 'preview_no_provider_calls', 'model': settings.public(),

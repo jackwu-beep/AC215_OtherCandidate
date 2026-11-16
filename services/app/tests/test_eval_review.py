@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -33,11 +34,49 @@ class EvalReviewTests(unittest.TestCase):
     def test_page_has_all_sixty_cases_and_no_paid_run_control(self):
         app = self.app()
         self.assertFalse(app.exception)
-        self.assertEqual([t.label for t in app.tabs], ['数据预览', '图片与检查清单', '结果与费用'])
+        self.assertEqual([t.label for t in app.tabs], ['数据预览', '图片与检查清单', '筛选与等待日志', '结果与费用'])
         self.assertEqual(len(app.selectbox[1].options), 10)
         app.selectbox[0].select('test').run()
         self.assertEqual(len(app.selectbox[1].options), 40)
         self.assertFalse(app.exception)
+        self.assertFalse(any('运行' in button.label or '启用' in button.label for button in app.button))
+        self.assertEqual(self.budget.status()['requests'], [])
+
+    def test_partial_tab_handles_missing_tables_without_model_requests(self):
+        with patch('inspectbeforebuy_api.llm.JsonModel.complete', side_effect=AssertionError('page_must_not_call_model')):
+            app = self.app()
+        self.assertFalse(app.exception)
+        self.assertTrue(any('尚无阶段运行' in item.value for item in app.info))
+        self.assertEqual(self.budget.status()['requests'], [])
+        with self.budget.connect() as db:
+            self.assertIsNone(db.execute("SELECT name FROM sqlite_master WHERE name='partial_runs'").fetchone())
+
+    def test_partial_tab_shows_saved_waiting_states_and_ordered_events(self):
+        with self.budget.connect() as db:
+            db.executescript('''
+                CREATE TABLE partial_runs(identity TEXT PRIMARY KEY,task_id TEXT,goal_id TEXT,state TEXT,payload TEXT,updated REAL);
+                CREATE TABLE partial_events(id INTEGER PRIMARY KEY,run_id TEXT,task_id TEXT,virtual_minute INTEGER,kind TEXT,payload TEXT,created REAL);
+            ''')
+            db.execute('INSERT INTO partial_runs VALUES(?,?,?,?,?,?)',
+                ('r1', 'T016', 'goal1', 'WAITING_ASSET', json.dumps({'virtual_minute': 15,
+                    'waiting_assets': ['A02'], 'model_requests': 2, 'candidates': ['candidate-a']}), 1))
+            db.execute('INSERT INTO partial_runs VALUES(?,?,?,?,?,?)',
+                ('r2', 'T021', 'goal2', 'WAITING_SELLER', json.dumps({'virtual_minute': 360,
+                    'waiting_assets': [], 'model_requests': []}), 2))
+            db.execute('INSERT INTO partial_events VALUES(?,?,?,?,?,?,?)',
+                (2, 'r1', 'T016', 15, 'photo_requested', json.dumps({'text': '请发电池截图'}), 2))
+            db.execute('INSERT INTO partial_events VALUES(?,?,?,?,?,?,?)',
+                (1, 'r1', 'T016', 0, 'candidate_screened', json.dumps({'candidate': 'candidate-a', 'text': '已筛选候选'}), 1))
+        with patch('inspectbeforebuy_api.llm.JsonModel.complete', side_effect=AssertionError('page_must_not_call_model')):
+            app = self.app()
+            next(s for s in app.selectbox if s.label == '查看阶段日志').select('r1').run()
+        self.assertFalse(app.exception)
+        table = next(frame.value for frame in app.dataframe if '状态' in frame.value.columns)
+        self.assertEqual(set(table['状态']), {'WAITING_ASSET', 'WAITING_SELLER'})
+        timeline = next(frame.value for frame in app.dataframe if '事件' in frame.value.columns)
+        self.assertEqual(list(timeline['事件']), ['candidate_screened', 'photo_requested'])
+        self.assertEqual(list(timeline['虚拟分钟']), [0, 15])
+        self.assertTrue(any('阶段结果不计入完整采购成功率' in item.value for item in app.markdown))
         self.assertFalse(any('运行' in button.label or '启用' in button.label for button in app.button))
         self.assertEqual(self.budget.status()['requests'], [])
 

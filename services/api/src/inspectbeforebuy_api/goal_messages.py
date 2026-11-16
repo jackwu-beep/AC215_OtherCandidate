@@ -17,13 +17,15 @@ def initialize(db):
 
 
 class GoalMessages:
-    def __init__(self, service, *, accounts=None, client_factory=None):
+    def __init__(self, service, *, accounts=None, client_factory=None, image_processor=None):
         self.service, self.repo = service, service.repo
         self.accounts = accounts or GoalAccounts(self.repo.store)
         self.client_factory = client_factory or self.accounts.client
         self.injected = client_factory is not None
         with self.repo.store.connect() as db:
             initialize(db)
+        from .goal_media import GoalMedia
+        self.media = GoalMedia(self.repo.store, inspector=image_processor)
 
     def source(self, owner, goal_id, candidate_id):
         detail = self.service.detail(owner, goal_id, candidate_id)
@@ -211,7 +213,10 @@ class GoalMessages:
         source = sent['source']
         if reply.get('senderUsername') != source['seller'] or reply.get('recipientUsername') != sent['buyer']:
             raise ValueError('reply_party_mismatch')
-        if not isinstance(reply.get('messageId'), str) or not isinstance(reply.get('messageBody'), str) or not 0 < len(reply['messageBody']) <= 10000:
+        text = reply.get('messageBody') or ''
+        media = reply.get('messageMedia') or []
+        if (not isinstance(reply.get('messageId'), str) or not reply['messageId'] or not isinstance(text, str)
+                or len(text) > 10000 or not isinstance(media, list) or len(media) > 5 or not text.strip() and not media):
             raise ValueError('reply_identity_or_text_invalid')
         identity = 'gmi_' + digest([owner, reply['messageId']])[:32]
         checksum = digest(reply)
@@ -255,9 +260,30 @@ class GoalMessages:
             with self.repo.store.connect() as db:
                 db.execute("UPDATE purchase_goal_inbox SET status='REVIEW_REQUIRED' WHERE id=?", (identity,))
             return
-        evidence = {'evidence_id': identity, 'attribute': 'seller_reply', 'value': None, 'text': reply['messageBody'],
-            'kind': 'seller_statement', 'subject': detail['candidate']['item_id'], 'time': 'current', 'certainty': 'asserted'}
-        payload = {'event_id': identity, 'expected_revision': goal['revision'], 'evidence': [evidence]}
+        evidence = [{'evidence_id': identity, 'attribute': 'seller_reply', 'value': None, 'text': text,
+            'kind': 'seller_statement', 'subject': detail['candidate']['item_id'], 'time': 'current', 'certainty': 'asserted'}] if text.strip() else []
+        processed = {'images': [], 'evidence': []}
+        if media:
+            client = self.client_factory(owner)
+            try:
+                entries = client.images(reply) if hasattr(client, 'images') else []
+                processed = self.media.process(owner, goal_id, candidate_id, detail['candidate']['item_id'], reply['messageId'], entries, text=text)
+                if processed.get('errors'):
+                    processed['error'] = ';'.join(processed['errors'])[:200]
+                incomplete = bool(getattr(client, 'media_warnings', [])) or len(entries) < len(media)
+            except ValueError as error:
+                entries = []
+                incomplete = True
+                processed['error'] = type(error).__name__ + ':' + str(error).split(':')[0][:160]
+            evidence.extend(processed['evidence'])
+            if not entries or incomplete:
+                evidence.append({'evidence_id': identity + '_media', 'attribute': 'image_review_required', 'value': None,
+                    'text': 'Seller attachments require image review; no current-unit observation established.',
+                    'kind': 'observation', 'subject': detail['candidate']['item_id'], 'time': 'unknown', 'certainty': 'uncertain'})
+        payload = {'event_id': identity, 'expected_revision': goal['revision'], 'evidence': evidence}
         self.service.evidence(owner, goal_id, candidate_id, payload, signature={**payload, 'seller_message_time': created.isoformat()})
         with self.repo.store.connect() as db:
-            db.execute("UPDATE purchase_goal_inbox SET status='APPLIED' WHERE id=?", (identity,))
+            saved['images'] = processed['images']
+            saved['media_error'] = processed.get('error')
+            saved['image_review_required'] = any(e['attribute'] == 'image_review_required' for e in evidence)
+            db.execute("UPDATE purchase_goal_inbox SET status='APPLIED',payload=? WHERE id=?", (json.dumps(saved), identity))

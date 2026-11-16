@@ -55,6 +55,9 @@ class EvalBudget:
                     CREATE TABLE IF NOT EXISTS images(identity TEXT PRIMARY KEY,sha256 TEXT NOT NULL,path TEXT NOT NULL,
                         verdict TEXT NOT NULL DEFAULT 'pending',note TEXT NOT NULL DEFAULT '',updated REAL NOT NULL);
                 ''')
+                if 'screening_enabled' not in {r[1] for r in db.execute('PRAGMA table_info(campaign)')}:
+                    db.execute('ALTER TABLE campaign ADD COLUMN screening_enabled INTEGER NOT NULL DEFAULT 0')
+                    db.commit()
                 db.execute('BEGIN IMMEDIATE')
                 policy = json.dumps({'hard_nano': HARD, 'soft_nano': SOFT, 'smoke_nano': SMOKE,
                     'smoke_calls': 3, 'provider': 'vertex', 'model': MODEL, **PRICES}, sort_keys=True)
@@ -88,6 +91,7 @@ class EvalBudget:
             'committed_usd': (charged + held) / NANO, 'remaining_usd': max(0, HARD - charged - held) / NANO,
             'created_at': utc(campaign['created']), 'formal_not_before': utc(campaign['not_before']),
             'formal_enabled': bool(campaign['formal_enabled']), 'halted': bool(campaign['halted']),
+            'screening_enabled': bool(campaign['screening_enabled']) if 'screening_enabled' in campaign.keys() else False,
             'requests': [{**r, 'usage': json.loads(r['usage']) if r['usage'] else None} for r in rows]}
 
     def arm(self):
@@ -100,10 +104,18 @@ class EvalBudget:
                 raise BudgetError('evaluation_campaign_halted')
             db.execute('UPDATE campaign SET formal_enabled=1 WHERE id=1')
 
+    def allow_screening(self):
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            campaign = self._campaign(db)
+            if self.clock() < campaign['not_before'] or campaign['halted']:
+                raise BudgetError('screening_evaluation_locked')
+            db.execute('UPDATE campaign SET screening_enabled=1 WHERE id=1')
+
     def reserve(self, settings, messages, phase, label):
         if settings.provider != 'vertex' or settings.model != MODEL or settings.base_url != settings.vertex_base():
             raise BudgetError('evaluation_model_or_route_not_allowed')
-        if phase not in ('smoke', 'development', 'baseline', 'formal', 'edge'):
+        if phase not in ('smoke', 'screening', 'development', 'baseline', 'formal', 'edge'):
             raise BudgetError('evaluation_phase_invalid')
         if not isinstance(messages, list) or not messages or any(
                 not isinstance(m, dict) or set(m) != {'role', 'content'} or m['role'] not in ('system', 'user', 'assistant')
@@ -127,6 +139,12 @@ class EvalBudget:
                 smoke = [r for r in rows if r['phase'] == 'smoke']
                 if len(smoke) >= 3 or sum(r['ceiling'] if r['charged'] is None else r['charged'] for r in smoke) + ceiling > SMOKE:
                     raise BudgetError('evaluation_smoke_budget_exhausted')
+            elif phase == 'screening':
+                partial = [r for r in rows if r['phase'] == 'screening']
+                if (not campaign['screening_enabled'] or self.clock() < campaign['not_before']):
+                    raise BudgetError('screening_evaluation_locked')
+                if len(partial) >= 48 or sum(r['ceiling'] if r['charged'] is None else r['charged'] for r in partial) + ceiling > 500_000_000:
+                    raise BudgetError('screening_evaluation_budget_exhausted')
             elif not campaign['formal_enabled'] or self.clock() < campaign['not_before']:
                 raise BudgetError('formal_evaluation_locked')
             cursor = db.execute('INSERT INTO requests(phase,label,status,ceiling,created) VALUES(?,?,?,?,?)',

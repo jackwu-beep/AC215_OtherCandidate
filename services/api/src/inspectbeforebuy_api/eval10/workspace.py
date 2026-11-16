@@ -105,8 +105,9 @@ def readiness(budget, data):
         (ready if valid else missing).append(asset['asset_id'])
     status = budget.status()
     return {'approved_images': ready, 'pending_images': missing, 'formal_ready': False,
+        'partial_screening_supported': True,
         'blockers': (['图片尚未全部提供并确认'] if missing else []) +
-            ['正式评测尚未手动启用', '全流程运行器和卖家附件证据链待接入'],
+            ['正式评测尚未手动启用', '完整采购评测的业务时钟、议价事件和终点评分待验收'],
         'formal_not_before': status['formal_not_before']}
 
 
