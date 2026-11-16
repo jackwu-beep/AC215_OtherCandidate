@@ -73,7 +73,7 @@ def production_goal_probe(budget, settings, task):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images', 'cache-report'])
+    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images', 'cache-report', 'cache-probe'])
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--tasks', nargs='+', default=['D001', 'D004', 'D006'])
     parser.add_argument('--hold-images', action='store_true')
@@ -98,6 +98,18 @@ def main():
     elif args.command == 'cache-report':
         from inspectbeforebuy_api.eval10.cache_report import packet_report
         print(json.dumps(packet_report(args.packet_directory), ensure_ascii=False, indent=2))
+    elif args.command == 'cache-probe':
+        if not args.run:
+            print(json.dumps({'mode': 'preview_no_provider_calls', 'maximum_calls': 4, 'maximum_usd': .03,
+                'method': 'before-first, before-repeat, after-first, after-repeat', 'formal_evaluation_run': False}))
+            return
+        from inspectbeforebuy_api.eval10.cache_probe import run_probe
+        from datetime import datetime, timezone
+        settings = live_settings(budget)
+        directory = ROOT / 'docs/evidence' / ('eval10-cache-probe-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
+        summary = run_probe(budget, settings, args.packet_directory / 'D004-model-requests.json', directory)
+        print(json.dumps({'directory': str(directory), 'rows': [{k: v for k, v in row.items() if k != 'capture'} for row in summary['rows']],
+            'budget': summary['budget_after'], 'formal_evaluation_run': False}, ensure_ascii=False, indent=2))
     elif args.command == 'images':
         paths = {asset['asset_id']: DATASET.parents[1] / 'generated' / (asset['asset_id'] + '.png') for asset in data['assets']}
         available = {key: path for key, path in paths.items() if path.is_file()}

@@ -12,6 +12,7 @@ NANO = 1_000_000_000
 HARD = 10 * NANO
 SOFT = 8 * NANO
 SMOKE = 30_000_000
+CACHE_PROBE = 30_000_000
 MODEL = 'deepseek-ai/deepseek-v4.1-flash-maas'
 PRICES = {'input_nano': 300, 'output_nano': 1200}
 
@@ -117,7 +118,7 @@ class EvalBudget:
     def reserve(self, settings, messages, phase, label):
         if settings.provider != 'vertex' or settings.model != MODEL or settings.base_url != settings.vertex_base():
             raise BudgetError('evaluation_model_or_route_not_allowed')
-        if phase not in ('smoke', 'screening', 'development', 'baseline', 'formal', 'edge'):
+        if phase not in ('smoke', 'screening', 'cache_probe', 'development', 'baseline', 'formal', 'edge'):
             raise BudgetError('evaluation_phase_invalid')
         if not isinstance(messages, list) or not messages or any(
                 not isinstance(m, dict) or set(m) != {'role', 'content'} or m['role'] not in ('system', 'user', 'assistant')
@@ -147,6 +148,12 @@ class EvalBudget:
                     raise BudgetError('screening_evaluation_locked')
                 if len(partial) >= 48 or sum(r['ceiling'] if r['charged'] is None else r['charged'] for r in partial) + ceiling > 500_000_000:
                     raise BudgetError('screening_evaluation_budget_exhausted')
+            elif phase == 'cache_probe':
+                probes = [r for r in rows if r['phase'] == 'cache_probe']
+                if self.clock() < campaign['not_before']:
+                    raise BudgetError('cache_probe_ten_hour_hold')
+                if len(probes) >= 4 or sum(r['ceiling'] if r['charged'] is None else r['charged'] for r in probes) + ceiling > CACHE_PROBE:
+                    raise BudgetError('cache_probe_budget_exhausted')
             elif not campaign['formal_enabled'] or self.clock() < campaign['not_before']:
                 raise BudgetError('formal_evaluation_locked')
             cursor = db.execute('INSERT INTO requests(phase,label,status,ceiling,created) VALUES(?,?,?,?,?)',
