@@ -16,6 +16,7 @@ FIELDS = frozenset(('request_id', 'origin_request_id', 'case_id', 'goal_id', 'ca
     'model_role', 'model_call_id', 'provider_request_id', 'provider', 'model', 'origin', 'status',
     'error_code', 'exception_type', 'tool', 'attempt', 'duration_ms', 'queue_ms', 'route', 'method',
     'http_status', 'dispatched', 'usage_known', 'prompt_tokens', 'completion_tokens', 'total_tokens',
+    'cache_usage_status', 'cache_hit_tokens', 'cache_miss_tokens',
     'budget_request_id', 'remaining', 'trace_id', 'task_id', 'message_id', 'transport', 'previous_status',
     'case_status', 'lifecycle', 'result_fresh', 'result_invalidated', 'source_call_id'))
 CORRELATION = frozenset(('request_id', 'origin_request_id', 'case_id', 'revision', 'job_id', 'generation', 'trace_id'))
@@ -53,10 +54,11 @@ def bound(**values):
 
 
 def usage_fields(usage):
+    from .cache_usage import cache_fields
     usage = usage if isinstance(usage, dict) else {}
     values = {key: value for key in ('prompt_tokens', 'completion_tokens', 'total_tokens')
         if type(value := (usage or {}).get(key)) is int and value >= 0}
-    return {'usage_known': bool(values), **{key: values.get(key) for key in
+    return {'usage_known': bool(values), **cache_fields(usage), **{key: values.get(key) for key in
         ('prompt_tokens', 'completion_tokens', 'total_tokens')}}
 
 

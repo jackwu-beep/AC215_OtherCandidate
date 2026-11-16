@@ -5,6 +5,8 @@ from pathlib import Path
 import sqlite3
 import time
 
+from ..cache_usage import cache_fields
+
 
 NANO = 1_000_000_000
 HARD = 10 * NANO
@@ -168,7 +170,8 @@ class EvalBudget:
                 db.execute('UPDATE campaign SET halted=1 WHERE id=1')
             db.execute('UPDATE requests SET status=?,charged=?,finished=?,request_id=?,usage=?,error=? WHERE id=?',
                 ('SETTLED' if charge is not None else 'UNKNOWN', charge, self.clock(), request_id,
-                    json.dumps({'prompt_tokens': inp, 'completion_tokens': out}) if valid else None,
+                    json.dumps({'prompt_tokens': inp, 'completion_tokens': out,
+                        **cache_fields(usage)}) if valid else None,
                     str(error)[:120] if error else None, identity))
 
     def complete(self, model, operation, messages, phase, label):

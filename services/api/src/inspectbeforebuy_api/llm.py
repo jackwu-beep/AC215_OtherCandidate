@@ -228,8 +228,11 @@ class JsonModel:
             result = response.json()
             if not isinstance(result, dict):
                 raise ModelError('model_output_invalid', receipt=receipt)
+            usage = result.get('usage') or {}
+            if isinstance(usage, dict) and isinstance(result.get('usageMetadata'), dict):
+                usage = {**usage, 'provider_usage_metadata': result['usageMetadata']}
             receipt = {'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
-                'usage': result.get('usage') or {}, 'provider': cfg.provider, 'model': cfg.model}
+                'usage': usage, 'provider': cfg.provider, 'model': cfg.model}
             if result.get('error'):
                 description = json.dumps(result['error'])[:3000]
                 code = 'model_rate_limited' if re.search(r'throttl|too many|rate.?limit|quota', description, re.I) else 'model_provider_error'
@@ -249,7 +252,7 @@ class JsonModel:
                 raise ModelError('model_output_invalid', receipt=receipt) from error
             if not isinstance(data, dict):
                 raise ModelError('model_output_not_object', receipt=receipt)
-            return Completion(data, cfg.provider, cfg.model, result.get('usage') or {},
+            return Completion(data, cfg.provider, cfg.model, usage,
                               response.headers.get('x-request-id') or result.get('id'))
         except httpx.TimeoutException as exc:
             raise ModelError('model_timeout') from exc

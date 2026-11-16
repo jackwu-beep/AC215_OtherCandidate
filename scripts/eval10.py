@@ -73,11 +73,12 @@ def production_goal_probe(budget, settings, task):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images'])
+    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images', 'cache-report'])
     parser.add_argument('--run', action='store_true')
     parser.add_argument('--tasks', nargs='+', default=['D001', 'D004', 'D006'])
     parser.add_argument('--hold-images', action='store_true')
     parser.add_argument('--attempt', default='')
+    parser.add_argument('--packet-directory', type=Path, default=ROOT / 'docs/evidence/eval10-screen-claim-20261116')
     args = parser.parse_args()
     budget = budget_for()
     if args.command == 'prepare':
@@ -94,6 +95,9 @@ def main():
         print(json.dumps(validate(data), ensure_ascii=False, indent=2))
     elif args.command == 'status':
         print(json.dumps({'budget': budget.status(), 'readiness': readiness(budget, data)}, ensure_ascii=False, indent=2))
+    elif args.command == 'cache-report':
+        from inspectbeforebuy_api.eval10.cache_report import packet_report
+        print(json.dumps(packet_report(args.packet_directory), ensure_ascii=False, indent=2))
     elif args.command == 'images':
         paths = {asset['asset_id']: DATASET.parents[1] / 'generated' / (asset['asset_id'] + '.png') for asset in data['assets']}
         available = {key: path for key, path in paths.items() if path.is_file()}

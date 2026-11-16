@@ -91,9 +91,10 @@ def render():
     data = load(Path(os.getenv('IBB_EVAL10_DATASET', str(DATASET))))
     status = budget.status()
     columns = st.columns(4)
-    for column, label, value in zip(columns, ['累计已结算', '在途／未知预留', '剩余硬额度', '自动停止线'],
+    for column, label, value in zip(columns, ['已知用量估算', '在途／未知预留', '剩余硬额度', '自动停止线'],
             [status['charged_usd'], status['reserved_usd'], status['remaining_usd'], status['automatic_stop_usd']]):
         column.metric(label, '$' + format(value, '.5f'))
+    st.caption('费用按未缓存单价估算，预留单独占额。缓存命中数量未回报时，不扣减缓存折扣。')
     when = datetime.fromisoformat(status['formal_not_before']).astimezone(ZoneInfo('America/New_York'))
     st.info('正式评测：关闭。最早启用时间：' + when.strftime('%Y-%m-%d %H:%M %Z') + '；时间到达不会自动启动。')
     check = validate(data)
