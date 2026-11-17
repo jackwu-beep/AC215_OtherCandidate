@@ -1,0 +1,34 @@
+{
+  "production_files_checked": [
+    "services/api/src/inspectbeforebuy_api/goal_messages.py",
+    "services/api/src/inspectbeforebuy_api/goal_working_memory.py",
+    "services/api/src/inspectbeforebuy_api/investigation_prompts.py",
+    "services/api/src/inspectbeforebuy_api/investigation_questions.py",
+    "services/api/src/inspectbeforebuy_api/investigation_reconciliation.py",
+    "services/api/src/inspectbeforebuy_api/investigation_store.py",
+    "services/api/src/inspectbeforebuy_api/investigator.py"
+  ],
+  "case_specific_branches_in_production_fix": false,
+  "cross_attribute_cases": [
+    "shutter_count",
+    "memory_gb",
+    "lens_mount",
+    "carrier_unlocked",
+    "surface_scratched",
+    "sensor_temperature_c",
+    "runtime_hours",
+    "delivery_window_days"
+  ],
+  "comparison_operators": [
+    "lte",
+    "gte",
+    "eq",
+    "lt",
+    "gt",
+    "between"
+  ],
+  "related_offline_tests_passed": 51,
+  "evaluation_fixture_scope": "D005/D007 and image-slot references belong to frozen scenarios, simulator events and acceptance checks; production fixes use buyer predicates, evidence kinds, subject and pending-delivery state",
+  "new_paid_api_calls": 0,
+  "formal_evaluation_run": false
+}

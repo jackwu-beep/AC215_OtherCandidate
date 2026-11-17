@@ -53,3 +53,10 @@ attempt-v1/ 与 attempt-v2-before-recovery/：失败或未完成时的原始检�
 live-wait.log、live-finish.log、live-retry.log、live-D007-recovered.log：各阶段完整运行日志
 费用单价：输入 $0.30 / 百万 token，输出 $1.20 / 百万 token；未知费用保留完整请求上限
 本地检查页面：http://127.0.0.1:8507 → 筛选与等待日志 → image-fixes-v2
+
+通用性与推送前复核
+生产修复未按 D005/D007、图片编号或固定 89/95 数值分支；条件均来自当前买家要求
+新增参数化检查覆盖相机快门、内存、卡口、布尔条件、温度、运行时长与区间边界；相关离线检查共 51 项通过
+评测中的案例编号、图片槽位、卖家事件与验收答案用于受控测试环境；生产决策不读取这些金标字段
+本次推送前检查新增付费调用 0，累计预算占额仍为 $0.4481343，正式评测关闭
+见 generality-review.json、generality-tests.log、test/test_general_evidence_fixes.py
