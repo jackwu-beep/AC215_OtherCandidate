@@ -1,10 +1,21 @@
 {
-  "REPORT.txt": "aa1565e37aedc31c8fc5914014cddc89ef58255fe3136a38d6ca4b2782cd8fef",
+  "REPORT.txt": "08b53e46c170476c2ea1c66b709da68ae4936832cb391df5d51a7fa19cf3cc5a",
   "app-after.log": "50b2747304df1f2bbe1276145d3497688c7971536e1998d746bb1ce179395ed0",
   "app-before.log": "bfe4f78f914a2ccfd19f3bf6a84055032fef079d0863188fe327b10fc826e129",
   "app-environment.json": "463c2849850d7de907b78cd45c75f8f05a36de9dd2b33774c139314a01961a85",
   "budget-check.json": "5f3285681271bdd421b3befaac8ed59c874d6ccfd388e0a3be16f112de5c4f1c",
   "integration-after.log": "c02ccfb018bc34a68730e3150d33cdc81bd718310a46b4ca91750f008b7a3d94",
   "lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "migration-after-postgres.log": "9c9d07de65a5335e6d7481a15be3e80b6dc5b3da65c349a82bcaeada2715b929",
+  "migration-after-sqlite.log": "70d27f92281920e8a19951f85d7928b2f29e0107146a0b7ff0d2cf4cb9779c43",
+  "migration-before.log": "60d75d1592a9f6399c96427552a669e90aa7df32d199d841553d5f563d90514e",
+  "migration-verification.json": "84a44a6587090a3fa5a2bebd08e131b88d9ed1ad528f67be787cd6301867da70",
+  "negotiation/summary.json": "195b5107dfc1915fe7bd8c12453de54b481e2568cc9cfd66b71954008f1f7a52",
+  "negotiation/trial-1.log": "daf6d9cc62f572f465c8bf575f4c876c070916cdbd63580736bca518d5644d1a",
+  "negotiation/trial-2.log": "00bc359a03702e9253c15d2a1b150f4e90b77c40ec21fc83ea61d71a2437426d",
+  "negotiation/trial-3.log": "f83064fa6ae770dceb46a8b159c9ac12310689020ff718dadd7a79c8cb06d16f",
+  "negotiation/trial-4.log": "4f43f78277af483579186d92741cd7247f948980492639307ba468962271b95b",
+  "negotiation-acceptance.log": "0a2cdac24b1aaacdd763a0998e2546a4e7780cf432ffe127a39aa287b98ae602",
+  "remote-9c2e0ba-failure.txt": "7ebc3c6c425d36108c6259280309132b51668c7952f85c0be2871e71c21e3785",
   "test-move-verification.json": "a951fe8d31d78a5c385dfb1ef2e54b7a455eda9ad75ca0c574e0861a6593abf8"
 }

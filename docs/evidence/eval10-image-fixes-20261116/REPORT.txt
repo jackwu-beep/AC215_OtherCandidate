@@ -132,3 +132,13 @@ live-wait.log、live-finish.log、live-retry.log、live-D007-recovered.log：各
 原因：提交到达远端只说明 Git 推送成功，不能说明该提交的检查已经通过。上次没有继续等对应 SHA 的 CI 汇总完成。
 本次交付流程：本地在隔离环境复现并验证修复，正常推送 milestone4，核对远端 SHA，再跟踪该 SHA 的 app、API、其他服务、容器构建、浏览器流程和 CI passed 汇总。CI 最终结果保存在本轮 CI 证据中。
 本轮费用：全部为离线测试与页面查询，新增 DeepSeek 调用 0；正式评测保持关闭。
+
+10. 等到整轮 CI 结束后，又发现图片表没有进入存储迁移清单
+现象：修复 app tests 的提交 9c2e0ba 在远端 app、其他服务、构建和浏览器流程都通过；API 共执行 1,538 项，只有跳转回执迁移测试报错，另有 1 项历史原图缺失的 skip。
+报错：unsupported_source_tables:purchase_goal_image_cache,purchase_goal_message_images。
+根因：图片消息功能新增 OCR 缓存表和消息图片绑定表，但 storage_migration.TABLES 的显式清单没有同步。跳转回执测试创建消息服务后出现新表，备份阶段就被未识别表检查拒绝。先前聚焦回归没有覆盖这条迁移路径。
+修改：把这两张已支持的表加入迁移清单，并初始化目标端图片表。两张表随其他状态一起进入快照指纹、事务导入、读回逐行比较及迁移前的目标非空检查。保留未知表拒绝机制。
+严格验收：新增有实际数据的迁移测试，不只验证空表不再报错。检查原图字节、OCR 读数及缓存复用、两个消息的独立绑定、另一台商品的待复核标记、资产引用、重复迁移幂等和源数据库未改变；同时验证目标已有图片缓存时拒绝导入。SQLite 与独立临时 PostgreSQL 均执行。
+运行方式：本机随机端口启动仅本机可用的临时 PostgreSQL，测试结束后停止并清理；使用离线模型。四轮议价验收也在该测试库执行，详情见本轮 CI 证据目录。
+通用性：修复的是任意任务的图片状态迁移，不按任务号、图片内容或固定 OCR 数值分支。
+证据：../eval10-ci-20261116/remote-9c2e0ba-failure.txt、migration-before.log、migration-after-sqlite.log、migration-after-postgres.log；代码 storage_migration.py、test/test_goal_media_migration.py。

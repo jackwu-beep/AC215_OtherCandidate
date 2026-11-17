@@ -1,0 +1,57 @@
+{
+  "parent_revision": "9c2e0baacb9ea3feb22361c28946178b05917efc",
+  "tested_files": {
+    "services/api/src/inspectbeforebuy_api/storage_migration.py": "a68b59e430b15b731b5c5361f15b87e7feab371dcbac00f1f5c49c29953d05e8",
+    "test/test_goal_media_migration.py": "8c58a73ad67daba3ab9496d07da518395f6260d9b226cb774ef0d6809b1bb1d6"
+  },
+  "sqlite": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip": "PostgreSQL variant executed in the next test group"
+  },
+  "postgres_regressions": {
+    "tests": 99,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "negotiation_trials": [
+    {
+      "trial": 1,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 2,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 3,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 4,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    }
+  ],
+  "temporary_postgres_stopped": true,
+  "new_deepseek_requests": 0,
+  "formal_evaluation_run": false
+}

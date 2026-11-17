@@ -1,0 +1,22 @@
+GitHub CI #43
+revision: 9c2e0baacb9ea3feb22361c28946178b05917efc
+run: https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44003382463
+job: https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44003382463/job/133772858176
+
+app tests: succeeded in 18s
+Python lint, all four service suites, all four container builds, full browser flow: succeeded
+API tests: failed in 19m 25s
+
+Original failing excerpt, read from GitHub raw job logs:
+2026-11-17T02:49:14.8125918Z ERROR [1.348s]: test_navigation_and_immutable_receipt_survive_storage_migration (test.test_goal_handoff.GoalHandoffMigrationTests.test_navigation_and_immutable_receipt_survive_storage_migration)
+  test/test_goal_handoff.py:189 -> migrate(source.base.store.root,target)
+  services/api/src/inspectbeforebuy_api/storage_migration.py:137 -> with snapshot(source_root) as source
+  services/api/src/inspectbeforebuy_api/storage_migration.py:63 -> raise ValueError
+ValueError: unsupported_source_tables:purchase_goal_image_cache,purchase_goal_message_images
+Ran 1538 tests in 1099.043s
+FAILED (errors=1, skipped=1)
+The single skip is the historical original photo 4 fixture, not a database skip
+The four negotiation acceptance runs were skipped after the API suite error
+
+Fix: include both supported media tables in migration snapshot/import/comparison and initialize the destination media schema
+Regression: original bytes, OCR cache, two distinct message bindings, wrong-unit status, artifact references, replay and source immutability in SQLite and PostgreSQL; reject nonempty destination image caches
