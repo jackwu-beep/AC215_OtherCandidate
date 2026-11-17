@@ -1,0 +1,10 @@
+{
+  "REPORT.txt": "aa1565e37aedc31c8fc5914014cddc89ef58255fe3136a38d6ca4b2782cd8fef",
+  "app-after.log": "50b2747304df1f2bbe1276145d3497688c7971536e1998d746bb1ce179395ed0",
+  "app-before.log": "bfe4f78f914a2ccfd19f3bf6a84055032fef079d0863188fe327b10fc826e129",
+  "app-environment.json": "463c2849850d7de907b78cd45c75f8f05a36de9dd2b33774c139314a01961a85",
+  "budget-check.json": "5f3285681271bdd421b3befaac8ed59c874d6ccfd388e0a3be16f112de5c4f1c",
+  "integration-after.log": "c02ccfb018bc34a68730e3150d33cdc81bd718310a46b4ca91750f008b7a3d94",
+  "lint.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "test-move-verification.json": "a951fe8d31d78a5c385dfb1ef2e54b7a455eda9ad75ca0c574e0861a6593abf8"
+}

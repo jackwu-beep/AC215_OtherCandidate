@@ -1,0 +1,6 @@
+{
+  "pydantic": false,
+  "cryptography": false,
+  "streamlit": true,
+  "httpx": true
+}

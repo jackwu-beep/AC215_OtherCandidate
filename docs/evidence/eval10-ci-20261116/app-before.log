@@ -1,0 +1,114 @@
+2026-11-16 21:23:50.912 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-16 21:23:52.579 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-16 21:23:52.614 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-16 21:23:52.671 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-16 21:23:52.728 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+======================================================================
+ERROR: test_failed_candidate_is_excluded_from_advice_and_shows_review_reason (services.app.tests.test_eval_review.EvalReviewTests.test_failed_candidate_is_excluded_from_advice_and_shows_review_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/app/tests/test_eval_review.py", line 121, in test_failed_candidate_is_excluded_from_advice_and_shows_review_reason
+    runner.advance('D001', [StagingModel(), FailOnce(), StagingModel()])
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 183, in advance
+    return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 187, in _advance
+    run = self.start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 149, in start
+    worker, _, _, market = self.open_worker(task, folder, models)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 126, in open_worker
+    from ..research_sources import FixtureSources
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/research_sources.py", line 15, in <module>
+    from .ebay import plain_text
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/ebay.py", line 17, in <module>
+    from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/contracts/buyer_profiles.py", line 13, in <module>
+    from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+ModuleNotFoundError: No module named 'pydantic'
+
+======================================================================
+ERROR: test_failed_observation_shows_a_rejection_instead_of_requesting_confirmation (services.app.tests.test_eval_review.EvalReviewTests.test_failed_observation_shows_a_rejection_instead_of_requesting_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/app/tests/test_eval_review.py", line 168, in test_failed_observation_shows_a_rejection_instead_of_requesting_confirmation
+    runner.advance('D007', [StagingModel()] * 3)
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 183, in advance
+    return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/development.py", line 35, in _advance
+    run = self.start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/development.py", line 20, in start
+    run = super().start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 149, in start
+    worker, _, _, market = self.open_worker(task, folder, models)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 126, in open_worker
+    from ..research_sources import FixtureSources
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/research_sources.py", line 15, in <module>
+    from .ebay import plain_text
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/ebay.py", line 17, in <module>
+    from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/contracts/buyer_profiles.py", line 13, in <module>
+    from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+ModuleNotFoundError: No module named 'pydantic'
+
+======================================================================
+ERROR: test_price_verification_stop_and_blocked_messages_are_visible (services.app.tests.test_eval_review.EvalReviewTests.test_price_verification_stop_and_blocked_messages_are_visible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/app/tests/test_eval_review.py", line 148, in test_price_verification_stop_and_blocked_messages_are_visible
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 183, in advance
+    return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/development.py", line 35, in _advance
+    run = self.start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/development.py", line 20, in start
+    run = super().start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 149, in start
+    worker, _, _, market = self.open_worker(task, folder, models)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 126, in open_worker
+    from ..research_sources import FixtureSources
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/research_sources.py", line 15, in <module>
+    from .ebay import plain_text
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/ebay.py", line 17, in <module>
+    from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/contracts/buyer_profiles.py", line 13, in <module>
+    from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+ModuleNotFoundError: No module named 'pydantic'
+
+======================================================================
+ERROR: test_reviewed_buy_advice_shows_price_and_attempt_without_provider_calls (services.app.tests.test_eval_review.EvalReviewTests.test_reviewed_buy_advice_shows_price_and_attempt_without_provider_calls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/app/tests/test_eval_review.py", line 96, in test_reviewed_buy_advice_shows_price_and_attempt_without_provider_calls
+    from io import BytesIO
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 183, in advance
+    return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 187, in _advance
+    run = self.start(task_id, models)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 149, in start
+    worker, _, _, market = self.open_worker(task, folder, models)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/eval10/partial.py", line 126, in open_worker
+    from ..research_sources import FixtureSources
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/research_sources.py", line 15, in <module>
+    from .ebay import plain_text
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/services/api/src/inspectbeforebuy_api/ebay.py", line 17, in <module>
+    from contracts.buyer_profiles import normalize_phone_model, normalize_storage_gb, normalize_usd_money
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-ms4-eval/contracts/buyer_profiles.py", line 13, in <module>
+    from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+ModuleNotFoundError: No module named 'pydantic'
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.952s
+
+FAILED (errors=4)

@@ -1,0 +1,25 @@
+app tests 依赖隔离修复
+
+原 CI：d25ffeb9ad736575f8eaffa41d60468430a7d4de
+https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44001516515
+失败 job：https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44001516515/job/133766490858
+原 app job：18 秒，61 项，4 项导入错误，ModuleNotFoundError: pydantic
+
+根因：4 个执行完整后端工作流的测试被放进隔离的 app 组。本地混合依赖环境掩盖了问题。
+修复：4 个测试方法原样移入根目录 API 集成测试组，纯页面组保留 5 个检查页面测试；抽取共享夹具。
+API CI 本来就安装 API 和 app 依赖，不需修改工作流或产品依赖。方法体 AST 比对全部相同，没有删减断言或增加 skip。
+
+离线验证
+修复前：不含 pydantic 的 app 环境运行原模块，9 项中 4 项错误，见 app-before.log
+修复后：相同 app 环境运行整个 app 组，57 项通过，见 app-after.log
+API + app 集成环境：4 项集成测试通过，见 integration-after.log
+静态检查通过，见 lint.log
+4 个测试方法的迁移核对见 test-move-verification.json
+
+复现命令
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline <app-python> -m unittest discover -s services/app/tests -q
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline <api-python> -m unittest test.test_eval_review_integration -v
+
+费用：本轮 DeepSeek 调用 0；累计 90 次请求，占额 $0.4481343 / $10，正式评测关闭，见 budget-check.json
+详细“踩坑日记”见 ../eval10-image-fixes-20261116/REPORT.txt，第 1 至 9 项
+远端验收：推送后按新 SHA 检查 CI 汇总，最终链接和结果另记录在本目录
