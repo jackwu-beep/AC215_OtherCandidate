@@ -297,38 +297,7 @@ class PartialRunner:
                 delivered = True
                 self.save(run, 'IMAGE_RECEIVED')
             run['payload']['waiting_assets'] = sorted(set(waiting))
-            current = service.view(OWNER, run['goal_id'])
-            run['payload']['recommendations'] = current.get('recommendations', [])
-            run['payload']['production_phase'] = current['phase']
-            run['payload']['candidates'] = []
-            for candidate in worker.repo.candidates(OWNER, run['goal_id']):
-                detail = service.detail(OWNER, run['goal_id'], candidate['candidate_id'])
-                record = detail.get('investigation') or {}
-                run['payload']['candidates'].append({'listing_id': reverse[candidate['item_id']], 'status': candidate['status'],
-                    'checks': [{'attribute': c['attribute'], 'status': c.get('requirement_status', 'UNKNOWN'),
-                        'evidence_ids': c.get('evidence_ids', [])} for c in record.get('checks', {}).values()],
-                    'questions': [t['text'] for t in record.get('pending_tasks', []) if t['kind'] == 'seller_contact'],
-                    'result_fresh': candidate.get('result_fresh'), 'last_error': record.get('last_error'),
-                    'coverage_reviewed': (candidate.get('result') or {}).get('coverage_reviewed', False)})
-            recommendations = []
-            from ..goal_candidates import snapshot_total
-            for candidate in current['candidates']:
-                if candidate['candidate_id'] not in current['recommendations']:
-                    continue
-                detail = service.detail(OWNER, run['goal_id'], candidate['candidate_id'])
-                record = detail['investigation']
-                recommendations.append({'listing_id': reverse[candidate['item_id']], 'candidate_id': candidate['candidate_id'],
-                    'item_plus_shipping_minor': snapshot_total(candidate['snapshot']), 'currency': 'USD',
-                    'budget_scope': current['budget_scope'], 'coverage_reviewed': candidate['result']['coverage_reviewed'],
-                    'findings': candidate['result']['findings'], 'evidence': record['evidence']})
-            decision = None
-            if recommendations:
-                decision = {'outcome': 'BUY_READY', 'reason': '已复核的候选满足全部购买条件，可向买家提出购买建议。',
-                    'recommendations': recommendations, 'order_submitted': False, 'origin': 'production_goal_eligibility'}
-            elif current['phase'] == 'NO_MATCH_IN_SEARCHED_SCOPE':
-                decision = {'outcome': 'NO_SUITABLE_OPTION', 'reason': '本次搜索的候选均已排除，停止采购建议。',
-                    'recommendations': [], 'order_submitted': False, 'origin': 'production_goal_eligibility'}
-            run['payload']['decision'] = decision
+            current, decision = self.capture(run, worker, service)
             if waiting:
                 state = 'WAITING_ASSET'
             elif delivered:
@@ -343,3 +312,39 @@ class PartialRunner:
             if delivered and not waiting:
                 return self._advance(task_id, models, hold_images=hold_images, max_steps=max_steps)
             return run
+
+    def capture(self, run, worker, service):
+        reverse = {value: key for key, value in run['payload']['mapping'].items()}
+        current = service.view(OWNER, run['goal_id'])
+        run['payload']['recommendations'] = current.get('recommendations', [])
+        run['payload']['production_phase'] = current['phase']
+        run['payload']['candidates'] = []
+        for candidate in worker.repo.candidates(OWNER, run['goal_id']):
+            detail = service.detail(OWNER, run['goal_id'], candidate['candidate_id'])
+            record = detail.get('investigation') or {}
+            run['payload']['candidates'].append({'listing_id': reverse[candidate['item_id']], 'status': candidate['status'],
+                'checks': [{'attribute': c['attribute'], 'status': c.get('requirement_status', 'UNKNOWN'),
+                    'evidence_ids': c.get('evidence_ids', [])} for c in record.get('checks', {}).values()],
+                'questions': [t['text'] for t in record.get('pending_tasks', []) if t['kind'] == 'seller_contact'],
+                'result_fresh': candidate.get('result_fresh'), 'last_error': record.get('last_error'),
+                'coverage_reviewed': (candidate.get('result') or {}).get('coverage_reviewed', False)})
+        recommendations = []
+        from ..goal_candidates import snapshot_total
+        for candidate in current['candidates']:
+            if candidate['candidate_id'] not in current['recommendations']:
+                continue
+            detail = service.detail(OWNER, run['goal_id'], candidate['candidate_id'])
+            record = detail['investigation']
+            recommendations.append({'listing_id': reverse[candidate['item_id']], 'candidate_id': candidate['candidate_id'],
+                'item_plus_shipping_minor': snapshot_total(candidate['snapshot']), 'currency': 'USD',
+                'budget_scope': current['budget_scope'], 'coverage_reviewed': candidate['result']['coverage_reviewed'],
+                'findings': candidate['result']['findings'], 'evidence': record['evidence']})
+        decision = None
+        if recommendations:
+            decision = {'outcome': 'BUY_READY', 'reason': '已复核的候选满足全部购买条件，可向买家提出购买建议。',
+                'recommendations': recommendations, 'order_submitted': False, 'origin': 'production_goal_eligibility'}
+        elif current['phase'] == 'NO_MATCH_IN_SEARCHED_SCOPE':
+            decision = {'outcome': 'NO_SUITABLE_OPTION', 'reason': '本次搜索的候选均已排除，停止采购建议。',
+                'recommendations': [], 'order_submitted': False, 'origin': 'production_goal_eligibility'}
+        run['payload']['decision'] = decision
+        return current, decision

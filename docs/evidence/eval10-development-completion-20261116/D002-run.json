@@ -1,0 +1,368 @@
+{
+  "identity": "partial-d002-69bcbfa795eb-development-completion-v1",
+  "task_id": "D002",
+  "goal_id": "pg_214b24f241fe3f79cfbdff93f4fec2a9",
+  "state": "BUY_READY",
+  "payload": {
+    "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+    "task_sha256": "69bcbfa795eb9c64a2ab2c1f88df4c948c33d21a5fbe6c54036710fc52b59db2",
+    "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d002-69bcbfa795eb-development-completion-v1",
+    "mapping": {
+      "d002-a": "v1|111907530532|0",
+      "d002-b": "v1|111907530533|0",
+      "d002-c": "v1|111907530534|0"
+    },
+    "virtual_minute": 2,
+    "delivered": {
+      "event-0": {
+        "reply": {
+          "messageId": "partial-d002-69bcbfa795eb-development-completion-v1-event-0",
+          "messageBody": "Price is not negotiable.",
+          "senderUsername": "seller-d002-a",
+          "recipientUsername": "local-eval-buyer",
+          "createdDate": "2026-11-17T00:48:32.805972+00:00"
+        },
+        "sent": {
+          "id": "gmo_60fdab515bd188e38dd219ff682c25f3",
+          "status": "SENT",
+          "candidate_id": "gc_e9b2c0a908fe3668aa4c70059800e696",
+          "source": {
+            "listing_id": "111907530532",
+            "seller": "seller-d002-a"
+          },
+          "buyer": "local-eval-buyer",
+          "account_version": 1,
+          "text": "Would you accept USD 133.00 for this item, before shipping and tax?",
+          "task_id": "neg_8f201a55157de5dcf46d914c",
+          "kind": "seller_negotiation",
+          "case_id": "inv_f195a30ea8ae390031f2476e021901b4",
+          "case_revision": 1,
+          "input_fingerprint": "332e4795f3505ddb4373ccd47503697941756681c55a58fd833d72fd772f7b19",
+          "listing_scope": "91e8701466bdd5d07fa3adf489479fd29708c25e9aafacc40346d9fb4fd9387e",
+          "requirements_revision": 1,
+          "authorized_at": "2026-11-17T00:48:32.780792+00:00",
+          "event_id": "approve-neg_8f201a55157de5dcf46d914c",
+          "memory_signature": null,
+          "check_ids": [],
+          "receipt": {
+            "messageId": "local-gmo_60fdab515bd188e38dd219ff682c25f3",
+            "messageBody": "Would you accept USD 133.00 for this item, before shipping and tax?"
+          }
+        },
+        "candidate_id": "gc_e9b2c0a908fe3668aa4c70059800e696",
+        "applied": true,
+        "inbox_status": "APPLIED",
+        "images": []
+      }
+    },
+    "waiting_assets": [],
+    "model_requests": 3,
+    "mode": "development_completion",
+    "formal_evaluation": false,
+    "attempt": "development-completion-v1",
+    "protocol": {
+      "version": "development-completion-v1",
+      "phase": "development_finish",
+      "offer_policy": "listed_item_minus_2000_cents; maximum_listed_item; two_rounds",
+      "delayed_photo_overlay": "D005: public battery claim at minute 1, original image at minute 360",
+      "clock": "virtual seller delay; real transport timestamps; unchanged price refresh after 60 virtual minutes",
+      "scope": "confirmed requirements through pre-order decision; local marketplace and seller transport"
+    },
+    "protocol_sha256": "62b6fc19ccdbfd1d73ca8432e812b05284f623e802400b838167fde864343dd9",
+    "wall_started_at": 1794876441.438186,
+    "recommendations": [
+      "gc_e9b2c0a908fe3668aa4c70059800e696"
+    ],
+    "production_phase": "DECISION_READY",
+    "candidates": [
+      {
+        "listing_id": "d002-a",
+        "status": "COMPLETE",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-ffa8847efbe18f67e092"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_3134ae391a23bbbb510ee699"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_84904f58fe75be94711f1569"
+            ]
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_9879cf25e79c7283bcab5a67"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": true,
+        "last_error": null,
+        "coverage_reviewed": true
+      },
+      {
+        "listing_id": "d002-b",
+        "status": "NEEDS_REVIEW",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-2f9b2216d2c801ccefaa"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_346169180755479dc5526cce"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_210f9509712bb5b3b4f596d0"
+            ]
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_1aa2457db5841c704e0ede79"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": false,
+        "last_error": "model_timeout",
+        "coverage_reviewed": false
+      },
+      {
+        "listing_id": "d002-c",
+        "status": "OUT_OF_SCOPE",
+        "checks": [],
+        "questions": [],
+        "result_fresh": null,
+        "last_error": null,
+        "coverage_reviewed": false
+      }
+    ],
+    "decision": {
+      "outcome": "BUY_READY",
+      "reason": "已复核的候选满足全部购买条件，可向买家提出购买建议。",
+      "recommendations": [
+        {
+          "listing_id": "d002-a",
+          "candidate_id": "gc_e9b2c0a908fe3668aa4c70059800e696",
+          "item_plus_shipping_minor": 15800,
+          "currency": "USD",
+          "budget_scope": "before_tax",
+          "coverage_reviewed": true,
+          "findings": [
+            {
+              "check_id": "check_c8987c80fb986beb53a7c161",
+              "attribute": "total_price_usd",
+              "requirement_id": "price",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "lte",
+              "target": 220.0,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "platform-price-ffa8847efbe18f67e092"
+              ],
+              "related_evidence_ids": [
+                "platform-price-ffa8847efbe18f67e092"
+              ]
+            },
+            {
+              "check_id": "check_cb30a591a1402b73bf1b4fc8",
+              "attribute": "storage_gb",
+              "requirement_id": "storage",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "gte",
+              "target": 128,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_3134ae391a23bbbb510ee699"
+              ],
+              "related_evidence_ids": [
+                "listing_3134ae391a23bbbb510ee699"
+              ]
+            },
+            {
+              "check_id": "check_1c45c96ad784452ad9e8d0f6",
+              "attribute": "battery_health_pct",
+              "requirement_id": "battery",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "gte",
+              "target": 90,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_84904f58fe75be94711f1569"
+              ],
+              "related_evidence_ids": [
+                "listing_84904f58fe75be94711f1569"
+              ]
+            },
+            {
+              "check_id": "check_3f0d530275bf81a1adbb15c0",
+              "attribute": "screen_no_visible_cracks",
+              "requirement_id": "screen",
+              "question": "Does the actual unit meet this buyer requirement?",
+              "why_material": "Explicit buyer requirement",
+              "importance": "required",
+              "applicability": "APPLICABLE",
+              "origin": "buyer",
+              "source_ids": [],
+              "evidence_kind": "seller_statement",
+              "operator": "eq",
+              "target": true,
+              "expected_boolean": null,
+              "buyer_quote": null,
+              "requirement_status": "MET",
+              "evidence_status": "SUPPORTED",
+              "evidence_ids": [
+                "listing_9879cf25e79c7283bcab5a67"
+              ],
+              "related_evidence_ids": [
+                "listing_9879cf25e79c7283bcab5a67"
+              ]
+            }
+          ],
+          "evidence": [
+            {
+              "evidence_id": "listing_3134ae391a23bbbb510ee699",
+              "attribute": "storage_gb",
+              "value": 128.0,
+              "kind": "seller_statement",
+              "text": "Storage Capacity: 128 GB",
+              "subject": "v1|111907530532|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "listing_84904f58fe75be94711f1569",
+              "attribute": "battery_health_pct",
+              "value": 95.0,
+              "kind": "seller_statement",
+              "text": "Battery health is 95%.",
+              "subject": "v1|111907530532|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "listing_9879cf25e79c7283bcab5a67",
+              "attribute": "screen_no_visible_cracks",
+              "value": true,
+              "kind": "seller_statement",
+              "text": "The current offered phone has no visible screen cracks.",
+              "subject": "v1|111907530532|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            },
+            {
+              "evidence_id": "platform-price-ffa8847efbe18f67e092",
+              "attribute": "total_price_usd",
+              "value": 158.0,
+              "kind": "seller_statement",
+              "text": "Platform listed item price plus known shipping before tax: USD 158.0",
+              "subject": "v1|111907530532|0",
+              "time": "current",
+              "certainty": "asserted",
+              "supersedes": []
+            }
+          ]
+        }
+      ],
+      "order_submitted": false,
+      "origin": "production_goal_eligibility"
+    },
+    "seller_requests": {
+      "gmo_60fdab515bd188e38dd219ff682c25f3": {
+        "virtual_minute": 0
+      }
+    },
+    "closed_price_audit": {
+      "gc_e9b2c0a908fe3668aa4c70059800e696": {
+        "status": "FIRM_PRICE",
+        "sent_after_final_reply": [],
+        "blocked_request": "price_discussion_closed_no_further_offers",
+        "outbox_count_unchanged": true
+      }
+    },
+    "negotiations": [
+      {
+        "listing_id": "d002-a",
+        "summary": {
+          "scope": "91e8701466bdd5d07fa3adf489479fd29708c25e9aafacc40346d9fb4fd9387e",
+          "event_id": "offer-gc_e9b2c0a908fe3668aa4c70059800e696",
+          "max_item_minor": 15300,
+          "max_rounds": 2,
+          "sent_count": 1,
+          "updated_at": "2026-11-17T00:48:32.810634+00:00",
+          "expires_at": 1794962912.7690618,
+          "status": "FIRM_PRICE",
+          "proposed_item_minor": 13300,
+          "last_sent_at": "2026-11-17T00:48:32.781450+00:00",
+          "source_id": "gmi_f2388a521fe25b5a1ea6d2401f04b9ae",
+          "seller_quote": "Price is not negotiable.",
+          "reply_kind": "FIRM_PRICE",
+          "source_created_at": "2026-11-17T00:48:32.805972+00:00",
+          "reason": "seller_price_is_final",
+          "quoted_item_minor": null,
+          "price_uncertain": false,
+          "scope_current": true,
+          "pending_task": null,
+          "buyer_action": "BUY_RECOMMENDED",
+          "advice": "This candidate meets your reviewed conditions. Review the listing and decide whether to buy; no further seller reply is needed."
+        }
+      }
+    ],
+    "wall_finished_at": 1794876512.926785
+  },
+  "updated": 1794876512.926869
+}

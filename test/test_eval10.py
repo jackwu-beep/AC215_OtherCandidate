@@ -88,6 +88,24 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(after['formal_not_before'], before['formal_not_before'])
         self.assertFalse(after['screening_enabled'])
 
+    def test_development_completion_caps_preserve_common_budget_and_formal_lock(self):
+        with self.assertRaisesRegex(BudgetError, 'ten_hour_hold'):
+            self.reserve('development_finish')
+        self.clock += 36001
+        self.assertIsInstance(self.reserve('development_finish'), int)
+        self.assertFalse(self.budget.status()['formal_enabled'])
+        with self.budget.connect() as db:
+            db.execute('INSERT INTO requests(phase,label,status,ceiling,created) VALUES(?,?,?,?,?)',
+                ('development_finish', 'unknown', 'UNKNOWN', 500_000_000, self.clock))
+        with self.assertRaisesRegex(BudgetError, 'development_finish_budget_exhausted'):
+            self.reserve('development_finish')
+        with self.budget.connect() as db:
+            db.execute('DELETE FROM requests')
+            db.executemany('INSERT INTO requests(phase,label,status,ceiling,charged,created) VALUES(?,?,?,?,?,?)',
+                [('development_finish', 'prior', 'SETTLED', 1, 0, self.clock)] * 64)
+        with self.assertRaisesRegex(BudgetError, 'development_finish_budget_exhausted'):
+            self.reserve('development_finish')
+
     def test_smoke_is_three_attempts_including_errors(self):
         for _ in range(3):
             identity = self.reserve()

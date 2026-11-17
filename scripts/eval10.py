@@ -73,13 +73,15 @@ def production_goal_probe(budget, settings, task):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'images', 'cache-report', 'cache-probe'])
+    parser.add_argument('command', choices=['prepare', 'status', 'validate', 'smoke', 'screen', 'finish-dev', 'images', 'cache-report', 'cache-probe'])
     parser.add_argument('--run', action='store_true')
-    parser.add_argument('--tasks', nargs='+', default=['D001', 'D004', 'D006'])
+    parser.add_argument('--tasks', nargs='+')
     parser.add_argument('--hold-images', action='store_true')
     parser.add_argument('--attempt', default='')
     parser.add_argument('--packet-directory', type=Path, default=ROOT / 'docs/evidence/eval10-screen-claim-20261116')
     args = parser.parse_args()
+    if args.tasks is None:
+        args.tasks = ['D002', 'D003', 'D005', 'D007', 'D008', 'D009', 'D010'] if args.command == 'finish-dev' else ['D001', 'D004', 'D006']
     budget = budget_for()
     if args.command == 'prepare':
         binding = ROOT / '.eval10-campaign'
@@ -118,22 +120,28 @@ def main():
         if args.run:
             output['sha256'] = {key: attach_image(budget, key, path.read_bytes(), data) for key, path in available.items()}
         print(json.dumps(output, ensure_ascii=False, indent=2))
-    elif args.command == 'screen':
+    elif args.command in ('screen', 'finish-dev'):
+        from inspectbeforebuy_api.eval10.development import DevelopmentRunner, REMAINING
+        finishing = args.command == 'finish-dev'
         selected = [t for t in data['tasks'] if t['task_id'] in args.tasks]
-        if len(selected) != len(set(args.tasks)) or any(t['split'] != 'development' for t in selected) or len(selected) > 3:
-            raise ValueError('screening_requires_at_most_three_development_tasks')
+        if len(args.tasks) != len(set(args.tasks)) or len(selected) != len(args.tasks) or any(t['split'] != 'development' for t in selected):
+            raise ValueError('unique_development_tasks_required')
+        if finishing and not set(args.tasks).issubset(REMAINING) or not finishing and len(selected) > 3:
+            raise ValueError('remaining_seven_or_three_screening_tasks_required')
+        attempt = (args.attempt or 'development-completion-v1') if finishing else args.attempt
         if not args.run:
             print(json.dumps({'mode': 'preview_no_provider_calls', 'tasks': args.tasks,
-                'attempt': args.attempt or 'initial', 'hold_images': args.hold_images, 'screening_lifetime_limit_usd': .50,
-                'screening_lifetime_max_requests': 48, 'formal_evaluation_run': False}, ensure_ascii=False, indent=2))
+                'attempt': attempt or 'initial', 'hold_images': args.hold_images, 'phase_lifetime_limit_usd': .50,
+                'phase_lifetime_max_requests': 64 if finishing else 48, 'formal_evaluation_run': False}, ensure_ascii=False, indent=2))
             return
         from inspectbeforebuy_api.eval10.partial import PartialRunner
         settings = live_settings(budget)
         if settings.provider != 'vertex' or settings.model != MODEL or not settings.configured:
             raise ValueError('configured_project_deepseek_required')
         budget.initialize()
-        budget.allow_screening()
-        runner = PartialRunner(budget, data, attempt=args.attempt)
+        if not finishing:
+            budget.allow_screening()
+        runner = (DevelopmentRunner if finishing else PartialRunner)(budget, data, attempt=attempt)
         models = [JsonModel(replace(settings, max_output_tokens=4096, timeout=60)) for _ in range(3)]
         runs = []
         for task_id in args.tasks:

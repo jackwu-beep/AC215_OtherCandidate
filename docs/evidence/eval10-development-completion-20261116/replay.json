@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "task_id": "D002",
+      "state": "BUY_READY",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D003",
+      "state": "VERIFY_PRICE",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D005",
+      "state": "BUY_READY",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D007",
+      "state": "BUY_READY",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D008",
+      "state": "NO_SUITABLE_OPTION",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D009",
+      "state": "BUY_READY",
+      "same_saved_run": true
+    },
+    {
+      "task_id": "D010",
+      "state": "BUY_READY",
+      "same_saved_run": true
+    }
+  ],
+  "new_model_calls": 0,
+  "additional_committed_usd": 0,
+  "same_budget": true,
+  "formal_enabled": false
+}

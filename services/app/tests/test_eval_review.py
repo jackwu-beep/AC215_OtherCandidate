@@ -139,3 +139,19 @@ class EvalReviewTests(unittest.TestCase):
         app.selectbox[2].select('B03').run()
         self.assertFalse(app.exception)
         self.assertEqual(self.budget.status()['requests'], [])
+
+    def test_price_verification_stop_and_blocked_messages_are_visible(self):
+        from inspectbeforebuy_api.eval10.development import DevelopmentRunner
+        from inspectbeforebuy_api.staging import StagingModel
+        data = load(ROOT / 'data/eval10/v1/dataset.json')
+        runner = DevelopmentRunner(self.budget, data, attempt='development-completion-v1')
+        runner.advance('D003', [StagingModel()] * 3)
+        with patch('inspectbeforebuy_api.llm.JsonModel.complete', side_effect=AssertionError('page_must_not_call_model')):
+            app = self.app()
+        self.assertFalse(app.exception)
+        self.assertTrue(any('停止结论' in item.value for item in app.subheader))
+        self.assertTrue(any('卖家报价未在当前 listing 生效' in item.value for item in app.success))
+        table = next(frame.value for frame in app.dataframe if '议价结果' in frame.value.columns)
+        self.assertEqual(set(table['下一步']), {'停止沟通，等待核实可执行价格'})
+        self.assertTrue(any('价格讨论结束后新增消息：0；重复议价请求已拦截：2' in item.value for item in app.caption))
+        self.assertEqual(self.budget.status()['requests'], [])

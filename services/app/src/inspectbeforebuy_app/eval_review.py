@@ -49,6 +49,19 @@ def show_partial(budget):
         if decision['recommendations']:
             st.dataframe([{'推荐候选': c['listing_id'], '税前含运费': '$' + format(c['item_plus_shipping_minor'] / 100, '.2f'),
                 '逐项条件': '全部满足', '复核': '已完成'} for c in decision['recommendations']], hide_index=True, width='stretch')
+    negotiations = current['payload'].get('negotiations', [])
+    if negotiations:
+        st.subheader('议价与停止沟通')
+        labels = {'FIRM_PRICE': '卖家不议价', 'PRICE_ACCEPTABLE': '报价在预算内', 'AGREED': '卖家接受报价'}
+        actions = {'BUY_RECOMMENDED': '直接向买家提出购买建议', 'VERIFY_PRICE': '停止沟通，等待核实可执行价格',
+            'COMPARE_ALTERNATIVES': '结束议价，比较其他候选', 'COMPLETE_CHECKS': '议价已结束，继续补齐关键证据'}
+        st.dataframe([{'候选': n['listing_id'], '议价结果': labels.get(n['summary']['status'], n['summary']['status']),
+            '下一步': actions.get(n['summary']['buyer_action'], n['summary']['buyer_action'])}
+            for n in negotiations], hide_index=True, width='stretch')
+        audits = list(current['payload'].get('closed_price_audit', {}).values())
+        if audits:
+            st.caption('价格讨论结束后新增消息：' + str(sum(len(a['sent_after_final_reply']) for a in audits)) +
+                '；重复议价请求已拦截：' + str(sum(a['outbox_count_unchanged'] for a in audits)))
     attributes = {'total_price_usd': '含运费总价', 'storage_gb': '存储容量',
         'battery_health_pct': '电池健康度', 'screen_no_visible_cracks': '屏幕无可见裂痕'}
     candidates = [c for c in current['payload'].get('candidates', []) if isinstance(c, dict)]
