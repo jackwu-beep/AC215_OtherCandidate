@@ -111,14 +111,19 @@ class GoalMessages:
                 task = next((t for t in latest['pending_tasks'] if t['task_id'] == payload['task_id'] and t['kind'] == 'seller_contact' and t['status'] == 'PENDING'), None)
                 if candidate.get('result_invalidated') or candidate.get('evidence_pending') or latest['input_fingerprint'] != record['input_fingerprint'] or not task or task['text'] != payload['text']:
                     raise Conflict('review_current_exact_message')
+                from .investigation_questions import deliveries, pending_check_ids
+                waiting = set().union(*(pending_check_ids(d) for d in deliveries(db, latest)))
+                if task['check_ids'] and set(task['check_ids']) <= waiting:
+                    raise Conflict('already_awaiting_same_evidence')
             if db.execute("SELECT 1 FROM purchase_goal_outbox WHERE owner_id=? AND goal_id=? AND candidate_id=? AND status IN ('DISPATCHING','UNKNOWN')", (owner, goal_id, candidate_id)).fetchone():
                 raise Conflict('prior_send_outcome_unknown_do_not_resend')
             saved = {'candidate_id': candidate_id, 'source': source, 'buyer': account['buyer'], 'account_version': account['version'],
                 'text': payload['text'], 'task_id': payload['task_id'], 'kind': task['kind'], 'case_id': candidate.get('case_id'),
                 'case_revision': latest.get('revision'), 'input_fingerprint': fingerprint, 'listing_scope': scope(current, candidate),
                 'requirements_revision': current['requirements_revision'], 'authorized_at': now(), 'event_id': payload['event_id']}
-            from .investigation_questions import question_signature
+            from .investigation_questions import question_signature, evidence_wait_signature
             saved['memory_signature'] = None if negotiating else question_signature(latest, 'seller_contact', task['check_ids'])
+            saved['evidence_wait_signature'] = None if negotiating else evidence_wait_signature(latest, task['check_ids'])
             saved['check_ids'] = task['check_ids']
             db.execute('INSERT INTO purchase_goal_outbox VALUES(?,?,?,?,?,?)', (identity, owner, goal_id, candidate_id, 'DISPATCHING', json.dumps(saved)))
         try:

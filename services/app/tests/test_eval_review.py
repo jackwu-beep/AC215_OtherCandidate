@@ -155,3 +155,21 @@ class EvalReviewTests(unittest.TestCase):
         self.assertEqual(set(table['下一步']), {'停止沟通，等待核实可执行价格'})
         self.assertTrue(any('价格讨论结束后新增消息：0；重复议价请求已拦截：2' in item.value for item in app.caption))
         self.assertEqual(self.budget.status()['requests'], [])
+
+    def test_failed_observation_shows_a_rejection_instead_of_requesting_confirmation(self):
+        from inspectbeforebuy_api.eval10.development import DevelopmentRunner
+        from inspectbeforebuy_api.eval10.workspace import review_image
+        from inspectbeforebuy_api.staging import StagingModel
+        data = load(ROOT / 'data/eval10/v1/dataset.json')
+        for asset in ('A02', 'A04'):
+            attach_image(self.budget, asset, (ROOT / 'data/eval10/generated' / (asset + '.png')).read_bytes(), data)
+            review_image(self.budget, asset, 'approved', 'fixture')
+        runner = DevelopmentRunner(self.budget, data, attempt='image-fixes-v1')
+        runner.advance('D007', [StagingModel()] * 3)
+        with patch('inspectbeforebuy_api.llm.JsonModel.complete', side_effect=AssertionError('page_must_not_call_model')):
+            app = self.app()
+        self.assertFalse(app.exception)
+        self.assertTrue(any('d007-a：已排除：电池健康度不满足购买条件' in item.value for item in app.markdown))
+        advice = next(frame.value for frame in app.dataframe if '推荐候选' in frame.value.columns)
+        self.assertEqual(list(advice['推荐候选']), ['d007-b'])
+        self.assertEqual(self.budget.status()['requests'], [])

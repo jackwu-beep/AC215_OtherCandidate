@@ -1,0 +1,138 @@
+{
+  "attempt": "image-fixes-v1",
+  "tasks": [
+    "D005",
+    "D007"
+  ],
+  "strict_image_fix_acceptance": true,
+  "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+  "formal_evaluation_run": false,
+  "rows": [
+    {
+      "task_id": "D005",
+      "label": "文字先到、图片晚到",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d005-b"
+      ],
+      "prices_usd": [
+        187.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "text_then_late_images_processed": true,
+        "late_price_refresh": true,
+        "one_photo_request_per_candidate": true,
+        "text_reply_does_not_enable_recommendation": true,
+        "all_model_requests_succeeded": false,
+        "frozen_expected_match": true
+      },
+      "strict_checks_passed": false,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d005-a",
+          "d005-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 8,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v12",
+        "research-reviewer-v12"
+      ],
+      "paid_calls": 8,
+      "prompt_tokens": 74610,
+      "completion_tokens": 2170,
+      "uncached_estimate_usd": 0.024987,
+      "unknown_held_usd": 0.0227226,
+      "seller_wait_virtual_minutes": 360,
+      "wall_seconds": 206.396,
+      "seller_messages_sent": 2,
+      "seller_replies": 4
+    },
+    {
+      "task_id": "D007",
+      "label": "图文冲突",
+      "state": "INSUFFICIENT_EVIDENCE",
+      "recommendations": [],
+      "prices_usd": [],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "conflict_89_read_and_excluded": false,
+        "failed_candidate_has_reviewed_terminal_rejection": false,
+        "battery_failure_supported_and_discrepancy_retained": false,
+        "conflict_review_converged": true,
+        "no_more_seller_questions_after_image": false,
+        "all_model_requests_succeeded": false,
+        "frozen_expected_match": false
+      },
+      "strict_checks_passed": false,
+      "frozen_expected_match": false,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d007-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 4,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v12",
+        "research-reviewer-v12"
+      ],
+      "paid_calls": 4,
+      "prompt_tokens": 28591,
+      "completion_tokens": 929,
+      "uncached_estimate_usd": 0.0096921,
+      "unknown_held_usd": 0.020757,
+      "seller_wait_virtual_minutes": 15,
+      "wall_seconds": 135.647,
+      "seller_messages_sent": 1,
+      "seller_replies": 1
+    }
+  ],
+  "all_decision_checks_passed": false,
+  "acceptance_status": "NEEDS_FIXES",
+  "open_issues": [],
+  "frozen_expected_matches": 1,
+  "paid_calls": 12,
+  "additional_uncached_estimate_usd": 0.0346791,
+  "additional_unknown_held_usd": 0.0434796,
+  "cumulative_uncached_estimate_usd": 0.2317845,
+  "cumulative_unknown_held_usd": 0.1526298,
+  "cumulative_committed_usd": 0.3844143,
+  "remaining_hard_budget_usd": 9.6155857,
+  "cache_counters_reported_requests": 0,
+  "cache_counters_unreported_requests": 12,
+  "reported_cache_hit_tokens": 0,
+  "reported_cache_hit_rate": null,
+  "pricing": {
+    "input_usd_per_million": 0.3,
+    "output_usd_per_million": 1.2,
+    "cache_discount_deducted": false
+  }
+}

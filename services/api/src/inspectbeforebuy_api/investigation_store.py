@@ -184,13 +184,29 @@ class InvestigationRepository:
             if repair_question:
                 record['seller_question_recovery'] = record['input_fingerprint']
             elif (record['status'] in ('RESPONSE_INCOMPLETE','NEEDS_REVIEW') or retry_not_dispatched) and not uncertain:
-                count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
-                required = 1 if record.get('review_pending') else 2
-                if count + required > record['limits']['model_requests']:
-                    raise ValueError('investigation_model_budget_exhausted')
-                record['response_attempt'] = record.get('response_attempt', 0) + 1
-                if record.get('last_error'):
-                    record['validation_feedback']=record['last_error']
+                from .runtime_history import expand_request
+                from .investigation_reconciliation import parse_plan
+                from .investigator import Investigator
+                latest = db.execute('SELECT status,payload FROM research_requests WHERE run_id=? ORDER BY rowid DESC LIMIT 1', (identity,)).fetchone()
+                prior = expand_request(db, json.loads(latest[1])) if latest else {}
+                config = prior.get('config', {})
+                revalidate = False
+                if (latest and latest[0] in ('SUCCEEDED', 'REJECTED') and config.get('role') == 'planner'
+                        and config.get('state_hash_version') == 2 and config.get('state_fingerprint') == Investigator.state_fingerprint(record)
+                        and config.get('input_revision') == record['revision'] and config.get('turn') == record['turn']):
+                    try:
+                        _, repairs = parse_plan(prior.get('output', {}).get('data'), record)
+                        revalidate = any(r['origin'] == 'unambiguous_parameter_nesting' for r in repairs)
+                    except (ValueError, TypeError, KeyError):
+                        pass
+                if not revalidate:
+                    count = db.execute('SELECT COUNT(*) FROM research_requests WHERE run_id=?', (identity,)).fetchone()[0]
+                    required = 1 if record.get('review_pending') else 2
+                    if count + required > record['limits']['model_requests']:
+                        raise ValueError('investigation_model_budget_exhausted')
+                    record['response_attempt'] = record.get('response_attempt', 0) + 1
+                    if record.get('last_error'):
+                        record['validation_feedback']=record['last_error']
             record.update(status='QUEUED', result_fresh=False, last_error=None)
             self._write(db, record)
             self._queue(db, record, 'resume:' + event_id)

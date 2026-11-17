@@ -13,14 +13,14 @@ from .investigation_store import InvestigationRepository
 from .llm import JsonModel, ModelError, ModelSettings
 from .investigation_prompts import PLANNER_PROMPT_VERSION, REVIEWER_PROMPT_VERSION, planner_messages, reviewer_messages
 from .investigation_questions import (CONTROLLER_QUESTION_ORIGIN, PENDING_TASK_LIMIT, QUESTION_BODY_BUDGET, ROUND_ACTION_LIMIT,
-    SELLER_MESSAGE_LIMIT, batch_missing_questions, consolidate_pending_questions, deliveries, key_check_ids, seller_question_message, unchanged_wait)
+    SELLER_MESSAGE_LIMIT, batch_missing_questions, consolidate_pending_questions, deliveries, key_check_ids, pending_check_ids, seller_question_message, unchanged_wait)
 from .numeric_evidence import validate_numeric_anchor
 from .research_sources import SourceBackend, SourceError, source_card
 from .tracking_store import Conflict, now
 
 
 VERSION = 'investigator-v1'
-QUESTION_POLICY_VERSION = 'grounded-seller-questions-v3'
+QUESTION_POLICY_VERSION = 'grounded-seller-questions-v4'
 PROMPT_VERSION = PLANNER_PROMPT_VERSION
 LEGACY_PROMPT_VERSION = 'research-prompt-v9'
 RESEARCH_TOOLS = ('search_knowledge', 'search_web', 'read_source', 'inspect_evidence', 'prepare_seller_question', 'request_human_check', 'search_community', 'read_comments')
@@ -128,20 +128,28 @@ def assess(record):
         eligible = [e for e in active if (e['kind'] == (requirement or check)['evidence_kind']
             or check['attribute'] in METADATA and (requirement or check)['evidence_kind']=='seller_statement' and e['kind']=='observation') and e['value'] is not None]
         status = 'UNKNOWN'
-        if eligible and not conflict:
+        from contracts.conditions import matches
+        criterion = requirement or check
+        eligible_values = {json.dumps(float(e['value']) if type(e['value']) in (int, float) else e['value'], sort_keys=True) for e in eligible}
+        observed_failure = (bool(eligible) and criterion['evidence_kind'] == 'observation' and len(eligible_values) == 1
+            and criterion.get('operator', 'known') != 'known' and matches(eligible[-1]['value'], criterion) is False)
+        if eligible and (not conflict or observed_failure):
             value = eligible[-1]['value']
             if requirement or check.get('operator', 'known') != 'known':
                 criterion = requirement or check
-                from contracts.conditions import matches
                 met = matches(value,criterion)
                 status = 'UNKNOWN' if met is None else 'MET' if met else 'UNMET'
             elif eligible[-1].get('support') == 'SUPPORTED' or eligible[-1]['kind'] in ('observation', 'buyer_confirmation'):
                 expected = check.get('expected_boolean')
                 status = ('MET' if type(value) is bool and value == expected else 'UNMET' if type(value) is bool else 'UNKNOWN') if expected is not None else 'UNKNOWN' if type(value) is bool else 'MET' if value is not None else 'UNKNOWN'
-        check.update(requirement_status=status, evidence_status='CONFLICTING' if conflict else 'SUPPORTED' if status != 'UNKNOWN' else 'UNKNOWN',
+        check.update(requirement_status=status, evidence_status='CONFLICTING' if conflict and not observed_failure else 'SUPPORTED' if status != 'UNKNOWN' else 'UNKNOWN',
             evidence_ids=[e.get('evidence_id') or e.get('source_id') for e in eligible],
             related_evidence_ids=[e.get('evidence_id') or e.get('source_id') for e in active])
-        findings.append(copy.deepcopy(check))
+        finding = copy.deepcopy(check)
+        if conflict and observed_failure:
+            finding['cross_scope_conflict'] = {'resolution': 'qualifying_observation_fails_buyer_criterion',
+                'supporting_evidence_ids': check['evidence_ids'], 'related_evidence_ids': check['related_evidence_ids']}
+        findings.append(finding)
     covered = {c['requirement_id'] for c in findings if c.get('requirement_id')}
     from .numeric_evidence import NUMBER
     constraints = re.findall(r'(at least|minimum|at most|maximum|under|less than|more than|>=|<=|≥|≤|至少|不少于|最多|不超过|小于|大于|低于|高于)\s*\$?\s*(' + NUMBER + ')',
@@ -537,10 +545,11 @@ class Investigator:
             artifact = 'battery_settings' if re.search(r'Battery Health.*screenshot|电池健康.*截图', record['intent']['use'], re.I) and requirement.get('unit') in ('percent', '%') else None
             goals.append({**requirement, 'check_ids': [finding['check_id']] if finding else [], 'artifact': artifact,
                 'satisfied': finding.get('requirement_status') == 'MET', 'conflicting': finding.get('evidence_status') == 'CONFLICTING',
-                'current_failed': value is not None and not meets, 'claimed_meets': value is not None and meets})
+                'current_failed': finding.get('requirement_status') == 'UNMET' or value is not None and not meets,
+                'claimed_meets': value is not None and meets})
         sources = [{'source_id': e['evidence_id'], **e} for e in record['evidence'] if e['kind'] == 'seller_statement' and e['subject'] in (record['product']['subject'], 'unassigned')]
         state = review(goals, sources, previous=record.get('goal_progress'),
-            declined=record['context']['declined_attributes'], asked=record.get('goal_contacts', []))
+            single=bool(record.get('purchase_goal_id')), declined=record['context']['declined_attributes'], asked=record.get('goal_contacts', []))
         for goal in state['goals']:
             goal['source_ids_scope'] = 'seller_fulfillment_context_only'
             goal['support_evidence_ids'] = findings.get(goal['requirement_id'], {}).get('evidence_ids', [])
@@ -578,7 +587,7 @@ class Investigator:
             covered.update(i for t in record.get('task_history', []) if t['kind'] == 'seller_contact' and unchanged_wait(record, t) for i in t['check_ids'])
             with self.repo.store.connect() as db:
                 sent = deliveries(db, record)
-            covered.update(i for d in sent if d['status'] in ('DISPATCHING', 'UNKNOWN') or d['status'] == 'SENT' and not d['replied'] and d['awaiting_current'] for i in d['check_ids'])
+            covered.update(i for d in sent for i in pending_check_ids(d))
             covered.update(i for g in progress['goals'] if g['phase'] in ('EXHAUSTED','SATISFIED','WAITING_SELLER') for i in g['check_ids'])
         for action in effective.actions:
             if record.get('purchase_goal_id') and action.tool in ('prepare_seller_question','request_human_check'):
@@ -652,7 +661,9 @@ class Investigator:
                 notes.append(fallback_note)
         body = effective.model_dump()
         body['actions'] = actions[:ROUND_ACTION_LIMIT]
-        if not researching and (any(g['question'] for g in progress['goals']) or progress['closure_eligible'] or any(t['status'] == 'AWAITING_REPLY' for t in record['pending_tasks'])):
+        if not researching and progress['closure_eligible'] and assess(record)['suitability'] == 'UNSUITABLE':
+            body['disposition'] = 'FINISH'
+        elif not researching and (any(g['question'] for g in progress['goals']) or progress['closure_eligible'] or any(t['status'] == 'AWAITING_REPLY' for t in record['pending_tasks'])):
             body['disposition'] = 'WAIT'
         elif (progress['phase'] == 'COMPLETE' or record.get('purchase_goal_id') and not actions) and assess(record)['suitability'] == 'SUITABLE':
             body['disposition'] = 'FINISH'
@@ -767,8 +778,7 @@ class Investigator:
                 with self.repo.store.connect() as db:
                     sent = deliveries(db, record)
                 blocked = next((r for r in sent if r['status'] in ('DISPATCHING', 'UNKNOWN')
-                    or r['status'] == 'SENT' and not r['replied'] and (signature and r['memory_signature'] == signature
-                        or r['awaiting_current'] and set(params['check_ids']) <= set(r['check_ids']))), None)
+                    or set(params['check_ids']) <= pending_check_ids(r)), None)
                 if blocked:
                     return {'available': False, 'reason': 'prior_send_outcome_unknown' if blocked['status'] != 'SENT' else 'already_awaiting_same_evidence',
                         'delivery_id': blocked['delivery_id']}

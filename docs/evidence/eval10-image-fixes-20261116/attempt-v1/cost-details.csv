@@ -1,0 +1,13 @@
+request_id,task_id,status,prompt_tokens,completion_tokens,cache_usage_status,cache_hit_tokens,cache_miss_tokens,uncached_estimate_usd,unknown_held_usd,error
+63,D005,SETTLED,9270,349,unreported,,,0.0031998,0,
+64,D005,SETTLED,9485,416,unreported,,,0.0033447,0,
+65,D005,SETTLED,10024,181,unreported,,,0.0032244,0,
+66,D005,SETTLED,10113,178,unreported,,,0.0032475,0,
+67,D005,SETTLED,10273,269,unreported,,,0.0034047,0,
+68,D005,SETTLED,10357,312,unreported,,,0.0034815,0,
+69,D005,UNKNOWN,,,,,,,0.0227226,ModelError:model_timeout
+70,D005,SETTLED,15088,465,unreported,,,0.0050844,0,
+71,D007,SETTLED,9289,429,unreported,,,0.0033015,0,
+72,D007,SETTLED,9357,288,unreported,,,0.0031527,0,
+73,D007,SETTLED,9945,212,unreported,,,0.0032379,0,
+74,D007,UNKNOWN,,,,,,,0.020757,ModelError:model_timeout

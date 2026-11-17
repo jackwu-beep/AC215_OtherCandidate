@@ -18,7 +18,11 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def report(directory, attempt):
+def report(directory, attempt, *, tasks=REMAINING, strict=False):
+    if len(tasks) != len(set(tasks)) or not set(tasks).issubset(REMAINING):
+        raise ValueError('unique_development_report_tasks_required')
+    if strict and set(tasks) != {'D005', 'D007'}:
+        raise ValueError('strict_image_fix_report_requires_d005_d007')
     budget, data = budget_for(), load(DATASET)
     runner = DevelopmentRunner(budget, data, attempt=attempt)
     before = json.loads((directory / 'budget-before.json').read_text())
@@ -38,7 +42,7 @@ def report(directory, attempt):
                 'uncached_estimate_usd': r['charged'] / 1e9 if r['charged'] is not None else '',
                 'unknown_held_usd': r['ceiling'] / 1e9 if r['charged'] is None else 0, 'error': r['error']})
     rows, issues = [], []
-    for task_id in REMAINING:
+    for task_id in tasks:
         task = next(t for t in data['tasks'] if t['task_id'] == task_id)
         run = runner.get(runner.identity(task))
         if not run:
@@ -63,6 +67,7 @@ def report(directory, attempt):
         paid = [r for r in requests if r['label'].split(':')[0] == task_id]
         delivered = run['payload'].get('delivered', {})
         audits = list(run['payload'].get('closed_price_audit', {}).values())
+        events = [json.loads(line) for line in (directory / (task_id + '.jsonl')).read_text().splitlines()]
         checks = {'terminal': run['state'] in TERMINAL, 'no_order_submitted': decision.get('order_submitted') is False,
             'all_recommendations_reviewed': all(c['coverage_reviewed'] for c in recs),
             'all_recommended_conditions_met': all(len(c['findings']) >= 4 and all(f['requirement_status'] == 'MET' for f in c['findings']) for c in recs),
@@ -79,6 +84,10 @@ def report(directory, attempt):
             checks['text_then_late_images_processed'] = len(delivered) == 4 and run['payload']['virtual_minute'] == 360 and bool(ids)
             checks['late_price_refresh'] = bool(run['payload'].get('refreshed'))
             asks = [s for s in outbox if s['status'] == 'SENT' and requests_battery_photo(s['text'])]
+            if strict:
+                checks['one_photo_request_per_candidate'] = len(asks) == 2 and len({s['candidate_id'] for s in asks}) == 2
+                checkpoints = [e for e in events if e['kind'] == 'eligibility_checkpoint' and e['virtual_minute'] == 1]
+                checks['text_reply_does_not_enable_recommendation'] = bool(checkpoints) and all(not e['payload']['recommendations'] for e in checkpoints)
             if len(asks) > len({s['candidate_id'] for s in asks}):
                 issues.append({'task_id': task_id, 'kind': 'repeated_photo_request_while_waiting',
                     'initial_photo_requests': len({s['candidate_id'] for s in asks}), 'total_photo_requests': len(asks),
@@ -87,6 +96,17 @@ def report(directory, attempt):
             readings = [i.get('reading', {}).get('value') for d in delivered.values() for i in d.get('images', [])]
             checks['conflict_89_read_and_excluded'] = 89 in readings and 'd007-a' not in ids and ids == ['d007-b']
             revisions = sum(not h['accepted'] for d in details for h in (d.get('investigation') or {}).get('review_history', []))
+            if strict:
+                negative = next((d['investigation'] for d in details
+                    if d['candidate']['item_id'] == run['payload']['mapping']['d007-a']), None) or {}
+                result = negative.get('result') or {}
+                battery = next((f for f in result.get('findings', []) if f['attribute'] == 'battery_health_pct'), {})
+                checks['failed_candidate_has_reviewed_terminal_rejection'] = (negative.get('status') == 'COMPLETE'
+                    and result.get('suitability') == 'UNSUITABLE' and result.get('coverage_reviewed') is True)
+                checks['battery_failure_supported_and_discrepancy_retained'] = (battery.get('requirement_status') == 'UNMET'
+                    and battery.get('evidence_status') == 'SUPPORTED' and bool(battery.get('cross_scope_conflict')))
+                checks['conflict_review_converged'] = revisions == 0
+                checks['no_more_seller_questions_after_image'] = len(outbox) == 2
             if revisions > 1:
                 issues.append({'task_id': task_id, 'kind': 'conflict_review_did_not_converge', 'review_revisions': revisions,
                     'description': '89% 候选被挡在推荐外；控制器保留 CONFLICTING/UNKNOWN，复核反复要求改成失败，未形成完整排除结论'})
@@ -97,6 +117,9 @@ def report(directory, attempt):
                 for d in delivered.values() for i in d.get('images', [])) and 'd009-a' not in ids and ids == ['d009-b']
         match = decision.get('outcome') == task['expected']['outcome'] and (
             bool(ids) and set(ids).issubset(task['expected']['acceptable_listing_ids']) if decision.get('outcome') == 'BUY_READY' else not ids)
+        if strict:
+            checks['all_model_requests_succeeded'] = bool(calls) and all(c['status'] == 'SUCCEEDED' for c in calls)
+            checks['frozen_expected_match'] = match
         rows.append({'task_id': task_id, 'label': task['label'], 'state': run['state'], 'recommendations': ids,
             'prices_usd': [c['item_plus_shipping_minor'] / 100 for c in recs], 'strict_checks': checks,
             'strict_checks_passed': all(checks.values()), 'frozen_expected_match': match,
@@ -112,9 +135,11 @@ def report(directory, attempt):
             'seller_messages_sent': sum(s['status'] == 'SENT' for s in outbox), 'seller_replies': len(inbox)})
     reported = [r for r in requests if (r['usage'] or {}).get('cache_usage_status') == 'reported']
     denominator = sum(r['usage']['prompt_tokens'] for r in reported)
-    summary = {'attempt': attempt, 'dataset_sha256': digest(data), 'formal_evaluation_run': False,
+    passed = all(r.get('strict_checks_passed', False) for r in rows)
+    summary = {'attempt': attempt, 'tasks': list(tasks), 'strict_image_fix_acceptance': strict,
+        'dataset_sha256': digest(data), 'formal_evaluation_run': False,
         'rows': rows, 'all_decision_checks_passed': all(r.get('strict_checks_passed', False) for r in rows),
-        'acceptance_status': 'NEEDS_FIXES' if issues else 'DECISION_CHECKS_PASSED', 'open_issues': issues,
+        'acceptance_status': 'NEEDS_FIXES' if issues or not passed else 'STRICT_ACCEPTANCE_PASSED' if strict else 'DECISION_CHECKS_PASSED', 'open_issues': issues,
         'frozen_expected_matches': sum(r.get('frozen_expected_match', False) for r in rows),
         'paid_calls': len(requests), 'additional_uncached_estimate_usd': round(after['charged_usd'] - before['charged_usd'], 9),
         'additional_unknown_held_usd': round(after['reserved_usd'] - before['reserved_usd'], 9),
@@ -124,6 +149,12 @@ def report(directory, attempt):
         'reported_cache_hit_tokens': sum(r['usage']['cache_hit_tokens'] for r in reported),
         'reported_cache_hit_rate': sum(r['usage']['cache_hit_tokens'] for r in reported) / denominator if denominator else None,
         'pricing': {'input_usd_per_million': .30, 'output_usd_per_million': 1.20, 'cache_discount_deducted': False}}
+    summary['prior_checkpoints'] = []
+    for path in sorted(directory.glob('attempt-*/summary.json')):
+        prior = json.loads(path.read_text())
+        summary['prior_checkpoints'].append({'directory': path.parent.name, 'attempt': prior['attempt'],
+            'acceptance_status': prior['acceptance_status'], 'rows': [{k: r[k] for k in
+                ('task_id', 'state', 'strict_checks_passed')} for r in prior['rows']]})
     write_json(directory / 'summary.json', summary)
     return summary
 
@@ -132,5 +163,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--directory', type=Path, default=ROOT / 'docs/evidence/eval10-development-completion-20261116')
     parser.add_argument('--attempt', default='development-completion-v1')
+    parser.add_argument('--tasks', nargs='+', default=REMAINING)
+    parser.add_argument('--strict', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(report(args.directory, args.attempt), ensure_ascii=False, indent=2))
+    print(json.dumps(report(args.directory, args.attempt, tasks=args.tasks, strict=args.strict), ensure_ascii=False, indent=2))

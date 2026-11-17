@@ -209,6 +209,29 @@ def question_signature(record, kind, check_ids):
         {k: sorted(set(v) & attributes) for k, v in record['context'].items() if k.startswith('declined')}])
 
 
+def evidence_wait_signature(record, check_ids):
+    ids = [i for i in check_ids if i in record['checks'] and record['checks'][i]['evidence_kind'] == 'observation']
+    if not ids:
+        return None
+    attributes = {record['checks'][i]['attribute'] for i in ids}
+    scoped = {**record, 'evidence': [e for e in record['evidence'] if e['kind'] == 'observation'
+        and e['attribute'] in attributes and e['subject'] == record['product']['subject']]}
+    processing = [e for e in record['evidence'] if e['attribute'] == 'image_review_required'
+        and e['subject'] == record['product']['subject']]
+    return digest([question_signature(scoped, 'seller_contact', ids), processing])
+
+
+def pending_check_ids(delivery):
+    if delivery['status'] in ('DISPATCHING', 'UNKNOWN'):
+        return set(delivery['check_ids'])
+    if delivery['status'] != 'SENT':
+        return set()
+    waiting = set(delivery.get('awaiting_evidence_check_ids', []))
+    if not delivery['replied'] and delivery['awaiting_current']:
+        waiting.update(set(delivery['check_ids']) - set(delivery.get('evidence_wait_check_ids', [])))
+    return waiting
+
+
 def consolidate_pending_questions(record,findings,*,linked_task_ids=()):
     """Merge unsent seller drafts for the current input into one draft per connected group.
 
@@ -294,7 +317,12 @@ def deliveries(db, record):
     for identity, status, raw in rows:
         saved = json.loads(raw)
         signature = saved.get('memory_signature')
+        ids = saved.get('check_ids', [])
+        proof = saved.get('evidence_wait_signature')
+        waiting = bool(proof and proof == evidence_wait_signature(record, ids))
+        observed = [i for i in ids if proof and i in record['checks'] and record['checks'][i]['evidence_kind'] == 'observation']
         result.append({'delivery_id': identity, 'status': status, 'memory_signature': signature, 'check_ids': saved.get('check_ids', []),
-            'awaiting_current': bool(signature and signature == question_signature(record, 'seller_contact', saved.get('check_ids', []))),
+            'evidence_wait_check_ids': observed, 'awaiting_evidence_check_ids': observed if waiting else [],
+            'awaiting_current': bool(signature and signature == question_signature(record, 'seller_contact', ids)),
             'replied': any(r.get('outbox_id') == identity for r in replies)})
     return result

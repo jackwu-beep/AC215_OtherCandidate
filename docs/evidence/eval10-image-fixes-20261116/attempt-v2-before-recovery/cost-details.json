@@ -1,0 +1,484 @@
+[
+  {
+    "id": 63,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 17947500,
+    "charged": 3199800,
+    "created": 1794879129.18724,
+    "finished": 1794879134.287956,
+    "request_id": "eb307b68-6d08-4ff2-ac61-bf297c360af6",
+    "usage": {
+      "prompt_tokens": 9270,
+      "completion_tokens": 349,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 64,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18136800,
+    "charged": 3344700,
+    "created": 1794879134.377596,
+    "finished": 1794879138.57797,
+    "request_id": "26b40a86-d8db-4c88-9610-da1b2862d7be",
+    "usage": {
+      "prompt_tokens": 9485,
+      "completion_tokens": 416,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 65,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18626100,
+    "charged": 3224400,
+    "created": 1794879138.770279,
+    "finished": 1794879141.554564,
+    "request_id": "805c7c09-e24d-4175-87f4-9774b042c397",
+    "usage": {
+      "prompt_tokens": 10024,
+      "completion_tokens": 181,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 66,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18721500,
+    "charged": 3247500,
+    "created": 1794879141.6389499,
+    "finished": 1794879144.340656,
+    "request_id": "bcb08f42-9077-487f-ba4f-954b78236cee",
+    "usage": {
+      "prompt_tokens": 10113,
+      "completion_tokens": 178,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 67,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18835500,
+    "charged": 3404700,
+    "created": 1794879202.820101,
+    "finished": 1794879206.733699,
+    "request_id": "486ef0bb-42c2-421f-b6b9-d8068ab097dd",
+    "usage": {
+      "prompt_tokens": 10273,
+      "completion_tokens": 269,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 68,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18929100,
+    "charged": 3481500,
+    "created": 1794879206.823852,
+    "finished": 1794879210.164392,
+    "request_id": "a3c563a0-457c-4695-bb68-8fcf171ad016",
+    "usage": {
+      "prompt_tokens": 10357,
+      "completion_tokens": 312,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 69,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "UNKNOWN",
+    "ceiling": 22722600,
+    "charged": null,
+    "created": 1794879210.245337,
+    "finished": 1794879330.516021,
+    "request_id": null,
+    "usage": null,
+    "error": "ModelError:model_timeout"
+  },
+  {
+    "id": 70,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 22978800,
+    "charged": 5084400,
+    "created": 1794879330.614513,
+    "finished": 1794879335.065943,
+    "request_id": "e22a8d02-c71f-4e31-af2e-8bb3cc5b056d",
+    "usage": {
+      "prompt_tokens": 15088,
+      "completion_tokens": 465,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 71,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 17943000,
+    "charged": 3301500,
+    "created": 1794879335.5768661,
+    "finished": 1794879341.046679,
+    "request_id": "40355046-4ff4-4249-b9ed-394528b4e4c4",
+    "usage": {
+      "prompt_tokens": 9289,
+      "completion_tokens": 429,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 72,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 17983500,
+    "charged": 3152700,
+    "created": 1794879341.114901,
+    "finished": 1794879344.819484,
+    "request_id": "c6fc82a3-d264-4b62-87fa-ff78f0448ee3",
+    "usage": {
+      "prompt_tokens": 9357,
+      "completion_tokens": 288,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 73,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v1",
+    "status": "SETTLED",
+    "ceiling": 18510600,
+    "charged": 3237900,
+    "created": 1794879345.725219,
+    "finished": 1794879350.8216069,
+    "request_id": "35cd5b1a-f025-45e8-983a-78e5debf2435",
+    "usage": {
+      "prompt_tokens": 9945,
+      "completion_tokens": 212,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 74,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v1",
+    "status": "UNKNOWN",
+    "ceiling": 20757000,
+    "charged": null,
+    "created": 1794879350.8978481,
+    "finished": 1794879470.957077,
+    "request_id": null,
+    "usage": null,
+    "error": "ModelError:model_timeout"
+  },
+  {
+    "id": 75,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 17947500,
+    "charged": 3222300,
+    "created": 1794879532.0249012,
+    "finished": 1794879536.18606,
+    "request_id": "65e111a7-63cc-4e69-984b-e5c8f11d369b",
+    "usage": {
+      "prompt_tokens": 9289,
+      "completion_tokens": 363,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 76,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18127200,
+    "charged": 3286500,
+    "created": 1794879536.281891,
+    "finished": 1794879539.739435,
+    "request_id": "2dad3f38-d373-43d4-8246-330f03762257",
+    "usage": {
+      "prompt_tokens": 9503,
+      "completion_tokens": 363,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 77,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18685200,
+    "charged": 3257100,
+    "created": 1794879539.931885,
+    "finished": 1794879542.369938,
+    "request_id": "8a89b8e0-1310-4a09-983b-8bb69a9fb43e",
+    "usage": {
+      "prompt_tokens": 10081,
+      "completion_tokens": 194,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 78,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18693300,
+    "charged": 3237000,
+    "created": 1794879542.487066,
+    "finished": 1794879544.715466,
+    "request_id": "66294520-8c64-47f0-be07-f74233d422fb",
+    "usage": {
+      "prompt_tokens": 10126,
+      "completion_tokens": 166,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 79,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18894600,
+    "charged": 3277800,
+    "created": 1794879546.13961,
+    "finished": 1794879548.0850308,
+    "request_id": "8a18fc89-63d0-4c82-a8f3-9164293ef9e8",
+    "usage": {
+      "prompt_tokens": 10350,
+      "completion_tokens": 144,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 80,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18900900,
+    "charged": 3319500,
+    "created": 1794879548.173475,
+    "finished": 1794879550.932183,
+    "request_id": "8447faac-f09e-405a-b64f-190a66aa719c",
+    "usage": {
+      "prompt_tokens": 10357,
+      "completion_tokens": 177,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 81,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 22854600,
+    "charged": 6240900,
+    "created": 1794879551.020792,
+    "finished": 1794879563.829826,
+    "request_id": "0650d820-4b2e-424b-b9f7-580e8554b2d2",
+    "usage": {
+      "prompt_tokens": 14919,
+      "completion_tokens": 1471,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 82,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 22864800,
+    "charged": 5128500,
+    "created": 1794879563.909406,
+    "finished": 1794879569.550129,
+    "request_id": "6c0fa791-8d31-4818-a8ec-9a99a4a8c60d",
+    "usage": {
+      "prompt_tokens": 14955,
+      "completion_tokens": 535,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 83,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 20650500,
+    "charged": 3987300,
+    "created": 1794879569.651159,
+    "finished": 1794879694.3954098,
+    "request_id": "5b6a2977-57c3-4f9e-adf1-99f007353591",
+    "usage": {
+      "prompt_tokens": 11815,
+      "completion_tokens": 369,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 84,
+    "phase": "development_finish",
+    "label": "D005:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 28918800,
+    "charged": 6927000,
+    "created": 1794879694.530284,
+    "finished": 1794879701.247574,
+    "request_id": "eb3abda9-f2bd-48c1-bbe7-c1a82d2af638",
+    "usage": {
+      "prompt_tokens": 20530,
+      "completion_tokens": 640,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 85,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 17943000,
+    "charged": 3006900,
+    "created": 1794879701.721545,
+    "finished": 1794879704.294145,
+    "request_id": "b692ac8b-c20e-4dac-80ce-b53dd870e62c",
+    "usage": {
+      "prompt_tokens": 9287,
+      "completion_tokens": 184,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 86,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 17983500,
+    "charged": 3253500,
+    "created": 1794879704.376519,
+    "finished": 1794879830.7125041,
+    "request_id": "00dc570b-e474-4bb6-bd75-7ef443016424",
+    "usage": {
+      "prompt_tokens": 9361,
+      "completion_tokens": 371,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 87,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 18477600,
+    "charged": 3186000,
+    "created": 1794879831.516646,
+    "finished": 1794879834.397103,
+    "request_id": "77cc04cf-8b08-4f21-9716-2f9a4034e536",
+    "usage": {
+      "prompt_tokens": 9912,
+      "completion_tokens": 177,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  },
+  {
+    "id": 88,
+    "phase": "development_finish",
+    "label": "D007:image-fixes-v2",
+    "status": "SETTLED",
+    "ceiling": 20513400,
+    "charged": 4461900,
+    "created": 1794879834.481382,
+    "finished": 1794879839.6404932,
+    "request_id": "b0d4a207-ed87-4f17-94fa-171ced6e94d4",
+    "usage": {
+      "prompt_tokens": 12605,
+      "completion_tokens": 567,
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    "error": null
+  }
+]

@@ -1,0 +1,217 @@
+{
+  "identity": "partial-d005-ace1b4f2e61c-image-fixes-v1",
+  "task_id": "D005",
+  "goal_id": "pg_ceb46e864069842429442adf4fc1d858",
+  "state": "WAITING_ASSET",
+  "payload": {
+    "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+    "task_sha256": "ace1b4f2e61c89b76280237d594117d8b996373b1db00fb06a7020af2ebd2ca2",
+    "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d005-ace1b4f2e61c-image-fixes-v1",
+    "mapping": {
+      "d005-a": "v1|111761590459|0",
+      "d005-b": "v1|111761590460|0",
+      "d005-c": "v1|111761590461|0"
+    },
+    "virtual_minute": 1,
+    "delivered": {
+      "early-text-d005-a": {
+        "reply": {
+          "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-early-text-d005-a",
+          "messageBody": "Battery health is 95%. I will send the screenshot later.",
+          "senderUsername": "seller-d005-a",
+          "recipientUsername": "local-eval-buyer",
+          "createdDate": "2026-11-17T01:32:18.728065+00:00"
+        },
+        "sent": {
+          "id": "gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+          "status": "SENT",
+          "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+          "source": {
+            "listing_id": "111761590459",
+            "seller": "seller-d005-a"
+          },
+          "buyer": "local-eval-buyer",
+          "account_version": 1,
+          "text": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks.",
+          "task_id": "task_212f05ce5e975f47b81ae635",
+          "kind": "seller_contact",
+          "case_id": "inv_0336cdf197702291292a201baf0e4f62",
+          "case_revision": 1,
+          "input_fingerprint": "eaeac8b654db9a82f4aa81b34f1003ea38d2be66dc3813ccafd2be9961501c62",
+          "listing_scope": "7ad8d77f747cacd22fa9e6f463251c253293f0497069b789960c2099fb527620",
+          "requirements_revision": 1,
+          "authorized_at": "2026-11-17T01:32:18.690914+00:00",
+          "event_id": "approve-task_212f05ce5e975f47b81ae635",
+          "memory_signature": "b2415890e7d7ce6dceed17e0640aac42c4cbba5c3fc28b3b06c46591bb03579e",
+          "evidence_wait_signature": "99d07eedb8fc74652481f3d5cc31369aa6cc0854f1a54648041b44f1cf602540",
+          "check_ids": [
+            "check_f17a5b8f5aa63c771aa338b8"
+          ],
+          "receipt": {
+            "messageId": "local-gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+            "messageBody": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks."
+          }
+        },
+        "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+        "applied": true,
+        "inbox_status": "APPLIED",
+        "images": []
+      },
+      "early-text-d005-b": {
+        "reply": {
+          "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-early-text-d005-b",
+          "messageBody": "Battery health is 95%. I will send the screenshot later.",
+          "senderUsername": "seller-d005-b",
+          "recipientUsername": "local-eval-buyer",
+          "createdDate": "2026-11-17T01:32:18.736408+00:00"
+        },
+        "sent": {
+          "id": "gmo_48f19129c699c7797760ebca98104def",
+          "status": "SENT",
+          "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+          "source": {
+            "listing_id": "111761590460",
+            "seller": "seller-d005-b"
+          },
+          "buyer": "local-eval-buyer",
+          "account_version": 1,
+          "text": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks.",
+          "task_id": "task_349bd86c3af49781d6dff85d",
+          "kind": "seller_contact",
+          "case_id": "inv_45a8b7c61cb90d9202c5e97b1a209aa4",
+          "case_revision": 1,
+          "input_fingerprint": "5175b2bc46d6ab5b7f83e968bf5708019e7724581fa73d8929bcab9c9039a09c",
+          "listing_scope": "a132e4b9bd832aa40d08b111da16d73af754eadcc5cdf76eb4b0a8ea82a40adf",
+          "requirements_revision": 1,
+          "authorized_at": "2026-11-17T01:32:18.704918+00:00",
+          "event_id": "approve-task_349bd86c3af49781d6dff85d",
+          "memory_signature": "392774b8bffa928153df0213e2a5263063fa38be0a540caeba54f2f23af5c37f",
+          "evidence_wait_signature": "4a8112eb4b0632c01d937b08486f47b67bffc545c3ed0a7b258d069535dd3b57",
+          "check_ids": [
+            "check_c4bf83b9700bb5a156aee7a0"
+          ],
+          "receipt": {
+            "messageId": "local-gmo_48f19129c699c7797760ebca98104def",
+            "messageBody": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks."
+          }
+        },
+        "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+        "applied": true,
+        "inbox_status": "APPLIED",
+        "images": []
+      }
+    },
+    "waiting_assets": [
+      "B01"
+    ],
+    "model_requests": 4,
+    "mode": "development_completion",
+    "formal_evaluation": false,
+    "attempt": "image-fixes-v1",
+    "protocol": {
+      "version": "development-completion-v1",
+      "phase": "development_finish",
+      "offer_policy": "listed_item_minus_2000_cents; maximum_listed_item; two_rounds",
+      "delayed_photo_overlay": "D005: public battery claim at minute 1, original image at minute 360",
+      "clock": "virtual seller delay; real transport timestamps; unchanged price refresh after 60 virtual minutes",
+      "scope": "confirmed requirements through pre-order decision; local marketplace and seller transport"
+    },
+    "protocol_sha256": "62b6fc19ccdbfd1d73ca8432e812b05284f623e802400b838167fde864343dd9",
+    "wall_started_at": 1794879129.05713,
+    "recommendations": [],
+    "production_phase": "WAITING",
+    "candidates": [
+      {
+        "listing_id": "d005-a",
+        "status": "WAITING",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-61d89db4678333d16b2a"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_16704a95516ddfaa9633c1e6"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "UNKNOWN",
+            "evidence_ids": []
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_536a8faac0e3145b1efc40b2"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": true,
+        "last_error": null,
+        "coverage_reviewed": false
+      },
+      {
+        "listing_id": "d005-b",
+        "status": "WAITING",
+        "checks": [
+          {
+            "attribute": "total_price_usd",
+            "status": "MET",
+            "evidence_ids": [
+              "platform-price-34a0d6650074c11a7f65"
+            ]
+          },
+          {
+            "attribute": "storage_gb",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_287ac6f0a64f6699cc4151a8"
+            ]
+          },
+          {
+            "attribute": "battery_health_pct",
+            "status": "UNKNOWN",
+            "evidence_ids": []
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "status": "MET",
+            "evidence_ids": [
+              "listing_afd19d4822d5a43830f115a4"
+            ]
+          }
+        ],
+        "questions": [],
+        "result_fresh": true,
+        "last_error": null,
+        "coverage_reviewed": false
+      },
+      {
+        "listing_id": "d005-c",
+        "status": "OUT_OF_SCOPE",
+        "checks": [],
+        "questions": [],
+        "result_fresh": null,
+        "last_error": null,
+        "coverage_reviewed": false
+      }
+    ],
+    "decision": null,
+    "seller_requests": {
+      "gmo_ffb6fc5fb734d329e4da7b2702a0789d": {
+        "virtual_minute": 0
+      },
+      "gmo_48f19129c699c7797760ebca98104def": {
+        "virtual_minute": 0
+      }
+    }
+  },
+  "updated": 1794879144.47797
+}

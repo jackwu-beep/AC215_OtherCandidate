@@ -15,6 +15,17 @@ proposal, reviewed, check, ScriptModel = fixtures.proposal, fixtures.reviewed, f
 
 
 class RoleContractTests(unittest.TestCase):
+    def test_flat_question_parameters_are_nested_without_changing_or_mutating_values(self):
+        original = proposal(actions=[{'tool': 'prepare_seller_question', 'check_ids': ['check'], 'question': 'Please send the current screenshot.'}])
+        before = json.dumps(original, sort_keys=True)
+        parsed, repairs = parse_plan(original)
+        self.assertEqual(parsed.actions[0].params, {'check_ids': ['check'], 'question': 'Please send the current screenshot.'})
+        self.assertEqual(json.dumps(original, sort_keys=True), before)
+        self.assertEqual(repairs[0]['origin'], 'unambiguous_parameter_nesting')
+        for change in ({'params': {'question': 'Different question.'}}, {'execute': True}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                parse_plan(proposal(actions=[{**original['actions'][0], **change}]))
+
     def test_review_can_reference_existing_assumption_and_reuse_issue_reasons(self):
         original={'schema_version':'investigation-review-v1','decision':'REVISE','issues':[
             {'kind':'assumption','assumption_id':'unit_binding','reason':'The offered-unit binding is unresolved.','required_fix':'Keep the condition unknown pending confirmation.'}]}
@@ -116,6 +127,27 @@ class RoleExecutionTests(unittest.TestCase):
     def expire(self):
         with self.app.state.store.connect() as db:
             db.execute('UPDATE research_jobs SET lease_until=0')
+
+    def test_explicit_resume_revalidates_known_flat_response_without_a_new_model_call(self):
+        data = fixtures.payload()
+        data['evidence'] = []
+        original = proposal(checks=[check()], actions=[{'tool': 'prepare_seller_question',
+            'check_attributes': ['recording_minutes'], 'question': 'Please send a current recording test for this unit.'}], disposition='WAIT')
+        self.engine.model = ScriptModel([original])
+        self.create(data)
+        with patch('inspectbeforebuy_api.investigation_reconciliation.parse_plan', side_effect=lambda value, record=None: (PlannerDecision.model_validate(value), [])):
+            self.engine.run_once()
+        failed = self.current()
+        self.assertEqual(failed['status'], 'NEEDS_REVIEW')
+        self.engine.model = ScriptModel([])
+        self.engine.repo.resume(failed['case_id'], failed['revision'], 'revalidate')
+        self.engine.run_once()
+        self.assertEqual(self.engine.model.calls, [])
+        self.assertEqual(self.current()['status'], 'WAITING')
+        trace = self.engine.repo.trace(failed['case_id'])
+        self.assertEqual(len(trace['model_requests']), 1)
+        self.assertEqual(trace['model_requests'][0]['output']['data'], original)
+        self.assertTrue(any(c['tool'] == 'received_response_revalidated' for c in trace['calls']))
 
     def test_separate_models_receive_separate_instructions_and_contracts(self):
         planner = ScriptModel([proposal(checks=[check()])])

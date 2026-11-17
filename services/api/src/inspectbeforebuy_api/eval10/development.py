@@ -58,6 +58,8 @@ class DevelopmentRunner(PartialRunner):
                     self.save(run, 'STEP_LIMIT')
                     return run
                 current, _ = self.capture(run, worker, service)
+                self.log(run, 'eligibility_checkpoint', {'recommendations': current['recommendations'],
+                    'candidates': run['payload']['candidates']})
                 for candidate in current['candidates']:
                     candidate_id = candidate['candidate_id']
                     if task_id in ('D002', 'D003', 'D010') and candidate_id in current['recommendations'] and not candidate.get('negotiation'):

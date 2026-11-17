@@ -1,0 +1,20 @@
+{
+  "task_id": "D007",
+  "attempt": "image-fixes-v2",
+  "state": "WAITING_ASSET",
+  "same_goal": true,
+  "raw_response_changed": false,
+  "new_model_calls": 0,
+  "additional_committed_usd": 0,
+  "repairs": [
+    {
+      "field": "actions[0].params",
+      "origin": "unambiguous_parameter_nesting",
+      "moved_fields": [
+        "check_ids",
+        "question"
+      ]
+    }
+  ],
+  "first_photo_request_sent": true
+}

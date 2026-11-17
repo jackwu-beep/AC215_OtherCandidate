@@ -78,8 +78,11 @@ def main():
     parser.add_argument('--tasks', nargs='+')
     parser.add_argument('--hold-images', action='store_true')
     parser.add_argument('--attempt', default='')
+    parser.add_argument('--timeout', type=int, default=60)
     parser.add_argument('--packet-directory', type=Path, default=ROOT / 'docs/evidence/eval10-screen-claim-20261116')
     args = parser.parse_args()
+    if not 15 <= args.timeout <= 180:
+        raise ValueError('model_timeout_must_be_between_15_and_180_seconds')
     if args.tasks is None:
         args.tasks = ['D002', 'D003', 'D005', 'D007', 'D008', 'D009', 'D010'] if args.command == 'finish-dev' else ['D001', 'D004', 'D006']
     budget = budget_for()
@@ -142,7 +145,7 @@ def main():
         if not finishing:
             budget.allow_screening()
         runner = (DevelopmentRunner if finishing else PartialRunner)(budget, data, attempt=attempt)
-        models = [JsonModel(replace(settings, max_output_tokens=4096, timeout=60)) for _ in range(3)]
+        models = [JsonModel(replace(settings, max_output_tokens=4096, timeout=args.timeout)) for _ in range(3)]
         runs = []
         for task_id in args.tasks:
             try:

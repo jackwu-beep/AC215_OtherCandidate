@@ -1,0 +1,9 @@
+{
+  "no_page_errors": true,
+  "shows_reviewed_rejection": "d007-a",
+  "shows_buy_advice": [
+    "d007-b"
+  ],
+  "new_model_calls": 0,
+  "same_budget": true
+}

@@ -69,7 +69,10 @@ def show_partial(budget):
         st.subheader('当前还缺什么')
         for candidate in candidates:
             unresolved = [attributes.get(c['attribute'], c['attribute']) for c in candidate['checks'] if c['status'] != 'MET']
+            failed = [attributes.get(c['attribute'], c['attribute']) for c in candidate['checks'] if c['status'] == 'UNMET']
             description = '待确认 ' + '、'.join(unresolved) if unresolved else '已记录的条件均满足'
+            if failed:
+                description = '已排除：' + '、'.join(failed) + '不满足购买条件'
             if not candidate['checks']:
                 description = '筛选阶段已结束，未进入逐项询证'
             if candidate.get('last_error'):

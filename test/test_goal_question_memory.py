@@ -1,8 +1,10 @@
 import copy
+from datetime import datetime, timezone
 import json
 import unittest
 
 from inspectbeforebuy_api.goal_working_memory import GoalWorkspace
+from inspectbeforebuy_api.tracking_store import Conflict
 from inspectbeforebuy_api.investigation_questions import archive_questions, question_signature,consolidate_pending_questions
 from test import test_goal_input as input_fixtures
 from test import test_goal_messages as fixtures
@@ -108,7 +110,7 @@ class GoalQuestionMemoryTests(unittest.TestCase):
                 r['target'] = 95
         self.assertEqual(self.ask(changed)['status'], 'PENDING')
 
-    def test_actual_reply_ends_wait_without_erasing_the_original_delivery(self):
+    def test_text_reply_preserves_pending_observation_and_original_delivery(self):
         goal, candidate, approval = self.prepare()
         sent = self.messages.send('alice', goal, candidate, approval)['outgoing'][0]
         with self.repo.store.connect() as db:
@@ -116,8 +118,9 @@ class GoalQuestionMemoryTests(unittest.TestCase):
                 json.dumps({'candidate_id': candidate, 'outbox_id': sent['id'], 'reply': {'messageBody': 'Evidence available now'}})))
         memory = GoalWorkspace(self.repo).read('alice', goal)
         row = next(c for c in memory['candidates'] if c['candidate_id'] == candidate)
-        self.assertFalse(row['awaiting_reply'])
+        self.assertTrue(row['awaiting_reply'])
         self.assertTrue(row['communications'][0]['replied'])
+        self.assertTrue(row['communications'][0]['awaiting_evidence_check_ids'])
 
     def test_changed_unit_or_relevant_evidence_changes_question_scope(self):
         goal, candidate, _ = self.prepare()
@@ -154,3 +157,53 @@ class GoalQuestionMemoryTests(unittest.TestCase):
         self.assertFalse(row['awaiting_reply'])
         self.assertEqual(row['state'], 'RECOMMENDABLE')
         self.assertIn({'candidate_id': candidate, 'action': 'compare_reviewed_option'}, memory['next_steps'])
+
+    def test_promised_photo_survives_text_extraction_and_blocks_direct_duplicate_send(self):
+        goal, candidate, approval = self.prepare()
+        sent = self.messages.send('alice', goal, candidate, approval)['outgoing'][0]
+        self.messages.receive('alice', goal, candidate, sent, 'conversation', {
+            'messageId': 'promise', 'messageBody': 'Battery health is 95%. I will send the screenshot later.',
+            'senderUsername': sent['source']['seller'], 'recipientUsername': sent['buyer'],
+            'createdDate': datetime.now(timezone.utc).isoformat()})
+        for _ in range(100):
+            if not self.service.worker.run_once():
+                break
+        record = self.record(goal, candidate)
+        self.assertEqual(self.ask(record)['reason'], 'already_awaiting_same_evidence')
+        self.assertEqual(len(self.provider.sends), 1)
+        check = next(c['check_id'] for c in record['checks'].values() if c['attribute'] == 'battery_health_pct')
+        duplicate = {'task_id': 'duplicate', 'kind': 'seller_contact', 'status': 'PENDING', 'check_ids': [check],
+            'text': 'Please send the Battery Health screenshot.', 'input_fingerprint': record['input_fingerprint']}
+        record['pending_tasks'].append(duplicate)
+        with self.repo.store.connect() as db:
+            self.service.cases._write(db, record)
+        with self.assertRaisesRegex(Conflict, 'already_awaiting_same_evidence'):
+            self.messages.send('alice', goal, candidate, {**approval, 'event_id': 'duplicate',
+                'expected_revision': self.repo.get('alice', goal)['revision'], 'task_id': duplicate['task_id'], 'text': duplicate['text']})
+        self.assertEqual(len(self.provider.sends), 1)
+
+    def test_unreadable_image_and_changed_criteria_allow_a_new_evidence_request(self):
+        from inspectbeforebuy_api.investigation_questions import deliveries, pending_check_ids
+        goal, candidate, approval = self.prepare()
+        self.messages.send('alice', goal, candidate, approval)
+        record = self.record(goal, candidate)
+        changed = copy.deepcopy(record)
+        for c in changed['checks'].values():
+            if c['attribute'] == 'battery_health_pct':
+                c['target'] = 95
+        for r in changed['intent']['requirements']:
+            if r['attribute'] == 'battery_health_pct':
+                r['target'] = 95
+        self.assertEqual(self.ask(changed)['status'], 'PENDING')
+        self.service.evidence('alice', goal, candidate, {'event_id': 'unreadable',
+            'expected_revision': self.repo.get('alice', goal)['revision'], 'evidence': [{
+                'evidence_id': 'bad-image', 'attribute': 'image_review_required', 'value': None,
+                'text': 'Image is unreadable; no health value extracted.', 'kind': 'observation',
+                'subject': record['product']['subject'], 'time': 'unknown', 'certainty': 'uncertain'}]})
+        for _ in range(100):
+            if not self.service.worker.run_once():
+                break
+        current = self.record(goal, candidate)
+        with self.repo.store.connect() as db:
+            self.assertFalse(any(pending_check_ids(d) for d in deliveries(db, current)))
+        self.assertEqual(self.ask(current)['status'], 'PENDING')

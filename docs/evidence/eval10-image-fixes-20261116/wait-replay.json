@@ -1,0 +1,12 @@
+{
+  "task_id": "D005",
+  "state": "WAITING_ASSET",
+  "virtual_minute": 1,
+  "same_goal": true,
+  "replays": 2,
+  "photo_requests": 2,
+  "new_messages": 0,
+  "new_model_calls": 0,
+  "additional_committed_usd": 0,
+  "recommendations_before_image": []
+}
