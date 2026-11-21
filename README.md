@@ -96,6 +96,11 @@ Request and response schemas are available in the authenticated `/docs` and
 
 ## Local demo, tests and repository navigation
 
+For the MS4 requirement "A user-facing app that integrates all components, running
+locally with a single command", use the [local app walkthrough](docs/local-app.md).
+It contains the launch command, a UI acceptance checklist, component connections,
+sample photos, troubleshooting and the scope of the local demo.
+
 [CI](.github/workflows/pr-checks.yml) builds all four service images, runs Python
 lint and the existing API/App/Vision/RAG/Vertex suites, and requires at least 50%
 line coverage across all API source files. It also starts the complete local stack
@@ -123,7 +128,9 @@ storage run as real services. The UI labels this local demo. Real-market/cloud
 configuration is documented in the [deployment guide](docs/cloud-release.md).
 
 ```sh
+make demo-doctor
 make demo-status
+make demo-logs
 make demo-stop
 make demo
 ```

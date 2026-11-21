@@ -4,8 +4,8 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-[CI](../.github/workflows/pr-checks.yml) runs on pushes to `main`, `milestone*`
-and `release/**`, and on PRs targeting `main` or `milestone*`. PR runs check
+[CI](../.github/workflows/pr-checks.yml) runs on pushes to every branch
+and on PRs targeting any branch. PR runs check
 GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
 The CI workflow builds images locally on its runners; it does not publish images
 or deploy services. The existing Production Deploy workflow handles `main` releases.
@@ -107,7 +107,11 @@ CI requires this job in addition to the unit suites and image builds.
 
 [Startup tests](test_local_startup.py) check private generated files, credential
 reuse, concurrent-command locking, invalid ports, unmanaged directories and Compose
-wiring. Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
+wiring. [Preflight tests](test_local_preflight.py) distinguish missing Compose,
+stopped Docker and denied socket access, and verify that a failed preflight does
+not create credentials or start builds. The browser suite also downloads the two
+sample photos from the UI and compares them with the packaged original bytes.
+Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
 screenshots/traces, service logs and container status. A skip fails this job.
 CI uploads these artifacts even on failure. Startup errors and cleanup errors
 return a nonzero exit code; test failures remain failures after cleanup.

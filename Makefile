@@ -2,9 +2,15 @@
 
 PYTHON ?= python3
 
-.PHONY: demo demo-stop demo-status e2e
+.PHONY: demo demo-stop demo-status demo-doctor demo-logs e2e
 demo:
 	$(PYTHON) scripts/run_local.py up
+
+demo-doctor:
+	$(PYTHON) scripts/run_local.py doctor
+
+demo-logs:
+	$(PYTHON) scripts/run_local.py logs
 
 demo-stop:
 	$(PYTHON) scripts/run_local.py down

@@ -18,6 +18,32 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def check_docker():
+    """Fail before staging images, and distinguish an unavailable daemon from denied access."""
+    try:
+        compose = subprocess.run(['docker', 'compose', 'version', '--short'],
+            check=True, capture_output=True, text=True, timeout=20)
+    except FileNotFoundError as error:
+        raise ValueError('Install Docker Desktop or Docker Engine with Compose v2 first') from error
+    except subprocess.SubprocessError as error:
+        raise ValueError('Docker Compose v2 is unavailable; install or update Docker Compose') from error
+    version = compose.stdout.strip().lstrip('v')
+    if not version or not version.split('.')[0].isdigit() or int(version.split('.')[0]) < 2:
+        raise ValueError('Docker Compose v2 or later is required')
+    try:
+        daemon = subprocess.run(['docker', 'info', '--format', '{{.ServerVersion}}'],
+            check=True, capture_output=True, text=True, timeout=20)
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or '').lower()
+        if 'permission denied' in detail or 'operation not permitted' in detail:
+            raise ValueError('Docker socket access is denied for this process. Run the command in a terminal '
+                'with Docker access; restarting Docker does not change this permission') from error
+        raise ValueError('Docker Engine is unavailable. Start Docker Desktop or Docker Engine and retry') from error
+    except subprocess.SubprocessError as error:
+        raise ValueError('Docker Engine did not respond within 20 seconds; check Docker Desktop or Docker Engine') from error
+    return {'compose': version, 'engine': daemon.stdout.strip()}
+
+
 def private_json(path, value):
     with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, delete=False) as stream:
         json.dump(value, stream, indent=2)
@@ -141,19 +167,18 @@ class LocalStack:
         return result
 
     def up(self, app_port=None, api_port=None):
+        print('Checking Docker Compose and Docker Engine...', flush=True)
+        check_docker()
         with self.locked():
             config = self.configure(app_port, api_port)
-            try:
-                subprocess.run(['docker', 'info', '--format', '{{.ServerVersion}}'], check=True, capture_output=True, timeout=20)
-            except FileNotFoundError as error:
-                raise ValueError('Install Docker Desktop or Docker Engine with Compose v2 first') from error
-            except subprocess.SubprocessError as error:
-                raise ValueError('Start Docker Desktop or Docker Engine, then run this command again') from error
             self.check_ports(config)
+            print('Preparing hash-checked model and retrieval assets...', flush=True)
             self.prepare()
             self.run('config', '--quiet')
             for service in ('api', 'app', 'vision', 'rag'):
+                print('Building ' + service + ' (first launch requires internet access)...', flush=True)
                 self.run('build', service)
+            print('Starting services and waiting for the database, model and retrieval index...', flush=True)
             self.run('up', '-d', '--wait', '--wait-timeout', '600')
             urls = self.urls()
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -168,6 +193,7 @@ class LocalStack:
                 for token in config['tokens'].values():
                     print('::add-mask::' + token)
             print('Demo access token: ' + config['tokens']['demo'])
+            print('Open the application, enter the token, then expand "Try the local demo" for the walkthrough.')
             return urls
 
     def down(self, volumes=False):
@@ -177,7 +203,7 @@ class LocalStack:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['up', 'down', 'status', 'logs'], nargs='?', default='up')
+    parser.add_argument('action', choices=['up', 'down', 'status', 'logs', 'doctor'], nargs='?', default='up')
     parser.add_argument('--project', default='ibb-local')
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--app-port', type=int)
@@ -185,7 +211,11 @@ def main():
     args = parser.parse_args()
     stack = LocalStack(args.state_dir or ROOT / '.cache/local' / args.project, args.project)
     try:
-        if args.action == 'up':
+        if args.action == 'doctor':
+            versions = check_docker()
+            print('Docker Engine ' + versions['engine'] + '; Docker Compose ' + versions['compose'])
+            print('Docker prerequisites are available. Run make demo to build and start the application.')
+        elif args.action == 'up':
             stack.up(args.app_port, args.api_port)
         elif args.action == 'down':
             stack.down()

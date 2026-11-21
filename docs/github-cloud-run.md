@@ -4,7 +4,7 @@ Two workflows separate validation from production publishing:
 
 | Workflow | Trigger | Work performed |
 |---|---|---|
-| [CI](../.github/workflows/pr-checks.yml) | PRs targeting `main`/`milestone*`; pushes to `main`, `milestone*` and `release/**` | Lint, all four image builds, API coverage ≥50%, existing service tests and full browser acceptance with isolated PostgreSQL, Vision and RAG; no cloud credentials |
+| [CI](../.github/workflows/pr-checks.yml) | Pushes to every branch; PRs targeting any branch | Lint, all four image builds, API coverage ≥50%, existing service tests and full browser acceptance with isolated PostgreSQL, Vision and RAG; no cloud credentials |
 | [Production Deploy](../.github/workflows/cloud-run.yml) | Application/configuration updates pushed to `main` after merging a PR | Build and publish API/UI images to Artifact Registry, check candidate revisions and release the four goal services |
 
 Develop on a feature branch, open a PR into the active milestone branch, then release the accepted milestone through a PR into `main`. Require the aggregate `CI passed` check before merging; it requires every build, lint, coverage, service-test and browser job to succeed. Enforcing this policy against direct pushes requires repository branch protection configured by an administrator. The production workflow also permits a manual retry of the accepted `main` revision. Vision remains the existing independent service. Documentation-only changes do not trigger a push deployment. Earlier runs retain their historical `Cloud Run Release` name.

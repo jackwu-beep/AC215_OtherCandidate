@@ -881,6 +881,8 @@ def page():
     account = call('GET', '/v1/me')
     if account.get('local_demo'):
         st.info('Local demo · fixed iPhone 13 listings and planning responses. Photo analysis and reference retrieval run locally.')
+        from inspectbeforebuy_app.local_demo_help import render
+        render()
     if st.session_state.get('goal_owner') not in (None, account['owner_id']):
         for key in list(st.session_state):
             if key != 'goal_access_token':

@@ -110,14 +110,19 @@ class UserFlowTests(unittest.TestCase):
         token.press('Enter')
         expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
 
+    def expand(self, label, scope=None):
+        scope = self.page if scope is None else scope
+        scope.locator('summary').get_by_text(label, exact=True).click()
+
     def open_photo(self, identity, candidate=None):
         self.login(identity)
         self.page.get_by_role('tab', name='Meets conditions', exact=False).click()
         card = self.page.locator('.st-key-candidate_card_' + candidate['candidate_id']) if candidate else self.page
         card.get_by_role('button', name='Review investigation', exact=True).first.click()
-        expect(self.page.get_by_role('dialog')).to_be_visible()
-        self.page.get_by_text('Questions and evidence', exact=True).click()
-        self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
+        dialog = self.page.get_by_role('dialog')
+        expect(dialog).to_be_visible()
+        self.expand('Questions and evidence', dialog)
+        self.expand('Inspect a phone screen photo', dialog)
         expect(self.page.get_by_role('group', name='Photo of the offered unit')).to_be_visible()
 
     def selected_candidate(self, goal):
@@ -146,6 +151,17 @@ class UserFlowTests(unittest.TestCase):
         self.assertEqual(result.headers['cache-control'], 'private, no-store')
         return sha
 
+    def test_local_walkthrough_downloads_use_packaged_photos(self):
+        self.login()
+        self.expand('Try the local demo')
+        for label, name in [('Download cracked-screen sample', 'screen_cracked.jpg'),
+                ('Download intact-screen sample', 'screen_intact.jpeg')]:
+            with self.page.expect_download() as pending:
+                self.page.get_by_role('button', name=label, exact=True).click()
+            download = pending.value
+            self.assertEqual(download.suggested_filename, name)
+            self.assertEqual(Path(download.path()).read_bytes(), (ASSETS / name).read_bytes())
+
     def test_browser_purchase_photo_inference_and_restart(self):
         self.login()
         request = self.page.get_by_label('What do you want to buy, and what matters?', exact=True)
@@ -162,12 +178,14 @@ class UserFlowTests(unittest.TestCase):
         self.assertTrue(goal['model_guidance'])
         self.assertNotIn('error_type', goal['catalog_receipt'])
         expect(self.page.get_by_text('2 options have enough reviewed evidence.', exact=False)).to_be_visible()
-        self.page.get_by_text('Reference guidance', exact=True).click()
+        self.expand('Reference guidance')
         expect(self.page.get_by_role('link', name=goal['model_guidance'][0]['title'], exact=True).first).to_be_visible()
         self.page.get_by_role('tab', name='Meets conditions', exact=False).click()
         self.page.get_by_role('button', name='Review investigation', exact=True).first.click()
-        self.page.get_by_text('Questions and evidence', exact=True).click()
-        self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
+        dialog = self.page.get_by_role('dialog')
+        expect(dialog).to_be_visible()
+        self.expand('Questions and evidence', dialog)
+        self.expand('Inspect a phone screen photo', dialog)
         candidate = self.selected_candidate(goal)
         jpg = (ASSETS / 'screen_cracked.jpg').read_bytes()
         png_stream = BytesIO()
@@ -201,7 +219,7 @@ class UserFlowTests(unittest.TestCase):
         self.assertEqual(self.config, self.stack.config())
         self.assert_original(goal, candidate, jpg)
         self.open_photo(identity, candidate)
-        self.page.get_by_text('Optional purchase history', exact=True).click()
+        self.expand('Optional purchase history')
         self.page.get_by_text('I bought this item on eBay', exact=True).click()
         expect(self.page.get_by_role('checkbox', name='I bought this item on eBay', exact=True)).to_be_checked()
         self.page.get_by_role('button', name='Save purchase outcome', exact=True).click()
