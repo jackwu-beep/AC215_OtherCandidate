@@ -59,6 +59,7 @@ def assemble(root, plan, jobs, records, episodes, rescores, pairs, formal, trace
     return {'run_id': plan['run_id'], 'started_at_utc': plan['started_at'], 'profile': plan['profile'],
             'source': {k: v for k, v in plan['source'].items() if k != 'files'},
             'workers': plan['workers'], 'offline_complete': complete, 'source_unchanged': source_unchanged,
+            'toolchain_drift': plan.get('toolchain_drift') or {},
             'dispatch_wall_seconds': wall, 'provider_requests': 0, 'provider_cost_usd': 0, 'replay': plan['replay'],
             'episodes': tracks, 'cases': rows, 'semantic_pairs': pairs,
             'goal_policy': read_report(root, 'goal-policy'), 'autonomy': read_report(root, 'autonomy'),
@@ -78,9 +79,15 @@ def markdown(report):
         f"Dispatch to last result {report['dispatch_wall_seconds']:.2f} seconds. "
         f"0 new provider requests, USD 0 new provider spend. Semantic source `{report['replay']['origin']}`.",
         '',
+    ]
+    if report.get('toolchain_drift'):
+        lines.extend(['**Toolchain differs from the frozen lock; this run does not reproduce the frozen baseline.** '
+                      + ', '.join(f"{key} `{value['frozen']}` → `{value['actual']}`" for key, value in report['toolchain_drift'].items()),
+                      ''])
+    lines.extend([
         '| Offline suite | Strict pass / planned | Scored | False buying recommendations | Missed suitable cases | Checkpoints correct |',
         '|---|---:|---:|---:|---:|---:|',
-    ]
+    ])
     for lane, track in report['episodes'].items():
         for split, score in {'all': track['overall'], **track['splits']}.items():
             lines.append(f"| {lane} · {split} | {score['passed']}/{score['planned']} | {score['scored']} | "
@@ -134,8 +141,10 @@ def markdown(report):
                           f"{ledger['hard_limit_usd']:g} hard limit."])
     trace = report['trace_export']
     trace_count = sum(row['state'] == 'packaged' for row in trace['traces'])
+    skipped = sum(row['state'] != 'packaged' for row in trace['traces'])
     lines.extend(['', '## TraceRoot', '',
-                  f"Evaluation export `{trace['state']}` with {trace_count} packaged case traces. "
+                  f"Evaluation export `{trace['state']}` with {trace_count} packaged case traces"
+                  + (f" ({skipped} without a readable audit database, not uploaded)" if skipped else '') + '. '
                   "Case roots carry case ID, split, deterministic score and failure labels. "
                   "Child spans carry tool names, times and execution status. "
                   "Prompts, seller messages, images and raw tool payloads stay local."])
