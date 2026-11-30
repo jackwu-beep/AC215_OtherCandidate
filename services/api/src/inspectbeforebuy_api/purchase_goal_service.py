@@ -8,6 +8,7 @@ from .agent.tools import digest
 from .purchase_goal_store import GoalRepository
 from .purchase_goal_worker import GoalWorker
 from .tracking_store import Conflict, now
+from .observability import emit
 
 
 class GoalService:
@@ -506,6 +507,7 @@ class GoalService:
         with self.repo.store.connect() as db:
             rows = db.execute("SELECT id,owner_id FROM purchase_goals WHERE status='OPEN' ORDER BY rowid").fetchall()
         for identity, owner in rows:
+            monitor_event = None
             with self.repo.store.connect() as db:
                 db.execute('BEGIN IMMEDIATE')
                 if not db.lock('purchase-goal', identity, wait=False):
@@ -533,7 +535,11 @@ class GoalService:
                         (self.worker.goal_model, self.worker.planner_model, self.worker.reviewer_model))
                     if until > clock:
                         goal['provider_retry_after'] = until
+                    earlier = goal.get('supervision', {}).get('reason')
                     supervise(self.repo, db, goal, clock, deadline)
+                    reason = goal['supervision']['reason']
+                    if reason != earlier and reason in ('worker_unavailable', 'expired_lease'):
+                        monitor_event = 'monitor.' + reason
                     from .goal_freshness import refresh_due, reviewed_option
                     existing_candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,))]
                     waiting_to_decide = (goal.get('freshness_policy') or {}).get('mode') == 'decision_window' and any(reviewed_option(goal, c) for c in existing_candidates)
@@ -570,4 +576,6 @@ class GoalService:
                     goal['revision'] += 1
                 count += 1
                 self.repo.write(db, goal)
+            if monitor_event:
+                emit(monitor_event, severity='ERROR')
         return {'goals_checked': count, 'model_calls': 0}

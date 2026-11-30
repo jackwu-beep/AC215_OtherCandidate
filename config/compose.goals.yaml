@@ -14,6 +14,9 @@ services:
       timeout: 3s
       retries: 12
   api:
+    env_file:
+      - path: ../.env.traceroot
+        required: false
     build:
       context: ..
       dockerfile: services/api/Dockerfile
@@ -21,6 +24,7 @@ services:
         IBB_WITH_POSTGRES: '1'
         IBB_WITH_IAP: '1'
     environment:
+      IBB_CODE_REF: ${IBB_CODE_REF:-unknown}
       IBB_DATABASE_URL: postgresql://inspectbeforebuy:${IBB_GOAL_DB_PASSWORD}@db/inspectbeforebuy
       IBB_GOAL_AUTH_MODE: token
       IBB_GOAL_USER_TOKENS: ${IBB_GOAL_USER_TOKENS:?set distinct per-user access tokens}

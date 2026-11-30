@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sqlite3
 import sys
 from unittest.mock import patch
 
@@ -14,7 +13,8 @@ sys.path[:0] = [str(ROOT / 'services/api/src'), str(ROOT)]
 from inspectbeforebuy_api.agent.service import PurchaseExecutor
 from inspectbeforebuy_api.llm import Completion, JsonModel, ModelError, ModelSettings
 from inspectbeforebuy_api.simulation import benchmark
-from scripts.benchmark_purchase import open_run, rescore
+from scripts.benchmark_purchase import rescore
+from scripts.trace_purchase_eval import read_rows
 
 FIXTURES = Path(os.getenv('IBB_SEMANTIC_FIXTURES') or ROOT / 'test/fixtures/semantic_challenge/responses-v2.json')
 SUITE = ROOT / 'test/fixtures/semantic_challenge/v1'
@@ -24,41 +24,32 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def receipts(phase):
+def receipts(phase, output_root=None):
+    output_root = Path(output_root or ROOT / 'test/output').resolve()
     if phase in ('coverage', 'repaired'):
-        result = receipts('final')
-        paths = sorted((ROOT / 'test/output/semantic-coverage-v1/remaining21/cases').glob('*/tracking.sqlite3'))
+        result = receipts('final', output_root)
+        paths = sorted((output_root / 'semantic-coverage-v1/remaining21/cases').glob('*/tracking.sqlite3'))
         if phase == 'repaired':
-            paths += [ROOT / 'test/output/semantic-five-repair-v1' / ('live-' + name) / 'cases' / name / 'tracking.sqlite3'
+            paths += [output_root / 'semantic-five-repair-v1' / ('live-' + name) / 'cases' / name / 'tracking.sqlite3'
                       for name in ('t13', 't14')]
-        for path in paths:
-            with sqlite3.connect('file:' + str(path) + '?mode=ro', uri=True) as db:
-                for call, payload in db.execute("SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier'"):
-                    data = json.loads(payload)
-                    output = data['output']
-                    raw = output['raw_review']
-                    text = json.loads(data['messages'][-1]['content'])['text']
-                    result[raw['source_sha256']] = {'text': text, 'response': raw,
-                        'origin': 'received_provider_response', 'source_database': str(path.relative_to(ROOT)),
-                        'source_call_id': call, 'source_payload_sha256': digest(data),
-                        'original_request_id': output['provider_request_id']}
-        return result
-    result = {}
-    cases = ('t01', 't02', 't23') if phase in ('initial', 'final') else ('t23',)
-    folder = 'candidate' if phase == 'initial' else 'candidate-repair-t23'
-    for name in cases:
-        path = ROOT / 'test/output/semantic-verifier-v1/live' / folder / 'cases' / name / 'tracking.sqlite3'
-        if phase == 'final':
-            path = ROOT / 'test/output/semantic-verifier-v2/live/final-contract/cases' / name / 'tracking.sqlite3'
-        with sqlite3.connect(path) as db:
-            for call, payload in db.execute("SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier'"):
-                data = json.loads(payload)
-                output = data['output']
-                raw = output['raw_review']
-                text = json.loads(data['messages'][-1]['content'])['text']
-                result[raw['source_sha256']] = {'text': text, 'response': raw, 'origin': 'received_provider_response',
-                    'source_database': str(path.relative_to(ROOT)), 'source_call_id': call,
-                    'source_payload_sha256': digest(data), 'original_request_id': output['provider_request_id']}
+    else:
+        result = {}
+        cases = ('t01', 't02', 't23') if phase in ('initial', 'final') else ('t23',)
+        folder = 'candidate' if phase == 'initial' else 'candidate-repair-t23'
+        source = (output_root / 'semantic-verifier-v2/live/final-contract' if phase == 'final'
+                  else output_root / 'semantic-verifier-v1/live' / folder)
+        paths = [source / 'cases' / name / 'tracking.sqlite3' for name in cases]
+    for path in paths:
+        for call, payload in read_rows(path, "SELECT id,payload FROM agent_audit WHERE tool='model.semantic_verifier' ORDER BY rowid"):
+            data = json.loads(payload)
+            output = data['output']
+            raw = output['raw_review']
+            text = json.loads(data['messages'][-1]['content'])['text']
+            result[raw['source_sha256']] = {'text': text, 'response': raw,
+                'origin': 'received_provider_response',
+                'source_database': str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path),
+                'source_call_id': call, 'source_payload_sha256': digest(data),
+                'original_request_id': output['provider_request_id']}
     return result
 
 

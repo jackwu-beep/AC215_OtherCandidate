@@ -10,6 +10,8 @@ import sys
 import time
 from uuid import uuid4
 
+from .traceroot_monitor import capture as capture_trace_event
+
 
 _context = ContextVar('ibb_observability', default={})
 FIELDS = frozenset(('request_id', 'origin_request_id', 'case_id', 'goal_id', 'candidate_id', 'handoff_id', 'revision', 'job_id', 'generation',
@@ -101,8 +103,10 @@ def emit(event, *, severity='INFO', **fields):
         if not re.fullmatch(r'[a-z][a-z0-9_.]{0,79}', event):
             return
         configure()
+        safe = safe_fields({**context(), **fields})
         logging.getLogger('inspectbeforebuy.events').log(getattr(logging, severity), '',
-            extra={'telemetry': {'event': event, **safe_fields({**context(), **fields})}})
+            extra={'telemetry': {'event': event, **safe}})
+        capture_trace_event(event, severity, safe)
     except Exception:
         pass
 

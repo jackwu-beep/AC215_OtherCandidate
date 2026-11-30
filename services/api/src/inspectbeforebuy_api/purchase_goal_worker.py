@@ -19,6 +19,7 @@ from .llm import JsonModel, ModelSettings
 from .observability import bound, emit
 from .purchase_goal_store import GoalRepository
 from .tracking_store import now
+from .traceroot_monitor import monitor_run
 
 
 def goal_role_settings(role):
@@ -76,7 +77,8 @@ class GoalWorker:
         thread = threading.Thread(target=renew, daemon=True)
         thread.start()
         started = time.monotonic()
-        with bound(goal_id=job['goal_id'], job_id=job['job_id'], generation=job['generation']):
+        with (bound(goal_id=job['goal_id'], job_id=job['job_id'], generation=job['generation']),
+              monitor_run('goal.' + job['kind'].lower())):
             emit('goal.step_started', tool=job['kind'])
             try:
                 goal = self.repo.get(job['owner_id'], job['goal_id'])

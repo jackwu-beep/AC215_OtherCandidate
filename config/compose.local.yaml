@@ -54,6 +54,9 @@ services:
       retries: 30
   api:
     image: ${IBB_LOCAL_PROJECT:?}-api:local
+    env_file:
+      - path: ../.env.traceroot
+        required: false
     build:
       context: ..
       dockerfile: services/api/Dockerfile

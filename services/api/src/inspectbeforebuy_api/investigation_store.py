@@ -282,6 +282,9 @@ class InvestigationRepository:
                 row = db.execute('SELECT payload FROM research_jobs WHERE id=?', (job['execution_id'],)).fetchone()
                 metadata = {**json.loads(row[0]), 'finished_at': now(), 'case_status': record['status']}
                 db.execute("UPDATE research_jobs SET status='SUCCEEDED',lease_until=0,payload=? WHERE id=?", (json.dumps(metadata), job['execution_id']))
+        if done:
+            from .traceroot_monitor import investigation_result
+            investigation_result(record)
         return True
 
     def abandon(self, job):

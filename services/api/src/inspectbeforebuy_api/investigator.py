@@ -1004,6 +1004,7 @@ class Investigator:
         from datetime import datetime, timezone
         import time
         from .observability import bound, emit
+        from .traceroot_monitor import monitor_run
         job = self.repo.claim(self.owner)
         if not job:
             return False
@@ -1018,7 +1019,7 @@ class Investigator:
         fields = {**job.get('correlation', {}), 'case_id': job['run_id'], 'job_id': job['execution_id'],
             'revision': job['revision'], 'generation': job['generation']}
         started = time.monotonic()
-        with bound(**fields):
+        with bound(**fields), monitor_run('investigation'):
             queued = job.get('queued_at')
             wait = max(0, (datetime.now(timezone.utc) - datetime.fromisoformat(queued)).total_seconds() * 1000) if queued else None
             emit('job.started', queue_ms=wait)
