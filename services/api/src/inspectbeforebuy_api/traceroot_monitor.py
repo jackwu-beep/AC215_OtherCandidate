@@ -10,14 +10,18 @@ import math
 import os
 from queue import Full, Queue
 import re
+import struct
 from threading import Lock, Thread
 import time
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
 
-ENDPOINT = 'https://app.traceroot.ai/api/v1/public/traces'
+DEFAULT_HOST = 'https://app.traceroot.ai'
+TRACES_PATH = '/api/v1/public/traces'
+ENDPOINT = DEFAULT_HOST + TRACES_PATH
 TRACE_PREFIX = 'inspectbeforebuy.live.'
 CREDENTIALS = ('TRACEROOT_API_KEY', 'TRACEROOT_GIT_REPO')
 ERROR_EVENTS = {'goal.step_failed', 'job.failed', 'worker.failed', 'goal.worker_loop_failed',
@@ -67,7 +71,15 @@ def _fixed64(number, value):
 
 
 def _attribute(number, key, value):
-    encoded = _integer(3, value) if type(value) is int else _message(1, value)
+    # OpenTelemetry AnyValue: string_value=1, bool_value=2, int_value=3, double_value=4.
+    if type(value) is bool:
+        encoded = _integer(2, int(value))
+    elif type(value) is int:
+        encoded = _integer(3, value)
+    elif type(value) is float:
+        encoded = _fixed64(4, int.from_bytes(struct.pack('<d', value), 'little'))
+    else:
+        encoded = _message(1, value)
     return _message(number, _message(1, key) + _message(2, encoded))
 
 
@@ -139,7 +151,9 @@ class Run:
         spans = [_span(self.trace_id, self.root_id, prefix + self.workflow,
                        self.started, end, attrs, failed=bool(self.failures))]
         recorded = self.events + [event for event in self.failures.values() if event not in self.events]
-        for name, severity, at, output in recorded:
+        failed_events = {id(event) for event in self.failures.values()}
+        for observed in recorded:
+            name, severity, at, output = observed
             finish = min(end, max(self.started, at))
             start = max(self.started, finish - int(output.get('duration_ms', 0) * 1_000_000))
             attributes = {'openinference.span.kind': 'LLM' if name == 'model.completed' else 'TOOL',
@@ -148,12 +162,15 @@ class Run:
                                  ('total_tokens', 'total')):
                 if type(output.get(usage)) is int:
                     attributes['llm.token_count.' + label] = output[usage]
-            spans.append(_span(self.trace_id, os.urandom(8), name, start, finish,
-                               attributes, failed=severity == 'ERROR', parent=self.root_id))
-        resource = (_attribute(1, 'service.name', 'inspectbeforebuy')
-                    + _attribute(1, 'deployment.environment.name', environment))
-        scope = _message(1, _message(1, 'inspectbeforebuy.runtime'))
-        return _message(1, _message(1, resource) + _message(2, scope + b''.join(spans)))
+            spans.append(_span(self.trace_id, os.urandom(8), name, start, finish, attributes,
+                               failed=severity == 'ERROR' or id(observed) in failed_events, parent=self.root_id))
+        return packet('inspectbeforebuy', environment, 'inspectbeforebuy.runtime', spans)
+
+
+def packet(service, environment, scope, spans):
+    """Wrap spans into one ExportTraceServiceRequest for the given service and instrumentation scope."""
+    resource = _attribute(1, 'service.name', service) + _attribute(1, 'deployment.environment.name', environment)
+    return _message(1, _message(1, resource) + _message(2, _message(1, _message(1, scope)) + b''.join(spans)))
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -161,14 +178,26 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def send(key, payload):
-    request = Request(ENDPOINT, payload, headers={
+def endpoint(host=None):
+    """Trace ingest URL. TRACEROOT_HOST_URL may point at TraceRoot Cloud (HTTPS) or a loopback HTTP origin for
+    local development; anything else is rejected so a key is never sent to an arbitrary host."""
+    host = (host or os.environ.get('TRACEROOT_HOST_URL') or DEFAULT_HOST).rstrip('/')
+    origin = urlsplit(host)
+    loopback = origin.scheme == 'http' and origin.hostname in ('localhost', '127.0.0.1', '::1')
+    if (not origin.hostname or origin.username or origin.password or origin.path or origin.query or origin.fragment
+            or (origin.scheme != 'https' and not loopback)):
+        raise ValueError('TRACEROOT_HOST_URL must be an HTTPS origin or a loopback HTTP origin')
+    return host + TRACES_PATH
+
+
+def send(key, payload, host=None, timeout=5):
+    request = Request(endpoint(host), payload, headers={
         'Authorization': f'Bearer {key}', 'Content-Type': 'application/x-protobuf'
     }, method='POST')
     opener = build_opener(_NoRedirect)
     for attempt in range(2):
         try:
-            with opener.open(request, timeout=5):
+            with opener.open(request, timeout=timeout):
                 return
         except HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504) or attempt:

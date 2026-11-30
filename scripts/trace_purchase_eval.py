@@ -11,8 +11,6 @@ import re
 import sqlite3
 import sys
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 def read_rows(path, query, parameters=()):
@@ -119,56 +117,34 @@ def collect_traces(root, case_ids):
 
 
 def encode_otlp(traces):
-    try:
-        from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
-    except ImportError as error:
-        raise ValueError('sending requires opentelemetry-proto (uv run --with opentelemetry-proto ...)') from error
-    message = ExportTraceServiceRequest()
-    resource = message.resource_spans.add()
-    resource.resource.attributes.add(key='service.name').value.string_value = 'inspectbeforebuy-purchase-eval'
-    resource.resource.attributes.add(key='deployment.environment.name').value.string_value = 'evaluation'
-    scope = resource.scope_spans.add()
-    scope.scope.name = 'inspectbeforebuy.purchase_benchmark'
-    types = {bool: 'bool_value', int: 'int_value', str: 'string_value'}
+    """Encode the collected traces with the same hand-rolled OTLP writer the live monitor uses."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'services/api/src'))
+    from inspectbeforebuy_api.traceroot_monitor import _span, packet
+    spans = []
     for trace in traces:
+        trace_id = bytes.fromhex(trace['trace_id'])
         for item in trace['spans']:
-            span = scope.spans.add(name=item['name'], trace_id=bytes.fromhex(trace['trace_id']),
-                                   span_id=bytes.fromhex(item['span_id']),
-                                   parent_span_id=bytes.fromhex(item['parent_span_id']),
-                                   start_time_unix_nano=item['start_ns'], end_time_unix_nano=item['end_ns'], kind=1)
-            span.status.code = 2 if item['error'] else 1
-            for key, value in item['attributes'].items():
-                setattr(span.attributes.add(key=key).value, types[type(value)], value)
-    return message.SerializeToString()
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+            spans.append(_span(trace_id, bytes.fromhex(item['span_id']), item['name'], item['start_ns'], item['end_ns'],
+                               item['attributes'], failed=item['error'],
+                               parent=bytes.fromhex(item['parent_span_id']) if item['parent_span_id'] else None))
+    return packet('inspectbeforebuy-purchase-eval', 'evaluation', 'inspectbeforebuy.purchase_benchmark', spans)
 
 
 def send_traces(traces):
+    """Send through the monitor's sender: same endpoint rule (TRACEROOT_HOST_URL, HTTPS or loopback HTTP), same key."""
     key = os.environ.get('TRACEROOT_API_KEY')
     if not key:
         raise ValueError('set TRACEROOT_API_KEY for the target project before sending')
-    host = os.environ.get('TRACEROOT_HOST_URL', 'http://127.0.0.1:8000').rstrip('/')
-    origin = urlsplit(host)
-    local_http = origin.scheme == 'http' and origin.hostname in ('localhost', '127.0.0.1', '::1')
-    if (not origin.hostname or origin.username or origin.password or origin.path or origin.query or origin.fragment
-            or (origin.scheme != 'https' and not local_http)):
-        raise ValueError('TRACEROOT_HOST_URL must be an HTTPS origin or a loopback HTTP origin')
-    request = Request(f'{host}/api/v1/public/traces', data=encode_otlp(traces),
-                      headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/x-protobuf'},
-                      method='POST')
-    with build_opener(NoRedirect).open(request, timeout=20):
-        pass
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'services/api/src'))
+    from inspectbeforebuy_api.traceroot_monitor import send
+    send(key, encode_otlp(traces), timeout=20)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True, help='Directory containing benchmark.sqlite3')
     parser.add_argument('--case', action='append', help='Frozen case ID. Repeat to select multiple cases.')
-    parser.add_argument('--send', action='store_true', help='Send traces via OTLP (requires opentelemetry-proto)')
+    parser.add_argument('--send', action='store_true', help='Send traces via OTLP to TRACEROOT_HOST_URL (default TraceRoot Cloud)')
     args = parser.parse_args()
     try:
         traces = collect_traces(args.root, args.case)

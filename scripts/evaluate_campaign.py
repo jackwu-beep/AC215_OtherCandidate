@@ -35,7 +35,7 @@ from inspectbeforebuy_api.traceroot_monitor import send
 from scripts import benchmark_autonomy, check_goal_benchmark
 from scripts.benchmark_purchase import rescore
 from scripts.eval_campaign_report import assemble, write_reports
-from scripts.eval_campaign_traces import ENVIRONMENT, build_packet
+from scripts.eval_campaign_traces import ENVIRONMENT, SKIPPED_STATES, build_packet
 from scripts.replay_semantic_verifier import FIXTURES, SUITE, ReplayModel, ReplayStore, receipts, rule_choose
 
 EPISODE_LANES = ('purchase', 'semantic-rules', 'semantic-replay')
@@ -80,18 +80,40 @@ def source_fingerprint():
             'source_sha256': benchmark.digest(files), 'files': files}
 
 
-def episode_specs():
+MACHINE_BOUND_TOOL_KEYS = ('tesseract_sha256',)  # the installed binary hash never matches on another machine
+
+
+def toolchain_drift(frozen, actual):
+    """Version differences between the frozen lock and this machine, ignoring machine-bound binary hashes."""
+    drift = {}
+    for key in sorted(set(frozen) | set(actual)):
+        if key in MACHINE_BOUND_TOOL_KEYS:
+            continue
+        if key == 'packages':
+            packages = {name: (frozen.get('packages', {}).get(name), actual.get('packages', {}).get(name))
+                        for name in set(frozen.get('packages', {})) | set(actual.get('packages', {}))}
+            drift.update({'packages.' + name: pair for name, pair in sorted(packages.items()) if pair[0] != pair[1]})
+        elif frozen.get(key) != actual.get(key):
+            drift[key] = (frozen.get(key), actual.get(key))
+    return {key: {'frozen': pair[0], 'actual': pair[1]} for key, pair in drift.items()}
+
+
+def episode_specs(allow_drift=False):
     actual_tools = benchmark.tools()
-    suites = {}
+    suites, drift = {}, {}
     for name, path in [('purchase', benchmark.SUITE), ('semantic', SUITE)]:
         lock, cases, gold = benchmark.load_suite(path)
-        if lock['tools'] != actual_tools:
-            raise ValueError(f'{name}: frozen Python, library, SQLite or Tesseract versions differ')
+        differences = toolchain_drift(lock['tools'], actual_tools)
+        if differences and not allow_drift:
+            raise ValueError(f'{name}: frozen Python, library, SQLite or Tesseract versions differ: '
+                             + ', '.join(f"{k} {v['frozen']}→{v['actual']}" for k, v in differences.items())
+                             + ' (pass --allow-toolchain-drift to run anyway and label the report)')
+        drift.update({name + '.' + key: value for key, value in differences.items()})
         for filename, digest in (lock['image_files'] | lock['runner_files']).items():
             if benchmark.file_hash(ROOT / filename) != digest:
                 raise ValueError(f'{name}: frozen input or runner differs: {filename}')
         suites[name] = lock, cases, gold
-    return actual_tools, suites
+    return actual_tools, suites, drift
 
 
 def replay_inputs(output_root):
@@ -341,7 +363,12 @@ class TraceExport:
             for entry in index:
                 entry['upload'] = self.sent[(entry['lane'], entry['case'])].result()
             if index:
-                status['state'] = 'accepted' if all(r['upload'] == 'accepted' for r in index) else 'upload_failed'
+                uploads = [r['upload'] for r in index]
+                if any(u not in ('accepted', *SKIPPED_STATES) for u in uploads):
+                    status['state'] = 'upload_failed'
+                elif 'accepted' in uploads:
+                    status['state'] = 'accepted'
+                status['skipped'] = sum(u in SKIPPED_STATES for u in uploads)
         return status
 
 
@@ -350,10 +377,10 @@ def campaign(args):
     with campaign_lock(root):
         (root / 'jobs').mkdir(exist_ok=True)
         source = source_fingerprint()
-        tools, suites = episode_specs()
+        tools, suites, drift = episode_specs(args.allow_toolchain_drift)
         rows, contract, replay = replay_inputs(args.receipts_from)
         fixed = {'version': VERSION, 'source': source, 'toolchain': tools, 'workers': args.workers,
-                 'replay': replay, 'profile': args.profile}
+                 'replay': replay, 'profile': args.profile, 'toolchain_drift': drift}
         manifest = root / 'manifest.json'
         if manifest.is_file():
             plan = json.loads(manifest.read_text())
@@ -412,6 +439,8 @@ def main():
     parser.add_argument('--receipts-from', type=Path, help='Prior test/output directory with repaired semantic provider receipts')
     parser.add_argument('--trace', choices=('off', 'failures', 'all'), default='failures')
     parser.add_argument('--upload-traces', action='store_true', help='Send redacted evaluation traces to the configured TraceRoot project')
+    parser.add_argument('--allow-toolchain-drift', action='store_true',
+                        help='Run even if Python, library, SQLite or Tesseract versions differ from the frozen lock; the report is labelled as non-reproducing')
     args = parser.parse_args()
     if args.upload_traces and args.trace == 'off':
         parser.error('--upload-traces requires a non-off --trace mode')

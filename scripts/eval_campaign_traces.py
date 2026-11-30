@@ -1,9 +1,11 @@
 """Build a redacted OTLP packet from campaign case results and local audit steps."""
+
+SKIPPED_STATES = ('audit_missing', 'audit_unreadable')  # nothing to upload; not an upload failure
 from hashlib import sha256
 import re
 import sqlite3
 
-from inspectbeforebuy_api.traceroot_monitor import _attribute, _message, _span
+from inspectbeforebuy_api.traceroot_monitor import _span, packet
 from scripts.trace_purchase_eval import read_rows, unix_nanos
 
 ENVIRONMENT = 'inspectbeforebuy-eval'
@@ -67,7 +69,4 @@ def build_packet(run_id, code_ref, root, episodes):
         index.append({'lane': lane, 'case': case_id, 'trace_id': trace_id.hex(), 'state': 'packaged'})
     if not spans:
         return b'', index
-    resource = (_attribute(1, 'service.name', 'inspectbeforebuy-eval')
-                + _attribute(1, 'deployment.environment.name', ENVIRONMENT))
-    scope = _message(1, _message(1, 'inspectbeforebuy.evaluation'))
-    return _message(1, _message(1, resource) + _message(2, scope + b''.join(spans))), index
+    return packet('inspectbeforebuy-eval', ENVIRONMENT, 'inspectbeforebuy.evaluation', spans), index
