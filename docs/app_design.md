@@ -5,7 +5,7 @@ they want, the live app finds eBay listings, checks each one against the buyer's
 missing evidence, and can check a phone-screen photo for cracks.
 
 This document covers the user interface, the system and technical architecture, how data moves
-through the system, one runtime sequence, the API contract and the code organization. Run
+through the system, runtime sequences, the API contract and the code organization. Run
 instructions are in the [README](../README.md); test instructions are in [test/README.md](../test/README.md).
 
 **Execution modes:** `make demo` and browser CI use fixed listing and LLM/planning fixtures.
@@ -131,7 +131,7 @@ Design patterns used:
 
 - **Thin client.** The frontend renders API data and sends user actions. No decision logic lives in it.
 - **Typed contracts.** Request and response shapes are Pydantic models shared from `contracts/`, with generated JSON schemas.
-- **Safe retries.** Every write carries an event ID and the revision it was based on. A repeated request is applied once; a stale one is rejected with `409`.
+- **Safe retries.** Durable goal actions use event IDs and applicable revision checks. Identical retries are idempotent; conflicting or stale writes return `409`. Photo uploads use an event ID, while instruction previews use a separate draft/commit flow; these do not share one universal write schema.
 - **Durable job queue.** Work is split into short jobs stored in the database with leases, so progress survives restarts and closed browsers.
 - **Separate evidence types.** Listing text, seller statements, photo observations and reference guidance are stored and judged separately.
 - **Service boundary for models.** Vision and RAG are separate services behind small HTTP APIs, so a model can be replaced without changing the app.
