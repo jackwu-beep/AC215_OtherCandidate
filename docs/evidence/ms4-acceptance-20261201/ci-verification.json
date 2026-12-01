@@ -186,11 +186,103 @@
     "errors": 0,
     "skipped": 0,
     "scope": "CI discovery, failure reporting, workflow jobs and coverage denominator; not a new full API/browser run",
-    "outer_coverage_regression": "passed: caller probe lines still measured after publisher fixture"
+    "outer_coverage_regression": "passed: caller probe lines still measured after publisher fixture",
+    "readme_openapi_contract_test": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "documented_routes": 13
+    }
   },
   "final_milestone4_integration": "Pending teammate merge and a successful CI run on the resulting milestone4 SHA. No merge/deployment performed by Subplan B.",
   "corrected_branch_verification": {
     "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml?query=branch%3Ateammate%2Fms4-ci-docs",
     "instruction": "Check the latest branch SHA and its actual result/artifact. The recorded failed run is retained; it does not certify the corrected source."
+  },
+  "documentation_contract_run": {
+    "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6",
+    "branch_head": "a108b6c61e688e941ea24da7f0c1169c888385a3",
+    "workflow_run_id": 46572777541,
+    "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541",
+    "conclusion": "failure",
+    "artifact_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541/artifacts/15453135312",
+    "artifact_zip_sha256": "cc6c5cc7cd10f493ef25868290e673d9dd7090e6f285fae2a9e298728c451587",
+    "api_summary": {
+      "suite": "api",
+      "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6",
+      "tests": 1575,
+      "failures": 1,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": false,
+      "status": "failed",
+      "duration_seconds": 1204.68,
+      "collected": 1575,
+      "workflow_run_id": "46572777541",
+      "workflow_sha": "e57322ac15ab81e52c1c5582cd74893d50a218b6"
+    },
+    "coverage": {
+      "minimum_percent": 50.0,
+      "successful": true,
+      "errors": [],
+      "percent_covered": 89.58113340373109,
+      "expected_source_files": 124,
+      "reported_source_files": 124,
+      "missing_source_files": [],
+      "totals": {
+        "covered_lines": 15270,
+        "num_statements": 17046,
+        "percent_covered": 89.58113340373109,
+        "percent_covered_display": "89.58",
+        "missing_lines": 1776,
+        "excluded_lines": 0,
+        "percent_statements_covered": 89.58113340373109,
+        "percent_statements_covered_display": "89.58"
+      },
+      "threshold_passed": true,
+      "inventory_complete": true,
+      "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6"
+    },
+    "negotiation_trials": [
+      {
+        "trial": 1,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 2,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 3,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 4,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      }
+    ],
+    "failed_test": "test.test_goal_api_documentation.GoalAPIDocumentationTests.test_readme_methods_and_paths_exist_in_the_running_openapi_contract",
+    "correction": "Restored the README endpoint quick reference; all 13 documented routes pass the existing OpenAPI contract test locally without changing its assertions."
   }
 }

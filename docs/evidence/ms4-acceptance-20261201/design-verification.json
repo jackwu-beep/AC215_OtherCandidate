@@ -37,7 +37,7 @@
   "diagram_count": 5,
   "all_diagrams_rendered": true,
   "visual_review": "All five PNG renders inspected; final data-flow response arrows reviewed separately.",
-  "local_links_checked": 74,
+  "local_links_checked": 75,
   "missing_local_links": [],
   "scope": "Local Mermaid rendering and relative file checks; not a new application acceptance or live API run."
 }

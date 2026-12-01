@@ -57,6 +57,29 @@ of live eBay/LLM quality, an actual purchase, or fresh independent model accurac
 include real PNG/JPEG predictions, visible dependency failures and restart persistence. Jack
 recorded them against source `777972d`; they are not presented as a new run by this workstream.
 
+## API quick reference
+
+The local Goal API is at <http://127.0.0.1:18090>. `/v1` routes require the user's token;
+the running `/docs` and `/openapi.json` expose complete schemas. See the
+[design contract](docs/app_design.md#6-api-contract-summary) for request shapes, errors and
+the separate Vision/RAG interfaces.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /v1/me` | Current owner and enabled capabilities |
+| `POST /v1/input/preview` | Review draft purchase conditions |
+| `POST /v1/input/commit` | Apply the confirmed instruction |
+| `POST /v1/goals` | Create a saved purchase goal |
+| `GET /v1/goals` | List the owner's goals |
+| `GET /v1/goals/{id}` | Read progress, candidates and recommendations |
+| `PUT /v1/goals/{id}` | Revise a goal using an event ID and expected revision |
+| `POST /v1/goals/{id}/actions` | Pause, resume or close a goal |
+| `POST /v1/goals/{id}/comparison` | Compare selected candidates |
+| `GET /v1/goals/{id}/candidates/{candidate}` | Read one investigation |
+| `POST /v1/goals/{id}/candidates/{candidate}/evidence` | Record evidence with revision checks |
+| `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo` | Inspect a PNG/JPEG and return model/image provenance |
+| `GET /v1/goals/{id}/trace` | Read saved jobs and investigation traces |
+
 ## MS4 deliverables and evidence
 
 | Deliverable | Where to review it |

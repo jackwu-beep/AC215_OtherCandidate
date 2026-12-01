@@ -44,6 +44,24 @@ required-job outcomes, failed-test reporting, all-source coverage and export bef
 threshold enforcement. Running the guardrails under an outer coverage process also
 retained the measured runner lines. These are not a fresh full local application run.
 
+### Coverage restored; documentation contract caught and repaired
+
+The [next PR run](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541)
+tested merge candidate `e57322ac15ab81e52c1c5582cd74893d50a218b6`
+(branch head `a108b6c61e688e941ea24da7f0c1169c888385a3`). Its
+[downloaded API reports](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541/artifacts/15453135312)
+measured **89.58%** coverage: 15,270 / 17,046 statements, all 124 files,
+zero excluded lines. The coverage gate passed, confirming the collection fix.
+
+The overall run still failed: of 1,575 collected tests, the sole failure was
+`test.test_goal_api_documentation.GoalAPIDocumentationTests.test_readme_methods_and_paths_exist_in_the_running_openapi_contract`.
+The README rewrite had removed the required endpoint quick reference. Its 13 current
+routes were restored and checked against real generated OpenAPI locally; the original
+test now passes unchanged. The same one historical-photo test remains skipped.
+Four negotiation repetitions, browser E2E, all builds and other service jobs passed.
+This run proves that JUnit and every coverage format remain downloadable after a
+test failure; it does not establish passing CI for the corrected branch.
+
 ## What fails CI
 
 - A Ruff error, failed image build or failed non-root packaged import.

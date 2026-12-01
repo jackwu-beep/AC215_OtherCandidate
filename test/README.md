@@ -104,6 +104,13 @@ uv sync --project tools/ci --locked --no-dev
 tools/ci/.venv/bin/python -m unittest test.test_ci_contract test.test_ci_reporting -v
 ```
 
+After preparing the API environment, validate the README endpoint quick reference
+against generated OpenAPI before pushing documentation changes:
+
+```sh
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python -m unittest test.test_goal_api_documentation -v
+```
+
 The threshold regression uses a tiny temporary backend with a deliberately
 unimported module: it must enter the denominator at zero coverage. Other tests
 verify that low coverage, no data, failed tests, test errors, cancelled/skipped jobs
