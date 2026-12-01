@@ -131,7 +131,7 @@ Design patterns used:
 
 - **Thin client.** The frontend renders API data and sends user actions. No decision logic lives in it.
 - **Typed contracts.** Request and response shapes are Pydantic models shared from `contracts/`, with generated JSON schemas.
-- **Safe retries.** Durable goal actions use event IDs and applicable revision checks. Identical retries are idempotent; conflicting or stale writes return `409`. Photo uploads use an event ID, while instruction previews use a separate draft/commit flow; these do not share one universal write schema.
+- **Safe retries.** Durable goal actions use event IDs and applicable revision checks. Identical retries are idempotent; conflicting or stale writes return `409`. Photo inference accepts image data and a view type, while instructions use a separate draft/commit flow; these do not share one universal write schema.
 - **Durable job queue.** Work is split into short jobs stored in the database with leases, so progress survives restarts and closed browsers.
 - **Separate evidence types.** Listing text, seller statements, photo observations and reference guidance are stored and judged separately.
 - **Service boundary for models.** Vision and RAG are separate services behind small HTTP APIs, so a model can be replaced without changing the app.
