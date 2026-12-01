@@ -4,9 +4,12 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-[CI](../.github/workflows/pr-checks.yml) runs on pushes to `main`, `milestone*`
-and `release/**`, and on PRs targeting `main` or `milestone*`. PR runs check
+[CI](../.github/workflows/pr-checks.yml) runs on every branch push and pull request.
+PR runs check
 GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
+The aggregate rejects missing, skipped, cancelled and failed required jobs.
+All four images and all component suites remain required on each run; independent
+Docker contexts/caches reduce rebuilding layers but do not skip compatibility checks.
 The CI workflow builds images locally on its runners; it does not publish images
 or deploy services. The existing Production Deploy workflow handles `main` releases.
 
@@ -14,7 +17,7 @@ or deploy services. The existing Production Deploy workflow handles `main` relea
   The initial rules (`E9`, `F63`, `F7`, `F82`) catch syntax, invalid control flow,
   invalid comparisons and undefined names while retaining the existing formatting.
 - API: all root `test_*.py` modules except the two ML pipeline modules, plus
-  `services/api/tests/`. PostgreSQL is required; the runner exits before testing
+  all recursively discovered `services/api/tests/test_*.py` modules. PostgreSQL is required; the runner exits before testing
   if `IBB_TEST_POSTGRES_URL` is missing.
 - App: all `services/app/tests/`, including photo-picker runtime regressions.
 - Vision: all `services/vision/tests/` plus `test.test_cloud_training`. CI downloads
@@ -54,11 +57,16 @@ uv pip install --python services/api/.venv/bin/python \
   -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
 IBB_TEST_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/TEST_DATABASE' \
   services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
-services/api/.venv/bin/python -m coverage xml --fail-under=0
-services/api/.venv/bin/python -m coverage json --fail-under=0
-services/api/.venv/bin/python -m coverage html --fail-under=0
-services/api/.venv/bin/python -m coverage report
+services/api/.venv/bin/python scripts/ci_coverage.py
 ```
+
+`ci_coverage.py` exports XML,
+JSON, HTML and Markdown independently, verifies every API `.py` file is represented,
+then enforces at least 50%. It rejects missing coverage data, omitted modules and a
+weakened threshold. Reports remain downloadable even when the gate or tests fail.
+The API test step's original failure remains a workflow failure; publishing reports
+does not change it. `coverage-verification.json` records the denominator, totals,
+missing files (if any), threshold result and tested commit.
 
 Install Tesseract English OCR and DejaVu fonts as shown in the workflow. Reports go
 to ignored `test/output/ci/<suite>/`. To run another suite, sync its service project,
@@ -67,6 +75,56 @@ install `/tmp/ibb-ci-requirements.txt` into that environment, then run
 Python. Vision needs `python scripts/vision_data.py install` and the hash-checked
 `inspectbeforebuy_vision.model.bootstrap(Path('.'))` first. Use `tools/vertex` for
 Vertex so its protobuf/KFP dependencies stay separate from Vision.
+
+Each suite writes `discovery.json` with selected modules/test IDs, JUnit XML and
+`summary.json` with test counts, failures/errors, exact skips, duration and revision.
+`passed_with_skips` is distinct from a fully executed pass. A missing optional
+historical photo is currently an explicit API skip; PostgreSQL is a CI prerequisite,
+not an optional CI integration. RAG's corpus suite is required; actual RAG retrieval
+is exercised by full-stack E2E, while its additional model tests remain opt-in.
+
+## MS4 test strategy and evidence
+
+| Level | Tools and examples | What the result establishes |
+|---|---|---|
+| Unit | `unittest`; typed conditions, evidence rules, model loading, adapters, UI components | Individual behavior, including invalid input and error handling |
+| Integration | FastAPI/httpx, actual SQLite/PostgreSQL, OCR, migration and goal workflows | Ownership, contracts, persistence, concurrency and multi-component behavior |
+| System | Playwright Chromium plus HTTP against the complete local stack | User journey, actual Vision/RAG inference, uploads, outages and restart recovery |
+| CI guardrails | `test.test_ci_contract`, `test.test_ci_reporting`; YAML, coverage.py, XML runner | All required jobs gate success; failures/skips remain visible; no API module disappears from coverage |
+
+The CI fixture model/marketplace routes make no paid requests or real seller sends.
+Actual local inference, retrieval and database behavior are tested separately from
+the fixture planning/listing layer. Do not translate these software checks into a
+live-market success rate or independent crack-model accuracy claim.
+
+Focused guardrail reproduction (after installing the locked CI tools):
+
+```sh
+uv sync --project tools/ci --locked --no-dev
+tools/ci/.venv/bin/python -m unittest test.test_ci_contract test.test_ci_reporting -v
+```
+
+After preparing the API environment, validate the README endpoint quick reference
+against generated OpenAPI before pushing documentation changes:
+
+```sh
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python -m unittest test.test_goal_api_documentation -v
+```
+
+The threshold regression uses a tiny temporary backend with a deliberately
+unimported module: it must enter the denominator at zero coverage. Other tests
+verify that low coverage, no data, failed tests, test errors, cancelled/skipped jobs
+and omitted modules cannot become green results. Coverage-publisher fixtures run
+in subprocesses; a regression check verifies that they preserve their caller's
+coverage collection. They do not change or exclude the application's real denominator.
+
+[Shared evidence index](../docs/evidence/ms4-acceptance-20261201/README.md) separates
+Jack's recorded local acceptance from the CI runs/coverage checked by Subplan B.
+For the final submission, inspect the **accepted milestone4 SHA**, wait for every
+required job and `CI passed`, and download that run's `api-test-reports` artifact.
+Check `coverage.json`, `coverage-verification.json`, `discovery.json`, JUnit and
+`summary.json`, as well as the independent four-repeat negotiation receipt.
+The evidence record's previous SHA does not certify a later integration commit.
 
 ```sh
 uv sync --project tools/ci --locked --no-dev

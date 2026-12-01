@@ -2,10 +2,8 @@ name: CI
 run-name: 'CI · ${{ github.event_name }} · ${{ github.head_ref || github.ref_name }}'
 
 on:
-  push:
-    branches: [main, 'milestone*', 'release/**']
-  pull_request:
-    branches: [main, 'milestone*']
+  push: {}
+  pull_request: {}
   workflow_dispatch:
 
 permissions:
@@ -73,14 +71,11 @@ jobs:
       - name: Run API, workflow and PostgreSQL tests
         run: services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
       - name: Require four clean negotiation acceptance runs
+        if: ${{ !cancelled() }}
         run: services/api/.venv/bin/python scripts/accept_negotiation.py --output test/output/ci/api/negotiation
       - name: Publish API coverage and enforce 50 percent
-        if: ${{ !cancelled() }}
-        run: |
-          services/api/.venv/bin/python -m coverage xml --fail-under=0
-          services/api/.venv/bin/python -m coverage json --fail-under=0
-          services/api/.venv/bin/python -m coverage html --fail-under=0
-          services/api/.venv/bin/python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+        if: ${{ always() }}
+        run: services/api/.venv/bin/python scripts/ci_coverage.py
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
@@ -216,15 +211,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - name: Require every job to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import sys
-          results = {name: job['result'] for name, job in json.loads(os.environ['RESULTS']).items()}
-          print(json.dumps(results, indent=2))
-          sys.exit(0 if all(result == 'success' for result in results.values()) else 1)
-          PY
+        run: python3 scripts/ci_gate.py
