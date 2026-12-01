@@ -68,19 +68,22 @@ class LocalStack:
         if value['app_port'] == value['api_port'] != 0:
             raise ValueError('The app and API need different ports')
         private_json(self.config_file, value)
+        self.write_environment(value)
+        return value
+
+    def write_environment(self, value, public_api_url=None):
         build = self.state / 'build'
         variables = {'IBB_LOCAL_PROJECT': self.project, 'IBB_LOCAL_DB_PASSWORD': value['database_password'],
             'IBB_LOCAL_USER_TOKENS': json.dumps(value['tokens']), 'IBB_LOCAL_APP_PORT': str(value['app_port']),
             'IBB_LOCAL_API_PORT': str(value['api_port']), 'IBB_LOCAL_RAG_CONTEXT': str(build / 'rag'),
             'IBB_LOCAL_VISION_CONTEXT': str(build / 'vision'),
-            'IBB_LOCAL_PUBLIC_API_URL': 'http://127.0.0.1:' + str(value['api_port']),
+            'IBB_LOCAL_PUBLIC_API_URL': public_api_url or 'http://127.0.0.1:' + str(value['api_port']),
             'IBB_LOCAL_CODE_REF': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()}
         with tempfile.NamedTemporaryFile(mode='w', dir=self.state, delete=False) as stream:
             for key, item in variables.items():
                 stream.write(key + '=' + json.dumps(item) + '\n')
             temporary = Path(stream.name)
         temporary.replace(self.env_file)
-        return value
 
     def command(self, *args):
         self.config()
@@ -133,12 +136,12 @@ class LocalStack:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / name, target)
 
+    def service_url(self, service, port):
+        address = self.run('port', service, str(port), capture_output=True, text=True).stdout.strip()
+        return 'http://' + address
+
     def urls(self):
-        result = {}
-        for service, port in [('app', 8501), ('api', 8000)]:
-            address = self.run('port', service, str(port), capture_output=True, text=True).stdout.strip()
-            result[service] = 'http://' + address
-        return result
+        return {service: self.service_url(service, port) for service, port in [('app', 8501), ('api', 8000)]}
 
     def up(self, app_port=None, api_port=None):
         with self.locked():
@@ -154,7 +157,11 @@ class LocalStack:
             self.run('config', '--quiet')
             for service in ('api', 'app', 'vision', 'rag'):
                 self.run('build', service)
-            self.run('up', '-d', '--wait', '--wait-timeout', '600')
+            # Discover the real API port before creating the browser-facing app.
+            # Port 0 asks Docker to assign a port; it is never a usable handoff URL.
+            self.run('up', '-d', '--wait', '--wait-timeout', '600', 'api')
+            self.write_environment(config, self.service_url('api', 8000))
+            self.run('up', '-d', '--wait', '--wait-timeout', '600', 'app')
             urls = self.urls()
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             for url in (urls['app'] + '/_stcore/health', urls['api'] + '/ready'):

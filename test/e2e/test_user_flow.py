@@ -51,9 +51,13 @@ class UserFlowTests(unittest.TestCase):
 
     def tearDown(self):
         name = self._testMethodName
-        self.page.screenshot(path=str(self.output / (name + '.png')), full_page=True)
+        self.capture(name)
         self.context.tracing.stop(path=str(self.output / (name + '.zip')))
         self.context.close()
+
+    def capture(self, name):
+        self.page.screenshot(path=str(self.output / (name + '.png')), full_page=True,
+            mask=[self.page.get_by_label('Private access token', exact=True)], mask_color='#dce5df')
 
     def call(self, method, path, data=None, status=200, **kwargs):
         response = self.client.request(method, path, json=data, **kwargs)
@@ -165,6 +169,8 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_text('Reference guidance', exact=True).click()
         expect(self.page.get_by_role('link', name=goal['model_guidance'][0]['title'], exact=True).first).to_be_visible()
         self.page.get_by_role('tab', name='Meets conditions', exact=False).click()
+        self.page.locator('[class*="st-key-candidate_card_"]').first.scroll_into_view_if_needed()
+        self.capture('purchase-board')
         self.page.get_by_role('button', name='Review investigation', exact=True).first.click()
         self.page.get_by_text('Questions and evidence', exact=True).click()
         self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
@@ -186,15 +192,19 @@ class UserFlowTests(unittest.TestCase):
                 button.click()
                 expect(self.page.get_by_text('Model finding: ' + finding, exact=True)).to_be_visible()
                 self.assert_original(goal, candidate, raw)
+                self.page.get_by_text('Model finding: ' + finding, exact=True).scroll_into_view_if_needed()
+                self.capture('prediction-' + name.replace('.', '-'))
         before = self.goal(identity)
         self.page.reload()
         self.login(identity)
         self.stack.run('restart', 'db', 'qdrant', 'rag', 'vision', 'api', 'app')
-        self.stack.run('up', '-d', '--wait', '--wait-timeout', '180')
+        # The supported startup entry refreshes dynamic ports and browser URLs.
+        self.stack.up()
         bootstrap = self.stack.run('exec', '-T', 'rag', 'cat', '/workspace/bootstrap.json', capture_output=True, text=True)
         self.assertTrue(json.loads(bootstrap.stdout)['reused'])
         self.urls.update(self.stack.urls())
         self.client.base_url = self.urls['api']
+        self.assert_public_api_url()
         after = self.goal(identity)
         self.assertEqual(before['recommendations'], after['recommendations'])
         self.assertEqual(before['model_requests_used'], after['model_requests_used'])
@@ -207,6 +217,29 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_role('button', name='Save purchase outcome', exact=True).click()
         purchased = self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
         self.assertEqual(purchased['selected_candidate_id'], candidate['candidate_id'])
+
+    def test_sidebar_reopens_before_login_and_public_api_port_is_resolved(self):
+        self.page.goto(self.urls['app'])
+        token = self.page.get_by_label('Private access token', exact=True)
+        expect(token).to_be_visible()
+        self.page.get_by_test_id('stSidebar').hover()
+        self.page.get_by_test_id('stSidebarCollapseButton').get_by_role('button').click()
+        # Streamlit slides the sidebar offscreen; the input stays in the DOM.
+        expect(self.page.get_by_test_id('stSidebar')).to_have_attribute('aria-expanded', 'false')
+        expect(token).not_to_be_in_viewport()
+        reopen = self.page.get_by_test_id('stExpandSidebarButton')
+        expect(reopen).to_be_visible()
+        reopen.click()
+        expect(token).to_be_in_viewport()
+        self.capture('login-sidebar-restored')
+        self.assert_public_api_url()
+        self.login()
+
+    def assert_public_api_url(self):
+        # Check the actual running UI configuration rather than only its seed file.
+        result = self.stack.run('exec', '-T', 'app', 'python', '-c',
+            'import os; print(os.environ["GOALS_PUBLIC_API_URL"])', capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), self.urls['api'])
 
     def test_upload_limits_invalid_images_and_owner_isolation(self):
         goal = self.ready(self.create()['goal_id'])
@@ -249,6 +282,8 @@ class UserFlowTests(unittest.TestCase):
             self.upload('screen.jpg', (ASSETS / 'screen_cracked.jpg').read_bytes())
             self.page.get_by_role('button', name='Check screen photo', exact=True).click()
             expect(self.page.get_by_text('Photo model is unavailable.', exact=False)).to_be_visible()
+            self.page.get_by_text('Photo model is unavailable.', exact=False).scroll_into_view_if_needed()
+            self.capture('vision-unavailable')
             current = self.goal(goal['goal_id'])
             self.assertEqual(goal['recommendations'], current['recommendations'])
             self.assertEqual(goal['model_requests_used'], current['model_requests_used'])
@@ -266,6 +301,8 @@ class UserFlowTests(unittest.TestCase):
             self.login(goal['goal_id'])
             expect(self.page.get_by_text('Reference guidance is temporarily unavailable.', exact=False)).to_be_visible()
             expect(self.page.get_by_text('No listings', exact=False).first).to_be_visible()
+            self.page.get_by_text('No listings', exact=False).first.scroll_into_view_if_needed()
+            self.capture('rag-unavailable-empty-results')
         finally:
             self.stack.run('up', '-d', '--no-deps', '--wait', 'rag')
         recovered = self.ready(self.create()['goal_id'])
