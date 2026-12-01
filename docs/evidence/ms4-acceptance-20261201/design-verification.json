@@ -1,0 +1,43 @@
+{
+  "schema_version": "ms4-design-verification-v1",
+  "document": "docs/app_design.md",
+  "mermaid_cli_version": "11.12.0",
+  "rendered_diagrams": [
+    {
+      "diagram": 1,
+      "type": "flowchart LR",
+      "passed": true,
+      "source_sha256": "b1367642a29e052463d84b70bd1767ed8ba58580d17a3915798e8b565ae3d69a"
+    },
+    {
+      "diagram": 2,
+      "type": "flowchart LR",
+      "passed": true,
+      "source_sha256": "7fb7559ca2ce9af4efaaad51c6ff4d1f744e2eda024ca70836dc191f962b86c7"
+    },
+    {
+      "diagram": 3,
+      "type": "flowchart TB",
+      "passed": true,
+      "source_sha256": "da5a24d4b669ca96e52daf8f8cc4445636d392a650f78ca284b8a7de2d273c57"
+    },
+    {
+      "diagram": 4,
+      "type": "sequenceDiagram",
+      "passed": true,
+      "source_sha256": "f458bb5ffc6f30fb19fa1cf89e88f5b8312399a4b7b50e98f8d354b83b567f97"
+    },
+    {
+      "diagram": 5,
+      "type": "sequenceDiagram",
+      "passed": true,
+      "source_sha256": "d7c281aa5c6562cff568e5907fad0249329e7bd713b8565d179726d9743f500b"
+    }
+  ],
+  "diagram_count": 5,
+  "all_diagrams_rendered": true,
+  "visual_review": "All five PNG renders inspected; final data-flow response arrows reviewed separately.",
+  "local_links_checked": 74,
+  "missing_local_links": [],
+  "scope": "Local Mermaid rendering and relative file checks; not a new application acceptance or live API run."
+}

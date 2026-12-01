@@ -4,6 +4,8 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -103,6 +105,16 @@ class RunnerReportingTests(unittest.TestCase):
 
 class CoverageGateTests(unittest.TestCase):
     def publish_fixture(self, *, low=False, omitted=False, empty=False):
+        # Coverage maintains process-global source-path and collector state. Exercise
+        # the real publisher in a child so these fixtures cannot corrupt CI's own
+        # all-API measurement when this suite is itself run under coverage.
+        result = subprocess.run(
+            [sys.executable, '-m', 'test.test_ci_reporting', '--coverage-fixture',
+             json.dumps({'low': low, 'omitted': omitted, 'empty': empty})],
+            cwd=ci_tests.ROOT, capture_output=True, text=True, check=True)
+        return json.loads(result.stdout)
+
+    def isolated_fixture(self, *, low=False, omitted=False, empty=False):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             package = root / 'services/api/src/example'
@@ -165,3 +177,38 @@ class CoverageGateTests(unittest.TestCase):
         code, verification, _, _ = self.publish_fixture(empty=True)
         self.assertEqual(code, 1)
         self.assertIn('no measured coverage data', ' '.join(verification['errors']))
+
+    def test_publisher_fixture_preserves_the_callers_coverage(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'services/api/src'
+            source.mkdir(parents=True)
+            probe = source / 'probe.py'
+            probe.write_text('value = 1\n')
+            config = root / '.coveragerc'
+            config.write_text('[run]\nsource = services/api/src\nrelative_files = True\n')
+            runner = root / 'runner.py'
+            runner.write_text(
+                'import sys\n'
+                'sys.path.insert(0, ' + repr(str(ci_tests.ROOT)) + ')\n'
+                'from test.test_ci_reporting import CoverageGateTests\n'
+                'CoverageGateTests().publish_fixture()\n'
+                'exec(compile(' + repr(probe.read_text()) + ', ' + repr(str(probe)) + ', "exec"), {})\n')
+            data = root / '.coverage'
+            report = root / 'coverage.json'
+            subprocess.run([sys.executable, '-m', 'coverage', 'run', '--rcfile=' + str(config),
+                            '--data-file=' + str(data), str(runner)],
+                           cwd=root, capture_output=True, text=True, check=True)
+            subprocess.run([sys.executable, '-m', 'coverage', 'json', '--rcfile=' + str(config),
+                            '--data-file=' + str(data), '-o', str(report)],
+                           cwd=root, capture_output=True, text=True, check=True)
+            files = json.loads(report.read_text())['files']
+            measured = next(value for name, value in files.items() if Path(name).name == 'probe.py')
+            self.assertEqual(measured['executed_lines'], [1])
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--coverage-fixture':
+        print(json.dumps(CoverageGateTests().isolated_fixture(**json.loads(sys.argv[2]))))
+    else:
+        unittest.main()
