@@ -258,7 +258,69 @@ class ManifestTests(unittest.TestCase):
         self.assertIn('.github/workflows/pr-checks.yml@refs/heads/milestone5', command)
         self.assertNotIn('cloud-run.yml', command)
         names = [item['name'] for item in operations]
-        self.assertLess(names.index('autopilot-cluster'), names.index('api-workload-identity'))
+        self.assertLess(names.index(self.config['cluster_mode'] + '-cluster'), names.index('api-workload-identity'))
+
+    def test_course_cluster_is_one_zonal_node_without_surge_nodes(self):
+        operations = gke_setup.plan(self.config)['operations']
+        command = next(item['command'] for item in operations if item['name'] == 'standard-cluster')
+        self.assertIn('--num-nodes=1', command)
+        self.assertIn('--machine-type=e2-standard-2', command)
+        self.assertIn('--zone', command)
+        self.assertIn('--node-locations=' + self.config['zone'], command)
+        self.assertIn('--max-surge-upgrade=0', command)
+        self.assertNotIn('--enable-autoscaling', command)
+        self.assertNotIn('create-auto', command)
+        self.assertEqual(k8s_render.cluster_location(self.config), 'us-east1-b')
+
+    def test_demo_requests_and_second_vision_pod_leave_node_headroom(self):
+        totals = {'cpu': 0.0, 'memory': 0.0}
+        def amount(value):
+            if value.endswith('m'):
+                return float(value[:-1])/1000
+            if value.endswith('Mi'):
+                return float(value[:-2])/1024
+            if value.endswith('Gi'):
+                return float(value[:-2])
+            return float(value)
+        for item in self.objects:
+            if item['kind'] not in ('Deployment', 'StatefulSet'):
+                continue
+            pod = item['spec']['template']['spec']
+            if item['kind'] == 'Deployment':
+                self.assertEqual(item['spec']['strategy']['type'], 'Recreate')
+            containers = pod['containers'] + [c for c in pod.get('initContainers', []) if c.get('restartPolicy') == 'Always']
+            for key in totals:
+                request = sum(amount(c['resources']['requests'][key]) for c in containers)
+                request = max([request] + [amount(c['resources']['requests'][key]) for c in pod.get('initContainers', [])
+                                          if c.get('restartPolicy') != 'Always'])
+                if item['metadata']['name'] == 'vision':
+                    request *= self.config['scaling_replicas']
+                totals[key] += request
+        # Reserve room for the OS, GKE agents and burst memory. These are request
+        # budgets, not a claim about measured peak runtime memory.
+        self.assertLessEqual(totals['cpu'], 1.2)
+        self.assertLessEqual(totals['memory'], 4)
+        self.assertEqual(self.config['scaling_replicas'], 2)
+
+    def test_demo_scaling_changes_pods_without_resizing_the_node_pool(self):
+        count, calls = 1, []
+        def run(command, **options):
+            nonlocal count
+            calls.append(command)
+            if 'scale' in command:
+                count = int(next(value.split('=',1)[1] for value in command if value.startswith('--replicas=')))
+            if 'get' in command and 'deployment' in command:
+                output = json.dumps({'spec': {'replicas': count}, 'status': {'readyReplicas': count}})
+            else:
+                output = '{"items":[]}'
+            return subprocess.CompletedProcess(command, 0, output, '')
+        with tempfile.TemporaryDirectory() as temporary:
+            report = k8s_scaling.demonstrate(self.config, Path(temporary)/'evidence', approved=True, run=run)
+            self.assertTrue(report['successful'])
+            self.assertEqual([step['replicas'] for step in report['steps']], [2,1])
+            self.assertTrue(report['original_replica_count_restored'])
+        self.assertTrue(all(command[0]=='kubectl' for command in calls))
+        self.assertFalse(any('nodes' in command or 'node-pools' in command for command in calls))
 
     def test_missing_existing_storage_blocks_provisioning_before_mutation(self):
         calls = []
@@ -313,7 +375,7 @@ class RolloutTests(unittest.TestCase):
             def run(command, **kwargs):
                 calls.append((command, kwargs.get('input', '')))
                 if command[1:] == ['config', 'current-context']:
-                    out = f'gke_{config["project"]}_{config["region"]}_{config["cluster"]}'
+                    out = k8s_render.context_name(config)
                 elif 'namespace' in command and 'get' in command:
                     out = json.dumps({'metadata': {'labels': {'app.kubernetes.io/part-of': 'inspectbeforebuy'}}})
                 elif 'ibb-release' in command:
@@ -340,7 +402,7 @@ class RolloutTests(unittest.TestCase):
             writes, probes = [], []
             def run(command, **kwargs):
                 if command[1:] == ['config', 'current-context']:
-                    out = f'gke_{config["project"]}_{config["region"]}_{config["cluster"]}'
+                    out = k8s_render.context_name(config)
                 elif 'namespace' in command and 'get' in command:
                     out = json.dumps({'metadata': {'labels': {'app.kubernetes.io/part-of': 'inspectbeforebuy'}}})
                 elif 'ibb-release' in command:

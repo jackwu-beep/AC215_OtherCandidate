@@ -1,6 +1,6 @@
 # Kubernetes deployment on GKE
 
-The GKE implementation runs the real App, API, leased Agent worker, narrow listing
+The low-cost single-node GKE implementation runs the real App, API, leased Agent worker, narrow listing
 redirect, Vision, RAG and Qdrant. PostgreSQL and object storage reuse the resources
 in `ac215-507917`. Cloud deployment is **disabled until resource costs and setup are
 approved**. This document describes executable configuration; it does not claim
@@ -53,7 +53,8 @@ kubectl kustomize deploy/k8s/base > /tmp/ibb-k8s-base.yaml
 ```
 
 Check-only output uses fake digests and an example hostname. The deployer rejects
-it. The renderer preserves previous output directories; select a new path when
+it. The `demo` profile is selected in the course config; the base templates also retain
+the earlier `full` profile for explicit opt-in. The renderer preserves previous output directories; select a new path when
 repeating a check. Real image receipts must match the tested checkout, contain all
 four runtime services and pin Artifact Registry references by SHA-256 digest.
 
@@ -65,30 +66,39 @@ server validation remain required hosted checks.
 
 ## Resource costs: approval before provisioning
 
-The baseline manifests request about **3.55 vCPU, 6.5 GiB RAM and 3.75 GiB ephemeral
-storage**, including the SQL sidecars. Persistent storage is **20 GiB** across RAG
-and Qdrant. Every application starts with one replica.
+The default **demo** profile uses a **single zonal GKE Standard node**:
+`e2-standard-2` (2 vCPU, 8 GiB RAM), in `us-east1-b`. Node autoscaling is disabled.
+Node upgrades use zero surge nodes and may interrupt service. A 30 GiB standard
+boot disk holds images; RAG and Qdrant retain their separate 20 GiB of PVC storage.
 
-A planning estimate for the current US-region general-purpose rates is roughly
-**$6–10 per day while running**, before paid model calls, marketplace/provider fees,
-large traffic, excess logs, registry growth and taxes. This is an estimate, not a
-spending cap or verified billing quote for this account. Autopilot admission can
-adjust requests; the billing account's existing cluster free-tier usage is unknown.
+The demo renderer lowers idle CPU/memory requests for a few visitors. All services
+keep one replica; Vision scales **1 -> 2 -> 1 on the same node**. Requests at the
+scaling peak are about **0.825 vCPU and 3.47 GiB RAM**, leaving room for GKE/system
+workloads. This is a scheduling budget, not measured peak memory. Verify real Pod
+memory and readiness before showcase use; no second VM will be added automatically
+if the application does not fit. Updates use `Recreate` to avoid surge Pods and
+allow short interruptions. This is intentionally a course demonstration profile.
 
-Reference assumptions checked December 6, 2026 ET:
+Estimated incremental infrastructure cost at published US-region on-demand rates:
 
-- Pod CPU approximately $0.0445/vCPU-hour; RAM $0.0049225/GiB-hour. The specified CPU
-  and RAM alone are about $0.19/hour.
-- Cluster management is $0.10/hour; eligible billing accounts receive $74.40/month
-  of cluster-fee credits. Do not assume the credit remains available.
-- The first five global forwarding rules are $0.025/hour per project, plus traffic
-  processing. An IPv4 address attached to a forwarding rule has no separate IP
-  charge; a reserved address left unattached is billable. Node IP/network costs can
-  also apply.
-- Disks, registry storage, Secret Manager access and logs have their own pricing.
-  Existing Cloud SQL/GCS charges continue; those resources are not recreated.
+| Item | Planning estimate |
+| --- | --- |
+| One e2-standard-2 VM | About $0.067/hour |
+| Global HTTPS forwarding rules | About $0.025/hour for the first five rules |
+| Boot/PVC disks, node IP | A few additional cents over a short demonstration |
+| GKE management | $0.10/hour before eligible cluster-fee credits |
+| All resources retained for roughly 10 hours, then cleaned up | About **$1–2.5** |
+| All resources retained for a full day | About **$2.5–5/day** |
 
-Official references: [GKE pricing](https://cloud.google.com/kubernetes-engine/pricing),
+These estimates exclude existing SQL/GCS costs, model calls, taxes, excess logs,
+registry growth and network usage. Cluster credits may already be used by another
+cluster on the billing account. The estimates assume timely resource cleanup;
+retaining a load balancer or cluster between short node sessions still costs money.
+They are not a spending cap. Merely pausing the Agent worker does not stop VM fees.
+
+References checked December 6, 2026 ET:
+[VM pricing](https://cloud.google.com/products/compute/pricing/general-purpose?hl=en),
+[GKE pricing](https://cloud.google.com/kubernetes-engine/pricing),
 [network and IP pricing](https://cloud.google.com/vpc/network-pricing),
 [disk pricing](https://cloud.google.com/compute/disks-image-pricing).
 
@@ -149,7 +159,7 @@ the intended cluster; setup/deployment scripts use temporary kubeconfig files an
 do not replace the user's default context:
 
 ```sh
-gcloud --project ac215-507917 container clusters get-credentials ibb-ms5 --region us-east1
+gcloud --project ac215-507917 container clusters get-credentials ibb-ms5 --zone us-east1-b
 ```
 
 ## CI/CD activation
@@ -196,7 +206,7 @@ configuration hashes exclude the commit; actual image/config changes drive updat
 
 ## Scaling evidence and final hosted acceptance
 
-After approving the small temporary capacity increase:
+After approving the demo resource session (the second Vision Pod shares the same fixed-size VM):
 
 ```sh
 uv run --project tools/ci --locked python scripts/k8s_scaling.py \
@@ -204,12 +214,12 @@ uv run --project tools/ci --locked python scripts/k8s_scaling.py \
   --output docs/evidence/ms5-kubernetes-scaling
 ```
 
-This records real deployment/Pod snapshots for Vision 1 -> 3 -> 1, exact commands,
+This records real deployment/Pod snapshots for Vision 1 -> 2 -> 1, exact commands,
 readiness and restoration of the original replica count. No throughput or model
 quality result is inferred from a replica count. The equivalent manual commands are:
 
 ```sh
-kubectl -n inspectbeforebuy scale deployment/vision --replicas=3
+kubectl -n inspectbeforebuy scale deployment/vision --replicas=2
 kubectl -n inspectbeforebuy rollout status deployment/vision
 kubectl -n inspectbeforebuy get pods -l app=vision -o wide
 kubectl -n inspectbeforebuy scale deployment/vision --replicas=1
@@ -221,7 +231,7 @@ persisted original-image retrieval. Paid live-model cases need their own agreed
 budget. Capture screenshots and logs, publish the verified HTTPS URL, and generate
 the showcase QR code from that final URL. Offline fixtures do not replace this.
 
-RAG and Qdrant are single replicas; this is a persistent course deployment, not a
+All services share one VM; updates can briefly interrupt service. RAG and Qdrant are single replicas; this is a persistent course deployment, not a
 high-availability retrieval database. RAG uses Recreate to avoid cross-node access
 conflicts on its RWO volume. Browser sessions can reconnect during replacement.
 

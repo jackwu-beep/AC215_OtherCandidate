@@ -1,4 +1,4 @@
-"""Capture a real 1 -> 3 -> 1 Vision scaling demonstration after cost approval."""
+"""Capture real 1 -> N -> 1 Vision scaling evidence after cost approval."""
 import argparse
 import json
 from pathlib import Path
@@ -8,17 +8,17 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.k8s_render import load_config
+from scripts.k8s_render import context_name, load_config
 
 
 def demonstrate(config, output, *, approved=False, run=subprocess.run):
     if not approved:
-        raise ValueError('scaling creates additional billable Pod capacity; explicit approval required')
+        raise ValueError('cloud capacity actions require resource-cost approval')
     output = Path(output)
     if output.exists():
         raise ValueError('existing scaling evidence is preserved')
     output.mkdir(parents=True)
-    context = f'gke_{config["project"]}_{config["region"]}_{config["cluster"]}'
+    context = context_name(config)
     prefix = ['kubectl', '--context', context, '--namespace', config['namespace']]
     def invoke(arguments, **options):
         return run([*prefix, *arguments], text=True, check=True, **options)
@@ -37,7 +37,7 @@ def demonstrate(config, output, *, approved=False, run=subprocess.run):
         original = before['deployment']['spec']['replicas']
         if original != 1:
             raise ValueError('the course demonstration requires an initial single Vision replica')
-        for replicas in (3, 1):
+        for replicas in (config.get('scaling_replicas', 3), 1):
             arguments = ['scale', 'deployment/vision', '--replicas=' + str(replicas)]
             commands.append([*prefix, *arguments])
             changed = True

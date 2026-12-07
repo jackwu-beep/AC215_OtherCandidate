@@ -100,7 +100,7 @@ the separate Vision/RAG interfaces.
 
 ## Kubernetes delivery
 
-GKE deployment manifests, an independent leased worker, persistent retrieval,
+A low-cost single-node GKE demo profile, an independent leased worker, persistent retrieval,
 private service networking, HTTPS routing and CI-gated releases are implemented.
 Cloud resource creation requires cost approval and one-time setup; automatic GKE
 publishing defaults to disabled. [Implementation, costs, setup and acceptance](docs/kubernetes.md).

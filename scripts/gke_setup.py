@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.k8s_render import load_config
+from scripts.k8s_render import load_config, location_flags
 
 
 def plan(config):
@@ -56,19 +56,30 @@ def plan(config):
             '--member', f'serviceAccount:{project}.svc.id.goog[{config["namespace"]}/ibb-{role}]', '--role', 'roles/iam.workloadIdentityUser', '--condition=None'])
     add('github-deployer', prefix + ['projects', 'add-iam-policy-binding', project, '--member', 'serviceAccount:' + config['deployer_account'],
         '--role', 'roles/container.developer', '--condition=None'])
-    add('autopilot-cluster', prefix + ['container', 'clusters', 'create-auto', config['cluster'], '--region', region,
-        '--release-channel', 'regular', '--enable-secret-manager', '--service-account', node, '--quiet'],
-        exists=prefix + ['container', 'clusters', 'describe', config['cluster'], '--region', region], charge=True)
+    standard = config.get('cluster_mode', 'autopilot') == 'standard'
+    cluster_name = 'standard-cluster' if standard else 'autopilot-cluster'
+    if standard:
+        create = prefix + ['container', 'clusters', 'create', config['cluster'], *location_flags(config),
+            '--num-nodes=1', '--node-locations=' + config['zone'], '--machine-type=' + config['machine_type'], '--disk-type=pd-standard', '--disk-size=30',
+            '--enable-ip-alias', '--enable-dataplane-v2', '--workload-pool=' + project + '.svc.id.goog',
+            '--workload-metadata=GKE_METADATA', '--scopes=https://www.googleapis.com/auth/cloud-platform',
+            '--max-surge-upgrade=0', '--max-unavailable-upgrade=1']
+    else:
+        create = prefix + ['container', 'clusters', 'create-auto', config['cluster'], *location_flags(config)]
+    add(cluster_name, create + ['--release-channel', 'regular', '--enable-secret-manager', '--service-account', node, '--quiet'],
+        exists=prefix + ['container', 'clusters', 'describe', config['cluster'], *location_flags(config)], charge=True)
     add('global-public-ip', prefix + ['compute', 'addresses', 'create', config['static_ip'], '--global', '--ip-version=IPV4', '--network-tier=PREMIUM'],
         exists=prefix + ['compute', 'addresses', 'describe', config['static_ip'], '--global'], charge=True)
     # Create the Workload Identity pool before granting Kubernetes SA impersonation.
-    cluster = next(item for item in operations if item['name'] == 'autopilot-cluster')
+    cluster = next(item for item in operations if item['name'] == cluster_name)
     operations.remove(cluster)
     operations.insert(4, cluster)
     return {'schema': 'ibb-gke-setup-v1', 'project': project, 'region': region, 'cluster': config['cluster'],
             'operations': operations, 'reuses': {'sql_instance': config['sql_instance'], 'bucket': config['bucket'],
                 'runtime_account': config['runtime_account'], 'secrets': sorted(v['name'] for v in config['secrets'].values())},
-            'additional_billable_resources_on_application_deploy': ['Autopilot Pod CPU/RAM/ephemeral storage',
+            'cluster_mode': config.get('cluster_mode', 'autopilot'),
+            'compute': {'nodes': 1, 'machine_type': config['machine_type'], 'autoscaling': False} if standard else {'billing': 'Pod requests'},
+            'additional_billable_resources_on_application_deploy': ['One fixed GKE node and 30 GiB boot disk' if standard else 'Autopilot Pod CPU/RAM/ephemeral storage',
                 'HTTPS load balancer and forwarding rules', '20 GiB persistent disks', 'registry storage, logs and network usage'],
             'paid_model_calls_during_setup': 0, 'requires_resource_cost_approval': True}
 
@@ -103,7 +114,7 @@ def provision(config, *, approved=False, run=subprocess.run, checkpoint=None):
     with tempfile.TemporaryDirectory(prefix='ibb-bootstrap-') as directory:
         environment = {**os.environ, 'KUBECONFIG': str(Path(directory) / 'config')}
         run(['gcloud', '--project', config['project'], 'container', 'clusters', 'get-credentials', config['cluster'],
-             '--region', config['region']], check=True, env=environment)
+             *location_flags(config)], check=True, env=environment)
         namespace = {'apiVersion': 'v1', 'kind': 'Namespace', 'metadata': {'name': config['namespace'],
                      'labels': {'app.kubernetes.io/part-of': 'inspectbeforebuy'}}}
         run(['kubectl', 'apply', '-f', '-'], input=json.dumps(namespace), text=True, check=True, env=environment)
@@ -117,7 +128,7 @@ def provision(config, *, approved=False, run=subprocess.run, checkpoint=None):
 def preflight(config, *, run=subprocess.run, dependencies_only=False):
     prefix = ['gcloud', '--project', config['project']]
     commands = [('project', prefix + ['projects', 'describe', config['project']]),
-                ('cluster', prefix + ['container', 'clusters', 'describe', config['cluster'], '--region', config['region']]),
+                ('cluster', prefix + ['container', 'clusters', 'describe', config['cluster'], *location_flags(config)]),
                 ('database', prefix + ['sql', 'instances', 'describe', config['sql_instance'].rsplit(':', 1)[1]]),
                 ('bucket', prefix + ['storage', 'buckets', 'describe', 'gs://' + config['bucket']]),
                 ('public_ip', prefix + ['compute', 'addresses', 'describe', config['static_ip'], '--global'])]
@@ -144,6 +155,12 @@ def preflight(config, *, run=subprocess.run, dependencies_only=False):
         version = tuple(int(part) for part in cluster.get('currentMasterVersion', '0.0').split('-')[0].split('.')[:2])
         reports.append({'check': 'native_sidecars', 'passed': version >= (1, 33)})
         reports.append({'check': 'secret_manager_addon', 'passed': cluster.get('secretManagerConfig', {}).get('enabled') is True})
+        if config.get('cluster_mode') == 'standard':
+            pools = cluster.get('nodePools', [])
+            reports.append({'check': 'single_small_standard_pool', 'passed': not cluster.get('autopilot', {}).get('enabled')
+                and len(pools) == 1 and pools[0].get('config', {}).get('machineType') == config['machine_type']
+                and not pools[0].get('autoscaling', {}).get('enabled', False)
+                and not cluster.get('autoscaling', {}).get('enableNodeAutoprovisioning', False)})
     database = values.get('database', {})
     if database:
         reports.append({'check': 'postgres_running', 'passed': database.get('state') == 'RUNNABLE' and database.get('databaseVersion', '').startswith('POSTGRES')})

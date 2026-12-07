@@ -16,6 +16,18 @@ PLACEHOLDER = r'(?<!\w)__([A-Z_]+)__(?!\w)'
 SECRET_FILES = {'database-url', 'users', 'ebay-client-id', 'ebay-client-secret', 'llm-api-key', 'traceroot-key'}
 
 
+def cluster_location(config):
+    return config['zone'] if config.get('cluster_mode', 'autopilot') == 'standard' else config['region']
+
+
+def location_flags(config):
+    return ['--zone' if config.get('cluster_mode', 'autopilot') == 'standard' else '--region', cluster_location(config)]
+
+
+def context_name(config):
+    return f'gke_{config["project"]}_{cluster_location(config)}_{config["cluster"]}'
+
+
 def load_config(path, *, allow_example=False):
     config = json.loads(Path(path).read_text())
     if config.get('schema') != 'ibb-gke-v1':
@@ -24,6 +36,19 @@ def load_config(path, *, allow_example=False):
         if not re.fullmatch(LABEL, config.get(key, '')):
             raise ValueError('invalid configuration field: ' + key)
     project, region = config['project'], config['region']
+    if config.get('cluster_mode', 'autopilot') not in ('standard', 'autopilot'):
+        raise ValueError('cluster_mode must be standard or autopilot')
+    if config.get('cluster_mode') == 'standard':
+        if not re.fullmatch(re.escape(region) + r'-[a-z]', config.get('zone', '')):
+            raise ValueError('a single zone in the configured region is required')
+        if config.get('node_count') != 1 or config.get('machine_type') != 'e2-standard-2':
+            raise ValueError('the course Standard profile uses exactly one e2-standard-2 node')
+    if config.get('resources_profile', 'full') not in ('demo', 'full'):
+        raise ValueError('unsupported resource profile')
+    if config.get('cluster_mode') == 'standard' and config.get('resources_profile') != 'demo':
+        raise ValueError('the small course node requires the demo resource profile')
+    if not isinstance(config.get('scaling_replicas', 3), int) or not 2 <= config.get('scaling_replicas', 3) <= 3:
+        raise ValueError('course scaling uses two or three replicas')
     if not re.fullmatch(r'[0-9]{6,30}', config.get('project_number', '')):
         raise ValueError('the numeric GCP project identity is required')
     if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', config.get('repository', '')):
@@ -124,8 +149,35 @@ def render(config, images, revision, *, root=ROOT):
             item['spec']['parameters']['secrets'] = yaml.safe_dump([
                 {'resourceName': f'projects/{config["project"]}/secrets/{value["name"]}/versions/{value["version"]}', 'path': key}
                 for key, value in selected.items()], sort_keys=False)
+    if config.get('resources_profile') == 'demo':
+        apply_demo_profile(objects)
     validate(objects, config)
     return objects
+
+
+def apply_demo_profile(objects):
+    """Low-traffic single-node course deployment; no extra surge Pods on updates."""
+    sizes = {'api': ('100m', '384Mi', '1', '768Mi'), 'worker': ('100m', '512Mi', '1', '1Gi'),
+             'app': ('100m', '256Mi', '1', '512Mi'), 'redirect': ('25m', '96Mi', '250m', '128Mi'),
+             'vision': ('100m', '512Mi', '1', '1Gi'), 'rag': ('200m', '1Gi', '1', '2Gi'),
+             'qdrant': ('50m', '128Mi', '500m', '512Mi'),
+             'cloud-sql-proxy': ('25m', '64Mi', '250m', '128Mi'),
+             'index-guidance': ('200m', '1Gi', '1', '2Gi')}
+    for item in objects:
+        if item['kind'] not in ('Deployment', 'StatefulSet'):
+            continue
+        if item['kind'] == 'Deployment':
+            item['spec']['strategy'] = {'type': 'Recreate'}
+        pod = item['spec']['template']['spec']
+        for container in pod['containers'] + pod.get('initContainers', []):
+            cpu, memory, limit_cpu, limit_memory = sizes[container['name']]
+            container['resources']['requests'].update(cpu=cpu, memory=memory)
+            container['resources']['limits'].update(cpu=limit_cpu, memory=limit_memory)
+            if container['name'] in ('vision', 'rag', 'index-guidance'):
+                variables = {entry['name']: entry for entry in container.get('env', [])}
+                for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
+                    variables[name] = {'name': name, 'value': '1'}
+                container['env'] = list(variables.values())
 
 
 def validate(objects, config):

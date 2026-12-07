@@ -14,7 +14,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.k8s_render import load_config, validate
+from scripts.k8s_render import context_name, load_config, location_flags, validate
 
 WORKLOADS = [('statefulset', 'qdrant'), *[('deployment', name) for name in ('rag', 'vision', 'api', 'worker', 'app', 'redirect')]]
 
@@ -63,7 +63,7 @@ def deploy(config, directory, *, run=subprocess.run, check_public=public_check, 
     previous, mutated, stage = None, False, 'cluster_preflight'
     try:
         # Do not depend on the caller's current kubectl context.
-        expected = f'gke_{config["project"]}_{config["region"]}_{config["cluster"]}'
+        expected = context_name(config)
         current = run([kubectl, 'config', 'current-context'], check=True, text=True, capture_output=True).stdout.strip()
         if current != expected:
             raise ValueError('kubectl context does not match the selected project/cluster')
@@ -135,7 +135,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='ibb-kube-') as temporary:
         os.environ['KUBECONFIG'] = str(Path(temporary) / 'config')
         subprocess.run(['gcloud', '--project', config['project'], 'container', 'clusters', 'get-credentials',
-                        config['cluster'], '--region', config['region']], check=True)
+                        config['cluster'], *location_flags(config)], check=True)
         return 0 if deploy(config, args.directory)['successful'] else 1
 
 

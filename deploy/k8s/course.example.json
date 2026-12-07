@@ -33,5 +33,11 @@
   },
   "project_number": "721196866177",
   "repository": "jackwu-beep/AC215_OtherCandidate",
-  "worker_paused": true
+  "worker_paused": true,
+  "cluster_mode": "standard",
+  "zone": "us-east1-b",
+  "machine_type": "e2-standard-2",
+  "node_count": 1,
+  "resources_profile": "demo",
+  "scaling_replicas": 2
 }
