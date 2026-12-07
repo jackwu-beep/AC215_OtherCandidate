@@ -91,6 +91,22 @@ class WorkflowTests(unittest.TestCase):
         prepare = next(step for step in self.jobs['api-image']['steps'] if step.get('id') == 'image')
         self.assertEqual(prepare['env']['IMAGE_KIND'], 'api-test')
 
+    def test_each_backend_has_70_percent_coverage_and_downloadable_gaps(self):
+        import coverage
+        for suite in ('api', 'rag', 'vision'):
+            config = ROOT / ('.coveragerc' if suite == 'api' else f'config/coverage-{suite}.ini')
+            cov = coverage.Coverage(config_file=str(config))
+            self.assertEqual(cov.get_option('run:source'), [f'services/{suite}/src'])
+            self.assertGreaterEqual(cov.get_option('report:fail_under'), 70)
+            self.assertFalse(cov.get_option('run:omit'))
+            self.assertFalse(cov.get_option('report:omit'))
+        steps = self.jobs['services']['steps']
+        measure = next(step for step in steps if '--rcfile="config/coverage-' in step.get('run', ''))
+        self.assertIn("matrix.suite == 'rag'", measure['if'])
+        self.assertIn("matrix.suite == 'vision'", measure['if'])
+        publish = next(step for step in steps if 'scripts/ci_coverage.py' in step.get('run', ''))
+        self.assertIn('always()', publish['if'])
+
     def test_skipped_shards_do_not_trigger_empty_coverage_aggregation(self):
         condition = self.jobs['api']['if']
         self.assertIn("needs['api-image'].result == 'success'", condition)

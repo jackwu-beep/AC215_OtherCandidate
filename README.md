@@ -94,7 +94,7 @@ the separate Vision/RAG interfaces.
 | Frontend/backend/data-science separation | [Design §7](docs/app_design.md#7-code-organization) |
 | Containerized one-command app | `make demo`, [launcher](scripts/run_local.py), [local Compose](config/compose.local.yaml) |
 | Build, lint and component tests | [GitHub Actions CI](.github/workflows/pr-checks.yml), [workflow runs](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml) |
-| API line coverage ≥50% | [CI/coverage evidence](docs/evidence/ms4-acceptance-20261201/ci-verification.md); downloadable `api-test-reports` on each run |
+| API, RAG and Vision line coverage ≥70% each | [MS5 checks and coverage](docs/ms5-validation.md); downloadable service reports on each run |
 | Unit/integration/system strategy and manual commands | [Test guide](test/README.md) |
 | Current local UI/API/model evidence | [Shared submission evidence index](docs/evidence/ms4-acceptance-20261201/README.md) |
 
@@ -120,11 +120,13 @@ runs publish private CI images; PRs use local artifacts for registry misses. E2E
 uses verified images with `--no-build`. Model training and service deployment remain
 separate. [Build inputs and performance verification](docs/build-performance.md).
 
-Coverage includes **every Python file under `services/api/src`**, including modules not imported
-by the tests. The gate is at least **50% line coverage**, with no omitted API modules. CI exports
-XML, JSON, HTML, a Markdown summary and a source-inventory verification receipt before enforcing
-the threshold. JUnit, discovery inventories, results and explicit skip reasons are uploaded after
-failures. The verified integrated base measured **89.57%** across **124 API source files**
+Coverage includes **every Python file under each of `services/{api,rag,vision}/src`**, including
+modules not imported by tests. Each backend independently requires **70% line coverage**;
+frontend and notebook coverage are optional. No source modules are omitted. CI exports
+XML, JSON, HTML, Markdown, a source-inventory receipt and a function/module gap list before
+enforcing the threshold. JUnit, discovery inventories, results and explicit skip reasons remain
+downloadable after failures. See [MS5 validation](docs/ms5-validation.md).
+The historical MS4 integrated base measured **89.57%** across **124 API source files**
 (15,268 / 17,046 statements, zero excluded lines). See the
 [CI evidence record](docs/evidence/ms4-acceptance-20261201/ci-verification.md) for exact revisions,
 recorded failures and fresh checks. A configured gate is not itself a passing measurement.

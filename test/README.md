@@ -29,7 +29,8 @@ See [build inputs and performance verification](../docs/build-performance.md).
 - Vision: all `services/vision/tests/` plus `test.test_cloud_training`. CI downloads
   the manifest-pinned public dataset and backbone and checks their hashes before
   running real checkpoint, activation/rollback and offline workflow tests.
-- RAG: `CorpusTests` covers the parser, scope, cache integrity and indexing contracts.
+- RAG: all test modules are discovered, including corpus, real local Qdrant persistence,
+  scoped retrieval, ranking, frozen evaluation inputs, HTTP failures and workspace bootstrap.
   Real retrieval/model/index tests remain the opt-in `RAG_INTEGRATION=1` suite below.
 - Vertex: `test.test_vertex_pipeline` compiles the graph and tests submission
   fencing with mocked transports, using the separate locked Vertex environment.
@@ -43,7 +44,7 @@ The original-photo4 test remains an explicit skip when its private fixture is ab
 JUnit and JSON summaries list every skip.
 
 The API coverage denominator is **all Python source under `services/api/src`**,
-including unimported modules. Line coverage below 50% fails CI. JUnit, JSON summaries,
+including unimported modules. API, RAG and Vision each require 70% line coverage. JUnit, JSON summaries,
 coverage XML/JSON and HTML reports are uploaded even after test failures. Notebook,
 frontend, test and contract files do not dilute the API coverage gate.
 
@@ -68,7 +69,7 @@ services/api/.venv/bin/python scripts/ci_coverage.py
 
 `ci_coverage.py` exports XML,
 JSON, HTML and Markdown independently, verifies every API `.py` file is represented,
-then enforces at least 50%. It rejects missing coverage data, omitted modules and a
+then enforces at least 70%. It rejects missing coverage data, omitted modules and a
 weakened threshold. Reports remain downloadable even when the gate or tests fail.
 The API test step's original failure remains a workflow failure; publishing reports
 does not change it. `coverage-verification.json` records the denominator, totals,
@@ -81,6 +82,19 @@ install `/tmp/ibb-ci-requirements.txt` into that environment, then run
 Python. Vision needs `python scripts/vision_data.py install` and the hash-checked
 `inspectbeforebuy_vision.model.bootstrap(Path('.'))` first. Use `tools/vertex` for
 Vertex so its protobuf/KFP dependencies stay separate from Vision.
+RAG and Vision use their own full-source coverage configurations:
+
+```sh
+services/rag/.venv/bin/python -m coverage run --rcfile=config/coverage-rag.ini scripts/ci_tests.py rag
+services/rag/.venv/bin/python scripts/ci_coverage.py rag
+services/vision/.venv/bin/python -m coverage run --rcfile=config/coverage-vision.ini scripts/ci_tests.py vision
+services/vision/.venv/bin/python scripts/ci_coverage.py vision
+```
+
+Each backend artifact includes `coverage-gaps.md` and `coverage-gaps.json`, listing every
+module with uncovered lines and its partial/unexecuted functions. A covered function
+definition does not establish execution of its body. The report documents remaining gaps
+without removing them from the coverage denominator.
 
 Each suite writes `discovery.json` with selected modules/test IDs, JUnit XML and
 `summary.json` with test counts, failures/errors, exact skips, duration and revision.

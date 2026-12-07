@@ -28,7 +28,7 @@ def module_names(group):
     elif group == 'app':
         names = modules_under(ROOT / 'services/app/tests', 'services.app.tests')
     elif group == 'rag':
-        names = ['services.rag.tests.test_rag.CorpusTests']
+        names = modules_under(ROOT / 'services/rag/tests', 'services.rag.tests')
     elif group == 'vision':
         names = modules_under(ROOT / 'services/vision/tests', 'services.vision.tests')
         names.append('test.test_cloud_training')

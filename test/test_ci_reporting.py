@@ -21,7 +21,8 @@ class DiscoveryTests(unittest.TestCase):
             root = Path(temporary)
             for name in ('test/test_goal.py', 'test/test_cloud_training.py', 'test/test_vertex_pipeline.py',
                          'services/api/tests/test_new.py', 'services/api/tests/nested/test_more.py',
-                         'services/app/tests/test_ui.py', 'services/vision/tests/test_model.py'):
+                         'services/app/tests/test_ui.py', 'services/vision/tests/test_model.py',
+                         'services/rag/tests/test_retrieval.py'):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
@@ -32,7 +33,7 @@ class DiscoveryTests(unittest.TestCase):
                     'services.vision.tests.test_model', 'test.test_cloud_training'])
                 self.assertEqual(ci_tests.module_names('app'), ['services.app.tests.test_ui'])
                 self.assertEqual(ci_tests.module_names('vertex'), ['test.test_vertex_pipeline'])
-                self.assertEqual(ci_tests.module_names('rag'), ['services.rag.tests.test_rag.CorpusTests'])
+                self.assertEqual(ci_tests.module_names('rag'), ['services.rag.tests.test_retrieval'])
                 with self.assertRaisesRegex(ValueError, 'unknown_test_suite'):
                     ci_tests.module_names('invalid')
 
@@ -104,17 +105,17 @@ class RunnerReportingTests(unittest.TestCase):
 
 
 class CoverageGateTests(unittest.TestCase):
-    def publish_fixture(self, *, low=False, omitted=False, empty=False):
+    def publish_fixture(self, *, low=False, omitted=False, empty=False, threshold=None):
         # Coverage maintains process-global source-path and collector state. Exercise
         # the real publisher in a child so these fixtures cannot corrupt CI's own
         # all-API measurement when this suite is itself run under coverage.
         result = subprocess.run(
             [sys.executable, '-m', 'test.test_ci_reporting', '--coverage-fixture',
-             json.dumps({'low': low, 'omitted': omitted, 'empty': empty})],
+             json.dumps({'low': low, 'omitted': omitted, 'empty': empty, 'threshold': threshold})],
             cwd=ci_tests.ROOT, capture_output=True, text=True, check=True)
         return json.loads(result.stdout)
 
-    def isolated_fixture(self, *, low=False, omitted=False, empty=False):
+    def isolated_fixture(self, *, low=False, omitted=False, empty=False, threshold=None):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             package = root / 'services/api/src/example'
@@ -126,6 +127,8 @@ class CoverageGateTests(unittest.TestCase):
             output = root / 'test/output/ci/api'
             output.mkdir(parents=True)
             config = (ci_tests.ROOT / '.coveragerc').read_text()
+            if threshold is not None:
+                config = config.replace('fail_under = 70', f'fail_under = {threshold}')
             if omitted:
                 config += '\n[paths]\nsource = services/api/src\n'
                 config = config.replace('[run]', '[run]\nomit = */never_imported.py')
@@ -167,6 +170,28 @@ class CoverageGateTests(unittest.TestCase):
         self.assertTrue(verification['inventory_complete'])
         for name in ('coverage.xml', 'coverage.json', 'htmlcov/index.html'):
             self.assertIn(name, files)
+
+    def test_threshold_cannot_be_weakened_and_stricter_config_is_respected(self):
+        code, receipt, _, _ = self.publish_fixture(threshold=50)
+        self.assertEqual(code, 1)
+        self.assertIn('at least 70', ' '.join(receipt['errors']))
+        code, receipt, _, _ = self.publish_fixture(threshold=90)
+        self.assertEqual(code, 1)
+        self.assertEqual(receipt['minimum_percent'], 90)
+        self.assertFalse(receipt['threshold_passed'])
+
+    def test_function_definition_alone_does_not_count_as_tested_body(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / 'example.py'
+            path.write_text('def untouched():\n    return 1\n\ndef partial(flag):\n'
+                            '    if flag:\n        return 2\n    return 3\n')
+            report = {'files': {'example.py': {'missing_lines': [2, 7], 'executed_lines': [1, 4, 5, 6],
+                                              'summary': {'percent_covered': 66.67}}}}
+            ci_coverage.gap_report(root, report, root)
+            result = json.loads((root / 'coverage-gaps.json').read_text())
+            functions = {f['function']: f['status'] for f in result['modules'][0]['functions']}
+            self.assertEqual(functions, {'untouched': 'unexecuted', 'partial': 'partial'})
 
     def test_omitting_a_source_module_is_rejected(self):
         code, verification, _, _ = self.publish_fixture(omitted=True)
