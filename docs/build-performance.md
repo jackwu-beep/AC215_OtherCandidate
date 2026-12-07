@@ -44,8 +44,10 @@ entry point. Everyday incremental startup uses `run_local.py`.
 
 ## GitHub Actions
 
-The `images` matrix prepares four runtime images plus two locked CI environments
-in parallel. Image tags encode exact input keys in GHCR; consumers pull immutable
+The `api-image` job prepares the locked API test environment. Independently,
+the `images` matrix prepares four runtime images and the browser environment in
+parallel. API shards depend only on `api-image`, so a browser/runtime image failure
+does not suppress API/PostgreSQL testing or delay its start. Image tags encode exact input keys in GHCR; consumers pull immutable
 digests and verify the expected input label and platform. Milestone branches share
 these registry images without GitHub's branch-scoped archive cache restriction.
 An Agent-only edit changes the API runtime key; it does not change the other
@@ -53,7 +55,9 @@ runtime keys or either test environment key.
 
 The API test environment contains the locked API/App/reporting dependencies,
 Tesseract and Docker CLI. The browser environment contains the locked E2E
-packages, matching Chromium headless shell and its system libraries. Source and tests are mounted
+packages, matching Chromium headless shell and its system libraries. The browser recipe
+installs Node's `libatomic1` runtime before invoking Playwright, then launches
+Chromium and evaluates JavaScript as the CI user before publishing the image. Source and tests are mounted
 from the current checkout, never baked into a reusable test environment. Dependency
 or recipe changes invalidate that environment's key. Routine runs do not repeat
 apt, pip, uv sync or Chromium installation in these two test jobs.
@@ -73,7 +77,10 @@ assignments. Each module and shard records real elapsed seconds for subsequent
 balancing. The aggregate requires matching checkout revisions, complete inventories,
 successful test results and six valid coverage databases. It merges coverage before
 the existing all-source API coverage gate. Missing, corrupt or empty shard coverage
-fails. JUnit, explicit skips and failure reports remain available.
+fails. Aggregation runs for executed shard jobs (including failed tests), but
+not when their environment prevented them from starting. Coverage publication
+requires a successful merge. The final gate still fails on every missing, skipped
+or failed required job. JUnit, explicit skips and failure reports remain available.
 
 All service suites, all four packaged imports and the full browser/API journey
 remain required. The browser uses the verified runtime images with `--no-build`

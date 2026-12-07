@@ -4,10 +4,11 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce
 COPY --from=docker_tools /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker_tools /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git libatomic1 libstdc++6 && rm -rf /var/lib/apt/lists/*
 COPY tools/e2e/pyproject.toml tools/e2e/uv.lock /opt/e2e/
-RUN uv sync --project /opt/e2e --locked --no-dev && /opt/e2e/.venv/bin/python -m playwright install --with-deps --only-shell chromium && uv cache clean && rm -rf /var/lib/apt/lists/*
+RUN uv sync --project /opt/e2e --locked --no-dev && /opt/e2e/.venv/bin/python -m playwright --version && /opt/e2e/.venv/bin/python -m playwright install --with-deps --only-shell chromium && uv cache clean && rm -rf /var/lib/apt/lists/*
 RUN docker compose version
 RUN groupadd --gid 1001 ci && useradd --uid 1001 --gid ci --create-home ci && chmod -R a+rX /opt/playwright
 ENV PATH="/opt/e2e/.venv/bin:$PATH" HOME=/home/ci
 USER ci
+RUN python -m playwright --version && python -c "from playwright.sync_api import sync_playwright; p = sync_playwright().start(); browser = p.chromium.launch(); assert browser.new_page().evaluate('1 + 1') == 2; browser.close(); p.stop()"

@@ -9,8 +9,9 @@ and every main/milestone/release push. Feature pushes at an identical open PR he
 can delegate to that PR; an unavailable lookup runs full CI. Every required job
 must succeed for `CI passed`; missing, skipped, cancelled or failed jobs fail it.
 
-The image matrix prepares four runtime images and two locked test environments in
-parallel. Trusted runs publish private content-addressed GHCR images; PRs never
+Independent image jobs prepare four runtime images and two locked test
+environments in parallel. API shards wait only for their own environment; a browser
+image failure does not suppress API/PostgreSQL tests. Trusted runs publish private content-addressed GHCR images; PRs never
 publish and transfer image artifacts on registry misses. Runtime imports and full
 browser/API E2E use those exact images with `--no-build`. CI never deploys services.
 See [build inputs and performance verification](../docs/build-performance.md).

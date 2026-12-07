@@ -39,6 +39,68 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/ci_workflow.py
 
+  api-image:
+    name: Locked API test image
+    needs: plan
+    if: needs.plan.outputs.run_ci == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Authenticate to the repository container registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Resolve image from exact inputs across branches
+        id: image
+        env:
+          IMAGE_KIND: api-test
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          python3 scripts/ci_images.py prepare --kind "$IMAGE_KIND" "${flags[@]}"
+      - name: Build only a missing image
+        id: build
+        if: steps.image.outputs.exists != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.image.outputs.context }}
+          file: ${{ steps.image.outputs.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ${{ steps.image.outputs.image }}
+          labels: |
+            io.inspectbeforebuy.build-input=${{ steps.image.outputs.key }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          build-args: ${{ steps.image.outputs.build_args }}
+          cache-from: ${{ steps.image.outputs.cache_from }}
+          cache-to: ${{ steps.image.outputs.cache_to }}
+      - name: Record immutable image receipt
+        env:
+          IMAGE_KIND: api-test
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest || steps.image.outputs.digest }}
+          CACHE_HIT: ${{ steps.image.outputs.exists }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          if [ "$CACHE_HIT" = true ]; then flags+=(--cache-hit); fi
+          python3 scripts/ci_images.py record --kind "$IMAGE_KIND" --output ".cache/ci-images/receipts/$IMAGE_KIND" --digest "$IMAGE_DIGEST" "${flags[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ci-image-api-test
+          path: .cache/ci-images/receipts/api-test/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          include-hidden-files: true
+
   images:
     name: '${{ matrix.kind }} image'
     needs: plan
@@ -51,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [runtime-api, runtime-app, runtime-vision, runtime-rag, api-test, browser-test]
+        kind: [runtime-api, runtime-app, runtime-vision, runtime-rag, browser-test]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
@@ -129,7 +191,7 @@ jobs:
 
   api-tests:
     name: 'API shard ${{ matrix.shard }} / 6'
-    needs: [plan, images]
+    needs: [plan, api-image]
     if: needs.plan.outputs.run_ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -192,8 +254,11 @@ jobs:
 
   api:
     name: Complete API inventory and merged coverage
-    needs: [plan, images, api-tests]
-    if: ${{ always() && needs.plan.outputs.run_ci != 'false' }}
+    needs: [plan, api-image, api-tests]
+    if: >-
+      ${{ always() && needs.plan.outputs.run_ci != 'false' &&
+      needs['api-image'].result == 'success' &&
+      (needs['api-tests'].result == 'success' || needs['api-tests'].result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -234,12 +299,13 @@ jobs:
             cat test/output/ci/api/shards.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Merge all six coverage files
+        id: coverage_merge
         if: ${{ always() && steps.environment.outcome == 'success' }}
         env:
           TEST_IMAGE: ${{ steps.environment.outputs.image }}
         run: python3 scripts/ci_container.py --image "$TEST_IMAGE" -- python scripts/ci_shards.py combine --count 6
       - name: Publish complete API coverage and enforce 50 percent
-        if: ${{ always() && steps.environment.outcome == 'success' }}
+        if: ${{ always() && steps.coverage_merge.outcome == 'success' }}
         env:
           TEST_IMAGE: ${{ steps.environment.outputs.image }}
         run: |
@@ -381,7 +447,7 @@ jobs:
   ci:
     name: CI passed
     if: ${{ always() && needs.plan.outputs.run_ci != 'false' }}
-    needs: [plan, images, lint, api-tests, api, services, build]
+    needs: [plan, api-image, images, lint, api-tests, api, services, build]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

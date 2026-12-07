@@ -60,11 +60,12 @@ class WorkflowTests(unittest.TestCase):
     def test_all_images_and_service_suites_are_required(self):
         images = self.jobs['images']
         self.assertEqual(set(images['strategy']['matrix']['kind']),
-            {'runtime-api', 'runtime-app', 'runtime-vision', 'runtime-rag', 'api-test', 'browser-test'})
-        builder = next(step for step in images['steps'] if step.get('uses', '').startswith('docker/build-push-action@'))
-        self.assertEqual(builder['if'], "steps.image.outputs.exists != 'true'")
-        self.assertEqual(builder['with']['push'], "${{ github.event_name != 'pull_request' }}")
-        self.assertIn('org.opencontainers.image.source=', builder['with']['labels'])
+            {'runtime-api', 'runtime-app', 'runtime-vision', 'runtime-rag', 'browser-test'})
+        for job in (images, self.jobs['api-image']):
+            builder = next(step for step in job['steps'] if step.get('uses', '').startswith('docker/build-push-action@'))
+            self.assertEqual(builder['if'], "steps.image.outputs.exists != 'true'")
+            self.assertEqual(builder['with']['push'], "${{ github.event_name != 'pull_request' }}")
+            self.assertIn('org.opencontainers.image.source=', builder['with']['labels'])
         self.assertEqual(self.jobs['api-tests']['strategy']['matrix']['shard'], ['0', '1', '2', '3', '4', '5'])
         self.assertIn('postgres', self.jobs['api-tests']['services'])
         services = self.jobs['services']
@@ -78,6 +79,36 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('--skip-browser-install', browser['run'])
         self.assertLess(steps.index(verify), steps.index(browser))
 
+    def test_browser_image_failure_does_not_block_api_tests(self):
+        def ancestors(name):
+            needs = self.jobs[name].get('needs', [])
+            needs = [needs] if isinstance(needs, str) else needs
+            return set(needs).union(*(ancestors(parent) for parent in needs))
+        self.assertEqual(ancestors('api-tests'), {'plan', 'api-image'})
+        self.assertNotIn('images', ancestors('api'))
+        self.assertEqual(set(self.jobs['build']['needs']), {'plan', 'images'})
+        self.assertNotIn('strategy', self.jobs['api-image'])
+        prepare = next(step for step in self.jobs['api-image']['steps'] if step.get('id') == 'image')
+        self.assertEqual(prepare['env']['IMAGE_KIND'], 'api-test')
+
+    def test_skipped_shards_do_not_trigger_empty_coverage_aggregation(self):
+        condition = self.jobs['api']['if']
+        self.assertIn("needs['api-image'].result == 'success'", condition)
+        self.assertIn("needs['api-tests'].result == 'success'", condition)
+        self.assertIn("needs['api-tests'].result == 'failure'", condition)
+        self.assertNotIn("needs['api-tests'].result == 'skipped'", condition)
+
+    def test_browser_image_bootstraps_node_before_install_and_smokes_chromium_as_ci_user(self):
+        recipe = (ROOT / 'tools/ci/Dockerfile.browser').read_text()
+        install_runtime = next(line for line in recipe.splitlines() if 'apt-get install' in line)
+        self.assertIn('libatomic1', install_runtime.split())
+        self.assertLess(recipe.index(install_runtime), recipe.index('playwright --version'))
+        self.assertLess(recipe.index('playwright --version'), recipe.index('playwright install'))
+        runtime_smoke = recipe.split('USER ci\n', 1)[1]
+        self.assertIn('sync_playwright().start()', runtime_smoke)
+        self.assertIn('p.chromium.launch()', runtime_smoke)
+        self.assertIn(".evaluate('1 + 1') == 2", runtime_smoke)
+
     def test_reports_are_uploaded_even_after_test_failure(self):
         for job_id in ('api-tests', 'api', 'services', 'build'):
             upload = next(step for step in self.jobs[job_id]['steps'] if step.get('uses', '').startswith('actions/upload-artifact@'))
@@ -86,6 +117,7 @@ class WorkflowTests(unittest.TestCase):
         steps = self.jobs['api']['steps']
         publish = next(step for step in steps if 'scripts/ci_coverage.py' in step.get('run', ''))
         self.assertIn('always()', publish['if'])
+        self.assertIn("steps.coverage_merge.outcome == 'success'", publish['if'])
         combine = next(step for step in steps if 'ci_shards.py combine --count 6' in step.get('run', ''))
         self.assertIn('always()', combine['if'])
         self.assertLess(steps.index(combine), steps.index(publish))
