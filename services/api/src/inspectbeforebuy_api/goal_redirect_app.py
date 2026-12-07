@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from .cloud_identity import identity_token
+from .kubernetes_entry import internal_api
 from .ebay import parse_listing_url
 from .observability import RequestLogging, configure
 
@@ -22,10 +23,11 @@ def create_redirect_app(api_url=None, *, transport=None, token_provider=None):
     target = (api_url or os.environ['API_URL']).rstrip('/')
     parsed = urlsplit(target)
     local = parsed.hostname in ('127.0.0.1', 'localhost')
-    if (parsed.scheme != 'https' and not (local and parsed.scheme == 'http') or not parsed.hostname
+    cluster = internal_api(target)
+    if (parsed.scheme != 'https' and not (local and parsed.scheme == 'http') and not cluster or not parsed.hostname
             or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path):
         raise ValueError('invalid_redirect_api_url')
-    iam = not local
+    iam = not local and not cluster
     token_provider = token_provider or identity_token
     headers = {'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer',
         'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff'}
@@ -33,6 +35,7 @@ def create_redirect_app(api_url=None, *, transport=None, token_provider=None):
     app.add_middleware(RequestLogging)
 
     @app.get('/health')
+    @app.get('/outbound/health')
     def health():
         return {'service': 'listing-redirect', 'status': 'ok'}
 

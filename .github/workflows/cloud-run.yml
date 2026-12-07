@@ -23,7 +23,8 @@ jobs:
     if: >-
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       github.ref == 'refs/heads/main' &&
-      vars.IBB_DEPLOY_ENABLED == 'true'
+      vars.IBB_DEPLOY_ENABLED == 'true' &&
+      vars.IBB_GKE_DEPLOY_ENABLED != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:

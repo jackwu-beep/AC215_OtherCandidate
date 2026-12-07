@@ -1,0 +1,136 @@
+# Render with scripts/k8s_render.py before applying. No secret payloads belong here.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-app
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-api
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+  annotations:
+    iam.gke.io/gcp-service-account: __RUNTIME_ACCOUNT__
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-worker
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+  annotations:
+    iam.gke.io/gcp-service-account: __RUNTIME_ACCOUNT__
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-redirect
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-vision
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-rag
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ibb-qdrant
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ibb-runtime
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+data:
+  IBB_DEPLOYMENT_PLATFORM: kubernetes
+  IBB_ENV_FILE: /dev/null
+  IBB_LOCAL_DEMO: '0'
+  IBB_CODE_REF: __CODE_REF__
+  IBB_DATABASE_SCHEMA: inspectbeforebuy
+  TRACKING_ROOT: /app/runtime
+  IBB_GCS_BUCKET: __GCS_BUCKET__
+  IBB_GOAL_AUTH_MODE: token
+  IBB_GOAL_LOCAL_WORKERS: '0'
+  IBB_GOAL_TASK_QUEUE: ''
+  IBB_GOAL_SELLER_CONNECTOR: disabled
+  IBB_INVESTIGATOR_LIVE_MESSAGES: '0'
+  IBB_GOAL_API_IAM: '0'
+  IBB_GOAL_VISION_IAM: '0'
+  VISION_URL: http://vision:8080
+  RAG_URL: http://rag:8001
+  VISION_TIMEOUT_SECONDS: '30'
+  IBB_GOAL_MAX_ACTIVE: '2'
+  IBB_GOAL_USER_DAILY_REQUESTS: '20'
+  IBB_GOAL_GLOBAL_DAILY_REQUESTS: '100'
+  IBB_SECRETS_DIR: /var/run/ibb-secrets
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: ibb-api-secrets
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  provider: gke
+  parameters:
+    secrets: ''
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: ibb-worker-secrets
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  provider: gke
+  parameters:
+    secrets: ''
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rag-workspace
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 10Gi

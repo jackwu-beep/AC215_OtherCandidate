@@ -1,0 +1,93 @@
+# Render with scripts/k8s_render.py before applying. No secret payloads belong here.
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: app
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  timeoutSec: 3600
+  connectionDraining:
+    drainingTimeoutSec: 60
+  healthCheck:
+    type: HTTP
+    port: 8501
+    requestPath: /_stcore/health
+    checkIntervalSec: 10
+    timeoutSec: 5
+  sessionAffinity:
+    affinityType: GENERATED_COOKIE
+    affinityCookieTtlSec: 3600
+---
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: redirect
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  timeoutSec: 30
+  connectionDraining:
+    drainingTimeoutSec: 60
+  healthCheck:
+    type: HTTP
+    port: 8000
+    requestPath: /health
+    checkIntervalSec: 10
+    timeoutSec: 5
+---
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: ibb-public
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  domains:
+  - __PUBLIC_HOST__
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: ibb-https
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  redirectToHttps:
+    enabled: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ibb-public
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: __STATIC_IP__
+    networking.gke.io/managed-certificates: ibb-public
+    networking.gke.io/v1beta1.FrontendConfig: ibb-https
+spec:
+  rules:
+  - host: __PUBLIC_HOST__
+    http:
+      paths:
+      - path: /outbound
+        pathType: Prefix
+        backend:
+          service:
+            name: redirect
+            port:
+              number: 80
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: app
+            port:
+              number: 80

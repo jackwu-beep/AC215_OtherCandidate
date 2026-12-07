@@ -98,6 +98,13 @@ the separate Vision/RAG interfaces.
 | Unit/integration/system strategy and manual commands | [Test guide](test/README.md) |
 | Current local UI/API/model evidence | [Shared submission evidence index](docs/evidence/ms4-acceptance-20261201/README.md) |
 
+## Kubernetes delivery
+
+GKE deployment manifests, an independent leased worker, persistent retrieval,
+private service networking, HTTPS routing and CI-gated releases are implemented.
+Cloud resource creation requires cost approval and one-time setup; automatic GKE
+publishing defaults to disabled. [Implementation, costs, setup and acceptance](docs/kubernetes.md).
+
 ## CI and automated tests
 
 Every PR and main/milestone/release push runs Ruff, API/PostgreSQL tests, separate
