@@ -70,7 +70,7 @@ The earlier provider can be re-enabled with the same command using `--no-disable
 
 ## Release behavior
 
-1. Before merging, pass **CI** using locked service environments, isolated PostgreSQL and the complete local application/browser suite. PR runs have no cloud deployment job. See [test scope and artifacts](../test/README.md#continuous-integration). The production workflow starts after `main` is updated.
+1. Before merging, pass **CI** using locked service environments, isolated PostgreSQL and the complete local application/browser suite. PR runs have no cloud deployment job. After `main` is updated, the production workflow must wait for successful main-push CI and its required aggregate for that exact SHA, before requesting cloud credentials. PR results, another revision, missing/skipped aggregates and failed runs cannot authorize deployment. Manual releases enforce the same check. The linked `ci.json` receipt is included with the release artifact. See [test scope and artifacts](../test/README.md#continuous-integration).
 2. Resolve Linux/amd64 API/UI images by their independent input-content tags. Reuse existing immutable digests, or build missing inputs with Docker Buildx and publish content/commit tags. Build caches are separate for API and UI.
 3. Refresh cloud authentication and skip publishing a push superseded by a newer `main` commit.
 4. Record existing serving revisions. For existing services, deploy tagged candidate revisions with no production traffic. New services receive their first serving revision because there is no previous version.

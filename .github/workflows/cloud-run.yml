@@ -26,12 +26,13 @@ jobs:
       vars.IBB_DEPLOY_ENABLED == 'true' &&
       vars.IBB_GKE_DEPLOY_ENABLED != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     concurrency:
       group: inspectbeforebuy-cloud-run
       cancel-in-progress: false
     permissions:
       contents: read
+      actions: read
       id-token: write
     env:
       IBB_REGISTRY: us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy
@@ -40,6 +41,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           fetch-depth: 0
+      - name: Require complete CI for this exact main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/ci_release_gate.py --repository "$GITHUB_REPOSITORY"
+          --revision "$GITHUB_SHA" --output /tmp/ibb-release/ci.json
       - name: Check cloud authorization configuration
         env:
           IBB_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
@@ -134,5 +141,5 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: cloud-run-release-${{ github.sha }}
-          path: /tmp/ibb-release/release.json
+          path: /tmp/ibb-release/
           if-no-files-found: ignore
