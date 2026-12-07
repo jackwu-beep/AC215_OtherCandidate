@@ -164,8 +164,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      IBB_BUILD_DIR: ${{ runner.temp }}/ibb-build
-      IBB_IMAGE_DIR: ${{ runner.temp }}/ibb-images
+      IBB_BUILD_DIR: /tmp/ibb-build
+      IBB_IMAGE_DIR: /tmp/ibb-images
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
