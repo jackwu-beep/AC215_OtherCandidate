@@ -57,6 +57,8 @@ class StageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'repo'
             (root / 'services').mkdir(parents=True)
+            (root / 'scripts').mkdir()
+            shutil.copy2(ROOT / 'scripts/download_model_assets.py', root / 'scripts/download_model_assets.py')
             (root / 'services/vision').symlink_to(ROOT / 'services/vision', target_is_directory=True)
             (root / 'data').symlink_to(ROOT / 'data', target_is_directory=True)
             shutil.copytree(ROOT / version, root / version)

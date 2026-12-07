@@ -8,9 +8,11 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 PR runs check
 GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
 The aggregate rejects missing, skipped, cancelled and failed required jobs.
-All four images and all component suites remain required on each run; independent
-Docker contexts/caches reduce rebuilding layers but do not skip compatibility checks.
-The CI workflow builds images locally on its runners; it does not publish images
+All four images and all component suites remain required on each run. Exact image
+archives are reused by content key; missing images build with independent layer
+caches. Image verification and browser/API E2E share one runner, and E2E uses
+`--no-build`. See [build inputs, cache behavior and verification](../docs/build-performance.md).
+The CI workflow builds missing images locally on its runners; it does not publish images
 or deploy services. The existing Production Deploy workflow handles `main` releases.
 
 - Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
@@ -27,8 +29,8 @@ or deploy services. The existing Production Deploy workflow handles `main` relea
   Real retrieval/model/index tests remain the opt-in `RAG_INTEGRATION=1` suite below.
 - Vertex: `test.test_vertex_pipeline` compiles the graph and tests submission
   fencing with mocked transports, using the separate locked Vertex environment.
-- Containers: API (with PostgreSQL/IAP), App, RAG and Vision each build for
-  `linux/amd64`; packaged modules must import successfully as the non-root user.
+- Containers: exact API (with PostgreSQL/IAP), App, RAG and Vision images target
+  `linux/amd64`; build missing inputs and verify packaged imports as the non-root user.
 
 CI dependencies are isolated in [tools/ci](../tools/ci/pyproject.toml) and its lock.
 Service environments retain their own locks. No provider keys or cloud login are

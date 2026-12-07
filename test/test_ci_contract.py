@@ -40,22 +40,35 @@ class WorkflowTests(unittest.TestCase):
             for step in job['steps']:
                 self.assertNotIn('continue-on-error', step)
 
-    def test_all_four_images_build_and_all_service_suites_run_independently(self):
+    def test_all_four_images_are_verified_and_all_service_suites_run_independently(self):
         build = self.jobs['build']
         self.assertNotIn('if', build)
-        self.assertEqual(build['strategy']['fail-fast'], 'false')
-        rows = build['strategy']['matrix']['include']
-        self.assertEqual({row['service'] for row in rows}, {'api', 'app', 'vision', 'rag'})
-        for row in rows:
-            self.assertTrue((ROOT / row['dockerfile']).is_file())
+        steps = build['steps']
+        builders = [step for step in steps if step.get('uses', '').startswith('docker/build-push-action@')]
+        self.assertEqual(len(builders), 4)
+        for service in ('api', 'app', 'vision', 'rag'):
+            builder = next(step for step in builders
+                           if step['with']['context'] == '${{ steps.plan.outputs.' + service + '_context }}')
+            self.assertEqual(builder['if'], "steps.cache_" + service + ".outputs.cache-hit != 'true'")
+            self.assertIn('type=docker,dest=', builder['with']['outputs'])
+            self.assertEqual(builder['with']['labels'], 'io.inspectbeforebuy.build-input=${{ steps.plan.outputs.' + service + '_key }}')
+            restore = next(step for step in steps if step.get('id') == 'cache_' + service)
+            self.assertTrue(restore['uses'].startswith('actions/cache/restore@'))
+            self.assertNotIn('restore-keys', restore['with'])
+            self.assertIn('steps.plan.outputs.' + service + '_key', restore['with']['key'])
         services = self.jobs['services']
         self.assertEqual({row['suite'] for row in services['strategy']['matrix']['include']}, {'app', 'vision', 'rag', 'vertex'})
         self.assertNotIn('if', services)
         self.assertIn('postgres', self.jobs['api']['services'])
-        self.assertIn('scripts/e2e.py', '\n'.join(step.get('run', '') for step in self.jobs['e2e']['steps']))
+        verify = next(step for step in steps if 'container_build.py load' in step.get('run', ''))
+        browser = next(step for step in steps if 'scripts/e2e.py' in step.get('run', ''))
+        self.assertNotIn('if', verify)
+        self.assertNotIn('if', browser)
+        self.assertIn('--no-build', browser['run'])
+        self.assertLess(steps.index(verify), steps.index(browser))
 
     def test_reports_are_uploaded_even_after_test_failure(self):
-        for job_id in ('api', 'services', 'e2e'):
+        for job_id in ('api', 'services', 'build'):
             upload = next(step for step in self.jobs[job_id]['steps'] if step.get('uses', '').startswith('actions/upload-artifact@'))
             self.assertEqual(upload['if'], 'always()')
             self.assertEqual(upload['with']['if-no-files-found'], 'error')

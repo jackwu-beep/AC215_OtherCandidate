@@ -1,7 +1,6 @@
 import json
 import os
 from pathlib import Path
-import socket
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -63,12 +62,12 @@ class LocalStartupTests(unittest.TestCase):
     def test_occupied_port_is_reported_before_building(self):
         with self.stack.locked():
             config = self.stack.configure()
-        with socket.socket() as listener:
-            listener.bind(('127.0.0.1', 0))
-            config['app_port'] = listener.getsockname()[1]
+        with patch('scripts.run_local.socket.socket') as connection:
+            connection.return_value.__enter__.return_value.bind.side_effect = OSError('Address already in use')
             with patch('scripts.run_local.subprocess.run', return_value=SimpleNamespace(returncode=1)):
                 with self.assertRaisesRegex(ValueError, 'is in use'):
                     self.stack.check_ports(config)
+            connection.return_value.__enter__.return_value.bind.assert_called_once_with(('127.0.0.1', config['app_port']))
 
     def test_compose_uses_only_generated_local_credentials_and_real_model_services(self):
         with self.stack.locked():

@@ -18,6 +18,7 @@ env:
   LLM_PROVIDER: offline
   WANDB_MODE: disabled
   PYTHONDONTWRITEBYTECODE: '1'
+  UV_CACHE_DIR: /tmp/ibb-uv-cache
 
 jobs:
   lint:
@@ -29,6 +30,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-lint-${{ hashFiles('tools/ci/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-lint-
       - run: |
           python -m pip install uv==0.12.23
           uv sync --project tools/ci --locked --no-dev
@@ -58,6 +65,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-api-${{ hashFiles('services/api/uv.lock', 'services/api/requirements-*.txt', 'services/app/uv.lock', 'tools/ci/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-api-
       - name: Install locked test dependencies
         run: |
           sudo apt-get update
@@ -105,6 +118,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-${{ matrix.suite }}-${{ hashFiles(format('{0}/uv.lock', matrix.project), 'tools/ci/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-${{ matrix.suite }}-
       - name: Install locked service and reporting dependencies
         env:
           TEST_PROJECT: ${{ matrix.project }}
@@ -119,6 +138,12 @@ jobs:
           TEST_PROJECT: ${{ matrix.project }}
           TEST_SUITE: ${{ matrix.suite }}
         run: '"$TEST_PROJECT/.venv/bin/python" scripts/ci_tests.py "$TEST_SUITE"'
+      - name: Cache the locked Vision backbone for service tests
+        if: matrix.suite == 'vision'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: data/cache/vision
+          key: vision-backbone-${{ runner.os }}-${{ hashFiles('data/manifests/vision_backbone_v1.json') }}
       - name: Prepare hash-checked Vision test assets
         if: matrix.suite == 'vision'
         run: |
@@ -135,68 +160,190 @@ jobs:
           if-no-files-found: error
 
   build:
-    name: 'Container build (${{ matrix.service }})'
+    name: Container build and full browser flow
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - service: api
-            context: .
-            dockerfile: services/api/Dockerfile
-            module: inspectbeforebuy_api.goals_app
-            args: |
-              IBB_WITH_POSTGRES=1
-              IBB_WITH_IAP=1
-          - service: app
-            context: services/app
-            dockerfile: services/app/Dockerfile
-            module: inspectbeforebuy_app.photo_upload
-          - service: rag
-            context: services/rag
-            dockerfile: services/rag/Dockerfile
-            module: inspectbeforebuy_rag.main
-          - service: vision
-            context: services/vision
-            dockerfile: services/vision/Dockerfile
-            module: inspectbeforebuy_vision.main
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/amd64
-          load: true
-          push: false
-          tags: ibb-ci-${{ matrix.service }}:${{ github.sha }}
-          build-args: ${{ matrix.args || '' }}
-          cache-from: type=gha,scope=ms3-ci-${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=ms3-ci-${{ matrix.service }}
-      - name: Check packaged module imports as the application user
-        env:
-          IMAGE: ibb-ci-${{ matrix.service }}:${{ github.sha }}
-          MODULE: ${{ matrix.module }}
-        run: docker run --rm --env IBB_ENV_FILE=/dev/null --env LLM_PROVIDER=offline --entrypoint python "$IMAGE" -c 'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])' "$MODULE"
-
-  e2e:
-    name: Full browser user flow
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    env:
+      IBB_BUILD_DIR: ${{ runner.temp }}/ibb-build
+      IBB_IMAGE_DIR: ${{ runner.temp }}/ibb-images
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Fingerprint the exact runtime build contexts
+        id: plan
+        run: |
+          mkdir -p "$IBB_IMAGE_DIR"
+          python scripts/container_build.py plan --directory "$IBB_BUILD_DIR/contexts" --plan "$IBB_BUILD_DIR/plan.json"
+      - name: Restore exact api image
+        id: cache_api
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/api.tar
+          key: ibb-runtime-v1-linux-amd64-api-${{ steps.plan.outputs.api_key }}
+      - name: Build changed or uncached api image
+        if: steps.cache_api.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.plan.outputs.api_context }}
+          file: ${{ steps.plan.outputs.api_dockerfile }}
+          platforms: linux/amd64
+          push: false
+          tags: ${{ steps.plan.outputs.api_image }}
+          labels: io.inspectbeforebuy.build-input=${{ steps.plan.outputs.api_key }}
+          outputs: type=docker,dest=${{ env.IBB_IMAGE_DIR }}/api.tar
+          cache-from: type=gha,scope=ibb-runtime-api-linux-amd64
+          cache-to: type=gha,scope=ibb-runtime-api-linux-amd64,mode=max,ignore-error=true
+          build-args: |
+            IBB_WITH_POSTGRES=1
+            IBB_WITH_IAP=1
+      - name: Restore exact app image
+        id: cache_app
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/app.tar
+          key: ibb-runtime-v1-linux-amd64-app-${{ steps.plan.outputs.app_key }}
+      - name: Build changed or uncached app image
+        if: steps.cache_app.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.plan.outputs.app_context }}
+          file: ${{ steps.plan.outputs.app_dockerfile }}
+          platforms: linux/amd64
+          push: false
+          tags: ${{ steps.plan.outputs.app_image }}
+          labels: io.inspectbeforebuy.build-input=${{ steps.plan.outputs.app_key }}
+          outputs: type=docker,dest=${{ env.IBB_IMAGE_DIR }}/app.tar
+          cache-from: type=gha,scope=ibb-runtime-app-linux-amd64
+          cache-to: type=gha,scope=ibb-runtime-app-linux-amd64,mode=max,ignore-error=true
+      - name: Restore exact vision image
+        id: cache_vision
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/vision.tar
+          key: ibb-runtime-v1-linux-amd64-vision-${{ steps.plan.outputs.vision_key }}
+      - name: Build changed or uncached vision image
+        if: steps.cache_vision.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.plan.outputs.vision_context }}
+          file: ${{ steps.plan.outputs.vision_dockerfile }}
+          platforms: linux/amd64
+          push: false
+          tags: ${{ steps.plan.outputs.vision_image }}
+          labels: io.inspectbeforebuy.build-input=${{ steps.plan.outputs.vision_key }}
+          outputs: type=docker,dest=${{ env.IBB_IMAGE_DIR }}/vision.tar
+          cache-from: type=gha,scope=ibb-runtime-vision-linux-amd64
+          cache-to: type=gha,scope=ibb-runtime-vision-linux-amd64,mode=max,ignore-error=true
+      - name: Restore exact rag image
+        id: cache_rag
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/rag.tar
+          key: ibb-runtime-v1-linux-amd64-rag-${{ steps.plan.outputs.rag_key }}
+      - name: Build changed or uncached rag image
+        if: steps.cache_rag.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.plan.outputs.rag_context }}
+          file: ${{ steps.plan.outputs.rag_dockerfile }}
+          platforms: linux/amd64
+          push: false
+          tags: ${{ steps.plan.outputs.rag_image }}
+          labels: io.inspectbeforebuy.build-input=${{ steps.plan.outputs.rag_key }}
+          outputs: type=docker,dest=${{ env.IBB_IMAGE_DIR }}/rag.tar
+          cache-from: type=gha,scope=ibb-runtime-rag-linux-amd64
+          cache-to: type=gha,scope=ibb-runtime-rag-linux-amd64,mode=max,ignore-error=true
+      - name: Load and verify image input keys and platform
+        run: python scripts/container_build.py load --plan "$IBB_BUILD_DIR/plan.json" --archives "$IBB_IMAGE_DIR"
+      - name: Verify packaged modules as the application user
+        run: |
+          python - <<'PYCODE'
+          import json, os, subprocess
+          from pathlib import Path
+          plan = json.loads((Path(os.environ['IBB_BUILD_DIR']) / 'plan.json').read_text())
+          modules = {'api': 'inspectbeforebuy_api.goals_app', 'app': 'inspectbeforebuy_app.photo_upload',
+                     'vision': 'inspectbeforebuy_vision.main', 'rag': 'inspectbeforebuy_rag.main'}
+          for service, item in plan['services'].items():
+              subprocess.run(['docker', 'run', '--rm', '--env', 'IBB_ENV_FILE=/dev/null', '--env', 'LLM_PROVIDER=offline',
+                  '--entrypoint', 'python', item['image'], '-c',
+                  'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])',
+                  modules[service]], check=True)
+          PYCODE
+      - name: Save verified api image for subsequent runs
+        if: steps.cache_api.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/api.tar
+          key: ibb-runtime-v1-linux-amd64-api-${{ steps.plan.outputs.api_key }}
+      - name: Save verified app image for subsequent runs
+        if: steps.cache_app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/app.tar
+          key: ibb-runtime-v1-linux-amd64-app-${{ steps.plan.outputs.app_key }}
+      - name: Save verified vision image for subsequent runs
+        if: steps.cache_vision.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/vision.tar
+          key: ibb-runtime-v1-linux-amd64-vision-${{ steps.plan.outputs.vision_key }}
+      - name: Save verified rag image for subsequent runs
+        if: steps.cache_rag.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.IBB_IMAGE_DIR }}/rag.tar
+          key: ibb-runtime-v1-linux-amd64-rag-${{ steps.plan.outputs.rag_key }}
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-browser-${{ hashFiles('tools/e2e/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-browser-
+      - name: Remove transferred archives after loading and saving them
+        run: |
+          python - <<'PYCODE'
+          import os
+          from pathlib import Path
+          for service in ('api', 'app', 'vision', 'rag'):
+              (Path(os.environ['IBB_IMAGE_DIR']) / (service + '.tar')).unlink(missing_ok=True)
+          PYCODE
+      - name: Cache the locked Chromium browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('tools/e2e/uv.lock') }}
       - name: Install locked browser test dependencies
         run: |
           python -m pip install uv==0.12.23
           uv sync --project tools/e2e --locked --no-dev
           tools/e2e/.venv/bin/python -m playwright install --with-deps chromium
-      - name: Start the complete app and test browser journeys
-        run: tools/e2e/.venv/bin/python scripts/e2e.py
+      - name: Test the same images without a second build
+        run: tools/e2e/.venv/bin/python scripts/e2e.py --no-build --skip-browser-install
+      - name: Report per-service image reuse
+        if: always()
+        env:
+          API_REUSED: ${{ steps.cache_api.outputs.cache-hit }}
+          APP_REUSED: ${{ steps.cache_app.outputs.cache-hit }}
+          VISION_REUSED: ${{ steps.cache_vision.outputs.cache-hit }}
+          RAG_REUSED: ${{ steps.cache_rag.outputs.cache-hit }}
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          report = {service: {'exact_image_reused': os.environ[service.upper() + '_REUSED'] == 'true'}
+                    for service in ('api', 'app', 'vision', 'rag')}
+          path = Path('test/output/ci/e2e')
+          path.mkdir(parents=True, exist_ok=True)
+          (path / 'image-reuse.json').write_text(json.dumps(report, indent=2) + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
+              output.write('### Runtime image reuse\n\n| Service | Action |\n| --- | --- |\n')
+              for service, item in report.items():
+                  action = 'Restored exact image; no build' if item['exact_image_reused'] else 'Build required or cache unavailable'
+                  output.write(f'| {service} | {action} |\n')
+          PYCODE
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
@@ -207,7 +354,7 @@ jobs:
   ci:
     name: CI passed
     if: always()
-    needs: [lint, api, services, build, e2e]
+    needs: [lint, api, services, build]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

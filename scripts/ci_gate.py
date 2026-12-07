@@ -2,7 +2,8 @@
 import json
 import os
 
-REQUIRED = {'lint', 'api', 'services', 'build', 'e2e'}
+# The build job also executes the full browser/HTTP E2E on those same images.
+REQUIRED = {'lint', 'api', 'services', 'build'}
 
 
 def successful(needs):

@@ -7,7 +7,7 @@ compare candidates and their evidence, investigate missing facts, and inspect ph
 
 Prerequisites: **Docker Desktop/Engine running with Compose v2, Python 3.11, and Make**.
 The first launch needs internet access for pinned images, model files and reference documents;
-later launches reuse Docker/model/index caches. No manually prepared `.env`, cloud login,
+later launches reuse unchanged service images and Docker/model/index caches. No manually prepared `.env`, cloud login,
 provider API key or eBay key is required for this local demo.
 
 ```sh
@@ -40,6 +40,8 @@ A port already in use is an error to resolve, not a reason to delete another pro
 inference and RAG retrieval. **What is a fixture:** marketplace listings and goal/planner/reviewer
 responses. There are no paid model calls or real seller messages. Local acceptance is not evidence
 of live eBay/LLM quality, an actual purchase, or fresh independent model accuracy.
+
+[Incremental builds, cache behavior and verification](docs/build-performance.md).
 
 ## User walkthrough
 
@@ -99,11 +101,13 @@ the separate Vision/RAG interfaces.
 ## CI and automated tests
 
 Every branch push and pull request runs Ruff, API/PostgreSQL tests, separate App/Vision/RAG/Vertex
-suites, **all four service image builds**, and Chromium browser/HTTP E2E against the local stack.
+suites, **verification of all four runtime images**, and Chromium browser/HTTP E2E against those same images.
 The aggregate **CI passed** check requires each job to succeed; missing, failed, cancelled or
 skipped required jobs do not count as success. CI builds test images but does not deploy them.
-An agent change still schedules the Vision CI build as an independent compatibility check;
-its Docker context/cache is separate, and that is not model retraining or a Vision deployment.
+An Agent-only change rebuilds the API image and reuses exact App/Vision/RAG images when their
+content caches are available. Missing images build with separate layer caches. The combined
+container/browser job verifies imports and runs E2E with `--no-build`; model retraining and
+Vision deployment remain separate. [Build inputs and cache behavior](docs/build-performance.md).
 
 Coverage includes **every Python file under `services/api/src`**, including modules not imported
 by the tests. The gate is at least **50% line coverage**, with no omitted API modules. CI exports

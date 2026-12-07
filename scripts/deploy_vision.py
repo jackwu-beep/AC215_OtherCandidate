@@ -50,6 +50,7 @@ def stage(destination, root=ROOT):
     service = root / 'services/vision'
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copy2(service / 'Dockerfile.cloudrun', destination / 'Dockerfile')
+    shutil.copy2(root / 'scripts/download_model_assets.py', destination / 'download_model_assets.py')
     for name in ('pyproject.toml', 'uv.lock', '.python-version'):
         shutil.copy2(service / name, destination / name)
     shutil.copytree(service / 'src', destination / 'src', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
