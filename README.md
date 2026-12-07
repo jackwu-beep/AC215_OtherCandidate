@@ -100,14 +100,18 @@ the separate Vision/RAG interfaces.
 
 ## CI and automated tests
 
-Every branch push and pull request runs Ruff, API/PostgreSQL tests, separate App/Vision/RAG/Vertex
-suites, **verification of all four runtime images**, and Chromium browser/HTTP E2E against those same images.
-The aggregate **CI passed** check requires each job to succeed; missing, failed, cancelled or
-skipped required jobs do not count as success. CI builds test images but does not deploy them.
-An Agent-only change rebuilds the API image and reuses exact App/Vision/RAG images when their
-content caches are available. Missing images build with separate layer caches. The combined
-container/browser job verifies imports and runs E2E with `--no-build`; model retraining and
-Vision deployment remain separate. [Build inputs and cache behavior](docs/build-performance.md).
+Every PR and main/milestone/release push runs Ruff, API/PostgreSQL tests, separate
+App/Vision/RAG/Vertex suites, **verification of all four runtime images**, and full
+Chromium browser/HTTP E2E. API tests use six isolated runners; coverage merges only
+after checking every shard's inventory. Feature pushes with an identical open PR
+head delegate to that PR run. **CI passed** requires every required job to succeed.
+
+Content-addressed GHCR images are shared across branches. Agent-only edits rebuild
+the API runtime image and reuse unchanged App/Vision/RAG images. Locked API and
+browser test environments avoid repeated dependency/browser installation. Trusted
+runs publish private CI images; PRs use local artifacts for registry misses. E2E
+uses verified images with `--no-build`. Model training and service deployment remain
+separate. [Build inputs and performance verification](docs/build-performance.md).
 
 Coverage includes **every Python file under `services/api/src`**, including modules not imported
 by the tests. The gate is at least **50% line coverage**, with no omitted API modules. CI exports

@@ -4,23 +4,26 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-[CI](../.github/workflows/pr-checks.yml) runs on every branch push and pull request.
-PR runs check
-GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
-The aggregate rejects missing, skipped, cancelled and failed required jobs.
-All four images and all component suites remain required on each run. Exact image
-archives are reused by content key; missing images build with independent layer
-caches. Image verification and browser/API E2E share one runner, and E2E uses
-`--no-build`. See [build inputs, cache behavior and verification](../docs/build-performance.md).
-The CI workflow builds missing images locally on its runners; it does not publish images
-or deploy services. The existing Production Deploy workflow handles `main` releases.
+[CI](../.github/workflows/pr-checks.yml) checks every PR's proposed merge commit
+and every main/milestone/release push. Feature pushes at an identical open PR head
+can delegate to that PR; an unavailable lookup runs full CI. Every required job
+must succeed for `CI passed`; missing, skipped, cancelled or failed jobs fail it.
+
+The image matrix prepares four runtime images and two locked test environments in
+parallel. Trusted runs publish private content-addressed GHCR images; PRs never
+publish and transfer image artifacts on registry misses. Runtime imports and full
+browser/API E2E use those exact images with `--no-build`. CI never deploys services.
+See [build inputs and performance verification](../docs/build-performance.md).
 
 - Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
   The initial rules (`E9`, `F63`, `F7`, `F82`) catch syntax, invalid control flow,
   invalid comparisons and undefined names while retaining the existing formatting.
 - API: all root `test_*.py` modules except the two ML pipeline modules, plus
   all recursively discovered `services/api/tests/test_*.py` modules. PostgreSQL is required; the runner exits before testing
-  if `IBB_TEST_POSTGRES_URL` is missing.
+  if `IBB_TEST_POSTGRES_URL` is missing. Six disjoint module shards run on separate
+  runners/databases. The aggregate verifies all reports and merges six valid coverage
+  databases before enforcing coverage. `shards.md` and `module-timings.json` retain
+  actual durations; no API test is skipped based on changed paths.
 - App: all `services/app/tests/`, including photo-picker runtime regressions.
 - Vision: all `services/vision/tests/` plus `test.test_cloud_training`. CI downloads
   the manifest-pinned public dataset and backbone and checks their hashes before

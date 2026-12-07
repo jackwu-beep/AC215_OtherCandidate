@@ -44,24 +44,54 @@ entry point. Everyday incremental startup uses `run_local.py`.
 
 ## GitHub Actions
 
-The `build` job now builds and tests on one runner:
+The `images` matrix prepares four runtime images plus two locked CI environments
+in parallel. Image tags encode exact input keys in GHCR; consumers pull immutable
+digests and verify the expected input label and platform. Milestone branches share
+these registry images without GitHub's branch-scoped archive cache restriction.
+An Agent-only edit changes the API runtime key; it does not change the other
+runtime keys or either test environment key.
 
-1. Stage/fingerprint four runtime images and restore exact image archives using
-   independent content keys. Cache hits skip Docker builds completely; complete
-   image archives have no fallback keys. GitHub's normal cache access/branch
-   isolation still applies.
-2. Build misses with independent BuildKit layer caches, retaining dependency and
-   model layers when source changes. Cache-export failure does not invalidate an
-   otherwise successful build.
-3. Load images, verify their input labels/platform and non-root packaged imports,
-   and save new archives before browser tests.
-4. Run the full browser/API journey on those same images with `--no-build`.
+The API test environment contains the locked API/App/reporting dependencies,
+Tesseract and Docker CLI. The browser environment contains the locked E2E
+packages, matching Chromium headless shell and its system libraries. Source and tests are mounted
+from the current checkout, never baked into a reusable test environment. Dependency
+or recipe changes invalidate that environment's key. Routine runs do not repeat
+apt, pip, uv sync or Chromium installation in these two test jobs.
 
-Lint, API/PostgreSQL and per-service tests remain required. Locked dependency
-downloads, the test backbone and Chromium are cached separately. Browser setup
-installs Chromium once. Job summaries and `e2e-test-reports/image-reuse.json`
-identify exact-image reuse; step durations distinguish transfers/builds/tests.
-Cache quotas and eviction can cause legitimate misses.
+Trusted push/manual runs publish repository-linked packages using `GITHUB_TOKEN`
+(`packages: write`). Keep their visibility private and grant this repository access
+if an existing package belongs to another repository. PR builds never publish;
+an image absent from the registry is built locally and transferred as a temporary
+artifact. Normal registry hits transfer only a small receipt between jobs, with
+Docker pulling reusable layers directly. Permission/network failures stop the run;
+they are not treated as missing images.
+
+API tests run in six independently isolated runners with their own PostgreSQL
+services. Deterministic module assignments cover the complete original inventory;
+no test selection depends on changed files. Static test counts balance the initial
+assignments. Each module and shard records real elapsed seconds for subsequent
+balancing. The aggregate requires matching checkout revisions, complete inventories,
+successful test results and six valid coverage databases. It merges coverage before
+the existing all-source API coverage gate. Missing, corrupt or empty shard coverage
+fails. JUnit, explicit skips and failure reports remain available.
+
+All service suites, all four packaged imports and the full browser/API journey
+remain required. The browser uses the verified runtime images with `--no-build`
+and the preinstalled browser. `api-test-reports/shards.md` reports measured shard
+times; `e2e-test-reports/image-reuse.json` records digest references, cache hits and
+pull/load time. API module timings are in `api-test-reports/module-timings.json`.
+
+Every PR, main/milestone/release push and manual run executes the complete pipeline.
+A feature push can delegate to an existing open PR only when its head SHA is
+identical; a failed PR lookup runs full CI. Negotiation acceptance repeats four
+times for PRs, protected branches and manual runs, once for other feature pushes.
+Cancelled older runs do not consume the newer run's artifacts.
+
+The first run builds new environments and warms registry caches. A warm-run target
+of 3–7 minutes is an acceptance goal, not a measured result. Runner queues, slow
+shards, source changes, registry transfers and cache eviction can extend it. Compare
+two hosted runs with unchanged locks, then change only an Agent module and verify
+that App/Vision/RAG are exact hits. Offline tests do not establish hosted duration.
 
 ## Model layers
 
@@ -83,11 +113,11 @@ and the release commit. Kubernetes and training behavior are unchanged.
 ## Verification
 
 ```sh
-python3 -m unittest test.test_container_build test.test_vision_deploy -v
+python3 -m unittest test.test_ci_contract test.test_ci_optimization test.test_ci_reporting test.test_container_build test.test_vision_deploy -v
 ```
 
 These checks cover selective invalidation, architecture separation, tampered
 weights, project-independent reuse, missing-image failure, registry errors and
 locked downloads. For hosted acceptance, warm CI once, edit an Agent module and
-confirm that App/Vision/RAG restore exact images, only API builds, and E2E performs
+confirm that App/Vision/RAG reuse exact images, only API builds, and E2E performs
 no second build. Record real CI durations; offline checks do not measure speedup.

@@ -49,47 +49,47 @@ class WorkflowTests(unittest.TestCase):
     def test_aggregate_requires_all_jobs_and_rejects_any_non_success(self):
         aggregate = self.jobs['ci']
         self.assertEqual(set(aggregate['needs']), REQUIRED)
-        self.assertEqual(aggregate['if'], 'always()')
+        self.assertIn('always()', aggregate['if'])
+        self.assertIn("needs.plan.outputs.run_ci != 'false'", aggregate['if'])
         self.assertIn('python3 scripts/ci_gate.py', [step.get('run') for step in aggregate['steps']])
         for job in self.jobs.values():
             self.assertNotIn('continue-on-error', job)
             for step in job['steps']:
                 self.assertNotIn('continue-on-error', step)
 
-    def test_all_four_images_are_verified_and_all_service_suites_run_independently(self):
-        build = self.jobs['build']
-        self.assertNotIn('if', build)
-        steps = build['steps']
-        builders = [step for step in steps if step.get('uses', '').startswith('docker/build-push-action@')]
-        self.assertEqual(len(builders), 4)
-        for service in ('api', 'app', 'vision', 'rag'):
-            builder = next(step for step in builders
-                           if step['with']['context'] == '${{ steps.plan.outputs.' + service + '_context }}')
-            self.assertEqual(builder['if'], "steps.cache_" + service + ".outputs.cache-hit != 'true'")
-            self.assertIn('type=docker,dest=', builder['with']['outputs'])
-            self.assertEqual(builder['with']['labels'], 'io.inspectbeforebuy.build-input=${{ steps.plan.outputs.' + service + '_key }}')
-            restore = next(step for step in steps if step.get('id') == 'cache_' + service)
-            self.assertTrue(restore['uses'].startswith('actions/cache/restore@'))
-            self.assertNotIn('restore-keys', restore['with'])
-            self.assertIn('steps.plan.outputs.' + service + '_key', restore['with']['key'])
+    def test_all_images_and_service_suites_are_required(self):
+        images = self.jobs['images']
+        self.assertEqual(set(images['strategy']['matrix']['kind']),
+            {'runtime-api', 'runtime-app', 'runtime-vision', 'runtime-rag', 'api-test', 'browser-test'})
+        builder = next(step for step in images['steps'] if step.get('uses', '').startswith('docker/build-push-action@'))
+        self.assertEqual(builder['if'], "steps.image.outputs.exists != 'true'")
+        self.assertEqual(builder['with']['push'], "${{ github.event_name != 'pull_request' }}")
+        self.assertIn('org.opencontainers.image.source=', builder['with']['labels'])
+        self.assertEqual(self.jobs['api-tests']['strategy']['matrix']['shard'], ['0', '1', '2', '3', '4', '5'])
+        self.assertIn('postgres', self.jobs['api-tests']['services'])
         services = self.jobs['services']
         self.assertEqual({row['suite'] for row in services['strategy']['matrix']['include']}, {'app', 'vision', 'rag', 'vertex'})
-        self.assertNotIn('if', services)
-        self.assertIn('postgres', self.jobs['api']['services'])
-        verify = next(step for step in steps if 'container_build.py load' in step.get('run', ''))
+        steps = self.jobs['build']['steps']
+        verify = next(step for step in steps if 'ci_images.py runtime' in step.get('run', ''))
         browser = next(step for step in steps if 'scripts/e2e.py' in step.get('run', ''))
         self.assertNotIn('if', verify)
         self.assertNotIn('if', browser)
         self.assertIn('--no-build', browser['run'])
+        self.assertIn('--skip-browser-install', browser['run'])
         self.assertLess(steps.index(verify), steps.index(browser))
 
     def test_reports_are_uploaded_even_after_test_failure(self):
-        for job_id in ('api', 'services', 'build'):
+        for job_id in ('api-tests', 'api', 'services', 'build'):
             upload = next(step for step in self.jobs[job_id]['steps'] if step.get('uses', '').startswith('actions/upload-artifact@'))
             self.assertEqual(upload['if'], 'always()')
             self.assertEqual(upload['with']['if-no-files-found'], 'error')
         steps = self.jobs['api']['steps']
-        publish = next(step for step in steps if step.get('run') == 'services/api/.venv/bin/python scripts/ci_coverage.py')
-        self.assertEqual(publish['if'], '${{ always() }}')
-        negotiation = next(step for step in steps if 'scripts/accept_negotiation.py' in step.get('run', ''))
-        self.assertEqual(negotiation['if'], '${{ !cancelled() }}')
+        publish = next(step for step in steps if 'scripts/ci_coverage.py' in step.get('run', ''))
+        self.assertIn('always()', publish['if'])
+        combine = next(step for step in steps if 'ci_shards.py combine --count 6' in step.get('run', ''))
+        self.assertIn('always()', combine['if'])
+        self.assertLess(steps.index(combine), steps.index(publish))
+        negotiation = next(step for step in self.jobs['api-tests']['steps'] if 'scripts/accept_negotiation.py' in step.get('run', ''))
+        self.assertIn('!cancelled()', negotiation['if'])
+        self.assertIn('matrix.shard == 0', negotiation['if'])
+        self.assertEqual(self.jobs['api-tests']['strategy']['fail-fast'], 'false')

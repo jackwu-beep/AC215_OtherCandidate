@@ -1,0 +1,13 @@
+FROM docker.io/library/docker:28.3.3-cli AS docker_tools
+FROM docker.io/library/python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+COPY --from=ghcr.io/astral-sh/uv:0.12.23@sha256:61d393e44e249f2e4b526b6c7ddcecce245946826e608e11c93ad4f5bba55b21 /uv /bin/uv
+COPY --from=docker_tools /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker_tools /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
+COPY tools/e2e/pyproject.toml tools/e2e/uv.lock /opt/e2e/
+RUN uv sync --project /opt/e2e --locked --no-dev && /opt/e2e/.venv/bin/python -m playwright install --with-deps --only-shell chromium && uv cache clean && rm -rf /var/lib/apt/lists/*
+RUN docker compose version
+RUN groupadd --gid 1001 ci && useradd --uid 1001 --gid ci --create-home ci && chmod -R a+rX /opt/playwright
+ENV PATH="/opt/e2e/.venv/bin:$PATH" HOME=/home/ci
+USER ci
