@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 import json
 import time
 
-from contracts.investigation import Evidence, validate_corrections
+from contracts.investigation import Evidence
 
 from .agent.tools import digest
 from .purchase_goal_store import GoalRepository
@@ -354,23 +354,14 @@ class GoalService:
                 Evidence.model_validate(entries[0])
             if candidate.get('case_id'):
                 record = self.cases.get(candidate['case_id'])
-                indexed = {e['evidence_id']: e for e in record['evidence']}
-                for entry in entries:
-                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
-                        raise Conflict('evidence_identity_changed')
-                    indexed[entry['evidence_id']] = entry
-                validate_corrections(list(indexed.values()))
+                from .purchase_workflow import merge_evidence
+                merge_evidence(record['evidence'], entries)
                 candidate['evidence_pending'] = True
                 work = {'case_revision': record['revision'], 'evidence': entries, 'event_id': event_id}
             else:
                 self.repo.admit(db, goal, candidate)
-                indexed = {e['evidence_id']: e for e in candidate.get('seed_evidence', [])}
-                for entry in entries:
-                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
-                        raise Conflict('evidence_identity_changed')
-                    indexed[entry['evidence_id']] = entry
-                validate_corrections(list(indexed.values()))
-                candidate['seed_evidence'] = list(indexed.values())
+                from .purchase_workflow import merge_evidence
+                candidate['seed_evidence'] = merge_evidence(candidate.get('seed_evidence', []), entries)
                 work = {}
             candidate.update(version=candidate['version'] + 1, result_invalidated=True)
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))

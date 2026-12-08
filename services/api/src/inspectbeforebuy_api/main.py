@@ -12,9 +12,10 @@ from .ebay import EbayClient
 from .ebay_routes import register_ebay_routes
 
 from .ocr import inspect_attachment
-from .planner import ASSESSMENT_FIELDS, REGISTRY, extract
+from .planner import REGISTRY, extract
+from .purchase_commands import record_seller_reply
 from .profile_routes import profile_snapshot, register_profile_routes
-from .tracking import add_guidance, add_reply, apply_update, correct_evidence, create_record, expire, mark_sent, refresh_analysis
+from .tracking import add_guidance, apply_update, correct_evidence, create_record, expire, mark_sent, refresh_analysis
 from .tracking_models import Action, EvidenceCorrectionInput, ListingInput, RemoveDemoInput, ReplyInput, ReviewInput, SentInput, UpdateInput
 from .tracking_store import Conflict, DemoRemovalForbidden, Store
 from .vision_evidence import inspect_vision
@@ -197,24 +198,8 @@ def create_app(storage_root=None, rag_url=None, vision_url=None, ebay_client=Non
 
     @app.post('/trackers/{tracker_id}/reply')
     def reply(tracker_id: str, payload: ReplyInput):
-        body = action_body(payload, 'reply')
-        replay = store.replay(tracker_id, payload.event_id, body)
-        if replay:
-            return replay
-        record = store.get(tracker_id)
-        if record['revision'] != payload.expected_revision:
-            raise Conflict('revision changed; refresh before submitting')
-        request = next((r for r in record['requests'] if r['request_id'] == payload.request_id), None)
-        if request is None or request['status'] not in ('AWAITING_REPLY', 'NO_REPLY'):
-            raise ValueError('reply must refer to an outstanding request on this tracker')
-        if any(field not in ASSESSMENT_FIELDS for field in payload.declined_fields):
-            raise ValueError('unknown declined field')
-        if any(field not in request['fields'] for field in payload.declined_fields):
-            raise ValueError('declined field was not requested')
-        images = process_images(payload.images, 'reply_' + payload.event_id, record['is_simulated'], record['images'])
-        extraction = extract(payload.message, 'reply_' + payload.event_id, record['use_llm'])
-        prepared = add_guidance(add_reply(copy.deepcopy(record), payload.model_dump(), images, extraction), rag_url)
-        return store.update(tracker_id, payload.event_id, payload.expected_revision, body, lambda _: prepared)
+        return record_seller_reply(store, tracker_id, payload, action_body(payload, 'reply'),
+            process_images=process_images, extract=extract, guidance=lambda r: add_guidance(r, rag_url))
 
     @app.post('/trackers/{tracker_id}/update')
     def update(tracker_id: str, payload: UpdateInput):

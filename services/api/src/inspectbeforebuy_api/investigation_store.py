@@ -99,9 +99,11 @@ class InvestigationRepository:
             (key, record['case_id'], 'QUEUED', json.dumps({'event_id': event_id, 'revision': record['revision'],
                 'correlation': correlation(), 'queued_at': now()})))
 
-    def get(self, identity):
-        with self.store.connect() as db:
-            row = db.execute('SELECT payload FROM research_cases WHERE id=?', (identity,)).fetchone()
+    def get(self, identity, db=None):
+        if db is None:
+            with self.store.connect() as connection:
+                return self.get(identity, connection)
+        row = db.execute('SELECT payload FROM research_cases WHERE id=?', (identity,)).fetchone()
         if not row:
             raise KeyError(identity)
         return self.store.artifacts.unpack(json.loads(row[0]))
@@ -110,57 +112,58 @@ class InvestigationRepository:
         with self.store.connect() as db:
             return [json.loads(r[0]) for r in db.execute('SELECT payload FROM research_cases ORDER BY rowid DESC')]
 
-    def evidence(self, identity, expected_revision, event_id, entries, context=None):
-        from contracts.investigation import Context, Evidence, validate_corrections
+    def evidence(self, identity, expected_revision, event_id, entries, context=None, *, db=None):
+        from contracts.investigation import Evidence
         entries = [Evidence.model_validate(e).model_dump() for e in entries]
+        if db is not None:
+            return self._evidence(db, identity, expected_revision, event_id, entries, context)
+        with self.store.connect() as connection:
+            connection.execute('BEGIN IMMEDIATE')
+            return self._evidence(connection, identity, expected_revision, event_id, entries, context)
+
+    def _evidence(self, db, identity, expected_revision, event_id, entries, context):
+        from contracts.investigation import Context
         body = {'evidence': entries, 'context': context}
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('research-case', identity)
-            record = self.get(identity)
-            old = db.execute('SELECT payload FROM research_events WHERE case_id=? AND event_id=?', (identity, event_id)).fetchone()
-            if old:
-                if json.loads(old[0])['digest'] != digest(body):
-                    raise Conflict('research_event_content_changed')
-                return record
-            if record['revision'] != expected_revision or record['lifecycle'] != 'OPEN':
-                raise Conflict('investigation_changed_or_closed')
-            from .investigation_reconciliation import check_scope
-            scope = record.get('plan_scope', {})
-            reusable = bool(entries) and context is None and scope.get('model_planned') and scope.get('input_fingerprint') == record['input_fingerprint']
-            reusable = reusable and scope.get('checks') == check_scope(record) and not record.get('action_feedback') and not record.get('reconciliation_blockers')
-            reusable = reusable and all(e['kind'] in ('observation', 'buyer_confirmation') and e['subject'] == record['product']['subject']
-                and e['time'] == 'current' and e['certainty'] == 'asserted'
-                and e['attribute'] in {c['attribute'] for c in record['checks'].values()} for e in entries)
-            prior_scope = {'base_input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
-                'source_backend_fingerprint': record.get('source_backend_fingerprint')}
-            from .investigation_questions import archive_questions
-            archive_questions(record)
-            indexed = {e['evidence_id']: e for e in record['evidence']}
-            for entry in entries:
-                if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
-                    raise Conflict('evidence_identity_changed')
-                indexed[entry['evidence_id']] = entry
-            record['evidence'] = list(indexed.values())
-            validate_corrections(record['evidence'])
-            if context is not None:
-                record['context'] = Context.model_validate(context).model_dump()
-            contacts = {c['task_id']: c for c in record.get('goal_contacts', [])}
-            for task in record['pending_tasks']:
-                if task['status'] == 'AWAITING_REPLY' and task.get('goal_signature'):
-                    contacts[task['task_id']] = {k: task[k] for k in ('task_id', 'goal_signature', 'source_fingerprint')}
-            record['goal_contacts'] = list(contacts.values())
-            record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None, review_pending=False)
-            record.pop('evidence_review_candidate', None)
-            record.pop('evidence_review_transition', None)
-            if reusable:
-                record['evidence_review_candidate'] = prior_scope
-            record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
-            record['pending_tasks'] = []
-            record['assertions'] = []
-            self._write(db, record)
-            db.execute('INSERT INTO research_events VALUES(?,?,?)', (identity, event_id, json.dumps({'digest': digest(body), 'at': now()})))
-            self._queue(db, record, event_id)
+        db.lock('research-case', identity)
+        record = self.get(identity, db)
+        old = db.execute('SELECT payload FROM research_events WHERE case_id=? AND event_id=?', (identity, event_id)).fetchone()
+        if old:
+            if json.loads(old[0])['digest'] != digest(body):
+                raise Conflict('research_event_content_changed')
+            return record
+        if record['revision'] != expected_revision or record['lifecycle'] != 'OPEN':
+            raise Conflict('investigation_changed_or_closed')
+        from .investigation_reconciliation import check_scope
+        scope = record.get('plan_scope', {})
+        reusable = bool(entries) and context is None and scope.get('model_planned') and scope.get('input_fingerprint') == record['input_fingerprint']
+        reusable = reusable and scope.get('checks') == check_scope(record) and not record.get('action_feedback') and not record.get('reconciliation_blockers')
+        reusable = reusable and all(e['kind'] in ('observation', 'buyer_confirmation') and e['subject'] == record['product']['subject']
+            and e['time'] == 'current' and e['certainty'] == 'asserted'
+            and e['attribute'] in {c['attribute'] for c in record['checks'].values()} for e in entries)
+        prior_scope = {'base_input_fingerprint': record['input_fingerprint'], 'checks': check_scope(record),
+            'source_backend_fingerprint': record.get('source_backend_fingerprint')}
+        from .investigation_questions import archive_questions
+        archive_questions(record)
+        from .purchase_workflow import merge_evidence
+        record['evidence'] = merge_evidence(record['evidence'], entries)
+        if context is not None:
+            record['context'] = Context.model_validate(context).model_dump()
+        contacts = {c['task_id']: c for c in record.get('goal_contacts', [])}
+        for task in record['pending_tasks']:
+            if task['status'] == 'AWAITING_REPLY' and task.get('goal_signature'):
+                contacts[task['task_id']] = {k: task[k] for k in ('task_id', 'goal_signature', 'source_fingerprint')}
+        record['goal_contacts'] = list(contacts.values())
+        record.update(revision=record['revision'] + 1, turn=0, status='QUEUED', result_fresh=False, last_error=None, review_pending=False)
+        record.pop('evidence_review_candidate', None)
+        record.pop('evidence_review_transition', None)
+        if reusable:
+            record['evidence_review_candidate'] = prior_scope
+        record['input_fingerprint'] = digest({k: record[k] for k in ('intent', 'product', 'evidence', 'context')})
+        record['pending_tasks'] = []
+        record['assertions'] = []
+        self._write(db, record)
+        db.execute('INSERT INTO research_events VALUES(?,?,?)', (identity, event_id, json.dumps({'digest': digest(body), 'at': now()})))
+        self._queue(db, record, event_id)
         return record
 
     def resume(self, identity, revision, event_id, *, retry_not_dispatched=False):
