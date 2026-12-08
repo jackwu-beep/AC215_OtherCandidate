@@ -61,8 +61,14 @@ def battery_reading(image):
 
 
 def wrong_unit(text):
+    # A newly received attachment can still depict a past state of this unit.
+    # Match explicit image history, not unrelated history of the phone/battery.
     return bool(re.search(r'\b(?:another|other) (?:phone|unit|device)|\b(?:sample|example) (?:image|photo|picture)|'
-        r'\b(?:old|previous) (?:image|photo|picture)|另一台|其他(?:手机|设备)|样例|示例|旧图|不是(?:当前|这台)', text, re.I))
+        r'\b(?:old|previous|historical) (?:image|photo|picture|screenshot)\b|'
+        r"\blast (?:year|month|week)['’]s (?:image|photo|picture|screenshot)\b|"
+        r'\b(?:image|photo|picture|screenshot) (?:was |is )?(?:taken|captured|saved) last (?:year|month|week)\b|'
+        r'(?:去年|上个?[月周]|上星期)(?:的)?(?:截图|截的图|照片)|'
+        r'另一台|其他(?:手机|设备)|样例|示例|旧图|旧截图|不是(?:当前|这台)', text, re.I))
 
 
 class GoalMedia:

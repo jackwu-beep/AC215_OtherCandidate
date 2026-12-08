@@ -99,6 +99,37 @@ class GoalMediaTests(unittest.TestCase):
         self.assertIsNone(result['images'][0]['reading'])
         self.assertEqual(len(self.calls), 1)
 
+    def test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence(self):
+        self.process()
+        captions = [
+            'This is an old screenshot; current battery health is unknown.',
+            'This is the previous screenshot of this phone.',
+            "This is last year's screenshot of this phone.",
+            'This screenshot was taken last month; I cannot check it now.',
+            '这是去年截的图，现在的电池健康度不确定。',
+        ]
+        for index, caption in enumerate(captions):
+            with self.subTest(caption=caption):
+                result = self.process('historical-' + str(index), caption)
+                self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+                self.assertEqual(result['evidence'][0]['time'], 'unknown')
+                self.assertEqual(result['images'][0]['association'], 'review_required')
+                self.assertIsNone(result['images'][0]['reading'])
+                self.assertEqual(self.store.artifacts.read(result['images'][0]['sha256']), self.raw)
+        current = self.process('current-again', 'Here is the current screenshot.')
+        self.assertEqual(current['evidence'][0]['value'], 95)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_phone_history_does_not_disqualify_a_current_screenshot(self):
+        for index, caption in enumerate([
+                'I bought this phone last year. Here is the current screenshot.',
+                'I replaced the battery last month; this screenshot was taken today.',
+                '去年买的手机，这是刚截的图。']):
+            with self.subTest(caption=caption):
+                result = self.process('current-' + str(index), caption)
+                self.assertEqual(result['evidence'][0]['attribute'], 'battery_health_pct')
+                self.assertEqual(result['evidence'][0]['value'], 95)
+
     def test_invalid_but_downloaded_bytes_are_preserved_for_review(self):
         self.entry['data_base64'] = base64.b64encode(b'not an image').decode()
         result = self.process()
@@ -127,6 +158,11 @@ class GoalMediaTests(unittest.TestCase):
             [{'data_base64': base64.b64encode(raw).decode()}])
         self.assertEqual(result['evidence'][0]['attribute'], 'battery_health_pct')
         self.assertEqual(result['evidence'][0]['value'], 92)
+        historical = media.process('alice', 'goal', 'candidate', 'item', 'real-ocr-historical',
+            [{'data_base64': base64.b64encode(raw).decode()}], text='This is an old screenshot of this phone.')
+        self.assertTrue(historical['images'][0]['cache_hit'])
+        self.assertEqual(historical['evidence'][0]['attribute'], 'image_review_required')
+        self.assertIsNone(historical['images'][0]['reading'])
 
 
 class GoalImageMessageTests(InputServiceTests):
@@ -175,6 +211,12 @@ class GoalImageMessageTests(InputServiceTests):
         self.messages.poll('alice', self.goal_id, self.candidate_id)
         self.assertEqual(len(self.image_reads), 1)
         self.assertEqual(len(self.ocr_reads), 1)
+        self.drain()
+        detail = self.service.detail('alice', self.goal_id, self.candidate_id)
+        battery = next(check for check in detail['investigation']['checks'].values()
+            if check['attribute'] == 'battery_health_pct')
+        self.assertEqual(battery['requirement_status'], 'MET')
+        self.assertIn(self.candidate_id, self.service.view('alice', self.goal_id)['recommendations'])
         saved = self.messages.list('alice', self.goal_id, self.candidate_id)['incoming'][0]
         self.assertEqual(saved['status'], 'APPLIED')
         self.assertFalse(saved['image_review_required'])
@@ -203,6 +245,25 @@ class GoalImageMessageTests(InputServiceTests):
         self.image_setup()
         self.reply('wrong-unit', '这张是另一台手机的样例。')
         self.assert_image_review()
+
+    def test_new_message_with_historical_screenshot_requires_review_and_replays_once(self):
+        self.image_setup()
+        self.reply('historical-screenshot', 'This screenshot was taken last year; current battery health is unknown.')
+        self.assert_image_review()
+        saved = self.messages.list('alice', self.goal_id, self.candidate_id)['incoming'][0]
+        self.assertEqual(saved['status'], 'APPLIED')
+        self.assertTrue(saved['image_review_required'])
+        self.assertIsNone(saved['images'][0]['reading'])
+        self.assertEqual(self.repo.store.artifacts.read(saved['images'][0]['sha256']), self.raw)
+        self.messages.poll('alice', self.goal_id, self.candidate_id)
+        self.assertEqual(len(self.image_reads), 1)
+        self.assertEqual(len(self.ocr_reads), 1)
+        self.drain()
+        detail = self.service.detail('alice', self.goal_id, self.candidate_id)
+        battery = next(check for check in detail['investigation']['checks'].values()
+            if check['attribute'] == 'battery_health_pct')
+        self.assertEqual(battery['requirement_status'], 'UNKNOWN')
+        self.assertNotIn(self.candidate_id, self.service.view('alice', self.goal_id)['recommendations'])
 
     def test_text_and_pixel_image_keep_seller_statement_and_ocr_observation(self):
         self.image_setup(words('Battery capacity', '90%'))
