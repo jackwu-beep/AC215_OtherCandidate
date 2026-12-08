@@ -1,0 +1,65 @@
+test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) ...
+  test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This is an old screenshot; current battery health is unknown.') ... FAIL
+  test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This is the previous screenshot of this phone.') ... FAIL
+  test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption="This is last year's screenshot of this phone.") ... FAIL
+  test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This screenshot was taken last month; I cannot check it now.') ... FAIL
+  test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='这是去年截的图，现在的电池健康度不确定。') ... FAIL
+test_new_message_with_historical_screenshot_requires_review_and_replays_once (test.test_goal_media.GoalImageMessageTests.test_new_message_with_historical_screenshot_requires_review_and_replays_once) ...
+FAIL
+======================================================================
+FAIL: test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This is an old screenshot; current battery health is unknown.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 114, in test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence
+    self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+AssertionError: 'battery_health_pct' != 'image_review_required'
+- battery_health_pct
++ image_review_required
+======================================================================
+FAIL: test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This is the previous screenshot of this phone.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 114, in test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence
+    self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+AssertionError: 'battery_health_pct' != 'image_review_required'
+- battery_health_pct
++ image_review_required
+======================================================================
+FAIL: test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption="This is last year's screenshot of this phone.")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 114, in test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence
+    self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+AssertionError: 'battery_health_pct' != 'image_review_required'
+- battery_health_pct
++ image_review_required
+======================================================================
+FAIL: test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='This screenshot was taken last month; I cannot check it now.')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 114, in test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence
+    self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+AssertionError: 'battery_health_pct' != 'image_review_required'
+- battery_health_pct
++ image_review_required
+======================================================================
+FAIL: test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence (test.test_goal_media.GoalMediaTests.test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence) (caption='这是去年截的图，现在的电池健康度不确定。')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 114, in test_historical_screenshot_captions_do_not_promote_cached_ocr_to_current_evidence
+    self.assertEqual(result['evidence'][0]['attribute'], 'image_review_required')
+AssertionError: 'battery_health_pct' != 'image_review_required'
+- battery_health_pct
++ image_review_required
+======================================================================
+FAIL: test_new_message_with_historical_screenshot_requires_review_and_replays_once (test.test_goal_media.GoalImageMessageTests.test_new_message_with_historical_screenshot_requires_review_and_replays_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 241, in test_new_message_with_historical_screenshot_requires_review_and_replays_once
+    self.assert_image_review()
+  File "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy-fix-historical-media/test/test_goal_media.py", line 225, in assert_image_review
+    self.assertTrue(any(e['attribute'] == 'image_review_required' for e in entries))
+AssertionError: False is not true
+----------------------------------------------------------------------
+Ran 2 tests in 0.265s
+FAILED (failures=6)

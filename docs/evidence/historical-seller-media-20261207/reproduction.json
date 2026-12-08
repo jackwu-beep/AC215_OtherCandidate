@@ -1,0 +1,62 @@
+{
+  "baseline": "514b0564063310241fd70de1f8323e96c2f4d1b8",
+  "transport": "fixture seller connector; actual GoalMessages.receive and worker; real local Tesseract OCR",
+  "paid_model_calls": 0,
+  "input": {
+    "caption": "This screenshot was taken last year; current battery health is unknown.",
+    "image_fixture": "test/fixtures/golden_v1/battery_92.png",
+    "sha256": "f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae",
+    "battery_requirement": "observation >= 90%",
+    "message_timestamp": "generated at receipt time; after explicit fixture message approval"
+  },
+  "before": {
+    "image_processing_status": "extracted",
+    "reading": {
+      "value": 92,
+      "quote": "Maximum Capacity 92%",
+      "method": "tesseract_eng_label_geometry",
+      "ocr_mode": 6
+    },
+    "image_review_required": false,
+    "battery_evidence": [
+      {
+        "evidence_id": "gimg_ev_d2873ecce6dc6bcbc6784d26ca74d5e4",
+        "attribute": "battery_health_pct",
+        "value": 92,
+        "kind": "observation",
+        "text": "Seller attachment SHA-256 f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae. OCR shows Maximum Capacity 92% on the same settings row.",
+        "subject": "v1|123456789010|0",
+        "time": "current",
+        "certainty": "asserted",
+        "supersedes": []
+      }
+    ],
+    "battery_requirement_status": "MET",
+    "candidate_recommended": true,
+    "raw_bytes_preserved": true,
+    "image_downloads_after_duplicate_poll": 1
+  },
+  "after": {
+    "image_processing_status": "image_review_required",
+    "reading": null,
+    "image_review_required": true,
+    "battery_evidence": [
+      {
+        "evidence_id": "gimg_ev_d2873ecce6dc6bcbc6784d26ca74d5e4",
+        "attribute": "image_review_required",
+        "value": null,
+        "kind": "observation",
+        "text": "Seller attachment SHA-256 f76484feeaf26056f5e4009f02f13e5dfb6a75d07fc6438f3d77debdeff210ae requires image review. No current-unit battery health observation established.",
+        "subject": "v1|123456789010|0",
+        "time": "unknown",
+        "certainty": "uncertain",
+        "supersedes": []
+      }
+    ],
+    "battery_requirement_status": "UNKNOWN",
+    "candidate_recommended": false,
+    "raw_bytes_preserved": true,
+    "image_downloads_after_duplicate_poll": 1
+  },
+  "fix_commit": "bd9f9c8607d98e04ed85177de5d583547c26da80"
+}

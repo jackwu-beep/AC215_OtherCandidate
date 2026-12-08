@@ -1,0 +1,61 @@
+{
+  "baseline_commit": "514b0564063310241fd70de1f8323e96c2f4d1b8",
+  "fix_commit": "bd9f9c8607d98e04ed85177de5d583547c26da80",
+  "new_test_methods": 3,
+  "new_reproduction_against_original_code": {
+    "test_methods": 2,
+    "failing_assertions_including_subtests": 6,
+    "errors": 0,
+    "log": "before-failures.log"
+  },
+  "original_regression": {
+    "baseline_ref": "514b056",
+    "tests_run": 59,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "method": "Load original goal_media.py and original test_goal_media.py from baseline with git show; all other selected sources match baseline.",
+    "modules": [
+      "test.test_goal_media",
+      "test.test_goal_messages",
+      "test.test_goal_delivery_faults",
+      "test.test_goal_media_migration.GoalMediaMigrationTests.test_sqlite_migration_preserves_originals_ocr_and_message_bindings",
+      "test.test_goal_media_migration.GoalMediaMigrationTests.test_existing_image_cache_prevents_import_into_nonempty_target"
+    ]
+  },
+  "fixed_regression": {
+    "tests_run": 62,
+    "duration_seconds": 4.791,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "regression.log",
+    "selection": [
+      "test.test_goal_media",
+      "test.test_goal_messages",
+      "test.test_goal_delivery_faults",
+      "test.test_goal_media_migration.GoalMediaMigrationTests.test_sqlite_migration_preserves_originals_ocr_and_message_bindings",
+      "test.test_goal_media_migration.GoalMediaMigrationTests.test_existing_image_cache_prevents_import_into_nonempty_target"
+    ]
+  },
+  "ruff": {
+    "version": "0.17.5",
+    "result": "passed",
+    "files": [
+      "services/api/src/inspectbeforebuy_api/goal_media.py",
+      "test/test_goal_media.py"
+    ]
+  },
+  "git_diff_check": "passed",
+  "environment": {
+    "python": "3.11.14",
+    "IBB_ENV_FILE": "/dev/null",
+    "LLM_PROVIDER": "offline",
+    "database": "fresh temporary SQLite per test",
+    "ocr": "actual local Tesseract for fixture OCR test and before/after reproduction; deterministic OCR fixture for message assertions",
+    "external_seller_transport": "test fixture",
+    "paid_model_calls": 0
+  },
+  "test_log_filter": "Only structured INFO telemetry lines removed; unittest names, assertions and final counts retained.",
+  "scope": "Selected media, message, delivery-fault and SQLite migration tests; no full-stack browser, live marketplace or PostgreSQL run."
+}
