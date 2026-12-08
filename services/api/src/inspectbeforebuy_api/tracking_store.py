@@ -59,7 +59,7 @@ class Store:
         from .artifacts import ArtifactRepository, configured_object_store
         self.artifacts = ArtifactRepository(self, object_store or configured_object_store(self.root))
         from .investigation_store import InvestigationRepository
-        InvestigationRepository(self)
+        self.investigations = InvestigationRepository(self)
 
     @contextmanager
     def connect(self, *, initialize=False):
@@ -298,6 +298,8 @@ class Store:
             db.execute('INSERT INTO events VALUES(?,?,?)', (tracker_id, event_id, digest))
             from .agent.repository import wake
             wake(db, record, event_id, body['action'])
+            from .purchase_pipeline import PurchasePipeline
+            PurchasePipeline(self).sync_record(db, record)
         return record
 
     def create_buyer_profile(self, name, requirements):
