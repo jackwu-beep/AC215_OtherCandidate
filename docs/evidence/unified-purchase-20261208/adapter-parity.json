@@ -1,0 +1,1398 @@
+{
+  "equal": true,
+  "baseline_revision": "012fda5070e0bca65a8a7954e724272947e5cefd",
+  "compared": [
+    "HTTP statuses",
+    "business fields",
+    "history",
+    "request counts",
+    "extraction calls",
+    "event replay",
+    "changed event body",
+    "stale revision",
+    "unknown request"
+  ],
+  "baseline_and_refactored_business_output": {
+    "tracker": {
+      "response_status": 200,
+      "record": {
+        "revision": 3,
+        "status": "DRAFT_READY",
+        "goals": {
+          "minimum_battery": 90.0,
+          "carrier_unlocked": false,
+          "account_unlocked": false,
+          "fully_working": false,
+          "no_cracks": true,
+          "parts": "any",
+          "evidence": "observable_artifact"
+        },
+        "context": {
+          "inventory": "unknown",
+          "access": "unknown",
+          "power": "unknown",
+          "parts_menu": "unknown",
+          "records": "unknown",
+          "sealed": false
+        },
+        "variant": "128GB / unlocked",
+        "analysis": {
+          "registry_version": "field_registry_v1",
+          "findings": [
+            {
+              "field": "battery_capacity_pct",
+              "label": "Battery capacity",
+              "operator": "gte",
+              "target": 90.0,
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": null,
+              "observed_value": null,
+              "basis": "unresolved",
+              "claim_ids": [],
+              "evidence_ids": [],
+              "device_verification": "not_independently_verified",
+              "material_conflict": false,
+              "decision": "REVIEW_EVIDENCE"
+            },
+            {
+              "field": "visible_crack",
+              "label": "Visible cracks",
+              "operator": "eq",
+              "target": false,
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": null,
+              "observed_value": null,
+              "basis": "unresolved",
+              "claim_ids": [],
+              "evidence_ids": [],
+              "device_verification": "not_independently_verified",
+              "material_conflict": false,
+              "decision": "REVIEW_EVIDENCE",
+              "vision_status": "NO_PREDICTIONS",
+              "vision_evidence_ids": [],
+              "vision_review_needed": false
+            }
+          ],
+          "gaps": [
+            {
+              "gap_id": "gap:battery_capacity_pct",
+              "field": "battery_capacity_pct",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "battery_settings",
+              "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+              "scope": "offered_unit",
+              "guidance_query": "Battery capacity maximum capacity interpretation",
+              "suppression_reason": null
+            },
+            {
+              "gap_id": "gap:visible_crack",
+              "field": "visible_crack",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "exterior",
+              "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+              "scope": "offered_unit",
+              "guidance_query": "Cellphone photos all angles blemishes",
+              "suppression_reason": null
+            }
+          ],
+          "selected": [
+            {
+              "gap_id": "gap:battery_capacity_pct",
+              "field": "battery_capacity_pct",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "battery_settings",
+              "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+              "scope": "offered_unit",
+              "guidance_query": "Battery capacity maximum capacity interpretation",
+              "suppression_reason": null
+            },
+            {
+              "gap_id": "gap:visible_crack",
+              "field": "visible_crack",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "exterior",
+              "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+              "scope": "offered_unit",
+              "guidance_query": "Cellphone photos all angles blemishes",
+              "suppression_reason": null
+            }
+          ],
+          "suppressed": [],
+          "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+          "decision": "MORE_INFORMATION_NEEDED",
+          "vision": "integrated; image-scoped provisional ResNet-18 observations",
+          "all_device_facts_independently_verified": false,
+          "screen_vision": {
+            "observations": [],
+            "status": "NO_PREDICTIONS",
+            "provisional_disagreement": false,
+            "review_needed": false,
+            "independent_device_verification": false,
+            "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+          }
+        },
+        "claims": [
+          {
+            "field": "model",
+            "value": "iPhone 13",
+            "quote": "iPhone 13",
+            "start": 6,
+            "end": 15,
+            "source_id": "listing",
+            "scope": "advertised_listing",
+            "method": "explicit_identity_rules",
+            "claim_id": "listing:identity:0"
+          },
+          {
+            "field": "storage_gb",
+            "value": 128,
+            "quote": "128GB",
+            "start": 16,
+            "end": 21,
+            "source_id": "listing",
+            "scope": "advertised_listing",
+            "method": "explicit_identity_rules",
+            "claim_id": "listing:identity:1"
+          }
+        ],
+        "observations": [],
+        "guidance_status": "unavailable",
+        "errors": [
+          "RAG unavailable; no standards inferred from missing retrieval",
+          "RAG unavailable; no standards inferred from missing retrieval"
+        ],
+        "requests": [
+          {
+            "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+            "fields": [
+              "battery_capacity_pct",
+              "visible_crack"
+            ],
+            "status": "REPLIED",
+            "mode": "simulation",
+            "gap_ids": [
+              "gap:battery_capacity_pct",
+              "gap:visible_crack"
+            ]
+          },
+          {
+            "text": "Thanks. What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible.",
+            "fields": [
+              "battery_capacity_pct",
+              "visible_crack"
+            ],
+            "status": "DRAFT",
+            "mode": null,
+            "gap_ids": [
+              "gap:battery_capacity_pct",
+              "gap:visible_crack"
+            ]
+          }
+        ],
+        "replies": [
+          {
+            "message": "The battery health of the offered phone is 87%.",
+            "declined_fields": [],
+            "context": null,
+            "conversation_id": ""
+          }
+        ],
+        "actions": [
+          "sent",
+          "reply"
+        ]
+      },
+      "history": [
+        {
+          "revision": 1,
+          "status": "DRAFT_READY",
+          "goals": {
+            "minimum_battery": 90.0,
+            "carrier_unlocked": false,
+            "account_unlocked": false,
+            "fully_working": false,
+            "no_cracks": true,
+            "parts": "any",
+            "evidence": "observable_artifact"
+          },
+          "context": {
+            "inventory": "unknown",
+            "access": "unknown",
+            "power": "unknown",
+            "parts_menu": "unknown",
+            "records": "unknown",
+            "sealed": false
+          },
+          "variant": "128GB / unlocked",
+          "analysis": {
+            "registry_version": "field_registry_v1",
+            "findings": [
+              {
+                "field": "battery_capacity_pct",
+                "label": "Battery capacity",
+                "operator": "gte",
+                "target": 90.0,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE"
+              },
+              {
+                "field": "visible_crack",
+                "label": "Visible cracks",
+                "operator": "eq",
+                "target": false,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE",
+                "vision_status": "NO_PREDICTIONS",
+                "vision_evidence_ids": [],
+                "vision_review_needed": false
+              }
+            ],
+            "gaps": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "selected": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "suppressed": [],
+            "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+            "decision": "MORE_INFORMATION_NEEDED",
+            "vision": "integrated; image-scoped provisional ResNet-18 observations",
+            "all_device_facts_independently_verified": false,
+            "screen_vision": {
+              "observations": [],
+              "status": "NO_PREDICTIONS",
+              "provisional_disagreement": false,
+              "review_needed": false,
+              "independent_device_verification": false,
+              "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+            }
+          },
+          "claims": [
+            {
+              "field": "model",
+              "value": "iPhone 13",
+              "quote": "iPhone 13",
+              "start": 6,
+              "end": 15,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:0"
+            },
+            {
+              "field": "storage_gb",
+              "value": 128,
+              "quote": "128GB",
+              "start": 16,
+              "end": 21,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:1"
+            }
+          ],
+          "observations": [],
+          "guidance_status": "unavailable",
+          "errors": [
+            "RAG unavailable; no standards inferred from missing retrieval"
+          ],
+          "requests": [
+            {
+              "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "DRAFT",
+              "mode": null,
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            }
+          ],
+          "replies": [],
+          "actions": []
+        },
+        {
+          "revision": 2,
+          "status": "AWAITING_REPLY",
+          "goals": {
+            "minimum_battery": 90.0,
+            "carrier_unlocked": false,
+            "account_unlocked": false,
+            "fully_working": false,
+            "no_cracks": true,
+            "parts": "any",
+            "evidence": "observable_artifact"
+          },
+          "context": {
+            "inventory": "unknown",
+            "access": "unknown",
+            "power": "unknown",
+            "parts_menu": "unknown",
+            "records": "unknown",
+            "sealed": false
+          },
+          "variant": "128GB / unlocked",
+          "analysis": {
+            "registry_version": "field_registry_v1",
+            "findings": [
+              {
+                "field": "battery_capacity_pct",
+                "label": "Battery capacity",
+                "operator": "gte",
+                "target": 90.0,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE"
+              },
+              {
+                "field": "visible_crack",
+                "label": "Visible cracks",
+                "operator": "eq",
+                "target": false,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE",
+                "vision_status": "NO_PREDICTIONS",
+                "vision_evidence_ids": [],
+                "vision_review_needed": false
+              }
+            ],
+            "gaps": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "selected": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "suppressed": [],
+            "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+            "decision": "MORE_INFORMATION_NEEDED",
+            "vision": "integrated; image-scoped provisional ResNet-18 observations",
+            "all_device_facts_independently_verified": false,
+            "screen_vision": {
+              "observations": [],
+              "status": "NO_PREDICTIONS",
+              "provisional_disagreement": false,
+              "review_needed": false,
+              "independent_device_verification": false,
+              "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+            }
+          },
+          "claims": [
+            {
+              "field": "model",
+              "value": "iPhone 13",
+              "quote": "iPhone 13",
+              "start": 6,
+              "end": 15,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:0"
+            },
+            {
+              "field": "storage_gb",
+              "value": 128,
+              "quote": "128GB",
+              "start": 16,
+              "end": 21,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:1"
+            }
+          ],
+          "observations": [],
+          "guidance_status": "unavailable",
+          "errors": [
+            "RAG unavailable; no standards inferred from missing retrieval"
+          ],
+          "requests": [
+            {
+              "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "AWAITING_REPLY",
+              "mode": "simulation",
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            }
+          ],
+          "replies": [],
+          "actions": [
+            "sent"
+          ]
+        },
+        {
+          "revision": 3,
+          "status": "DRAFT_READY",
+          "goals": {
+            "minimum_battery": 90.0,
+            "carrier_unlocked": false,
+            "account_unlocked": false,
+            "fully_working": false,
+            "no_cracks": true,
+            "parts": "any",
+            "evidence": "observable_artifact"
+          },
+          "context": {
+            "inventory": "unknown",
+            "access": "unknown",
+            "power": "unknown",
+            "parts_menu": "unknown",
+            "records": "unknown",
+            "sealed": false
+          },
+          "variant": "128GB / unlocked",
+          "analysis": {
+            "registry_version": "field_registry_v1",
+            "findings": [
+              {
+                "field": "battery_capacity_pct",
+                "label": "Battery capacity",
+                "operator": "gte",
+                "target": 90.0,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE"
+              },
+              {
+                "field": "visible_crack",
+                "label": "Visible cracks",
+                "operator": "eq",
+                "target": false,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE",
+                "vision_status": "NO_PREDICTIONS",
+                "vision_evidence_ids": [],
+                "vision_review_needed": false
+              }
+            ],
+            "gaps": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "selected": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "suppressed": [],
+            "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+            "decision": "MORE_INFORMATION_NEEDED",
+            "vision": "integrated; image-scoped provisional ResNet-18 observations",
+            "all_device_facts_independently_verified": false,
+            "screen_vision": {
+              "observations": [],
+              "status": "NO_PREDICTIONS",
+              "provisional_disagreement": false,
+              "review_needed": false,
+              "independent_device_verification": false,
+              "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+            }
+          },
+          "claims": [
+            {
+              "field": "model",
+              "value": "iPhone 13",
+              "quote": "iPhone 13",
+              "start": 6,
+              "end": 15,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:0"
+            },
+            {
+              "field": "storage_gb",
+              "value": 128,
+              "quote": "128GB",
+              "start": 16,
+              "end": 21,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:1"
+            }
+          ],
+          "observations": [],
+          "guidance_status": "unavailable",
+          "errors": [
+            "RAG unavailable; no standards inferred from missing retrieval",
+            "RAG unavailable; no standards inferred from missing retrieval"
+          ],
+          "requests": [
+            {
+              "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "REPLIED",
+              "mode": "simulation",
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            },
+            {
+              "text": "Thanks. What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "DRAFT",
+              "mode": null,
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            }
+          ],
+          "replies": [
+            {
+              "message": "The battery health of the offered phone is 87%.",
+              "declined_fields": [],
+              "context": null,
+              "conversation_id": ""
+            }
+          ],
+          "actions": [
+            "sent",
+            "reply"
+          ]
+        }
+      ],
+      "replay_status": 200,
+      "conflict": {
+        "detail": "event ID reused with different content"
+      },
+      "conflict_status": 409,
+      "stale": {
+        "detail": "revision changed; refresh before submitting"
+      },
+      "stale_status": 409,
+      "unknown_request": {
+        "detail": "reply must refer to an outstanding request on this tracker"
+      },
+      "unknown_status": 422,
+      "history_unchanged_after_replays_and_errors": true,
+      "extraction_calls": [
+        {
+          "message": "The battery health of the offered phone is 87%.",
+          "use_llm": false
+        }
+      ]
+    },
+    "agent": {
+      "response_status": 202,
+      "record": {
+        "revision": 2,
+        "status": "DRAFT_READY",
+        "goals": {
+          "minimum_battery": 90.0,
+          "carrier_unlocked": false,
+          "account_unlocked": false,
+          "fully_working": false,
+          "no_cracks": true,
+          "parts": "any",
+          "evidence": "observable_artifact"
+        },
+        "context": {
+          "inventory": "unknown",
+          "access": "unknown",
+          "power": "unknown",
+          "parts_menu": "unknown",
+          "records": "unknown",
+          "sealed": false
+        },
+        "variant": "128GB / unlocked",
+        "analysis": {
+          "registry_version": "field_registry_v1",
+          "findings": [
+            {
+              "field": "battery_capacity_pct",
+              "label": "Battery capacity",
+              "operator": "gte",
+              "target": 90.0,
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": null,
+              "observed_value": null,
+              "basis": "unresolved",
+              "claim_ids": [],
+              "evidence_ids": [],
+              "device_verification": "not_independently_verified",
+              "material_conflict": false,
+              "decision": "REVIEW_EVIDENCE"
+            },
+            {
+              "field": "visible_crack",
+              "label": "Visible cracks",
+              "operator": "eq",
+              "target": false,
+              "requirement_status": "UNKNOWN",
+              "evidence_status": "UNKNOWN",
+              "declared_value": null,
+              "observed_value": null,
+              "basis": "unresolved",
+              "claim_ids": [],
+              "evidence_ids": [],
+              "device_verification": "not_independently_verified",
+              "material_conflict": false,
+              "decision": "REVIEW_EVIDENCE",
+              "vision_status": "NO_PREDICTIONS",
+              "vision_evidence_ids": [],
+              "vision_review_needed": false
+            }
+          ],
+          "gaps": [
+            {
+              "gap_id": "gap:battery_capacity_pct",
+              "field": "battery_capacity_pct",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "battery_settings",
+              "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+              "scope": "offered_unit",
+              "guidance_query": "Battery capacity maximum capacity interpretation",
+              "suppression_reason": null
+            },
+            {
+              "gap_id": "gap:visible_crack",
+              "field": "visible_crack",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "exterior",
+              "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+              "scope": "offered_unit",
+              "guidance_query": "Cellphone photos all angles blemishes",
+              "suppression_reason": null
+            }
+          ],
+          "selected": [
+            {
+              "gap_id": "gap:battery_capacity_pct",
+              "field": "battery_capacity_pct",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "battery_settings",
+              "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+              "scope": "offered_unit",
+              "guidance_query": "Battery capacity maximum capacity interpretation",
+              "suppression_reason": null
+            },
+            {
+              "gap_id": "gap:visible_crack",
+              "field": "visible_crack",
+              "gap_type": "MISSING_VALUE",
+              "priority": "P0",
+              "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+              "capability": "conditional",
+              "requested_artifact": "exterior",
+              "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+              "scope": "offered_unit",
+              "guidance_query": "Cellphone photos all angles blemishes",
+              "suppression_reason": null
+            }
+          ],
+          "suppressed": [],
+          "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+          "decision": "MORE_INFORMATION_NEEDED",
+          "vision": "integrated; image-scoped provisional ResNet-18 observations",
+          "all_device_facts_independently_verified": false,
+          "screen_vision": {
+            "observations": [],
+            "status": "NO_PREDICTIONS",
+            "provisional_disagreement": false,
+            "review_needed": false,
+            "independent_device_verification": false,
+            "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+          }
+        },
+        "claims": [
+          {
+            "field": "model",
+            "value": "iPhone 13",
+            "quote": "iPhone 13",
+            "start": 6,
+            "end": 15,
+            "source_id": "listing",
+            "scope": "advertised_listing",
+            "method": "explicit_identity_rules",
+            "claim_id": "listing:identity:0"
+          },
+          {
+            "field": "storage_gb",
+            "value": 128,
+            "quote": "128GB",
+            "start": 16,
+            "end": 21,
+            "source_id": "listing",
+            "scope": "advertised_listing",
+            "method": "explicit_identity_rules",
+            "claim_id": "listing:identity:1"
+          }
+        ],
+        "observations": [],
+        "guidance_status": "unavailable",
+        "errors": [
+          "RAG unavailable; no standards inferred from missing retrieval"
+        ],
+        "requests": [
+          {
+            "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+            "fields": [
+              "battery_capacity_pct",
+              "visible_crack"
+            ],
+            "status": "DRAFT",
+            "mode": null,
+            "gap_ids": [
+              "gap:battery_capacity_pct",
+              "gap:visible_crack"
+            ]
+          },
+          {
+            "text": "",
+            "fields": [
+              "battery_capacity_pct",
+              "visible_crack"
+            ],
+            "status": "REPLIED",
+            "mode": "incoming_evidence",
+            "gap_ids": []
+          }
+        ],
+        "replies": [
+          {
+            "message": "The battery health of the offered phone is 87%.",
+            "declined_fields": [],
+            "context": null,
+            "conversation_id": ""
+          }
+        ],
+        "actions": [
+          "agent_seller_evidence"
+        ]
+      },
+      "history": [
+        {
+          "revision": 1,
+          "status": "DRAFT_READY",
+          "goals": {
+            "minimum_battery": 90.0,
+            "carrier_unlocked": false,
+            "account_unlocked": false,
+            "fully_working": false,
+            "no_cracks": true,
+            "parts": "any",
+            "evidence": "observable_artifact"
+          },
+          "context": {
+            "inventory": "unknown",
+            "access": "unknown",
+            "power": "unknown",
+            "parts_menu": "unknown",
+            "records": "unknown",
+            "sealed": false
+          },
+          "variant": "128GB / unlocked",
+          "analysis": {
+            "registry_version": "field_registry_v1",
+            "findings": [
+              {
+                "field": "battery_capacity_pct",
+                "label": "Battery capacity",
+                "operator": "gte",
+                "target": 90.0,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE"
+              },
+              {
+                "field": "visible_crack",
+                "label": "Visible cracks",
+                "operator": "eq",
+                "target": false,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE",
+                "vision_status": "NO_PREDICTIONS",
+                "vision_evidence_ids": [],
+                "vision_review_needed": false
+              }
+            ],
+            "gaps": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "selected": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "suppressed": [],
+            "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+            "decision": "MORE_INFORMATION_NEEDED",
+            "vision": "integrated; image-scoped provisional ResNet-18 observations",
+            "all_device_facts_independently_verified": false,
+            "screen_vision": {
+              "observations": [],
+              "status": "NO_PREDICTIONS",
+              "provisional_disagreement": false,
+              "review_needed": false,
+              "independent_device_verification": false,
+              "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+            }
+          },
+          "claims": [
+            {
+              "field": "model",
+              "value": "iPhone 13",
+              "quote": "iPhone 13",
+              "start": 6,
+              "end": 15,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:0"
+            },
+            {
+              "field": "storage_gb",
+              "value": 128,
+              "quote": "128GB",
+              "start": 16,
+              "end": 21,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:1"
+            }
+          ],
+          "observations": [],
+          "guidance_status": "unavailable",
+          "errors": [
+            "RAG unavailable; no standards inferred from missing retrieval"
+          ],
+          "requests": [
+            {
+              "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "DRAFT",
+              "mode": null,
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            }
+          ],
+          "replies": [],
+          "actions": []
+        },
+        {
+          "revision": 2,
+          "status": "DRAFT_READY",
+          "goals": {
+            "minimum_battery": 90.0,
+            "carrier_unlocked": false,
+            "account_unlocked": false,
+            "fully_working": false,
+            "no_cracks": true,
+            "parts": "any",
+            "evidence": "observable_artifact"
+          },
+          "context": {
+            "inventory": "unknown",
+            "access": "unknown",
+            "power": "unknown",
+            "parts_menu": "unknown",
+            "records": "unknown",
+            "sealed": false
+          },
+          "variant": "128GB / unlocked",
+          "analysis": {
+            "registry_version": "field_registry_v1",
+            "findings": [
+              {
+                "field": "battery_capacity_pct",
+                "label": "Battery capacity",
+                "operator": "gte",
+                "target": 90.0,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE"
+              },
+              {
+                "field": "visible_crack",
+                "label": "Visible cracks",
+                "operator": "eq",
+                "target": false,
+                "requirement_status": "UNKNOWN",
+                "evidence_status": "UNKNOWN",
+                "declared_value": null,
+                "observed_value": null,
+                "basis": "unresolved",
+                "claim_ids": [],
+                "evidence_ids": [],
+                "device_verification": "not_independently_verified",
+                "material_conflict": false,
+                "decision": "REVIEW_EVIDENCE",
+                "vision_status": "NO_PREDICTIONS",
+                "vision_evidence_ids": [],
+                "vision_review_needed": false
+              }
+            ],
+            "gaps": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "selected": [
+              {
+                "gap_id": "gap:battery_capacity_pct",
+                "field": "battery_capacity_pct",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "battery_capacity_pct must satisfy gte 90.0; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "battery_settings",
+                "question": "What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.",
+                "scope": "offered_unit",
+                "guidance_query": "Battery capacity maximum capacity interpretation",
+                "suppression_reason": null
+              },
+              {
+                "gap_id": "gap:visible_crack",
+                "field": "visible_crack",
+                "gap_type": "MISSING_VALUE",
+                "priority": "P0",
+                "decision_impact": "visible_crack must satisfy eq False; a different answer may change eligibility",
+                "capability": "conditional",
+                "requested_artifact": "exterior",
+                "question": "Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+                "scope": "offered_unit",
+                "guidance_query": "Cellphone photos all angles blemishes",
+                "suppression_reason": null
+              }
+            ],
+            "suppressed": [],
+            "draft": "1. What maximum battery capacity does the offered phone currently show? If you can access it, please attach the Battery Health page showing Maximum Capacity.\n2. Are there any known cracks on the screen or back of the offered phone? If the actual unit is accessible, please attach a clear photo of the relevant surface.",
+            "decision": "MORE_INFORMATION_NEEDED",
+            "vision": "integrated; image-scoped provisional ResNet-18 observations",
+            "all_device_facts_independently_verified": false,
+            "screen_vision": {
+              "observations": [],
+              "status": "NO_PREDICTIONS",
+              "provisional_disagreement": false,
+              "review_needed": false,
+              "independent_device_verification": false,
+              "reason": "Uncalibrated model signals require associated front-screen review; no-crack review needs adequate coverage."
+            }
+          },
+          "claims": [
+            {
+              "field": "model",
+              "value": "iPhone 13",
+              "quote": "iPhone 13",
+              "start": 6,
+              "end": 15,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:0"
+            },
+            {
+              "field": "storage_gb",
+              "value": 128,
+              "quote": "128GB",
+              "start": 16,
+              "end": 21,
+              "source_id": "listing",
+              "scope": "advertised_listing",
+              "method": "explicit_identity_rules",
+              "claim_id": "listing:identity:1"
+            }
+          ],
+          "observations": [],
+          "guidance_status": "unavailable",
+          "errors": [
+            "RAG unavailable; no standards inferred from missing retrieval"
+          ],
+          "requests": [
+            {
+              "text": "Hi, What's the current battery health of this phone? Could you send its Battery Health screenshot showing Maximum Capacity, if available? Are there any known cracks on the screen or back of the offered phone? Please send a clear photo of that surface if the actual phone is accessible. Thanks.",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "DRAFT",
+              "mode": null,
+              "gap_ids": [
+                "gap:battery_capacity_pct",
+                "gap:visible_crack"
+              ]
+            },
+            {
+              "text": "",
+              "fields": [
+                "battery_capacity_pct",
+                "visible_crack"
+              ],
+              "status": "REPLIED",
+              "mode": "incoming_evidence",
+              "gap_ids": []
+            }
+          ],
+          "replies": [
+            {
+              "message": "The battery health of the offered phone is 87%.",
+              "declined_fields": [],
+              "context": null,
+              "conversation_id": ""
+            }
+          ],
+          "actions": [
+            "agent_seller_evidence"
+          ]
+        }
+      ],
+      "replay_status": 202,
+      "conflict": {
+        "detail": "event ID reused with different content"
+      },
+      "conflict_status": 409,
+      "stale": {
+        "detail": "listing changed; refresh before recording evidence"
+      },
+      "stale_status": 409,
+      "unknown_request": {
+        "detail": "seller request is not on this listing"
+      },
+      "unknown_status": 422,
+      "history_unchanged_after_replays_and_errors": true,
+      "extraction_calls": [
+        {
+          "message": "The battery health of the offered phone is 87%.",
+          "use_llm": false
+        },
+        {
+          "message": "The battery health of the offered phone is 87%.",
+          "use_llm": false
+        }
+      ]
+    }
+  }
+}

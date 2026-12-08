@@ -1,0 +1,24 @@
+{
+  "suite": "rag",
+  "minimum_percent": 70.0,
+  "successful": true,
+  "errors": [],
+  "percent_covered": 89.02654867256638,
+  "expected_source_files": 8,
+  "reported_source_files": 8,
+  "missing_source_files": [],
+  "totals": {
+    "covered_lines": 503,
+    "num_statements": 565,
+    "percent_covered": 89.02654867256638,
+    "percent_covered_display": "89.03",
+    "missing_lines": 62,
+    "excluded_lines": 0,
+    "percent_statements_covered": 89.02654867256638,
+    "percent_statements_covered_display": "89.03"
+  },
+  "threshold_passed": true,
+  "unexpected_source_files": [],
+  "inventory_complete": true,
+  "revision": "c3ebe0194f20114b9c7f160dc5db3b59a8e29e20"
+}

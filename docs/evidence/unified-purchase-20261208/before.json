@@ -1,0 +1,13 @@
+{
+  "http_status": 202,
+  "tracker_revision": 2,
+  "investigation_revision": 1,
+  "result_fresh": true,
+  "status": "COMPLETE",
+  "evidence_texts": [],
+  "job_revisions": [
+    1
+  ],
+  "fixture_model_calls": 0,
+  "worker_ticks_after_reply": 0
+}

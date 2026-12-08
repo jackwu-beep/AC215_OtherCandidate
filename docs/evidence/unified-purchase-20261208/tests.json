@@ -1,0 +1,629 @@
+{
+  "api": {
+    "tests": 1659,
+    "collected": 1659,
+    "passed": 1512,
+    "status": "passed_with_skips",
+    "duration_seconds": 240.466,
+    "skipped": [
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_exception_does_not_survive_changed_claim_or_requirement",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_exception_still_needs_unit_evidence_then_can_recommend_and_revoke",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_http_exception_requires_confirmation_and_is_owner_scoped",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_large_mismatches_are_not_presented_as_near_matches",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_listing_404_is_unavailable_but_access_errors_remain_errors",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_near_match_never_auto_relaxes_and_confirmation_is_listing_scoped",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_refresh_fences_a_claimed_investigation",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_sold_before_investigation_spends_no_candidate_model_calls",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_sold_listing_blocks_seller_send_and_poll_before_network",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_sold_quantity_alone_does_not_hide_remaining_units",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_sold_refresh_withdraws_recommendation_and_cancels_pending_work",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_stale_or_sold_or_changed_proposal_cannot_be_accepted",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_availability_exceptions.AvailabilityExceptionPostgresTests.test_stale_queued_investigation_checks_market_before_spending",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_checkout.PostgreSQLCheckoutTests.test_all_in_quote_can_complete_and_over_budget_quote_revokes_without_refund",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_checkout.PostgreSQLCheckoutTests.test_quote_binds_current_listing_and_location_and_cannot_undercut_known_minimum",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_checkout.PostgreSQLCheckoutTests.test_unscoped_claim_and_seller_text_cannot_become_checkout_proof",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_exhausted_detail_allowance_does_not_resume_analysis_on_stale_facts",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_expired_goal_and_changed_requirements_cannot_resume_stale_cases",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_global_quota_also_defers_a_different_owner_plan",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_lifetime_model_allowance_is_not_refunded_by_daily_rollover",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_paused_and_cancelled_goals_never_resume_old_work",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_refreshed_over_budget_listing_is_rejected_without_more_model_calls",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_replacement_worker_resumes_persisted_daily_wait",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_stale_listing_is_refreshed_before_spending_another_model_request",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_unknown_request_outcome_blocks_automatic_resume",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_daily_resume.PostgreSQLDailyResumeTests.test_wait_is_free_and_available_daily_allowance_resumes_once_until_recommendation",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_capability_is_not_stored_in_the_audit_database",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_click_redirects_to_exact_variant_and_freezes_evidence_context",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_display_version_conflict_does_not_prepare_a_mismatched_receipt",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_expired_tampered_and_changed_target_do_not_redirect",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_navigation_history_is_paginated_and_survives_replacement",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_owner_goal_and_receipt_isolation",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_preparation_head_and_prefetch_are_not_clicks_or_purchases",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_receipt_matches_the_displayed_versions",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_receipt_stays_immutable_when_listing_price_changes",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_handoff.GoalHandoffPostgresTests.test_url_validation_preserves_variant_and_never_invents_a_synthetic_link",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_media_migration.GoalMediaMigrationTests.test_postgres_migration_preserves_originals_ocr_and_message_bindings",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_category_owner_and_beneficiary_scope_do_not_leak",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_closure_alone_never_creates_experience_and_feedback_is_zero_inference",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_experiences_and_forget_receipts_survive_storage_migration",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_forget_invalidates_saved_context_and_is_idempotent_and_owner_scoped",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_history_only_expired_or_unrelated_topics_are_not_retrieved",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_old_budget_and_price_are_context_not_current_requirements_or_device_evidence",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_replay_and_invalid_outcomes_do_not_create_duplicate_memories",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_top_three_bound_and_twenty_paired_retrieval_journeys_keep_current_intent",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_unknown_category_is_not_a_shared_cross_category_memory_bucket",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_memory.PostgreSQLGoalMemoryTests.test_versioned_feedback_cannot_silently_replace_existing_goal_context",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_acceptable_counteroffer_stops_and_requires_real_price_verification",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_acknowledgements_do_not_accept_offer_invalidate_evidence_or_queue_work",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_all_in_checkout_accepts_verified_discount_without_bypassing_the_quote_floor",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_ambiguous_acceptance_does_not_finalize_after_multiple_offers",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_cancel_invalidates_unsent_offer_and_does_not_contact_seller",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_changed_listing_and_stale_revision_block_saved_dispatch",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_controller_removes_price_pressure_before_a_negotiation_has_started",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_controller_rewrites_price_pressure_to_only_missing_evidence",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_counteroffer_is_bounded_requires_new_approval_and_stops_at_round_limit",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_declining_a_proof_request_is_not_discarded_as_a_price_reply",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_evidence_question_cannot_bypass_negotiation_limits",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_explicit_acceptance_records_only_our_actual_offer",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_firm_price_after_offer_cannot_reopen_or_send_saved_offer",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_firm_price_does_not_block_delivery_or_proof_questions",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_firm_price_with_all_checks_met_recommends_without_new_message_or_model_call",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_firm_price_within_buyer_limit_ends_active_negotiation_and_recommends",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_firm_reply_with_product_information_still_runs_evidence_assessment",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_future_timestamp_and_wrong_seller_do_not_close_price_discussion",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_missing_evidence_stays_open_after_firm_price",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_negotiation_send_rejects_expired_goal_and_stale_revision",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_no_reply_deadline_removes_draft_and_blocks_late_dispatch",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_old_checkout_confirmation_cannot_verify_a_new_negotiated_price",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_other_owner_and_forged_content_cannot_send",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_out_of_order_price_message_cannot_replace_newer_final_price",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_platform_price_refresh_completes_discounted_purchase_decision",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_rejection_stops_without_another_offer",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_replay_and_cold_restart_keep_final_state_and_do_not_generate_more_work",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_reply_with_timezone_offset_compares_instants_correctly",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_seller_clarification_resolves_an_ambiguous_reply_without_another_outgoing_message",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_stale_price_request_is_rejected_at_send_boundary_but_evidence_question_is_allowed",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_unclear_final_amount_stops_bargaining_without_recommending_old_price",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_negotiation.PostgreSQLNegotiationWorkflowTests.test_unknown_send_never_resends_even_after_restarting_messages",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_feedback_replay_and_stale_change_do_not_duplicate_or_override",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_followup_asks_for_threshold_exact_unit_and_screenshot",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_fresh_reviewed_unit_storage_can_correct_an_advertised_mismatch",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_goal_rule_survives_worker_replacement_and_is_owner_and_goal_scoped",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_known_storage_and_battery_failures_never_consume_investigation_slots",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_legacy_single_reason_receipt_can_be_replayed_after_upgrade",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_meaningless_feedback_does_not_become_a_preference",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_multiple_reasons_apply_atomically_and_can_be_removed_independently",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_ordinary_wifi_capability_does_not_become_wifi_only",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_reasons_derive_from_requirements_and_generic_notes_do_not_become_hard_rules",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_rejected_item_cannot_reappear_after_replan_or_receive_new_evidence",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_rejection_during_model_call_cannot_publish_a_late_recommendation",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_removing_one_custom_note_preserves_another_candidates_feedback",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_router_does_not_fill_spare_capacity_with_risky_items_while_a_good_option_is_viable",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_router_uses_risky_fallback_after_promising_options_fail",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_seller_floor_and_range_are_not_exact_negative_observations",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_unknown_or_duplicate_multiselect_codes_do_not_change_feedback",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_unset_budget_explores_without_price_rejection_and_can_be_added_or_removed",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_review.GoalReviewPostgresTests.test_waiting_on_promising_evidence_does_not_report_fallback_allowance_exhaustion",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_fourteen_day_history",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_parallel_context_snapshots",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_goal_working_memory.PostgreSQLGoalWorkingMemoryTests.test_roles_consume_saved_contexts",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+        "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_cas_and_event_replay_preserve_exact_revision",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_creation_id_is_idempotent",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_concurrent_same_case_claims_do_not_duplicate_attempts",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_expired_lease_is_fenced_and_lifecycle_replay_does_not_self_deadlock",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_concurrent_creation_claim_and_stale_input_fencing",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_research_sqlite_to_postgres_preserves_model_receipts_and_sources",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_same_case_has_one_claim_and_independent_case_is_not_blocked",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_postgres_runtime.PostgreSQLRuntimeTests.test_sqlite_migration_jsonb_readback_and_immutable_history",
+        "reason": "Real PostgreSQL DSN not configured; requires IBB_TEST_POSTGRES_URL"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_cancelled_goal_cannot_start_or_finish_work",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_concurrent_creation_is_one_goal_and_job",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_create_replay_and_owner_scoping",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_expired_worker_is_fenced",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_goal_cutover_preserves_private_state_receipts_and_fences_jobs",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_goal_requires_aware_deadline_and_nonempty_request",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_mutation_conflict_rolls_back_event",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_notices_deduplicate_and_are_private",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_one_job_can_only_be_claimed_once",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_preferences_are_scoped_versioned_and_explicit",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_progress_does_not_change_requirements_revision",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_receipts_are_immutable_and_private",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_requirement_update_invalidates_and_fences_worker",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_shared_budget_is_not_reset_by_requirement_update",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalStoreTests.test_worker_pool_limits_and_owner_fairness",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_candidate_de_duplication_across_queries",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_child_claim_contention_does_not_leave_a_candidate_queued_forever",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_discovery_two_candidates_use_one_shared_goal_budget",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_goal_budget_cannot_expand_through_candidate_parallelism",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_goal_plan_cannot_invent_quote_or_comparison",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_known_goal_receipt_recovers_child_crash_without_provider_redispatch",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_known_item_price_is_not_hidden_by_unknown_shipping_or_long_descriptions",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_known_overbudget_rejected_without_investigation",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_model_timeout_is_not_automatically_redispatched",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_provider_cooldown_is_shared_across_worker_instances_and_owners",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_refresh_rebases_old_listing_parser_then_reuses_the_current_version",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_requirement_update_retains_evidence_and_lifetime_budget",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_review_packet_separates_seller_paths_from_observation_support",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_sources_cannot_become_user_preferences",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_goal_runtime.PostgreSQLGoalWorkerTests.test_unknown_tax_does_not_approve_all_in_budget",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_changed_requirements_cancel_queued_work_and_archive_tasks",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_inflight_old_result_is_fenced_after_legacy_reply",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_late_evidence_cannot_reopen_closed_case",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_queue_failure_rolls_back_both_histories_and_allows_same_event_retry",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_reply_invalidates_result_and_queues_without_worker_or_model",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_tracker_and_direct_evidence_share_canonical_transition",
+        "reason": "Requires isolated PostgreSQL test database"
+      },
+      {
+        "test": "test.test_purchase_workflow.PostgreSQLPurchaseWorkflowTests.test_worker_backfills_old_writers_and_respects_recovery_hold",
+        "reason": "Requires isolated PostgreSQL test database"
+      }
+    ],
+    "source_files_unchanged_since_test": true
+  },
+  "rag": {
+    "tests": 28,
+    "collected": 28,
+    "passed": 28,
+    "status": "passed",
+    "duration_seconds": 3.279,
+    "skipped": [],
+    "source_files_unchanged_since_test": true
+  },
+  "vision": {
+    "tests": 85,
+    "collected": 85,
+    "passed": 85,
+    "status": "passed",
+    "duration_seconds": 5.641,
+    "skipped": [],
+    "source_files_unchanged_since_test": true
+  },
+  "app": {
+    "tests": 57,
+    "collected": 57,
+    "passed": 57,
+    "status": "passed",
+    "duration_seconds": 1.069,
+    "skipped": [],
+    "source_files_unchanged_since_test": true
+  },
+  "code_revision": "c3ebe0194f20114b9c7f160dc5db3b59a8e29e20",
+  "full_ci_status": "not_run_locally: PostgreSQL and Docker unavailable under sandbox policy"
+}
