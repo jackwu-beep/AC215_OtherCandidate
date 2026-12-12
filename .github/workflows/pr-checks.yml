@@ -464,8 +464,20 @@ jobs:
         if: always()
         with:
           name: e2e-test-reports
-          path: test/output/ci/e2e/
+          retention-days: 7
+          path: |
+            test/output/ci/e2e/
+            !test/output/ci/e2e/**/*.zip
           if-no-files-found: error
+
+      - name: Keep Playwright traces only for failed runs
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: e2e-failure-traces
+          path: test/output/ci/e2e/**/*.zip
+          retention-days: 1
+          if-no-files-found: ignore
 
   ci:
     name: CI passed
