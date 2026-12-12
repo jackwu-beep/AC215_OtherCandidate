@@ -68,7 +68,8 @@ def legacy_input(record):
 
 class PurchasePipeline:
     def __init__(self, store):
-        self.store, self.repo = store, InvestigationRepository(store)
+        self.store = store
+        self.repo = getattr(store, 'investigations', None) or InvestigationRepository(store)
 
     def linked(self, tracker_id):
         try:
@@ -89,28 +90,43 @@ class PurchasePipeline:
             'purchase-tracker:' + tracker_id, metadata=metadata)
 
     def sync_one(self, current, old):
+        with self.store.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            db.lock_case(old['tracker_id'])
+            row = db.execute('SELECT payload FROM trackers WHERE id=?', (old['tracker_id'],)).fetchone()
+            if not row:
+                raise KeyError(old['tracker_id'])
+            self.sync_record(db, json.loads(row[0]))
+
+    def sync_record(self, db, old):
+        """Adapt a tracker commit into the same evidence command used by Goals.
+
+        The caller holds the tracker lock. Migration takes locks in this order
+        too, so neither a tracker event nor a new binding can be lost between
+        the compatibility history and the canonical investigation queue.
+        """
+        identity = case_id(old['tracker_id'])
+        if not db.execute('SELECT 1 FROM research_cases WHERE id=?', (identity,)).fetchone():
+            return
+        db.lock('research-case', identity)
+        current = self.repo.get(identity, db)
+        if (current.get('legacy_source') or {}).get('tracker_id') != old['tracker_id']:
+            raise Conflict('tracker_purchase_binding_mismatch')
         if current['legacy_source']['revision'] == old['revision'] or current['lifecycle'] != 'OPEN':
             return
         data = InvestigationInput.model_validate(legacy_input(old)).model_dump()
         if data['intent'] != current['intent'] or data['product'] != current['product']:
-            with self.store.connect() as db:
-                db.execute('BEGIN IMMEDIATE')
-                db.lock('research-case', current['case_id'])
-                latest = self.repo.get(current['case_id'])
-                latest.update(status='NEEDS_REVIEW', result_fresh=False, last_error='saved_listing_or_buyer_requirements_changed')
-                latest.setdefault('task_history', []).extend({**t, 'status': 'STALE'} for t in latest['pending_tasks'])
-                latest['pending_tasks'] = []
-                self.repo._write(db, latest)
-                db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')", (current['case_id'],))
+            current.update(status='NEEDS_REVIEW', result_fresh=False, last_error='saved_listing_or_buyer_requirements_changed')
+            current.setdefault('task_history', []).extend({**t, 'status': 'STALE'} for t in current['pending_tasks'])
+            current['pending_tasks'] = []
+            self.repo._write(db, current)
+            db.execute("UPDATE research_jobs SET status='CANCELLED',lease_until=0 WHERE case_id=? AND status IN ('QUEUED','RUNNING')", (current['case_id'],))
             return
         entries = [e for e in data['evidence'] if e['evidence_id'] not in {x['evidence_id'] for x in current['evidence']}]
-        self.repo.evidence(current['case_id'], current['revision'], 'tracker-revision:' + str(old['revision']), entries)
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('research-case', current['case_id'])
-            latest = self.repo.get(current['case_id'])
-            latest['legacy_source']['revision'] = old['revision']
-            self.repo._write(db, latest)
+        updated = self.repo.evidence(current['case_id'], current['revision'],
+            'tracker-revision:' + str(old['revision']), entries, db=db)
+        updated['legacy_source']['revision'] = old['revision']
+        self.repo._write(db, updated)
 
     def sync_existing(self):
         for record in self.repo.list():

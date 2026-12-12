@@ -6,8 +6,9 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from ..llm import ModelSettings
-from ..planner import ASSESSMENT_FIELDS, extract
-from ..tracking import add_reply, refresh_analysis
+from ..planner import extract
+from ..purchase_commands import record_seller_reply
+from ..tracking import refresh_analysis
 from ..tracking_models import Action, ImageInput, Input
 from .repository import AgentRepository, TERMINAL
 from .worker import Worker
@@ -118,31 +119,9 @@ def register_agent_routes(app, store, process_images, *, background=False):
     @app.post('/agent/runs/{run_id}/evidence', status_code=202)
     def evidence(run_id: str, payload: SellerEvidence):
         run = repo.get(run_id)
-        record = store.get(run['tracker_id'])
         body = {**payload.model_dump(), 'action': 'agent_seller_evidence'}
-        replay = store.replay(record['tracker_id'], payload.event_id, body)
-        if replay:
-            return {'tracker': replay, 'run': repo.get(run_id)}
-        from ..tracking_store import Conflict
-        if record['revision'] != payload.expected_revision:
-            raise Conflict('listing changed; refresh before recording evidence')
-        images = process_images(payload.images, 'reply_' + payload.event_id, record['is_simulated'], record['images'])
-        extraction = extract(payload.message, 'reply_' + payload.event_id, False)
-        def apply(current):
-            request = next((r for r in current['requests'] if r['request_id'] == payload.request_id), None) if payload.request_id else None
-            if payload.request_id and request is None:
-                raise ValueError('seller request is not on this listing')
-            if request is None or request['status'] not in ('AWAITING_REPLY', 'NO_REPLY'):
-                # Unsolicited new evidence is valid even after a recommendation.
-                request = {'request_id': 'incoming_' + payload.event_id, 'text': '',
-                           'fields': sorted({f['field'] for f in current['analysis']['findings']} & ASSESSMENT_FIELDS),
-                           'gap_ids': [], 'status': 'AWAITING_REPLY', 'sent_at': None,
-                           'mode': 'incoming_evidence', 'deadline': None}
-                current['requests'].append(request)
-            return add_reply(current, {'event_id': payload.event_id, 'request_id': request['request_id'],
-                'message': payload.message, 'conversation_id': payload.conversation_id,
-                'context': None, 'associated_image_ids': [], 'declined_fields': []}, images, extraction)
-        updated = store.update(record['tracker_id'], payload.event_id, payload.expected_revision, body, apply)
+        updated = record_seller_reply(store, run['tracker_id'], payload, body,
+            process_images=process_images, extract=extract, allow_unsolicited=True)
         return {'tracker': updated, 'run': repo.get(run_id)}
 
     @app.post('/agent/runs/{run_id}/human-response', status_code=202)
