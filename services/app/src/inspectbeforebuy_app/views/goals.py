@@ -14,6 +14,7 @@ import httpx
 import streamlit as st
 
 from inspectbeforebuy_app.goal_client import call, headers
+from inspectbeforebuy_app.showcase import photos, showcase_examples
 from inspectbeforebuy_app.goal_board import display_label, evidence_value, presentation, suggest_query
 from inspectbeforebuy_app.goal_filters import render_conditions,condition_text,comparison_rows
 from inspectbeforebuy_app import goal_design, goal_refresh
@@ -95,7 +96,39 @@ def archive_purchase(goal):
         st.rerun()
 
 
-@st.dialog('Compare investigation results',width='large')
+def message_history(goal, candidate, record):
+    st.markdown('#### Message history')
+    events = []
+    if candidate.get('case_id'):
+        path = '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/messages'
+        try:
+            messages = call('GET', path)
+        except httpx.HTTPError:
+            st.warning('Message history is unavailable. Reopen the listing to check again.')
+            messages = None
+        if messages is not None:
+            for sent in messages.get('outgoing', []):
+                when = (sent.get('receipt') or {}).get('createdDate') or sent.get('authorized_at') or ''
+                state = sent['status'].replace('_', ' ').capitalize()
+                events.append((when, 'Buyer · ' + state, sent['text']))
+            for incoming in messages.get('incoming', []):
+                reply = incoming.get('reply') or {}
+                label = 'Seller · Review required' if incoming.get('status') == 'REVIEW_REQUIRED' else 'Seller reply'
+                events.append((reply.get('createdDate') or '', label, reply.get('messageBody') or 'Attachment'))
+            if not events:
+                st.caption('No sent messages or seller replies recorded for this listing.')
+    else:
+        st.caption('No investigation messages recorded for this listing.')
+    for when, who, body in sorted(events, key=lambda event: event[0]):
+        st.caption(who + (' · ' + when if when else ''))
+        st.text(body)
+    for task in (record or {}).get('pending_tasks') or []:
+        if task.get('kind') == 'seller_contact' and task.get('text'):
+            st.caption('Unsent draft')
+            st.text(task['text'])
+
+
+@st.dialog('Compare investigation results', width='large', on_dismiss='rerun')
 @guarded
 def compare_items(goal,identities):
     def table():
@@ -116,6 +149,7 @@ def compare_items(goal,identities):
             marketplace_handoff(goal,candidate,None,prefix='compare_')
             with st.expander('Evidence · '+str(n+1)):
                 detail=call('GET','/v1/goals/'+goal['goal_id']+'/candidates/'+item['candidate_id'])
+                message_history(goal, candidate, detail.get('investigation'))
                 show_evidence(goal,candidate,(detail['investigation'] or {}).get('evidence',[]))
             if item.get('review_status')=='APPROVE':
                 st.caption('Investigation checked · purchase eligibility is assessed separately')
@@ -409,6 +443,8 @@ def candidate_card(goal, candidate, record):
             st.session_state['goal_notice']=(goal['goal_id'],'This item is queued for investigation.')
             st.rerun()
         marketplace_handoff(goal, candidate, record)
+        st.button('Evidence & messages', key='history_' + candidate['candidate_id'], width='stretch',
+                  on_click=goal_refresh.select_listing, args=(goal['goal_id'], candidate['candidate_id'], 'history'))
         detail, reject = st.columns([1.35, 1])
         detail.button('Listing details', key='details_' + candidate['candidate_id'], width='stretch',
             on_click=goal_refresh.select_listing,args=(goal['goal_id'],candidate['candidate_id'],'listing'))
@@ -445,6 +481,14 @@ def candidate_details(goal, candidate, record,focus='findings'):
     card = presentation(goal, candidate, record)
     recommended, snapshot = card['recommended'], candidate.get('snapshot')
     st.text(card['price'] + ' · ' + card['price_note'])
+    if focus == 'listing':
+        item = (snapshot or {}).get('item') or candidate.get('display_item') or {}
+        with st.columns([1, 1])[0]:
+            photos(item.get('gallery') or [], candidate['candidate_id'])
+    if focus == 'history':
+        message_history(goal, candidate, record)
+        if record.get('evidence'):
+            show_evidence(goal, candidate, record['evidence'])
     for exception in candidate.get('accepted_exceptions',[]):
         st.warning('You accepted '+display_label(exception['attribute'])+' '+exception['accepted_condition']+exception['unit']+' for this item only. Your search still requires '+exception['original_condition']+exception['unit']+'.')
         if st.button('Undo this exception',key='revoke_exception_'+candidate['candidate_id']+'_'+exception['requirement_id'],disabled=goal['lifecycle']!='OPEN'):
@@ -505,7 +549,7 @@ def candidate_details(goal, candidate, record,focus='findings'):
         for quote in excerpts[:5]:
             st.text(quote[:500])
         st.caption('Source snapshot: ' + str((snapshot or {}).get('sha256','not captured'))[:20])
-        if record.get('evidence'):
+        if record.get('evidence') and focus != 'history':
             with st.expander('Recorded unit evidence and originals'):
                 show_evidence(goal,candidate,record['evidence'])
         with st.expander('Original seller description'):
@@ -585,13 +629,6 @@ def candidate_details(goal, candidate, record,focus='findings'):
                     if st.button('Verify buyer account for this listing', key='verify_account_' + candidate['candidate_id']):
                         call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/verify-account', {})
                         st.rerun()
-                    status = call('GET', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/messages')
-                    for outgoing in status['outgoing']:
-                        st.write(outgoing['status'].replace('_', ' ').capitalize(), '·', outgoing['text'])
-                    for incoming in status['incoming']:
-                        st.write('Seller reply:', incoming['reply']['messageBody'])
-                        if incoming['status'] == 'REVIEW_REQUIRED':
-                            st.caption('The goal changed since this question. Review and transfer relevant evidence manually.')
             if goal.get('category') == 'phone':
                 with st.expander('Inspect a phone screen photo'):
                     image_data, _, upload_error = photo_upload('Photo of the offered unit', 'goal_photo_' + candidate['candidate_id'])
@@ -737,7 +774,8 @@ def workspace(identity):
     selected_ids=[c['candidate_id'] for c in ordered if st.session_state.get(compare_prefix+c['candidate_id'])]
     left,right=st.columns([3,1])
     left.caption('Select 2–4 items to compare their findings · '+str(len(selected_ids))+' selected')
-    if right.button('Compare ('+str(len(selected_ids))+')',key='compare_open_'+identity,disabled=not 2<=len(selected_ids)<=4):
+    comparing = right.button('Compare ('+str(len(selected_ids))+')',key='compare_open_'+identity,disabled=not 2<=len(selected_ids)<=4)
+    if comparing:
         compare_items(goal,selected_ids)
     if len(selected_ids)>4:
         st.warning('Compare up to four items. Uncheck an item to continue.')
@@ -871,7 +909,9 @@ def workspace(identity):
             st.session_state['goal_trace_' + identity] = call('GET', '/v1/goals/' + identity + '/trace')
         if 'goal_trace_' + identity in st.session_state:
             st.json(st.session_state['goal_trace_' + identity])
-    goal_refresh.poll(identity)
+    # A background board rerun would close the dialog. Dismissal restores polling.
+    if not comparing:
+        goal_refresh.poll(identity)
 
 
 def sign_in():
@@ -914,45 +954,6 @@ def sign_out():
     st.session_state.clear()
     st.query_params.clear()
 
-
-@st.fragment
-def showcase_examples(owner_scope):
-    # The authenticated guest's real searches stay separate from these reusable fixtures.
-    prices = {'iPhone 15 Pro': (629, 559, 499), 'iPhone 18': (949, 859, 779)}
-    left, right = st.columns(2)
-    model = left.radio('Saved search', list(prices), horizontal=True, key='goal_example_model_' + owner_scope)
-    minimum = right.radio('Minimum battery health', [85, 90, 95], index=1, format_func=lambda n: f'{n}%',
-                          horizontal=True, key='goal_example_min_' + owner_scope)
-    st.subheader(f'{model} · 512 GB · Battery ≥ {minimum}%')
-    st.caption('Interactive example · Simulated listings, prices and evidence. No seller is contacted.')
-    proof = st.toggle('Add a current battery screenshot for phone B', key='goal_proof_' + model + owner_scope)
-    amounts = prices[model]
-    health = [94, 92 if proof else None, 86]
-    choices = [(price, name) for name, price, value in zip('ABC', amounts, health)
-               if value is not None and value >= minimum]
-    if choices:
-        price, name = min(choices)
-        st.success(f'Best match · Phone {name} at USD {price} — lowest price with verified battery health ≥ {minimum}%.')
-    else:
-        st.warning('No verified match. Keep looking or lower the minimum battery health.')
-    for column, name, amount, value in zip(st.columns(3), 'ABC', amounts, health):
-        with column.container(border=True):
-            st.markdown(f'**Phone {name}** · 512 GB')
-            st.subheader(f'USD {amount}')
-            if value is None:
-                st.warning('Needs evidence')
-                st.write('Seller claims 96%. The screenshot belongs to a different phone.')
-                st.caption('Ask the seller for a current Battery Health screenshot from this exact phone.')
-            else:
-                if value >= minimum:
-                    st.success(f'{value}% · Meets target')
-                else:
-                    st.error(f'{value}% · Below target')
-                st.write('Battery Health screenshot matches this phone.')
-                if name == 'B':
-                    st.caption('The new screenshot replaces the unverified 96% claim.')
-    if not proof and minimum == 90:
-        st.info(f'Try adding the screenshot above. Phone B costs USD {amounts[0] - amounts[1]} less than A.')
 
 
 @guarded
