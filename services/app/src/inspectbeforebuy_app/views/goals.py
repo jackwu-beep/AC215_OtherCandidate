@@ -95,7 +95,7 @@ def archive_purchase(goal):
         st.rerun()
 
 
-@st.dialog('Compare investigation results',width='large')
+@st.dialog('Compare investigation results', width='large', on_dismiss='rerun')
 @guarded
 def compare_items(goal,identities):
     def table():
@@ -737,7 +737,8 @@ def workspace(identity):
     selected_ids=[c['candidate_id'] for c in ordered if st.session_state.get(compare_prefix+c['candidate_id'])]
     left,right=st.columns([3,1])
     left.caption('Select 2–4 items to compare their findings · '+str(len(selected_ids))+' selected')
-    if right.button('Compare ('+str(len(selected_ids))+')',key='compare_open_'+identity,disabled=not 2<=len(selected_ids)<=4):
+    comparing = right.button('Compare ('+str(len(selected_ids))+')',key='compare_open_'+identity,disabled=not 2<=len(selected_ids)<=4)
+    if comparing:
         compare_items(goal,selected_ids)
     if len(selected_ids)>4:
         st.warning('Compare up to four items. Uncheck an item to continue.')
@@ -871,7 +872,9 @@ def workspace(identity):
             st.session_state['goal_trace_' + identity] = call('GET', '/v1/goals/' + identity + '/trace')
         if 'goal_trace_' + identity in st.session_state:
             st.json(st.session_state['goal_trace_' + identity])
-    goal_refresh.poll(identity)
+    # A background board rerun would close the dialog. Dismissal restores polling.
+    if not comparing:
+        goal_refresh.poll(identity)
 
 
 def sign_in():
