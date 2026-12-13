@@ -905,6 +905,7 @@ def sign_in():
             digits = token.replace(' ', '').replace('-', '')
             if re.fullmatch('[0-9]{8}', digits):
                 token = 'showcase:' + digits + ':' + uuid4().hex
+                st.query_params.clear()
             st.session_state['goal_access_token'] = token
             st.rerun()
 
@@ -912,6 +913,46 @@ def sign_in():
 def sign_out():
     st.session_state.clear()
     st.query_params.clear()
+
+
+@st.fragment
+def showcase_examples(owner_scope):
+    # The authenticated guest's real searches stay separate from these reusable fixtures.
+    prices = {'iPhone 15 Pro': (629, 559, 499), 'iPhone 18': (949, 859, 779)}
+    left, right = st.columns(2)
+    model = left.radio('Saved search', list(prices), horizontal=True, key='goal_example_model_' + owner_scope)
+    minimum = right.radio('Minimum battery health', [85, 90, 95], index=1, format_func=lambda n: f'{n}%',
+                          horizontal=True, key='goal_example_min_' + owner_scope)
+    st.subheader(f'{model} · 512 GB · Battery ≥ {minimum}%')
+    st.caption('Interactive example · Simulated listings, prices and evidence. No seller is contacted.')
+    proof = st.toggle('Add a current battery screenshot for phone B', key='goal_proof_' + model + owner_scope)
+    amounts = prices[model]
+    health = [94, 92 if proof else None, 86]
+    choices = [(price, name) for name, price, value in zip('ABC', amounts, health)
+               if value is not None and value >= minimum]
+    if choices:
+        price, name = min(choices)
+        st.success(f'Best match · Phone {name} at USD {price} — lowest price with verified battery health ≥ {minimum}%.')
+    else:
+        st.warning('No verified match. Keep looking or lower the minimum battery health.')
+    for column, name, amount, value in zip(st.columns(3), 'ABC', amounts, health):
+        with column.container(border=True):
+            st.markdown(f'**Phone {name}** · 512 GB')
+            st.subheader(f'USD {amount}')
+            if value is None:
+                st.warning('Needs evidence')
+                st.write('Seller claims 96%. The screenshot belongs to a different phone.')
+                st.caption('Ask the seller for a current Battery Health screenshot from this exact phone.')
+            else:
+                if value >= minimum:
+                    st.success(f'{value}% · Meets target')
+                else:
+                    st.error(f'{value}% · Below target')
+                st.write('Battery Health screenshot matches this phone.')
+                if name == 'B':
+                    st.caption('The new screenshot replaces the unverified 96% claim.')
+    if not proof and minimum == 90:
+        st.info(f'Try adding the screenshot above. Phone B costs USD {amounts[0] - amounts[1]} less than A.')
 
 
 @guarded
@@ -975,6 +1016,12 @@ def page():
     st.session_state['goal_seller_send_enabled'] = account['seller_send_enabled']
     st.session_state['goal_experience_memory_enabled'] = account.get('experience_memory_enabled', False)
     st.session_state['goal_condition_schema']=account.get('condition_schema',{})
+    if not via_iap and token.startswith('showcase:'):
+        mode = st.radio('Workspace', ['Prepared examples', 'New live search'], horizontal=True,
+                        label_visibility='collapsed', key='goal_mode_' + owner_scope)
+        if mode == 'Prepared examples':
+            showcase_examples(owner_scope)
+            return
     st.session_state['goal_investigation_enabled']=account.get('investigation_enabled',account['goal_model'].get('configured',False))
     if account['seller_send_enabled']:
         with st.expander('Connect your own buyer account'):
@@ -1001,11 +1048,17 @@ def page():
     if demo_url:
         with st.sidebar:
             st.link_button('Try the full interactive demo',demo_url,width='stretch')
+    archived = []
     sidebar_cache = st.session_state.get('goal_sidebar_cache')
     if st.session_state.get('goal_open_listing') and sidebar_cache and sidebar_cache['owner'] == account['owner_id']:
         goals = sidebar_cache['goals']
     else:
-        goals = call('GET', '/v1/goals')
+        if account.get('structured_conditions'):
+            rows = call('GET', '/v1/goals?include_archived=true&summary_only=true')
+            goals = [g for g in rows if not g.get('archived')]
+            archived = [g for g in rows if g.get('archived')]
+        else:
+            goals = call('GET', '/v1/goals')
         st.session_state['goal_sidebar_cache'] = {'owner': account['owner_id'], 'goals': goals}
     if not st.query_params.get('goal_id') and len(goals) == 1:
         st.query_params['goal_id'] = goals[0]['goal_id']
@@ -1172,7 +1225,6 @@ def page():
                     if st.button('Remove purchase',key='sidebar_remove_'+goal['goal_id']):
                         archive_purchase(goal)
         if account.get('structured_conditions'):
-            archived=[] if st.session_state.get('goal_open_listing') else [g for g in call('GET','/v1/goals?include_archived=true') if g.get('archived')]
             if archived:
                 with st.expander('Removed purchases ('+str(len(archived))+')'):
                     for goal in archived:
