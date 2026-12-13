@@ -74,6 +74,15 @@ class GoalRepository:
         return True
 
     def enqueue(self, db, goal, kind, key, *, candidate_id=None, payload=None):
+        # A queued ranking reads the full current goal when it runs. Never fold work
+        # into a running job, which may already have read its inputs.
+        if kind == 'RANK' and candidate_id is None and not payload:
+            pending = db.execute(
+                "SELECT id FROM purchase_goal_jobs WHERE goal_id=? AND requirements_revision=? "
+                "AND kind='RANK' AND status='QUEUED' AND candidate_id IS NULL LIMIT 1",
+                (goal['goal_id'], goal['requirements_revision'])).fetchone()
+            if pending:
+                return pending[0]
         identity = 'gj_' + digest([goal['goal_id'], goal['requirements_revision'], kind, key])[:32]
         payload = dict(payload or {})
         payload.setdefault('_queued_at', db.clock())
