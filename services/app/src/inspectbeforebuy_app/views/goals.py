@@ -378,11 +378,12 @@ def marketplace_handoff(goal, candidate, record, prefix=''):
     if not saved or saved['expires_at'] < time.time() + 20:
         try:
             saved = call('POST', '/v1/goals/' + goal['goal_id'] + '/candidates/' + candidate['candidate_id'] + '/handoff', context)
-        except httpx.HTTPStatusError as error:
-            if error.response.status_code == 409:
-                st.button('Updating listing link…', disabled=True, key=prefix + 'updating_link_' + candidate['candidate_id'], width='stretch', help='The evidence changed. The link will refresh automatically.')
-                return
-            raise
+        except (httpx.HTTPStatusError, httpx.TimeoutException) as error:
+            # A temporary link failure must not interrupt the rest of the shortlist.
+            if isinstance(error, httpx.HTTPStatusError) and error.response.status_code not in (409, 500, 502, 503, 504):
+                raise
+            st.button('Updating listing link…', disabled=True, key=prefix + 'updating_link_' + candidate['candidate_id'], width='stretch', help='The link is temporarily unavailable. You can still review the listing here.')
+            return
         cache[key] = saved
     path = saved['redirect_path'].replace('?token=', '#token=', 1) if os.getenv('IBB_GOAL_REDIRECT_FRAGMENT') == '1' else saved['redirect_path']
     st.link_button('View on eBay', public_api + path, type='secondary', width='stretch',
@@ -595,13 +596,17 @@ def candidate_details(goal, candidate, record,focus='findings'):
                 with st.expander('Inspect a phone screen photo'):
                     image_data, _, upload_error = photo_upload('Photo of the offered unit', 'goal_photo_' + candidate['candidate_id'])
                     st.caption(PHOTO_UPLOAD_HINT)
+                    # Replace every slot on dialog reruns, including when a photo is removed.
+                    action = st.empty()
+                    finding = st.empty()
+                    note = st.empty()
                     if upload_error:
-                        st.warning(upload_error)
-                    elif image_data and st.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
+                        action.warning(upload_error)
+                    elif image_data and action.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
                         prediction = call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/inspect-photo',
                             {'data_base64': image_data, 'view_type': 'front_screen'})
-                        st.write('Model finding:', prediction.get('finding', 'unavailable'))
-                        st.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
+                        finding.write('Model finding:', prediction.get('finding', 'unavailable'))
+                        note.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
             if goal['lifecycle'] == 'OPEN':
                 evidence(goal, candidate, investigation)
         elif goal['lifecycle']=='OPEN':
