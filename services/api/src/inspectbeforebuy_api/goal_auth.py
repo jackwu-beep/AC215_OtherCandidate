@@ -2,11 +2,29 @@ import hashlib
 import json
 import os
 import secrets
+import re
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import httpx
 
 from fastapi import HTTPException
+
+
+def showcase_code(booth_token):
+    # Domain-separated from the permanent token. The private token never goes to the browser.
+    digest = hashlib.sha256(('ibb-showcase-v1:' + booth_token).encode()).hexdigest()
+    return f'{int(digest[:12], 16) % 100_000_000:08d}'
+
+
+def guest_owner(provided, booth_token, now):
+    # The temporary code admits a new visitor, never an existing booth or reviewer account.
+    if not booth_token or len(booth_token) < 32 or now >= datetime(2026, 12, 21, 5, tzinfo=timezone.utc):
+        return None
+    match = re.fullmatch(r'showcase:([0-9]{8}):([0-9a-f]{32})', provided)
+    if match and secrets.compare_digest(match[1], showcase_code(booth_token)):
+        return 'user_' + hashlib.sha256(('showcase/session/' + match[2]).encode()).hexdigest()[:32]
+    return None
 
 
 class GoalAuth:
@@ -30,6 +48,10 @@ class GoalAuth:
             for identity, token in self.tokens.items():
                 if secrets.compare_digest(provided.encode(), token.encode()):
                     return 'user_' + hashlib.sha256(identity.encode()).hexdigest()[:32]
+            if os.getenv('IBB_DEPLOYMENT_PLATFORM') == 'kubernetes':
+                owner = guest_owner(provided, self.tokens.get('booth-a'), datetime.now(timezone.utc))
+                if owner:
+                    return owner
         else:
             try:
                 from google.oauth2.id_token import verify_token

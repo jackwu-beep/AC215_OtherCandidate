@@ -1,0 +1,491 @@
+[
+  {
+    "candidate": {
+      "candidate_id": "gc_9f336a1f0482f6326424bad9d9498c2a",
+      "goal_id": "pg_4b2dc572b970c6fac9d8a6593f47aa0c",
+      "item_id": "v1|105629147557|0",
+      "title": "iPhone 14 128GB",
+      "url": "",
+      "version": 2,
+      "summary": {
+        "itemId": "v1|105629147557|0",
+        "title": "iPhone 14 128GB"
+      },
+      "case_id": null,
+      "status": "REJECTED",
+      "result_invalidated": true,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:52:21.398548+00:00",
+      "search_query": "used smartphone",
+      "snapshot": {
+        "raw": {
+          "itemId": "v1|105629147557|0",
+          "legacyItemId": "105629147557",
+          "title": "iPhone 14 128GB",
+          "seller": {
+            "username": "seller-d008-a"
+          },
+          "price": {
+            "currency": "USD",
+            "value": "156.0"
+          },
+          "buyingOptions": [
+            "FIXED_PRICE"
+          ],
+          "shippingOptions": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "description": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+          "localizedAspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ]
+        },
+        "item": {
+          "item_id": "v1|105629147557|0",
+          "title": "iPhone 14 128GB",
+          "seller": "seller-d008-a",
+          "description": "Battery health is 85%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+          "condition": "",
+          "aspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ],
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 15600,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 500,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          },
+          "fact_sources": {
+            "storage_gb": [
+              "/localizedAspects/0/value"
+            ],
+            "shipping_price": [
+              "/shippingOptions/0/shippingCost"
+            ],
+            "item_price": [
+              "/price"
+            ],
+            "sale_type": [
+              "/buyingOptions"
+            ]
+          },
+          "gallery": [],
+          "warnings": [],
+          "price_display": {
+            "currency": "USD",
+            "value": "156.0"
+          },
+          "shipping_options": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "unavailable_reason": null
+        },
+        "sha256": "358ab6d527d7a0cfbc800dfa96b4e7548a3f2d6b1a02b1d6326ff28e61ad553e",
+        "fetched_at": "2026-11-17T00:52:21.417341+00:00"
+      },
+      "listing_assessment": {
+        "version": "listing-assessment-v4",
+        "snapshot_sha256": "358ab6d527d7a0cfbc800dfa96b4e7548a3f2d6b1a02b1d6326ff28e61ad553e",
+        "requirements_revision": 1,
+        "read_at": "2026-11-17T00:52:21.417341+00:00",
+        "status": "LISTING_READ",
+        "claims": {
+          "storage_gb": {
+            "value": 128.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 14 128GB",
+                "source": "eBay title"
+              }
+            ]
+          },
+          "battery_health_pct": {
+            "value": 85.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 85.0,
+                "quote": "Battery health is 85%.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "screen_no_visible_cracks": {
+            "value": true,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "cosmetic_condition": {
+            "value": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+                "quote": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          }
+        },
+        "requirements": [
+          {
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "condition": "≥ 128",
+            "value": 128.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 14 128GB",
+                "source": "eBay title"
+              }
+            ],
+            "unit": "GB"
+          },
+          {
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "condition": "≥ 90",
+            "value": 85.0,
+            "state": "LISTED_MISMATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": false,
+            "sources": [
+              {
+                "value": 85.0,
+                "quote": "Battery health is 85%.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": "%"
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "condition": "= True",
+            "value": true,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": ""
+          }
+        ]
+      },
+      "updated_at": "2026-11-17T00:52:21.421831+00:00",
+      "exclusion_reason": "Current listing discloses battery health pct 85.0; your requirement is ≥ 90"
+    },
+    "investigation": null
+  },
+  {
+    "candidate": {
+      "candidate_id": "gc_e4d4aeabeb4a4cee878953917867e89e",
+      "goal_id": "pg_4b2dc572b970c6fac9d8a6593f47aa0c",
+      "item_id": "v1|105629147558|0",
+      "title": "iPhone 14 128GB",
+      "url": "",
+      "version": 2,
+      "summary": {
+        "itemId": "v1|105629147558|0",
+        "title": "iPhone 14 128GB"
+      },
+      "case_id": null,
+      "status": "REJECTED",
+      "result_invalidated": true,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:52:21.398548+00:00",
+      "search_query": "used smartphone",
+      "snapshot": {
+        "raw": {
+          "itemId": "v1|105629147558|0",
+          "legacyItemId": "105629147558",
+          "title": "iPhone 14 128GB",
+          "seller": {
+            "username": "seller-d008-b"
+          },
+          "price": {
+            "currency": "USD",
+            "value": "176.0"
+          },
+          "buyingOptions": [
+            "FIXED_PRICE"
+          ],
+          "shippingOptions": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "description": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+          "localizedAspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ]
+        },
+        "item": {
+          "item_id": "v1|105629147558|0",
+          "title": "iPhone 14 128GB",
+          "seller": "seller-d008-b",
+          "description": "Battery health is 85%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+          "condition": "",
+          "aspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ],
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 17600,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 500,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          },
+          "fact_sources": {
+            "storage_gb": [
+              "/localizedAspects/0/value"
+            ],
+            "shipping_price": [
+              "/shippingOptions/0/shippingCost"
+            ],
+            "item_price": [
+              "/price"
+            ],
+            "sale_type": [
+              "/buyingOptions"
+            ]
+          },
+          "gallery": [],
+          "warnings": [],
+          "price_display": {
+            "currency": "USD",
+            "value": "176.0"
+          },
+          "shipping_options": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "unavailable_reason": null
+        },
+        "sha256": "69b2317aaf656299754c62ac18f287e07def431abdf298bb54844f67a7246693",
+        "fetched_at": "2026-11-17T00:52:21.442813+00:00"
+      },
+      "listing_assessment": {
+        "version": "listing-assessment-v4",
+        "snapshot_sha256": "69b2317aaf656299754c62ac18f287e07def431abdf298bb54844f67a7246693",
+        "requirements_revision": 1,
+        "read_at": "2026-11-17T00:52:21.442813+00:00",
+        "status": "LISTING_READ",
+        "claims": {
+          "storage_gb": {
+            "value": 128.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 14 128GB",
+                "source": "eBay title"
+              }
+            ]
+          },
+          "battery_health_pct": {
+            "value": 85.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 85.0,
+                "quote": "Battery health is 85%.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "screen_no_visible_cracks": {
+            "value": true,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "cosmetic_condition": {
+            "value": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+                "quote": "Battery health is 85%. The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          }
+        },
+        "requirements": [
+          {
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "condition": "≥ 128",
+            "value": 128.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 14 128GB",
+                "source": "eBay title"
+              }
+            ],
+            "unit": "GB"
+          },
+          {
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "condition": "≥ 90",
+            "value": 85.0,
+            "state": "LISTED_MISMATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": false,
+            "sources": [
+              {
+                "value": 85.0,
+                "quote": "Battery health is 85%.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": "%"
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "condition": "= True",
+            "value": true,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": ""
+          }
+        ]
+      },
+      "updated_at": "2026-11-17T00:52:21.447776+00:00",
+      "exclusion_reason": "Current listing discloses battery health pct 85.0; your requirement is ≥ 90"
+    },
+    "investigation": null
+  },
+  {
+    "candidate": {
+      "candidate_id": "gc_7a8b87c4dbc0b0ffd075ca637250bb09",
+      "goal_id": "pg_4b2dc572b970c6fac9d8a6593f47aa0c",
+      "item_id": "v1|105629147559|0",
+      "title": "iPhone 14 64GB",
+      "url": "",
+      "version": 1,
+      "summary": {
+        "itemId": "v1|105629147559|0",
+        "title": "iPhone 14 64GB"
+      },
+      "case_id": null,
+      "status": "OUT_OF_SCOPE",
+      "result_invalidated": true,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:52:21.398548+00:00",
+      "search_query": "used smartphone",
+      "exclusion_reason": "Listed storage does not match your current condition."
+    },
+    "investigation": null
+  }
+]

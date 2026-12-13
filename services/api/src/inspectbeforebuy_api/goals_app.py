@@ -179,6 +179,13 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
     @app.post('/v1/goals/{identity}/candidates/{candidate_id}/messages/poll')
     def poll_messages(identity: str, candidate_id: str, user=Depends(owner)):
         return messaging.poll(user, identity, candidate_id)
+    from contracts.purchase_goals import GoalNegotiationInput
+    from .goal_negotiation import GoalNegotiations
+    negotiations = GoalNegotiations(service)
+    @app.post('/v1/goals/{identity}/candidates/{candidate_id}/negotiation')
+    def negotiate(identity: str, candidate_id: str, payload: GoalNegotiationInput, user=Depends(owner)):
+        negotiations.change(user, identity, candidate_id, payload.model_dump())
+        return service.view(user, identity)
     @app.post('/v1/goals', status_code=201)
     def create(payload: CreateGoal, user=Depends(owner)):
         from .purchase_goal_store import active_goal_limit

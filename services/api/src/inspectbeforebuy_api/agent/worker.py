@@ -9,6 +9,8 @@ import time
 from uuid import uuid4
 
 from ..tracking_store import Store
+from ..observability import emit
+from ..traceroot_monitor import monitor_run
 from .repository import AgentRepository
 from .service import PurchaseExecutor
 
@@ -37,7 +39,6 @@ class Worker:
             try:
                 return self._run_claimed()
             except Exception as error:
-                from ..observability import emit
                 emit('worker.failed', severity='ERROR', exception_type=type(error).__name__)
                 raise
 
@@ -64,7 +65,8 @@ class Worker:
         heartbeat = threading.Thread(target=keep_lease, daemon=True)
         heartbeat.start()
         try:
-            self.executor.execute(job)
+            with monitor_run('tracker'):
+                self.executor.execute(job)
         except Exception as exc:
             self.repo.audit(job, 'execution_error', {}, {'reason_code': type(exc).__name__}, 'FAILED')
             self.repo.fail(job, type(exc).__name__)

@@ -240,18 +240,21 @@ class ShoppingApiTests(unittest.TestCase):
             next(w for w in app.selectbox if w.label=='Price comparison').select('between').run()
             next(w for w in app.number_input if w.label=='Price lower bound (USD)').set_value(100).run()
             next(w for w in app.number_input if w.label=='Price upper bound (USD)').set_value(50).run()
-            self.assertTrue(next(w for w in app.button if w.label=='Review new purchase').disabled)
+            self.assertTrue(next(w for w in app.button if w.label=='Start search').disabled)
             next(w for w in app.number_input if w.label=='Price upper bound (USD)').set_value(300).run()
             next(w for w in app.selectbox if w.label=='Battery health comparison').select('gt').run()
             next(w for w in app.number_input if w.label=='Decision period in days (optional)').set_value(3).run()
-            next(w for w in app.button if w.label=='Review new purchase').click().run()
+            next(w for w in app.button if w.label=='Start search').click().run()
             self.assertFalse(app.exception)
-            self.assertTrue(any(w.label=='Apply confirmed instruction' and not w.disabled for w in app.button))
+            self.assertFalse(any(w.label=='Apply confirmed instruction' for w in app.button))
             conditions={r['attribute']:r for r in bodies[-1]['conditions']}
             self.assertEqual(conditions['total_price_usd']['target'],[100,300])
             self.assertEqual(conditions['storage_gb']['operator'],'eq')
             self.assertEqual(conditions['battery_health_pct']['operator'],'gt')
-            self.assertEqual(self.worker.repo.list('alice'),[])
+            self.assertEqual(len(self.worker.repo.list('alice')),1)
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(self.worker.repo.list('alice')),1)
 
     def test_real_page_opens_itemized_comparison_after_investigation(self):
         from streamlit.testing.v1 import AppTest

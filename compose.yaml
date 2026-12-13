@@ -37,6 +37,9 @@ services:
       - ./artifacts:/workspace/artifacts:ro
   api:
     logging: *runtime-logging
+    env_file:
+      - path: ./.env.traceroot
+        required: false
     build:
       context: .
       dockerfile: services/api/Dockerfile
@@ -130,6 +133,9 @@ services:
   agent-worker:
     init: true
     logging: *runtime-logging
+    env_file:
+      - path: ./.env.traceroot
+        required: false
     build:
       context: .
       dockerfile: services/api/Dockerfile

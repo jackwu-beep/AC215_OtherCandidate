@@ -19,6 +19,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--keep', action='store_true')
+    parser.add_argument('--no-build', action='store_true', help='Use verified content-addressed runtime images')
+    parser.add_argument('--skip-browser-install', action='store_true', help='Browser was installed by the CI setup step')
     args = parser.parse_args()
     project = 'ibb-e2e-' + uuid4().hex[:12]
     state = args.state_dir.resolve() if args.state_dir else ROOT / '.cache/local' / project
@@ -31,8 +33,9 @@ def main():
     stack = LocalStack(state, project)
     successful = False
     try:
-        subprocess.run([sys.executable, '-m', 'playwright', 'install', 'chromium'], check=True)
-        stack.up(0, 0)
+        if not args.skip_browser_install:
+            subprocess.run([sys.executable, '-m', 'playwright', 'install', 'chromium'], check=True)
+        stack.up(0, 0, no_build=args.no_build)
         os.environ.update(IBB_E2E_STATE_DIR=str(state), IBB_E2E_OUTPUT=str(output))
         suite = unittest.defaultTestLoader.loadTestsFromName('test.e2e.test_user_flow')
         result = xmlrunner.XMLTestRunner(output=str(output / 'junit'), verbosity=2).run(suite)

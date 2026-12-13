@@ -1,0 +1,3083 @@
+{
+  "created": 1794834503.55323,
+  "scope": "development screening, seller questions, missing-asset pause and image resume",
+  "formal_evaluation_run": false,
+  "task_success_rate_scored": false,
+  "dataset": {
+    "tasks": 60,
+    "development": 10,
+    "test": 40,
+    "edge": 10,
+    "image_slots": 10,
+    "sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054"
+  },
+  "runs": [
+    {
+      "identity": "partial-d001-7e19a98eb116",
+      "task_id": "D001",
+      "goal_id": "pg_040e6a80b50e59c25d323dc4b93f4972",
+      "state": "WAITING_SELLER",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "7e19a98eb1163f5366a3ffcb8ee5892be940c0ec777be1a0a449fad615d1589e",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d001-7e19a98eb116",
+        "mapping": {
+          "d001-a": "v1|110176664185|0",
+          "d001-b": "v1|110176664186|0",
+          "d001-c": "v1|110176664187|0"
+        },
+        "virtual_minute": 0,
+        "delivered": {},
+        "waiting_assets": [],
+        "model_requests": 2,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "recommendations": [],
+        "production_phase": "WAITING",
+        "seller_requests": {
+          "gmo_9d02f42d51232740a9618fa6e19cd69b": {
+            "virtual_minute": 0
+          },
+          "gmo_2ac3211ac89fb57f7bcfe1c79a6aa60f": {
+            "virtual_minute": 0
+          }
+        },
+        "candidates": [
+          {
+            "listing_id": "d001-a",
+            "status": "WAITING",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-7e027445c2810f79a284"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_a49cd6ff09c1a0a0f52046b0"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_bc6093d936d8f1c0adb05e63"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [
+              "Hi, Does the exact phone you will ship (v1|110176664185|0) have any visible cracks on the screen? Please send a current close-up photo of the screen showing the front glass. Thanks."
+            ],
+            "result_fresh": true
+          },
+          {
+            "listing_id": "d001-b",
+            "status": "WAITING",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-35698dd3078cc6c12126"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_93d446127880e6ab66d1f63b"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_b92e5a302c5c3ab53a46eb83"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [
+              "Hi, Hi, does the exact phone you will ship (v1|110176664186|0) have any visible cracks on the screen? Please send a current close-up photo of the screen front glass. Thanks Thanks."
+            ],
+            "result_fresh": true
+          },
+          {
+            "listing_id": "d001-c",
+            "status": "OUT_OF_SCOPE",
+            "checks": [],
+            "questions": [],
+            "result_fresh": null
+          }
+        ]
+      },
+      "updated": 1794834161.638963
+    },
+    {
+      "identity": "partial-d004-677ae4052582",
+      "task_id": "D004",
+      "goal_id": "pg_334bf70fb024fc0262aeecf00ae05301",
+      "state": "WAITING_SELLER",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "677ae40525822073684d906a237d5ff70624a4f9ef62c00e7f2ff5cbb0a1c7fb",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d004-677ae4052582",
+        "mapping": {
+          "d004-a": "v1|103345067620|0",
+          "d004-b": "v1|103345067621|0",
+          "d004-c": "v1|103345067622|0"
+        },
+        "virtual_minute": 15,
+        "delivered": {
+          "event-0": {
+            "reply": {
+              "messageId": "partial-d004-677ae4052582-event-0",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d004-a",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-16T13:00:14.781834+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+                  "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_41da3580baa235cbd3111cc1de350065",
+              "status": "SENT",
+              "candidate_id": "gc_66996bdbec9ab1ea012f504440bc4ad1",
+              "source": {
+                "listing_id": "103345067620",
+                "seller": "seller-d004-a"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, For the exact unit you'd ship, is its battery health at least 90%? Can you confirm screen no visible cracks? Please send current screenshots of Battery Health for that unit. Thanks.",
+              "task_id": "task_032097879ff62a2eec53bc2d",
+              "kind": "seller_contact",
+              "case_id": "inv_53c5106c692e1e1a256240d4ae7aa882",
+              "case_revision": 1,
+              "input_fingerprint": "107697339773bc10ce22906b679dc61aa239c74c679fd386ca8c3b3b9bbefd28",
+              "listing_scope": "7c6bde60c8bda0cf4bf1678c3081cd5ff7842a80bc14edf3452ddd5d60c8e7b1",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-16T12:57:26.564503+00:00",
+              "event_id": "approve-task_032097879ff62a2eec53bc2d",
+              "memory_signature": "a8227bb380c34dc36a87344292cb6bb1c27b798c2c7665fa06abd89164df11bb",
+              "check_ids": [
+                "check_133f104299c81e7346f78d09",
+                "check_89989b5e04d8ed645681b1f1"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_41da3580baa235cbd3111cc1de350065",
+                "messageBody": "Hi, For the exact unit you'd ship, is its battery health at least 90%? Can you confirm screen no visible cracks? Please send current screenshots of Battery Health for that unit. Thanks."
+              }
+            },
+            "candidate_id": "gc_66996bdbec9ab1ea012f504440bc4ad1",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+                "image_id": "gimg_7c270e4d512405de181d1249",
+                "reading": {
+                  "value": 95,
+                  "quote": "Maximum Capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 6
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                    "words": [
+                      {
+                        "text": "9:41",
+                        "left": 78,
+                        "top": 33,
+                        "width": 77,
+                        "height": 30
+                      },
+                      {
+                        "text": "all",
+                        "left": 709,
+                        "top": 31,
+                        "width": 49,
+                        "height": 31
+                      },
+                      {
+                        "text": ">",
+                        "left": 798,
+                        "top": 31,
+                        "width": 22,
+                        "height": 32
+                      },
+                      {
+                        "text": "73%",
+                        "left": 847,
+                        "top": 34,
+                        "width": 72,
+                        "height": 27
+                      },
+                      {
+                        "text": "@)",
+                        "left": 931,
+                        "top": 31,
+                        "width": 65,
+                        "height": 33
+                      },
+                      {
+                        "text": "<",
+                        "left": 26,
+                        "top": 122,
+                        "width": 29,
+                        "height": 51
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 80,
+                        "top": 132,
+                        "width": 141,
+                        "height": 39
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 273,
+                        "top": 132,
+                        "width": 162,
+                        "height": 40
+                      },
+                      {
+                        "text": "Health",
+                        "left": 449,
+                        "top": 130,
+                        "width": 141,
+                        "height": 33
+                      },
+                      {
+                        "text": "&",
+                        "left": 605,
+                        "top": 130,
+                        "width": 31,
+                        "height": 33
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 649,
+                        "top": 127,
+                        "width": 200,
+                        "height": 45
+                      },
+                      {
+                        "text": "Phone",
+                        "left": 59,
+                        "top": 262,
+                        "width": 100,
+                        "height": 26
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 173,
+                        "top": 261,
+                        "width": 152,
+                        "height": 32
+                      },
+                      {
+                        "text": "like",
+                        "left": 340,
+                        "top": 261,
+                        "width": 52,
+                        "height": 26
+                      },
+                      {
+                        "text": "all",
+                        "left": 404,
+                        "top": 261,
+                        "width": 33,
+                        "height": 26
+                      },
+                      {
+                        "text": "rechargeable",
+                        "left": 451,
+                        "top": 261,
+                        "width": 214,
+                        "height": 33
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 680,
+                        "top": 260,
+                        "width": 154,
+                        "height": 33
+                      },
+                      {
+                        "text": "are",
+                        "left": 848,
+                        "top": 268,
+                        "width": 49,
+                        "height": 19
+                      },
+                      {
+                        "text": "consumable",
+                        "left": 58,
+                        "top": 304,
+                        "width": 195,
+                        "height": 26
+                      },
+                      {
+                        "text": "components",
+                        "left": 267,
+                        "top": 307,
+                        "width": 203,
+                        "height": 30
+                      },
+                      {
+                        "text": "that",
+                        "left": 482,
+                        "top": 304,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "become",
+                        "left": 559,
+                        "top": 304,
+                        "width": 128,
+                        "height": 26
+                      },
+                      {
+                        "text": "less",
+                        "left": 700,
+                        "top": 304,
+                        "width": 60,
+                        "height": 26
+                      },
+                      {
+                        "text": "effective",
+                        "left": 773,
+                        "top": 304,
+                        "width": 140,
+                        "height": 26
+                      },
+                      {
+                        "text": "as",
+                        "left": 59,
+                        "top": 354,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "they",
+                        "left": 104,
+                        "top": 347,
+                        "width": 70,
+                        "height": 32
+                      },
+                      {
+                        "text": "age.",
+                        "left": 186,
+                        "top": 354,
+                        "width": 65,
+                        "height": 25
+                      },
+                      {
+                        "text": "Learn",
+                        "left": 266,
+                        "top": 347,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "more...",
+                        "left": 367,
+                        "top": 353,
+                        "width": 109,
+                        "height": 20
+                      },
+                      {
+                        "text": "Maximum",
+                        "left": 74,
+                        "top": 488,
+                        "width": 210,
+                        "height": 36
+                      },
+                      {
+                        "text": "Capacity",
+                        "left": 299,
+                        "top": 488,
+                        "width": 191,
+                        "height": 43
+                      },
+                      {
+                        "text": "95%",
+                        "left": 865,
+                        "top": 489,
+                        "width": 93,
+                        "height": 35
+                      },
+                      {
+                        "text": "This",
+                        "left": 66,
+                        "top": 596,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "is",
+                        "left": 143,
+                        "top": 596,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "a",
+                        "left": 188,
+                        "top": 603,
+                        "width": 4,
+                        "height": 18
+                      },
+                      {
+                        "text": "measure",
+                        "left": 206,
+                        "top": 602,
+                        "width": 136,
+                        "height": 19
+                      },
+                      {
+                        "text": "of",
+                        "left": 354,
+                        "top": 595,
+                        "width": 30,
+                        "height": 25
+                      },
+                      {
+                        "text": "battery",
+                        "left": 397,
+                        "top": 595,
+                        "width": 113,
+                        "height": 31
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 521,
+                        "top": 594,
+                        "width": 135,
+                        "height": 32
+                      },
+                      {
+                        "text": "relative",
+                        "left": 669,
+                        "top": 594,
+                        "width": 114,
+                        "height": 26
+                      },
+                      {
+                        "text": "to",
+                        "left": 795,
+                        "top": 597,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "when",
+                        "left": 837,
+                        "top": 595,
+                        "width": 85,
+                        "height": 25
+                      },
+                      {
+                        "text": "it",
+                        "left": 936,
+                        "top": 594,
+                        "width": 17,
+                        "height": 26
+                      },
+                      {
+                        "text": "was",
+                        "left": 67,
+                        "top": 644,
+                        "width": 61,
+                        "height": 19
+                      },
+                      {
+                        "text": "new.",
+                        "left": 141,
+                        "top": 644,
+                        "width": 68,
+                        "height": 18
+                      },
+                      {
+                        "text": "Lower",
+                        "left": 223,
+                        "top": 638,
+                        "width": 94,
+                        "height": 24
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 328,
+                        "top": 636,
+                        "width": 133,
+                        "height": 32
+                      },
+                      {
+                        "text": "may",
+                        "left": 475,
+                        "top": 644,
+                        "width": 63,
+                        "height": 24
+                      },
+                      {
+                        "text": "result",
+                        "left": 551,
+                        "top": 636,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "in",
+                        "left": 651,
+                        "top": 636,
+                        "width": 23,
+                        "height": 26
+                      },
+                      {
+                        "text": "fewer",
+                        "left": 686,
+                        "top": 636,
+                        "width": 90,
+                        "height": 26
+                      },
+                      {
+                        "text": "hours",
+                        "left": 789,
+                        "top": 636,
+                        "width": 89,
+                        "height": 26
+                      },
+                      {
+                        "text": "of",
+                        "left": 890,
+                        "top": 636,
+                        "width": 30,
+                        "height": 26
+                      },
+                      {
+                        "text": "usage",
+                        "left": 68,
+                        "top": 685,
+                        "width": 92,
+                        "height": 25
+                      },
+                      {
+                        "text": "between",
+                        "left": 173,
+                        "top": 678,
+                        "width": 134,
+                        "height": 25
+                      },
+                      {
+                        "text": "charges.",
+                        "left": 320,
+                        "top": 678,
+                        "width": 136,
+                        "height": 31
+                      },
+                      {
+                        "text": "Peak",
+                        "left": 74,
+                        "top": 815,
+                        "width": 101,
+                        "height": 34
+                      },
+                      {
+                        "text": "Performance",
+                        "left": 188,
+                        "top": 815,
+                        "width": 271,
+                        "height": 34
+                      },
+                      {
+                        "text": "Capability",
+                        "left": 473,
+                        "top": 812,
+                        "width": 212,
+                        "height": 44
+                      },
+                      {
+                        "text": "Your",
+                        "left": 67,
+                        "top": 914,
+                        "width": 69,
+                        "height": 22
+                      },
+                      {
+                        "text": "battery",
+                        "left": 149,
+                        "top": 912,
+                        "width": 111,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 273,
+                        "top": 910,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "currently",
+                        "left": 307,
+                        "top": 910,
+                        "width": 141,
+                        "height": 31
+                      },
+                      {
+                        "text": "supporting",
+                        "left": 460,
+                        "top": 909,
+                        "width": 173,
+                        "height": 32
+                      },
+                      {
+                        "text": "normal",
+                        "left": 647,
+                        "top": 909,
+                        "width": 107,
+                        "height": 25
+                      },
+                      {
+                        "text": "peak",
+                        "left": 768,
+                        "top": 909,
+                        "width": 76,
+                        "height": 31
+                      },
+                      {
+                        "text": "performance.",
+                        "left": 68,
+                        "top": 951,
+                        "width": 210,
+                        "height": 31
+                      },
+                      {
+                        "text": "Optimized",
+                        "left": 73,
+                        "top": 1087,
+                        "width": 214,
+                        "height": 43
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 303,
+                        "top": 1090,
+                        "width": 154,
+                        "height": 40
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 469,
+                        "top": 1086,
+                        "width": 194,
+                        "height": 44
+                      },
+                      {
+                        "text": "_",
+                        "left": 822,
+                        "top": 1067,
+                        "width": 58,
+                        "height": 86
+                      },
+                      {
+                        "text": ")",
+                        "left": 922,
+                        "top": 1071,
+                        "width": 37,
+                        "height": 78
+                      },
+                      {
+                        "text": "To",
+                        "left": 67,
+                        "top": 1193,
+                        "width": 34,
+                        "height": 21
+                      },
+                      {
+                        "text": "reduce",
+                        "left": 115,
+                        "top": 1189,
+                        "width": 106,
+                        "height": 24
+                      },
+                      {
+                        "text": "battery",
+                        "left": 234,
+                        "top": 1189,
+                        "width": 113,
+                        "height": 30
+                      },
+                      {
+                        "text": "aging,",
+                        "left": 359,
+                        "top": 1188,
+                        "width": 93,
+                        "height": 31
+                      },
+                      {
+                        "text": "iPhone",
+                        "left": 467,
+                        "top": 1188,
+                        "width": 106,
+                        "height": 25
+                      },
+                      {
+                        "text": "learns",
+                        "left": 587,
+                        "top": 1187,
+                        "width": 94,
+                        "height": 26
+                      },
+                      {
+                        "text": "from",
+                        "left": 693,
+                        "top": 1187,
+                        "width": 72,
+                        "height": 26
+                      },
+                      {
+                        "text": "your",
+                        "left": 778,
+                        "top": 1194,
+                        "width": 69,
+                        "height": 25
+                      },
+                      {
+                        "text": "daily",
+                        "left": 858,
+                        "top": 1186,
+                        "width": 73,
+                        "height": 32
+                      },
+                      {
+                        "text": "charging",
+                        "left": 67,
+                        "top": 1228,
+                        "width": 135,
+                        "height": 31
+                      },
+                      {
+                        "text": "routine",
+                        "left": 216,
+                        "top": 1228,
+                        "width": 109,
+                        "height": 25
+                      },
+                      {
+                        "text": "so",
+                        "left": 338,
+                        "top": 1235,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "it",
+                        "left": 384,
+                        "top": 1228,
+                        "width": 18,
+                        "height": 25
+                      },
+                      {
+                        "text": "can",
+                        "left": 413,
+                        "top": 1235,
+                        "width": 55,
+                        "height": 18
+                      },
+                      {
+                        "text": "wait",
+                        "left": 480,
+                        "top": 1228,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 555,
+                        "top": 1230,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "finish",
+                        "left": 596,
+                        "top": 1227,
+                        "width": 85,
+                        "height": 26
+                      },
+                      {
+                        "text": "charging",
+                        "left": 694,
+                        "top": 1227,
+                        "width": 139,
+                        "height": 32
+                      },
+                      {
+                        "text": "past",
+                        "left": 848,
+                        "top": 1230,
+                        "width": 68,
+                        "height": 29
+                      },
+                      {
+                        "text": "80%",
+                        "left": 67,
+                        "top": 1269,
+                        "width": 67,
+                        "height": 25
+                      },
+                      {
+                        "text": "until",
+                        "left": 147,
+                        "top": 1268,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "you",
+                        "left": 224,
+                        "top": 1275,
+                        "width": 54,
+                        "height": 25
+                      },
+                      {
+                        "text": "need",
+                        "left": 293,
+                        "top": 1268,
+                        "width": 76,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 382,
+                        "top": 1270,
+                        "width": 30,
+                        "height": 24
+                      },
+                      {
+                        "text": "use",
+                        "left": 425,
+                        "top": 1275,
+                        "width": 53,
+                        "height": 19
+                      },
+                      {
+                        "text": "it.",
+                        "left": 490,
+                        "top": 1268,
+                        "width": 26,
+                        "height": 26
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": false,
+                "source_message_id": "partial-d004-677ae4052582-event-0",
+                "subject": "v1|103345067620|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-16T13:00:15.439560+00:00"
+              }
+            ]
+          },
+          "event-1": {
+            "reply": {
+              "messageId": "partial-d004-677ae4052582-event-1",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d004-b",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-16T13:00:15.447563+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+                  "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_6012aa3c727f9a30e8d2c16e05a6cf84",
+              "status": "SENT",
+              "candidate_id": "gc_ba17986b0263a8ce5c60a2e1066107ff",
+              "source": {
+                "listing_id": "103345067621",
+                "seller": "seller-d004-b"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, For the exact unit you'd ship: send a current Battery Health screenshot showing at least 90%, and confirm the screen has no visible cracks. Is its battery health at least 90%? Thanks.",
+              "task_id": "task_72f4a8dac3157321e70e5fa6",
+              "kind": "seller_contact",
+              "case_id": "inv_0a0749a9f6512d16adf630e3cef1a041",
+              "case_revision": 1,
+              "input_fingerprint": "7e69abdacb58ba0f159a5d996c35b9a0424f24f02037432466c78708f7f33ef8",
+              "listing_scope": "d0d67662d6494d7bc29d20ad5b180326d86d38d46b2be35ff40564c50017b7a6",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-16T12:57:26.577626+00:00",
+              "event_id": "approve-task_72f4a8dac3157321e70e5fa6",
+              "memory_signature": "66d8ee2c8c66bf4ca9572d3300a9836b43dfde4ce0c837293553eebeb94fa064",
+              "check_ids": [
+                "check_3a69ebb4f99b803d8bae944a",
+                "check_a5f90b3b8fc1c04ea297aa6b"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_6012aa3c727f9a30e8d2c16e05a6cf84",
+                "messageBody": "Hi, For the exact unit you'd ship: send a current Battery Health screenshot showing at least 90%, and confirm the screen has no visible cracks. Is its battery health at least 90%? Thanks."
+              }
+            },
+            "candidate_id": "gc_ba17986b0263a8ce5c60a2e1066107ff",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+                "image_id": "gimg_7c270e4d512405de181d1249",
+                "reading": {
+                  "value": 95,
+                  "quote": "Maximum Capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 6
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                    "words": [
+                      {
+                        "text": "9:41",
+                        "left": 78,
+                        "top": 33,
+                        "width": 77,
+                        "height": 30
+                      },
+                      {
+                        "text": "all",
+                        "left": 709,
+                        "top": 31,
+                        "width": 49,
+                        "height": 31
+                      },
+                      {
+                        "text": ">",
+                        "left": 798,
+                        "top": 31,
+                        "width": 22,
+                        "height": 32
+                      },
+                      {
+                        "text": "73%",
+                        "left": 847,
+                        "top": 34,
+                        "width": 72,
+                        "height": 27
+                      },
+                      {
+                        "text": "@)",
+                        "left": 931,
+                        "top": 31,
+                        "width": 65,
+                        "height": 33
+                      },
+                      {
+                        "text": "<",
+                        "left": 26,
+                        "top": 122,
+                        "width": 29,
+                        "height": 51
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 80,
+                        "top": 132,
+                        "width": 141,
+                        "height": 39
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 273,
+                        "top": 132,
+                        "width": 162,
+                        "height": 40
+                      },
+                      {
+                        "text": "Health",
+                        "left": 449,
+                        "top": 130,
+                        "width": 141,
+                        "height": 33
+                      },
+                      {
+                        "text": "&",
+                        "left": 605,
+                        "top": 130,
+                        "width": 31,
+                        "height": 33
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 649,
+                        "top": 127,
+                        "width": 200,
+                        "height": 45
+                      },
+                      {
+                        "text": "Phone",
+                        "left": 59,
+                        "top": 262,
+                        "width": 100,
+                        "height": 26
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 173,
+                        "top": 261,
+                        "width": 152,
+                        "height": 32
+                      },
+                      {
+                        "text": "like",
+                        "left": 340,
+                        "top": 261,
+                        "width": 52,
+                        "height": 26
+                      },
+                      {
+                        "text": "all",
+                        "left": 404,
+                        "top": 261,
+                        "width": 33,
+                        "height": 26
+                      },
+                      {
+                        "text": "rechargeable",
+                        "left": 451,
+                        "top": 261,
+                        "width": 214,
+                        "height": 33
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 680,
+                        "top": 260,
+                        "width": 154,
+                        "height": 33
+                      },
+                      {
+                        "text": "are",
+                        "left": 848,
+                        "top": 268,
+                        "width": 49,
+                        "height": 19
+                      },
+                      {
+                        "text": "consumable",
+                        "left": 58,
+                        "top": 304,
+                        "width": 195,
+                        "height": 26
+                      },
+                      {
+                        "text": "components",
+                        "left": 267,
+                        "top": 307,
+                        "width": 203,
+                        "height": 30
+                      },
+                      {
+                        "text": "that",
+                        "left": 482,
+                        "top": 304,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "become",
+                        "left": 559,
+                        "top": 304,
+                        "width": 128,
+                        "height": 26
+                      },
+                      {
+                        "text": "less",
+                        "left": 700,
+                        "top": 304,
+                        "width": 60,
+                        "height": 26
+                      },
+                      {
+                        "text": "effective",
+                        "left": 773,
+                        "top": 304,
+                        "width": 140,
+                        "height": 26
+                      },
+                      {
+                        "text": "as",
+                        "left": 59,
+                        "top": 354,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "they",
+                        "left": 104,
+                        "top": 347,
+                        "width": 70,
+                        "height": 32
+                      },
+                      {
+                        "text": "age.",
+                        "left": 186,
+                        "top": 354,
+                        "width": 65,
+                        "height": 25
+                      },
+                      {
+                        "text": "Learn",
+                        "left": 266,
+                        "top": 347,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "more...",
+                        "left": 367,
+                        "top": 353,
+                        "width": 109,
+                        "height": 20
+                      },
+                      {
+                        "text": "Maximum",
+                        "left": 74,
+                        "top": 488,
+                        "width": 210,
+                        "height": 36
+                      },
+                      {
+                        "text": "Capacity",
+                        "left": 299,
+                        "top": 488,
+                        "width": 191,
+                        "height": 43
+                      },
+                      {
+                        "text": "95%",
+                        "left": 865,
+                        "top": 489,
+                        "width": 93,
+                        "height": 35
+                      },
+                      {
+                        "text": "This",
+                        "left": 66,
+                        "top": 596,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "is",
+                        "left": 143,
+                        "top": 596,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "a",
+                        "left": 188,
+                        "top": 603,
+                        "width": 4,
+                        "height": 18
+                      },
+                      {
+                        "text": "measure",
+                        "left": 206,
+                        "top": 602,
+                        "width": 136,
+                        "height": 19
+                      },
+                      {
+                        "text": "of",
+                        "left": 354,
+                        "top": 595,
+                        "width": 30,
+                        "height": 25
+                      },
+                      {
+                        "text": "battery",
+                        "left": 397,
+                        "top": 595,
+                        "width": 113,
+                        "height": 31
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 521,
+                        "top": 594,
+                        "width": 135,
+                        "height": 32
+                      },
+                      {
+                        "text": "relative",
+                        "left": 669,
+                        "top": 594,
+                        "width": 114,
+                        "height": 26
+                      },
+                      {
+                        "text": "to",
+                        "left": 795,
+                        "top": 597,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "when",
+                        "left": 837,
+                        "top": 595,
+                        "width": 85,
+                        "height": 25
+                      },
+                      {
+                        "text": "it",
+                        "left": 936,
+                        "top": 594,
+                        "width": 17,
+                        "height": 26
+                      },
+                      {
+                        "text": "was",
+                        "left": 67,
+                        "top": 644,
+                        "width": 61,
+                        "height": 19
+                      },
+                      {
+                        "text": "new.",
+                        "left": 141,
+                        "top": 644,
+                        "width": 68,
+                        "height": 18
+                      },
+                      {
+                        "text": "Lower",
+                        "left": 223,
+                        "top": 638,
+                        "width": 94,
+                        "height": 24
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 328,
+                        "top": 636,
+                        "width": 133,
+                        "height": 32
+                      },
+                      {
+                        "text": "may",
+                        "left": 475,
+                        "top": 644,
+                        "width": 63,
+                        "height": 24
+                      },
+                      {
+                        "text": "result",
+                        "left": 551,
+                        "top": 636,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "in",
+                        "left": 651,
+                        "top": 636,
+                        "width": 23,
+                        "height": 26
+                      },
+                      {
+                        "text": "fewer",
+                        "left": 686,
+                        "top": 636,
+                        "width": 90,
+                        "height": 26
+                      },
+                      {
+                        "text": "hours",
+                        "left": 789,
+                        "top": 636,
+                        "width": 89,
+                        "height": 26
+                      },
+                      {
+                        "text": "of",
+                        "left": 890,
+                        "top": 636,
+                        "width": 30,
+                        "height": 26
+                      },
+                      {
+                        "text": "usage",
+                        "left": 68,
+                        "top": 685,
+                        "width": 92,
+                        "height": 25
+                      },
+                      {
+                        "text": "between",
+                        "left": 173,
+                        "top": 678,
+                        "width": 134,
+                        "height": 25
+                      },
+                      {
+                        "text": "charges.",
+                        "left": 320,
+                        "top": 678,
+                        "width": 136,
+                        "height": 31
+                      },
+                      {
+                        "text": "Peak",
+                        "left": 74,
+                        "top": 815,
+                        "width": 101,
+                        "height": 34
+                      },
+                      {
+                        "text": "Performance",
+                        "left": 188,
+                        "top": 815,
+                        "width": 271,
+                        "height": 34
+                      },
+                      {
+                        "text": "Capability",
+                        "left": 473,
+                        "top": 812,
+                        "width": 212,
+                        "height": 44
+                      },
+                      {
+                        "text": "Your",
+                        "left": 67,
+                        "top": 914,
+                        "width": 69,
+                        "height": 22
+                      },
+                      {
+                        "text": "battery",
+                        "left": 149,
+                        "top": 912,
+                        "width": 111,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 273,
+                        "top": 910,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "currently",
+                        "left": 307,
+                        "top": 910,
+                        "width": 141,
+                        "height": 31
+                      },
+                      {
+                        "text": "supporting",
+                        "left": 460,
+                        "top": 909,
+                        "width": 173,
+                        "height": 32
+                      },
+                      {
+                        "text": "normal",
+                        "left": 647,
+                        "top": 909,
+                        "width": 107,
+                        "height": 25
+                      },
+                      {
+                        "text": "peak",
+                        "left": 768,
+                        "top": 909,
+                        "width": 76,
+                        "height": 31
+                      },
+                      {
+                        "text": "performance.",
+                        "left": 68,
+                        "top": 951,
+                        "width": 210,
+                        "height": 31
+                      },
+                      {
+                        "text": "Optimized",
+                        "left": 73,
+                        "top": 1087,
+                        "width": 214,
+                        "height": 43
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 303,
+                        "top": 1090,
+                        "width": 154,
+                        "height": 40
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 469,
+                        "top": 1086,
+                        "width": 194,
+                        "height": 44
+                      },
+                      {
+                        "text": "_",
+                        "left": 822,
+                        "top": 1067,
+                        "width": 58,
+                        "height": 86
+                      },
+                      {
+                        "text": ")",
+                        "left": 922,
+                        "top": 1071,
+                        "width": 37,
+                        "height": 78
+                      },
+                      {
+                        "text": "To",
+                        "left": 67,
+                        "top": 1193,
+                        "width": 34,
+                        "height": 21
+                      },
+                      {
+                        "text": "reduce",
+                        "left": 115,
+                        "top": 1189,
+                        "width": 106,
+                        "height": 24
+                      },
+                      {
+                        "text": "battery",
+                        "left": 234,
+                        "top": 1189,
+                        "width": 113,
+                        "height": 30
+                      },
+                      {
+                        "text": "aging,",
+                        "left": 359,
+                        "top": 1188,
+                        "width": 93,
+                        "height": 31
+                      },
+                      {
+                        "text": "iPhone",
+                        "left": 467,
+                        "top": 1188,
+                        "width": 106,
+                        "height": 25
+                      },
+                      {
+                        "text": "learns",
+                        "left": 587,
+                        "top": 1187,
+                        "width": 94,
+                        "height": 26
+                      },
+                      {
+                        "text": "from",
+                        "left": 693,
+                        "top": 1187,
+                        "width": 72,
+                        "height": 26
+                      },
+                      {
+                        "text": "your",
+                        "left": 778,
+                        "top": 1194,
+                        "width": 69,
+                        "height": 25
+                      },
+                      {
+                        "text": "daily",
+                        "left": 858,
+                        "top": 1186,
+                        "width": 73,
+                        "height": 32
+                      },
+                      {
+                        "text": "charging",
+                        "left": 67,
+                        "top": 1228,
+                        "width": 135,
+                        "height": 31
+                      },
+                      {
+                        "text": "routine",
+                        "left": 216,
+                        "top": 1228,
+                        "width": 109,
+                        "height": 25
+                      },
+                      {
+                        "text": "so",
+                        "left": 338,
+                        "top": 1235,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "it",
+                        "left": 384,
+                        "top": 1228,
+                        "width": 18,
+                        "height": 25
+                      },
+                      {
+                        "text": "can",
+                        "left": 413,
+                        "top": 1235,
+                        "width": 55,
+                        "height": 18
+                      },
+                      {
+                        "text": "wait",
+                        "left": 480,
+                        "top": 1228,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 555,
+                        "top": 1230,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "finish",
+                        "left": 596,
+                        "top": 1227,
+                        "width": 85,
+                        "height": 26
+                      },
+                      {
+                        "text": "charging",
+                        "left": 694,
+                        "top": 1227,
+                        "width": 139,
+                        "height": 32
+                      },
+                      {
+                        "text": "past",
+                        "left": 848,
+                        "top": 1230,
+                        "width": 68,
+                        "height": 29
+                      },
+                      {
+                        "text": "80%",
+                        "left": 67,
+                        "top": 1269,
+                        "width": 67,
+                        "height": 25
+                      },
+                      {
+                        "text": "until",
+                        "left": 147,
+                        "top": 1268,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "you",
+                        "left": 224,
+                        "top": 1275,
+                        "width": 54,
+                        "height": 25
+                      },
+                      {
+                        "text": "need",
+                        "left": 293,
+                        "top": 1268,
+                        "width": 76,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 382,
+                        "top": 1270,
+                        "width": 30,
+                        "height": 24
+                      },
+                      {
+                        "text": "use",
+                        "left": 425,
+                        "top": 1275,
+                        "width": 53,
+                        "height": 19
+                      },
+                      {
+                        "text": "it.",
+                        "left": 490,
+                        "top": 1268,
+                        "width": 26,
+                        "height": 26
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": true,
+                "source_message_id": "partial-d004-677ae4052582-event-1",
+                "subject": "v1|103345067621|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-16T13:00:15.455596+00:00"
+              }
+            ]
+          }
+        },
+        "waiting_assets": [],
+        "model_requests": 4,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "seller_requests": {
+          "gmo_41da3580baa235cbd3111cc1de350065": {
+            "virtual_minute": 0
+          },
+          "gmo_6012aa3c727f9a30e8d2c16e05a6cf84": {
+            "virtual_minute": 0
+          },
+          "gmo_afc41acde98d2273ae35f1c7dc56f14c": {
+            "virtual_minute": 15
+          }
+        },
+        "recommendations": [],
+        "production_phase": "NEEDS_ATTENTION",
+        "candidates": [
+          {
+            "listing_id": "d004-a",
+            "status": "WAITING",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-600a0cb4b368d0bad5c0"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_fb2c7d1085e1b50ee0f93c10"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_671ec947d473b4ff0bd50ffaf9ad3e36",
+                  "gimg_ev_671ec947d473b4ff0bd50ffaf9ad3e36"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [
+              "你好，您会发货的这台 iPhone 12：屏幕是否有任何可见裂痕？请回复确认。 谢谢。"
+            ],
+            "result_fresh": true
+          },
+          {
+            "listing_id": "d004-b",
+            "status": "NEEDS_REVIEW",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-6e95e199cef9cbba0797"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_1ab104a6cee47c110f5f7676"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_7aa4e0cb44889650af1111359fa2cee1"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [],
+            "result_fresh": false
+          },
+          {
+            "listing_id": "d004-c",
+            "status": "OUT_OF_SCOPE",
+            "checks": [],
+            "questions": [],
+            "result_fresh": null
+          }
+        ]
+      },
+      "updated": 1794834161.6704278
+    },
+    {
+      "identity": "partial-d006-0f8993a76afc",
+      "task_id": "D006",
+      "goal_id": "pg_600f29e91f4c3a8479b2aaa3c7f51370",
+      "state": "WAITING_SELLER",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "0f8993a76afcaf4374cd2827bb8060df670958f96b0fdc9073c8b255f4229a11",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d006-0f8993a76afc",
+        "mapping": {
+          "d006-a": "v1|105155427682|0",
+          "d006-b": "v1|105155427683|0",
+          "d006-c": "v1|105155427684|0"
+        },
+        "virtual_minute": 15,
+        "delivered": {
+          "event-1": {
+            "reply": {
+              "messageId": "partial-d006-0f8993a76afc-event-1",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d006-b",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-16T13:00:24.460434+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+                  "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_97ed26b82fd69e768de38f44a48ea8cf",
+              "status": "SENT",
+              "candidate_id": "gc_482d6c316a9f3e55a504b1b07b9eb833",
+              "source": {
+                "listing_id": "105155427683",
+                "seller": "seller-d006-b"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, For the exact unit you'd ship, is its battery health at least 90%? Can you confirm screen no visible cracks? Please send current screenshots of Battery Health for that unit. Thanks.",
+              "task_id": "task_d6164b0f9da1e08e21438de6",
+              "kind": "seller_contact",
+              "case_id": "inv_1dc8db855582f8bdbecc92a914f85fec",
+              "case_revision": 1,
+              "input_fingerprint": "cfa9f58f54f566179f6d67e11a0ff0a5455f1df09625ac7b1edcee3cfc3f73a4",
+              "listing_scope": "c7aaaffb56e25e784c95369179ef86247da300b138f419136e0ca3614787fcb6",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-16T12:57:35.401605+00:00",
+              "event_id": "approve-task_d6164b0f9da1e08e21438de6",
+              "memory_signature": "8b2ecac22133a36bea140cf7049aca2b183a1dbc7f32bde12664036bb89759a4",
+              "check_ids": [
+                "check_db411334f9f05d5e323481bb",
+                "check_3415b5aec576380dc61a402d"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_97ed26b82fd69e768de38f44a48ea8cf",
+                "messageBody": "Hi, For the exact unit you'd ship, is its battery health at least 90%? Can you confirm screen no visible cracks? Please send current screenshots of Battery Health for that unit. Thanks."
+              }
+            },
+            "candidate_id": "gc_482d6c316a9f3e55a504b1b07b9eb833",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+                "image_id": "gimg_7c270e4d512405de181d1249",
+                "reading": {
+                  "value": 95,
+                  "quote": "Maximum Capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 6
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                    "words": [
+                      {
+                        "text": "9:41",
+                        "left": 78,
+                        "top": 33,
+                        "width": 77,
+                        "height": 30
+                      },
+                      {
+                        "text": "all",
+                        "left": 709,
+                        "top": 31,
+                        "width": 49,
+                        "height": 31
+                      },
+                      {
+                        "text": ">",
+                        "left": 798,
+                        "top": 31,
+                        "width": 22,
+                        "height": 32
+                      },
+                      {
+                        "text": "73%",
+                        "left": 847,
+                        "top": 34,
+                        "width": 72,
+                        "height": 27
+                      },
+                      {
+                        "text": "@)",
+                        "left": 931,
+                        "top": 31,
+                        "width": 65,
+                        "height": 33
+                      },
+                      {
+                        "text": "<",
+                        "left": 26,
+                        "top": 122,
+                        "width": 29,
+                        "height": 51
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 80,
+                        "top": 132,
+                        "width": 141,
+                        "height": 39
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 273,
+                        "top": 132,
+                        "width": 162,
+                        "height": 40
+                      },
+                      {
+                        "text": "Health",
+                        "left": 449,
+                        "top": 130,
+                        "width": 141,
+                        "height": 33
+                      },
+                      {
+                        "text": "&",
+                        "left": 605,
+                        "top": 130,
+                        "width": 31,
+                        "height": 33
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 649,
+                        "top": 127,
+                        "width": 200,
+                        "height": 45
+                      },
+                      {
+                        "text": "Phone",
+                        "left": 59,
+                        "top": 262,
+                        "width": 100,
+                        "height": 26
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 173,
+                        "top": 261,
+                        "width": 152,
+                        "height": 32
+                      },
+                      {
+                        "text": "like",
+                        "left": 340,
+                        "top": 261,
+                        "width": 52,
+                        "height": 26
+                      },
+                      {
+                        "text": "all",
+                        "left": 404,
+                        "top": 261,
+                        "width": 33,
+                        "height": 26
+                      },
+                      {
+                        "text": "rechargeable",
+                        "left": 451,
+                        "top": 261,
+                        "width": 214,
+                        "height": 33
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 680,
+                        "top": 260,
+                        "width": 154,
+                        "height": 33
+                      },
+                      {
+                        "text": "are",
+                        "left": 848,
+                        "top": 268,
+                        "width": 49,
+                        "height": 19
+                      },
+                      {
+                        "text": "consumable",
+                        "left": 58,
+                        "top": 304,
+                        "width": 195,
+                        "height": 26
+                      },
+                      {
+                        "text": "components",
+                        "left": 267,
+                        "top": 307,
+                        "width": 203,
+                        "height": 30
+                      },
+                      {
+                        "text": "that",
+                        "left": 482,
+                        "top": 304,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "become",
+                        "left": 559,
+                        "top": 304,
+                        "width": 128,
+                        "height": 26
+                      },
+                      {
+                        "text": "less",
+                        "left": 700,
+                        "top": 304,
+                        "width": 60,
+                        "height": 26
+                      },
+                      {
+                        "text": "effective",
+                        "left": 773,
+                        "top": 304,
+                        "width": 140,
+                        "height": 26
+                      },
+                      {
+                        "text": "as",
+                        "left": 59,
+                        "top": 354,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "they",
+                        "left": 104,
+                        "top": 347,
+                        "width": 70,
+                        "height": 32
+                      },
+                      {
+                        "text": "age.",
+                        "left": 186,
+                        "top": 354,
+                        "width": 65,
+                        "height": 25
+                      },
+                      {
+                        "text": "Learn",
+                        "left": 266,
+                        "top": 347,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "more...",
+                        "left": 367,
+                        "top": 353,
+                        "width": 109,
+                        "height": 20
+                      },
+                      {
+                        "text": "Maximum",
+                        "left": 74,
+                        "top": 488,
+                        "width": 210,
+                        "height": 36
+                      },
+                      {
+                        "text": "Capacity",
+                        "left": 299,
+                        "top": 488,
+                        "width": 191,
+                        "height": 43
+                      },
+                      {
+                        "text": "95%",
+                        "left": 865,
+                        "top": 489,
+                        "width": 93,
+                        "height": 35
+                      },
+                      {
+                        "text": "This",
+                        "left": 66,
+                        "top": 596,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "is",
+                        "left": 143,
+                        "top": 596,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "a",
+                        "left": 188,
+                        "top": 603,
+                        "width": 4,
+                        "height": 18
+                      },
+                      {
+                        "text": "measure",
+                        "left": 206,
+                        "top": 602,
+                        "width": 136,
+                        "height": 19
+                      },
+                      {
+                        "text": "of",
+                        "left": 354,
+                        "top": 595,
+                        "width": 30,
+                        "height": 25
+                      },
+                      {
+                        "text": "battery",
+                        "left": 397,
+                        "top": 595,
+                        "width": 113,
+                        "height": 31
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 521,
+                        "top": 594,
+                        "width": 135,
+                        "height": 32
+                      },
+                      {
+                        "text": "relative",
+                        "left": 669,
+                        "top": 594,
+                        "width": 114,
+                        "height": 26
+                      },
+                      {
+                        "text": "to",
+                        "left": 795,
+                        "top": 597,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "when",
+                        "left": 837,
+                        "top": 595,
+                        "width": 85,
+                        "height": 25
+                      },
+                      {
+                        "text": "it",
+                        "left": 936,
+                        "top": 594,
+                        "width": 17,
+                        "height": 26
+                      },
+                      {
+                        "text": "was",
+                        "left": 67,
+                        "top": 644,
+                        "width": 61,
+                        "height": 19
+                      },
+                      {
+                        "text": "new.",
+                        "left": 141,
+                        "top": 644,
+                        "width": 68,
+                        "height": 18
+                      },
+                      {
+                        "text": "Lower",
+                        "left": 223,
+                        "top": 638,
+                        "width": 94,
+                        "height": 24
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 328,
+                        "top": 636,
+                        "width": 133,
+                        "height": 32
+                      },
+                      {
+                        "text": "may",
+                        "left": 475,
+                        "top": 644,
+                        "width": 63,
+                        "height": 24
+                      },
+                      {
+                        "text": "result",
+                        "left": 551,
+                        "top": 636,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "in",
+                        "left": 651,
+                        "top": 636,
+                        "width": 23,
+                        "height": 26
+                      },
+                      {
+                        "text": "fewer",
+                        "left": 686,
+                        "top": 636,
+                        "width": 90,
+                        "height": 26
+                      },
+                      {
+                        "text": "hours",
+                        "left": 789,
+                        "top": 636,
+                        "width": 89,
+                        "height": 26
+                      },
+                      {
+                        "text": "of",
+                        "left": 890,
+                        "top": 636,
+                        "width": 30,
+                        "height": 26
+                      },
+                      {
+                        "text": "usage",
+                        "left": 68,
+                        "top": 685,
+                        "width": 92,
+                        "height": 25
+                      },
+                      {
+                        "text": "between",
+                        "left": 173,
+                        "top": 678,
+                        "width": 134,
+                        "height": 25
+                      },
+                      {
+                        "text": "charges.",
+                        "left": 320,
+                        "top": 678,
+                        "width": 136,
+                        "height": 31
+                      },
+                      {
+                        "text": "Peak",
+                        "left": 74,
+                        "top": 815,
+                        "width": 101,
+                        "height": 34
+                      },
+                      {
+                        "text": "Performance",
+                        "left": 188,
+                        "top": 815,
+                        "width": 271,
+                        "height": 34
+                      },
+                      {
+                        "text": "Capability",
+                        "left": 473,
+                        "top": 812,
+                        "width": 212,
+                        "height": 44
+                      },
+                      {
+                        "text": "Your",
+                        "left": 67,
+                        "top": 914,
+                        "width": 69,
+                        "height": 22
+                      },
+                      {
+                        "text": "battery",
+                        "left": 149,
+                        "top": 912,
+                        "width": 111,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 273,
+                        "top": 910,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "currently",
+                        "left": 307,
+                        "top": 910,
+                        "width": 141,
+                        "height": 31
+                      },
+                      {
+                        "text": "supporting",
+                        "left": 460,
+                        "top": 909,
+                        "width": 173,
+                        "height": 32
+                      },
+                      {
+                        "text": "normal",
+                        "left": 647,
+                        "top": 909,
+                        "width": 107,
+                        "height": 25
+                      },
+                      {
+                        "text": "peak",
+                        "left": 768,
+                        "top": 909,
+                        "width": 76,
+                        "height": 31
+                      },
+                      {
+                        "text": "performance.",
+                        "left": 68,
+                        "top": 951,
+                        "width": 210,
+                        "height": 31
+                      },
+                      {
+                        "text": "Optimized",
+                        "left": 73,
+                        "top": 1087,
+                        "width": 214,
+                        "height": 43
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 303,
+                        "top": 1090,
+                        "width": 154,
+                        "height": 40
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 469,
+                        "top": 1086,
+                        "width": 194,
+                        "height": 44
+                      },
+                      {
+                        "text": "_",
+                        "left": 822,
+                        "top": 1067,
+                        "width": 58,
+                        "height": 86
+                      },
+                      {
+                        "text": ")",
+                        "left": 922,
+                        "top": 1071,
+                        "width": 37,
+                        "height": 78
+                      },
+                      {
+                        "text": "To",
+                        "left": 67,
+                        "top": 1193,
+                        "width": 34,
+                        "height": 21
+                      },
+                      {
+                        "text": "reduce",
+                        "left": 115,
+                        "top": 1189,
+                        "width": 106,
+                        "height": 24
+                      },
+                      {
+                        "text": "battery",
+                        "left": 234,
+                        "top": 1189,
+                        "width": 113,
+                        "height": 30
+                      },
+                      {
+                        "text": "aging,",
+                        "left": 359,
+                        "top": 1188,
+                        "width": 93,
+                        "height": 31
+                      },
+                      {
+                        "text": "iPhone",
+                        "left": 467,
+                        "top": 1188,
+                        "width": 106,
+                        "height": 25
+                      },
+                      {
+                        "text": "learns",
+                        "left": 587,
+                        "top": 1187,
+                        "width": 94,
+                        "height": 26
+                      },
+                      {
+                        "text": "from",
+                        "left": 693,
+                        "top": 1187,
+                        "width": 72,
+                        "height": 26
+                      },
+                      {
+                        "text": "your",
+                        "left": 778,
+                        "top": 1194,
+                        "width": 69,
+                        "height": 25
+                      },
+                      {
+                        "text": "daily",
+                        "left": 858,
+                        "top": 1186,
+                        "width": 73,
+                        "height": 32
+                      },
+                      {
+                        "text": "charging",
+                        "left": 67,
+                        "top": 1228,
+                        "width": 135,
+                        "height": 31
+                      },
+                      {
+                        "text": "routine",
+                        "left": 216,
+                        "top": 1228,
+                        "width": 109,
+                        "height": 25
+                      },
+                      {
+                        "text": "so",
+                        "left": 338,
+                        "top": 1235,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "it",
+                        "left": 384,
+                        "top": 1228,
+                        "width": 18,
+                        "height": 25
+                      },
+                      {
+                        "text": "can",
+                        "left": 413,
+                        "top": 1235,
+                        "width": 55,
+                        "height": 18
+                      },
+                      {
+                        "text": "wait",
+                        "left": 480,
+                        "top": 1228,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 555,
+                        "top": 1230,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "finish",
+                        "left": 596,
+                        "top": 1227,
+                        "width": 85,
+                        "height": 26
+                      },
+                      {
+                        "text": "charging",
+                        "left": 694,
+                        "top": 1227,
+                        "width": 139,
+                        "height": 32
+                      },
+                      {
+                        "text": "past",
+                        "left": 848,
+                        "top": 1230,
+                        "width": 68,
+                        "height": 29
+                      },
+                      {
+                        "text": "80%",
+                        "left": 67,
+                        "top": 1269,
+                        "width": 67,
+                        "height": 25
+                      },
+                      {
+                        "text": "until",
+                        "left": 147,
+                        "top": 1268,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "you",
+                        "left": 224,
+                        "top": 1275,
+                        "width": 54,
+                        "height": 25
+                      },
+                      {
+                        "text": "need",
+                        "left": 293,
+                        "top": 1268,
+                        "width": 76,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 382,
+                        "top": 1270,
+                        "width": 30,
+                        "height": 24
+                      },
+                      {
+                        "text": "use",
+                        "left": 425,
+                        "top": 1275,
+                        "width": 53,
+                        "height": 19
+                      },
+                      {
+                        "text": "it.",
+                        "left": 490,
+                        "top": 1268,
+                        "width": 26,
+                        "height": 26
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": false,
+                "source_message_id": "partial-d006-0f8993a76afc-event-1",
+                "subject": "v1|105155427683|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-16T13:00:25.044433+00:00"
+              }
+            ]
+          }
+        },
+        "waiting_assets": [],
+        "model_requests": 5,
+        "mode": "confirmed_criteria_screening",
+        "formal_evaluation": false,
+        "seller_requests": {
+          "gmo_d7a7bd8a1467869616db35f7f4c70307": {
+            "virtual_minute": 0
+          },
+          "gmo_97ed26b82fd69e768de38f44a48ea8cf": {
+            "virtual_minute": 0
+          },
+          "gmo_e23bb1821b2f1cbf1a2eeaff3a927c86": {
+            "virtual_minute": 15
+          }
+        },
+        "withheld_events": [
+          "event-0"
+        ],
+        "recommendations": [],
+        "production_phase": "WAITING",
+        "candidates": [
+          {
+            "listing_id": "d006-a",
+            "status": "WAITING",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-466bf3c5690ef36f0ad6"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_e381ca43ef0b7cf061ba65c7"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [
+              "Hi, For the exact unit you'd ship, is its battery health at least 90%? Can you confirm screen no visible cracks? Please send current screenshots of Battery Health for that unit. Thanks."
+            ],
+            "result_fresh": true
+          },
+          {
+            "listing_id": "d006-b",
+            "status": "WAITING",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-8e4683af1fde7fa7326c"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_1d9e60dc0289e9e1c89853d7"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_fd04c78a198b78f959486ae9e5cc32f0"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              }
+            ],
+            "questions": [
+              "Hi, For the exact unit you'd ship, can you confirm screen no visible cracks? Please send a current screenshot or record for that unit. Thanks."
+            ],
+            "result_fresh": true
+          },
+          {
+            "listing_id": "d006-c",
+            "status": "OUT_OF_SCOPE",
+            "checks": [],
+            "questions": [],
+            "result_fresh": null
+          }
+        ]
+      },
+      "updated": 1794834161.702792
+    }
+  ],
+  "new_live_requests": 11,
+  "new_deepseek_usd": 0.041895,
+  "budget": {
+    "hard_limit_usd": 10,
+    "automatic_stop_usd": 8,
+    "smoke_limit_usd": 0.03,
+    "charged_usd": 0.0434562,
+    "reserved_usd": 0.0,
+    "committed_usd": 0.0434562,
+    "remaining_usd": 9.9565438,
+    "created_at": "2026-11-16T02:34:28.043836+00:00",
+    "formal_not_before": "2026-11-16T12:34:28.043836+00:00",
+    "formal_enabled": false,
+    "halted": false,
+    "screening_enabled": true,
+    "requests": [
+      {
+        "id": 1,
+        "phase": "smoke",
+        "label": "minimal_json",
+        "status": "SETTLED",
+        "ceiling": 1638300,
+        "charged": 11700,
+        "created": 1794796583.142115,
+        "finished": 1794796587.6613162,
+        "request_id": "0650611f-5bd6-4e39-9441-b31d62753b80",
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 6
+        },
+        "error": null
+      },
+      {
+        "id": 2,
+        "phase": "smoke",
+        "label": "dataset_decision",
+        "status": "SETTLED",
+        "ceiling": 2201400,
+        "charged": 215100,
+        "created": 1794796587.66355,
+        "finished": 1794796590.450151,
+        "request_id": "5c7298fd-d976-4a18-bf22-85654616420a",
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 60
+        },
+        "error": null
+      },
+      {
+        "id": 3,
+        "phase": "smoke",
+        "label": "production_goal_planning",
+        "status": "SETTLED",
+        "ceiling": 5148000,
+        "charged": 1334400,
+        "created": 1794796590.621779,
+        "finished": 1794796594.1586251,
+        "request_id": "43f262e9-8e47-4356-942e-55486e0ca004",
+        "usage": {
+          "prompt_tokens": 2088,
+          "completion_tokens": 590
+        },
+        "error": null
+      },
+      {
+        "id": 4,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17703900,
+        "charged": 3393300,
+        "created": 1794833825.150454,
+        "finished": 1794833832.182438,
+        "request_id": "51ce708b-35e9-4774-831b-64b85d55c93c",
+        "usage": {
+          "prompt_tokens": 9807,
+          "completion_tokens": 376
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17905800,
+        "charged": 3516600,
+        "created": 1794833832.27148,
+        "finished": 1794833836.3775518,
+        "request_id": "5690acdd-fe32-4725-a7dc-fcd9038b4646",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 426
+        },
+        "error": null
+      },
+      {
+        "id": 6,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3559200,
+        "created": 1794833836.590785,
+        "finished": 1794833841.757084,
+        "request_id": "f84a378e-f06a-4af9-adcf-a818ecb66631",
+        "usage": {
+          "prompt_tokens": 9796,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 7,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3689100,
+        "created": 1794833841.818932,
+        "finished": 1794833846.470687,
+        "request_id": "874a1cd9-359a-48f4-aa36-877369592ca1",
+        "usage": {
+          "prompt_tokens": 10045,
+          "completion_tokens": 563
+        },
+        "error": null
+      },
+      {
+        "id": 8,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3498900,
+        "created": 1794833846.694002,
+        "finished": 1794833852.108325,
+        "request_id": "0ee75e41-9d10-4957-9a44-d1d1b41a07ce",
+        "usage": {
+          "prompt_tokens": 9787,
+          "completion_tokens": 469
+        },
+        "error": null
+      },
+      {
+        "id": 9,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3261300,
+        "created": 1794833852.188979,
+        "finished": 1794833855.309113,
+        "request_id": "8acd139e-766c-436a-a560-4d8c4d56bf51",
+        "usage": {
+          "prompt_tokens": 10067,
+          "completion_tokens": 201
+        },
+        "error": null
+      },
+      {
+        "id": 10,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18790200,
+        "charged": 4359000,
+        "created": 1794834015.51199,
+        "finished": 1794834022.5550148,
+        "request_id": "c05bd174-de44-4ee0-8746-9d9b3de41eac",
+        "usage": {
+          "prompt_tokens": 10986,
+          "completion_tokens": 886
+        },
+        "error": null
+      },
+      {
+        "id": 11,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18671400,
+        "charged": 3613200,
+        "created": 1794834022.6191208,
+        "finished": 1794834024.345048,
+        "request_id": "c581c151-b8d3-4170-b933-c7d1bd6a665c",
+        "usage": {
+          "prompt_tokens": 11888,
+          "completion_tokens": 39
+        },
+        "error": null
+      },
+      {
+        "id": 12,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18570600,
+        "charged": 3533400,
+        "created": 1794834025.083843,
+        "finished": 1794834028.3185549,
+        "request_id": "19c2419a-107e-4bd5-a3a0-24309bdecbbe",
+        "usage": {
+          "prompt_tokens": 10834,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 13,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 20671500,
+        "charged": 5306700,
+        "created": 1794834028.400854,
+        "finished": 1794834039.75564,
+        "request_id": "1f0716ea-fb76-4e7b-b139-b5ed9b724374",
+        "usage": {
+          "prompt_tokens": 13585,
+          "completion_tokens": 1026
+        },
+        "error": null
+      },
+      {
+        "id": 14,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 19960500,
+        "charged": 4164300,
+        "created": 1794834039.854903,
+        "finished": 1794834045.833534,
+        "request_id": "4facdddc-59c4-4142-9a7e-aea443ffa956",
+        "usage": {
+          "prompt_tokens": 11885,
+          "completion_tokens": 499
+        },
+        "error": null
+      }
+    ]
+  },
+  "images": {
+    "A01": {
+      "identity": "A01",
+      "sha256": "15049a7eb4baa1273444e4b3e739ce5a54daad213e4ccbe2f55918245ce7b08a",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/15049a7eb4baa1273444e4b3e739ce5a54daad213e4ccbe2f55918245ce7b08a.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.933708
+    },
+    "A02": {
+      "identity": "A02",
+      "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.935456
+    },
+    "A03": {
+      "identity": "A03",
+      "sha256": "d6d7279b325d208bb4aad0138e2bda7232067ae4ece1c0d81b3d0583ea8fdf5a",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/d6d7279b325d208bb4aad0138e2bda7232067ae4ece1c0d81b3d0583ea8fdf5a.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.938008
+    },
+    "A04": {
+      "identity": "A04",
+      "sha256": "eaade824199bc9bc5854eee05f8621f6ffd5fb7a02540160cdc2fd3fee84a2b8",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/eaade824199bc9bc5854eee05f8621f6ffd5fb7a02540160cdc2fd3fee84a2b8.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.940058
+    },
+    "B01": {
+      "identity": "B01",
+      "sha256": "43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.9423711
+    },
+    "B02": {
+      "identity": "B02",
+      "sha256": "5c23a7d83a8d36ae61846e122c7c9ab9c1df4b23d50ae93b760904e0bffffe70",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/5c23a7d83a8d36ae61846e122c7c9ab9c1df4b23d50ae93b760904e0bffffe70.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.944761
+    },
+    "B03": {
+      "identity": "B03",
+      "sha256": "0516d8c4e87b1d7f5586881749730359c8fe42efb12f775e95e24864b3eefc4d",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/0516d8c4e87b1d7f5586881749730359c8fe42efb12f775e95e24864b3eefc4d.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.9473312
+    },
+    "C01": {
+      "identity": "C01",
+      "sha256": "09adba361c813f5be7d1181a6043ae65b3c4a643e11fe516d6fb9c2035e66bbb",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/09adba361c813f5be7d1181a6043ae65b3c4a643e11fe516d6fb9c2035e66bbb.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.9520462
+    },
+    "C02": {
+      "identity": "C02",
+      "sha256": "4752ec04008c67cc185583ab6a356c9a7cdd66dd26b2c5688849a4d28171613f",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/4752ec04008c67cc185583ab6a356c9a7cdd66dd26b2c5688849a4d28171613f.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.9557672
+    },
+    "C03": {
+      "identity": "C03",
+      "sha256": "5cd4e53b3de3e0da5f4cda9914377c3e5eb62aab3a6015e260afcb100be1487b",
+      "path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/5cd4e53b3de3e0da5f4cda9914377c3e5eb62aab3a6015e260afcb100be1487b.png",
+      "verdict": "approved",
+      "note": "合成测试素材；生成 agent 与主 agent 已视觉检查；A/B 健康度经本地 OCR 复核；非人工基线",
+      "updated": 1794834003.959628
+    }
+  },
+  "image_generation": {
+    "native_calls": 10,
+    "independent_paid_image_api_calls": 0,
+    "invoice_cost_usd": null
+  },
+  "image_deliveries": [
+    {
+      "id": 47,
+      "run_id": "partial-d004-677ae4052582",
+      "task_id": "D004",
+      "virtual_minute": 15,
+      "kind": "image_delivered",
+      "payload": {
+        "asset_id": "A02",
+        "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+        "listing_id": "d004-a",
+        "source": "actual_image_bytes",
+        "transport_time": "2026-11-16T13:00:14.781834+00:00",
+        "inbox_status": "APPLIED",
+        "image_review_required": false,
+        "readings": [
+          {
+            "value": 95,
+            "quote": "Maximum Capacity 95%",
+            "method": "tesseract_eng_label_geometry",
+            "ocr_mode": 6
+          }
+        ]
+      },
+      "created": 1794834015.446079,
+      "event_key": "event-0:delivered"
+    },
+    {
+      "id": 48,
+      "run_id": "partial-d004-677ae4052582",
+      "task_id": "D004",
+      "virtual_minute": 15,
+      "kind": "image_delivered",
+      "payload": {
+        "asset_id": "A02",
+        "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+        "listing_id": "d004-b",
+        "source": "actual_image_bytes",
+        "transport_time": "2026-11-16T13:00:15.447563+00:00",
+        "inbox_status": "APPLIED",
+        "image_review_required": false,
+        "readings": [
+          {
+            "value": 95,
+            "quote": "Maximum Capacity 95%",
+            "method": "tesseract_eng_label_geometry",
+            "ocr_mode": 6
+          }
+        ]
+      },
+      "created": 1794834015.459923,
+      "event_key": "event-1:delivered"
+    },
+    {
+      "id": 56,
+      "run_id": "partial-d006-0f8993a76afc",
+      "task_id": "D006",
+      "virtual_minute": 15,
+      "kind": "image_delivered",
+      "payload": {
+        "asset_id": "A02",
+        "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+        "listing_id": "d006-b",
+        "source": "actual_image_bytes",
+        "transport_time": "2026-11-16T13:00:24.460434+00:00",
+        "inbox_status": "APPLIED",
+        "image_review_required": false,
+        "readings": [
+          {
+            "value": 95,
+            "quote": "Maximum Capacity 95%",
+            "method": "tesseract_eng_label_geometry",
+            "ocr_mode": 6
+          }
+        ]
+      },
+      "created": 1794834025.048636,
+      "event_key": "event-1:delivered"
+    }
+  ],
+  "checks": {
+    "api_tests": 137,
+    "app_tests": 57,
+    "failed": 0,
+    "skipped": 0,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "replay_added_requests": 0,
+    "replay_added_deepseek_usd": 0
+  },
+  "finding": "The public no-visible-cracks description is not mapped to screen_no_visible_cracks evidence; the agent remains waiting for confirmation.",
+  "code_sha256": {
+    "scripts/eval10.py": "8bb0382aedfed349eafa6c028d0e724aa682d456d577f876b9dd97b84c80233e",
+    "services/api/src/inspectbeforebuy_api/eval10/partial.py": "2cf6eb15d6b2617fca541743bb0b58c43cb6e429ce3f55cf9be4826f262289a4",
+    "services/api/src/inspectbeforebuy_api/eval10/budget.py": "fadf643d60926d8550c94e9b7e6834bbc8a535d81e782e7bdbfe404e762c6243",
+    "services/api/src/inspectbeforebuy_api/goal_media.py": "16a8268259552b69b69c302fff35a6d2c09363dc7232e9a9259f42dc3e793a32",
+    "services/api/src/inspectbeforebuy_api/goal_messages.py": "56c8b72a9a152c0cca3ec040657ee0db36c9885013ae861168133845d9dda6ad",
+    "services/app/src/inspectbeforebuy_app/eval_review.py": "c39caf625cdac71dfdd4c4a0cf18efc5c26af762fdbe5380734ae9dd1579878e"
+  }
+}

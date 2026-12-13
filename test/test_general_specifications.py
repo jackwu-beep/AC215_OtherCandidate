@@ -258,6 +258,24 @@ class GeneralSpecificationWorkspaceTests(unittest.TestCase):
         if path=='/v1/me':result.update(discovery_first=True,marketplace_configured=True)
         return result
 
+    def test_one_click_model_selection_starts_search_and_shows_limit(self):
+        file=Path(__file__).resolve().parents[1]/'services/app/src/inspectbeforebuy_app/views/goals.py'
+        with patch('inspectbeforebuy_app.goal_client.call',side_effect=self.call), patch.dict('os.environ',{'IBB_GOAL_MAX_ACTIVE':'1'}):
+            app=AppTest.from_file(str(file),default_timeout=10)
+            app.session_state['goal_access_token']='test-only'
+            app.run()
+            next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('sony a7c2').run()
+            next(w for w in app.checkbox if w.label=='Help me choose a model').check().run()
+            next(w for w in app.button if w.label=='Start search').click().run()
+            self.assertFalse(app.exception)
+            self.assertIn('goal_id',app.query_params)
+            self.assertEqual(len(self.call('GET','/v1/goals')),1)
+            next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('Nikon Z6 II').run()
+            next(w for w in app.button if w.label=='Start search').click().run()
+            self.assertFalse(app.exception)
+            self.assertTrue(any('active search limit' in w.value for w in app.warning))
+            self.assertEqual(len(self.call('GET','/v1/goals')),1)
+
     def test_real_create_form_supports_each_category_and_all_confirmed_fields(self):
         file=Path(__file__).resolve().parents[1]/'services/app/src/inspectbeforebuy_app/views/goals.py'
         with patch('inspectbeforebuy_app.goal_client.call',side_effect=self.call):
@@ -270,11 +288,14 @@ class GeneralSpecificationWorkspaceTests(unittest.TestCase):
                 app.run()
                 next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value(text).run()
                 self.assertFalse(app.exception)
-                next(w for w in app.button if w.label=='Review new purchase').click().run()
+                next(w for w in app.button if w.label=='Start search').click().run()
                 self.assertFalse(app.exception)
-                draft=app.session_state['goal_input_preview']
-                self.assertTrue(draft['ready'],draft['clarifications'])
-                self.assertTrue(attributes<={r['attribute'] for r in draft['requirements']})
+                self.assertIn('goal_id',app.query_params,(text,[e.value for e in app.error]))
+                identity=app.query_params['goal_id']
+                saved=self.call('GET','/v1/goals/'+(identity[0] if isinstance(identity,list) else identity))
+                self.assertTrue(attributes<={r['attribute'] for r in saved['requirements']})
+                self.call('POST','/v1/goals/'+saved['goal_id']+'/actions',
+                    {'event_id':'finish-'+saved['goal_id'],'expected_revision':saved['revision'],'action':'cancel'})
 
     def test_disabling_a_request_condition_does_not_reappear_after_commit_or_edit(self):
         draft=self.call('POST','/v1/input/preview',{'request':'A phone with battery health at least 90%','search_query':'used phone',
@@ -345,7 +366,10 @@ goal_refresh.poll('editing-goal')
             next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('Private request for a 512GB phone').run()
             next(w for w in app.text_input if w.label=='Person this is for (optional)').set_value('private-person').run()
             next(w for w in app.text_input if w.label=='US delivery ZIP code (optional)').set_value('12345').run()
-            app.text_input(key='goal_access_token').set_value('owner-b').run()
+            app.button(key='desktop_logout').click().run()
+            self.assertNotIn('goal_owner',app.session_state)
+            next(w for w in app.text_input if w.label=='Private access token').set_value('owner-b')
+            next(w for w in app.button if w.label=='Continue').click().run()
             self.assertFalse(app.exception)
             self.assertEqual(next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').value,'')
             self.assertEqual(next(w for w in app.text_input if w.label=='Person this is for (optional)').value,'')

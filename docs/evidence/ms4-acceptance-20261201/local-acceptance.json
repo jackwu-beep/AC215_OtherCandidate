@@ -1,0 +1,120 @@
+{
+  "recorded_at": "2026-11-30T21:48:23.845072-05:00",
+  "source_revision": "777972d95efe9b4c01e4e4879f283d90d9988b19",
+  "base_revision": "68c4ecc",
+  "branch": "jack-ms4-local-acceptance",
+  "scope": "local fixture marketplace/planning; real HTTP, PostgreSQL, Vision and RAG",
+  "fresh_isolated_state": true,
+  "docker_build_cache": "reused; no claim of an empty Docker cache",
+  "startup_unit_tests": {
+    "tests": 10,
+    "passed": true
+  },
+  "e2e": {
+    "suite": "e2e",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "successful": true,
+    "revision": "777972d95efe9b4c01e4e4879f283d90d9988b19"
+  },
+  "cases": [
+    {
+      "case": "test_browser_purchase_photo_inference_and_restart",
+      "seconds": 41.692,
+      "passed": true
+    },
+    {
+      "case": "test_duplicate_submission_and_stale_revision",
+      "seconds": 2.032,
+      "passed": true
+    },
+    {
+      "case": "test_empty_results_rag_failure_and_recovery",
+      "seconds": 10.121,
+      "passed": true
+    },
+    {
+      "case": "test_sidebar_reopens_before_login_and_public_api_port_is_resolved",
+      "seconds": 1.647,
+      "passed": true
+    },
+    {
+      "case": "test_upload_limits_invalid_images_and_owner_isolation",
+      "seconds": 6.299,
+      "passed": true
+    },
+    {
+      "case": "test_vision_failure_is_visible_and_recovery_preserves_evidence",
+      "seconds": 12.14,
+      "passed": true
+    }
+  ],
+  "runtime": {
+    "api": {
+      "ready": true,
+      "database": "postgres",
+      "artifacts": "local"
+    },
+    "vision": {
+      "service": "vision",
+      "status": "ok",
+      "stage": "screen-crack-baseline",
+      "model_ready": true,
+      "model_version": "resnet18-layer4-gray-v1"
+    },
+    "rag": {
+      "ready": true,
+      "backend": "qdrant_server",
+      "collection": "iphone_guidance_v2_db0713d0db1376c9222a",
+      "chunks": 102,
+      "index_hash": "db0713d0db1376c9222ab2eb45a012718b57e6c1f6b51f54f193530bdbd1ba27"
+    },
+    "prediction": {
+      "image_id": "ms4-local-fixture",
+      "image_sha256": "017885afe6d8862a20eac71c588f6ff6d1469d93e8e81a829208cfb46d564ef9",
+      "scope": "image",
+      "finding": "no_crack",
+      "model_score": 0.9999986886978149,
+      "score_type": "softmax_uncalibrated",
+      "probabilities": {
+        "no_crack": 0.9999986886978149,
+        "crack": 1.2858138234150829e-06
+      },
+      "reason": null,
+      "model_version": "resnet18-layer4-gray-v1",
+      "dataset_version": "screen_crack_original_gray_v1",
+      "head_sha256": "231736f22bfc4003143a4bde1e7edc6a81d0de5c3757f8cd617ba7e2d9ad8e87",
+      "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "preprocessing_version": "gray-letterbox-imagenet-v1",
+      "threshold": 0.5,
+      "execution_mode": "live",
+      "independent_device_verification": false
+    },
+    "LLM_PROVIDER": "offline",
+    "IBB_LOCAL_DEMO": "1",
+    "code_ref": "777972d95efe9b4c01e4e4879f283d90d9988b19",
+    "architecture": "aarch64"
+  },
+  "urls_at_verification": {
+    "app": "http://127.0.0.1:55023",
+    "api": "http://127.0.0.1:55021"
+  },
+  "ui_public_api_matches_active_port": true,
+  "source_sha256": {
+    "scripts/run_local.py": "2ca19a7788693e78ad5a44c2f6c184680b6fce3de8352573f186115bd9a4f26b",
+    "test/e2e/test_user_flow.py": "19474cee936337e58064417b74fc235b75c752a1762aacd79b9561c55f467a7b"
+  },
+  "cleanup": "Only generated ibb-e2e-* stacks and fixture volumes are removed after evidence collection. Existing app stacks are retained.",
+  "excluded": [
+    "access tokens and runtime configuration",
+    "raw Playwright traces",
+    "unsanitized JUnit/stdout",
+    "real user listings and conversations"
+  ],
+  "limitations": [
+    "No remote CI success or 50% coverage claim; Subplan B owns them.",
+    "No cloud deployment, live provider, live eBay or real purchase acceptance."
+  ]
+}

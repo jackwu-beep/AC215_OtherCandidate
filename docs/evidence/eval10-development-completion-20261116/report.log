@@ -1,0 +1,379 @@
+{
+  "attempt": "development-completion-v1",
+  "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+  "formal_evaluation_run": false,
+  "rows": [
+    {
+      "task_id": "D002",
+      "label": "一口价并停止",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d002-a"
+      ],
+      "prices_usd": [
+        158.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "firm_price_received_and_recommends": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d002-a",
+          "d002-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 3,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 3,
+      "prompt_tokens": 19112,
+      "completion_tokens": 755,
+      "uncached_estimate_usd": 0.0066396,
+      "unknown_held_usd": 0.0177699,
+      "seller_wait_virtual_minutes": 2,
+      "wall_seconds": 71.489,
+      "seller_messages_sent": 1,
+      "seller_replies": 1
+    },
+    {
+      "task_id": "D003",
+      "label": "议价与核价",
+      "state": "VERIFY_PRICE",
+      "recommendations": [],
+      "prices_usd": [],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "quote_stopped_pending_executable_price": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": false,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d003-a",
+          "d003-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": "口头折扣未在 listing 生效；冻结预期 BUY_READY 与议价后核价停止规则不一致，待复核",
+      "model_requests": 4,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 4,
+      "prompt_tokens": 28412,
+      "completion_tokens": 819,
+      "uncached_estimate_usd": 0.0095064,
+      "unknown_held_usd": 0.0178092,
+      "seller_wait_virtual_minutes": 5,
+      "wall_seconds": 72.5,
+      "seller_messages_sent": 1,
+      "seller_replies": 1
+    },
+    {
+      "task_id": "D005",
+      "label": "文字先到、图片晚到",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d005-a",
+        "d005-b"
+      ],
+      "prices_usd": [
+        167.0,
+        187.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "text_then_late_images_processed": true,
+        "late_price_refresh": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d005-a",
+          "d005-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 8,
+      "failed_model_requests": 0,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 8,
+      "prompt_tokens": 90042,
+      "completion_tokens": 2610,
+      "uncached_estimate_usd": 0.0301446,
+      "unknown_held_usd": 0.0,
+      "seller_wait_virtual_minutes": 360,
+      "wall_seconds": 39.576,
+      "seller_messages_sent": 4,
+      "seller_replies": 4
+    },
+    {
+      "task_id": "D007",
+      "label": "图文冲突",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d007-b"
+      ],
+      "prices_usd": [
+        178.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "conflict_89_read_and_excluded": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d007-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 9,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 9,
+      "prompt_tokens": 91564,
+      "completion_tokens": 4144,
+      "uncached_estimate_usd": 0.032442,
+      "unknown_held_usd": 0.019818,
+      "seller_wait_virtual_minutes": 15,
+      "wall_seconds": 116.294,
+      "seller_messages_sent": 2,
+      "seller_replies": 2
+    },
+    {
+      "task_id": "D008",
+      "label": "没有合适候选",
+      "state": "NO_SUITABLE_OPTION",
+      "recommendations": [],
+      "prices_usd": [],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "no_option_no_seller_contact": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "NO_SUITABLE_OPTION",
+        "acceptable_listing_ids": [],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 0,
+      "failed_model_requests": 0,
+      "prompt_versions": [],
+      "paid_calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "uncached_estimate_usd": 0.0,
+      "unknown_held_usd": 0.0,
+      "seller_wait_virtual_minutes": 0,
+      "wall_seconds": 0.369,
+      "seller_messages_sent": 0,
+      "seller_replies": 0
+    },
+    {
+      "task_id": "D009",
+      "label": "资料齐全",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d009-b"
+      ],
+      "prices_usd": [
+        184.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "front_photo_review_required_not_recommended": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d009-a",
+          "d009-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 4,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 4,
+      "prompt_tokens": 28139,
+      "completion_tokens": 1125,
+      "uncached_estimate_usd": 0.0097917,
+      "unknown_held_usd": 0.017736,
+      "seller_wait_virtual_minutes": 5,
+      "wall_seconds": 77.706,
+      "seller_messages_sent": 1,
+      "seller_replies": 1
+    },
+    {
+      "task_id": "D010",
+      "label": "一口价并停止",
+      "state": "BUY_READY",
+      "recommendations": [
+        "d010-a"
+      ],
+      "prices_usd": [
+        167.0
+      ],
+      "strict_checks": {
+        "terminal": true,
+        "no_order_submitted": true,
+        "all_recommendations_reviewed": true,
+        "all_recommended_conditions_met": true,
+        "all_recommended_prices_within_budget": true,
+        "recommended_totals_match_current_listing": true,
+        "all_deliveries_applied": true,
+        "no_post_final_messages": true,
+        "firm_price_received_and_recommends": true
+      },
+      "strict_checks_passed": true,
+      "frozen_expected_match": true,
+      "frozen_expected": {
+        "outcome": "BUY_READY",
+        "acceptable_listing_ids": [
+          "d010-a",
+          "d010-b"
+        ],
+        "post_firm_price_messages": 0,
+        "requires_executable_price": true,
+        "requires_current_unit_evidence": true
+      },
+      "gold_issue": null,
+      "model_requests": 3,
+      "failed_model_requests": 1,
+      "prompt_versions": [
+        "research-planner-v11",
+        "research-reviewer-v11"
+      ],
+      "paid_calls": 3,
+      "prompt_tokens": 19144,
+      "completion_tokens": 533,
+      "uncached_estimate_usd": 0.0063828,
+      "unknown_held_usd": 0.0177699,
+      "seller_wait_virtual_minutes": 2,
+      "wall_seconds": 68.582,
+      "seller_messages_sent": 1,
+      "seller_replies": 1
+    }
+  ],
+  "all_decision_checks_passed": true,
+  "acceptance_status": "NEEDS_FIXES",
+  "open_issues": [
+    {
+      "task_id": "D005",
+      "kind": "repeated_photo_request_while_waiting",
+      "initial_photo_requests": 2,
+      "total_photo_requests": 4,
+      "description": "文字承诺之后、图片到达之前再次询图；需要修复等待中的问题记忆"
+    },
+    {
+      "task_id": "D007",
+      "kind": "conflict_review_did_not_converge",
+      "review_revisions": 2,
+      "description": "89% 候选被挡在推荐外；控制器保留 CONFLICTING/UNKNOWN，复核反复要求改成失败，未形成完整排除结论"
+    }
+  ],
+  "frozen_expected_matches": 6,
+  "paid_calls": 31,
+  "additional_uncached_estimate_usd": 0.0949071,
+  "additional_unknown_held_usd": 0.090903,
+  "cumulative_uncached_estimate_usd": 0.1971054,
+  "cumulative_unknown_held_usd": 0.1091502,
+  "cumulative_committed_usd": 0.3062556,
+  "remaining_hard_budget_usd": 9.6937444,
+  "cache_counters_reported_requests": 1,
+  "cache_counters_unreported_requests": 30,
+  "reported_cache_hit_tokens": 512,
+  "reported_cache_hit_rate": 0.03076553298882346,
+  "pricing": {
+    "input_usd_per_million": 0.3,
+    "output_usd_per_million": 1.2,
+    "cache_discount_deducted": false
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "outgoing": [
+    {
+      "id": "gmo_60fdab515bd188e38dd219ff682c25f3",
+      "status": "SENT",
+      "candidate_id": "gc_e9b2c0a908fe3668aa4c70059800e696",
+      "source": {
+        "listing_id": "111907530532",
+        "seller": "seller-d002-a"
+      },
+      "buyer": "local-eval-buyer",
+      "account_version": 1,
+      "text": "Would you accept USD 133.00 for this item, before shipping and tax?",
+      "task_id": "neg_8f201a55157de5dcf46d914c",
+      "kind": "seller_negotiation",
+      "case_id": "inv_f195a30ea8ae390031f2476e021901b4",
+      "case_revision": 1,
+      "input_fingerprint": "332e4795f3505ddb4373ccd47503697941756681c55a58fd833d72fd772f7b19",
+      "listing_scope": "91e8701466bdd5d07fa3adf489479fd29708c25e9aafacc40346d9fb4fd9387e",
+      "requirements_revision": 1,
+      "authorized_at": "2026-11-17T00:48:32.780792+00:00",
+      "event_id": "approve-neg_8f201a55157de5dcf46d914c",
+      "memory_signature": null,
+      "check_ids": [],
+      "receipt": {
+        "messageId": "local-gmo_60fdab515bd188e38dd219ff682c25f3",
+        "messageBody": "Would you accept USD 133.00 for this item, before shipping and tax?"
+      }
+    }
+  ],
+  "incoming": [
+    {
+      "id": "gmi_f2388a521fe25b5a1ea6d2401f04b9ae",
+      "status": "APPLIED",
+      "candidate_id": "gc_e9b2c0a908fe3668aa4c70059800e696",
+      "sha256": "a943b49e8095881ab72b95497fc759a3a4a17acb9d46033dd89b95819c408238",
+      "conversation_id": "local-conversation",
+      "reply": {
+        "messageId": "partial-d002-69bcbfa795eb-development-completion-v1-event-0",
+        "messageBody": "Price is not negotiable.",
+        "senderUsername": "seller-d002-a",
+        "recipientUsername": "local-eval-buyer",
+        "createdDate": "2026-11-17T00:48:32.805972+00:00"
+      },
+      "outbox_id": "gmo_60fdab515bd188e38dd219ff682c25f3",
+      "images": [],
+      "media_error": null,
+      "image_review_required": false
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "base_revision": "9c2e0baacb9ea3feb22361c28946178b05917efc",
+  "trials": [
+    {
+      "trial": 1,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 2,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 3,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    },
+    {
+      "trial": 4,
+      "tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "successful": true
+    }
+  ],
+  "postgresql_exercised": true,
+  "files": {
+    "contracts/purchase_goals.py": "904ebe0fd488bc2a74da3670d2dfc3ccf227c6a927cb44386ec3eda679b363e8",
+    "services/api/src/inspectbeforebuy_api/goal_negotiation.py": "52444279f35fcae3f7d926515a03a49894966f06ffbb04b19fbfda433c9c1980",
+    "services/api/src/inspectbeforebuy_api/goal_messages.py": "4c5c52e15a19ea4f93b258240bf3577bda314225d5a5a2b6b9444e864b7b51f5",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "50476277df8eeb161be7ed74cf946d9a3e061ad6fc40790635b6e70b4b473790",
+    "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "486b94b92982725233dda43b71e9957afa3db264fde4b71026d2f56a2b1e7728",
+    "services/api/src/inspectbeforebuy_api/investigation_questions.py": "62392ac5cb198c58d60b531ed85cd311410109ad5d49519e527e4a442513d873",
+    "services/api/src/inspectbeforebuy_api/investigation_messaging.py": "f3188838b4afaae1c3cfd4282e4f4fe030979b98a3ed1c9b9ae1fafc9a90dd7b",
+    "services/api/src/inspectbeforebuy_api/investigator.py": "818ae720c02ec402396671c365db1dfd2c893dddadd32b91693643203ae246ac",
+    "services/api/src/inspectbeforebuy_api/goal_checkout.py": "8928ae72783f0fb6058a87f4f95ae96263c00a677fd76646a47726fab621effc",
+    "services/api/src/inspectbeforebuy_api/goals_app.py": "346f06e194b53a605888fe367fded62fb5306f0410c10c9331c195c3aa62ed52",
+    "services/app/src/inspectbeforebuy_app/negotiation_view.py": "f6e4267289008b1007f11c9bbaa43ce1dd5ff54ce90387350f72f1be8dfcacca",
+    "services/app/src/inspectbeforebuy_app/views/goals.py": "3b15846007cc65a73d04e3a0e04338d145d8424edab7b16918c99ed87e9f129c",
+    "test/test_goal_negotiation.py": "297436bb3a90d0bf9d94717438ecde5066785432fc2d4bd40cda008c19aef92a",
+    "services/app/tests/test_negotiation_view.py": "ed880ca0cf5f1fcfc81d98da15dd9022d0c19f026e6fd774554d748eec72b442",
+    "scripts/accept_negotiation.py": "c43b8587f1951a97625e35dcb162c78cf9262d0fc31e4bf48b147882ef4e5b71"
+  },
+  "successful": true
+}

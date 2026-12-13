@@ -321,6 +321,7 @@ class GoalRepository:
                 return digest([goal.get('plan'), goal.get('intent'), goal['recommendations'],
                     [{k: c.get(k) for k in ('candidate_id', 'version', 'status', 'result', 'result_invalidated')} for c in candidates]])
             before = progress()
+            previous_attention = (goal.get('phase'), goal.get('last_error'))
             if transform:
                 transform(db, goal)
             goal['revision'] += 1
@@ -328,6 +329,12 @@ class GoalRepository:
                 goal['last_progress_at'] = now()
             self.write(db, goal)
             db.execute("UPDATE purchase_goal_jobs SET status='SUCCEEDED',lease_until=0 WHERE id=?", (job['job_id'],))
+        from .traceroot_monitor import capture
+        phase = goal.get('phase')
+        needs_attention = phase == 'NEEDS_ATTENTION' and (phase, goal.get('last_error')) != previous_attention
+        capture('monitor.goal_result', 'INFO', {'case_status': phase if needs_attention else None,
+                                               'error_code': goal.get('last_error'),
+                                               'status': phase, 'recommendations': len(goal.get('recommendations') or ())})
         return True
 
     def reserve_request(self, job, slot, messages, config):

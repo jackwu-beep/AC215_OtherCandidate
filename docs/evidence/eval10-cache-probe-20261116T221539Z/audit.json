@@ -1,0 +1,30 @@
+{
+  "complete": true,
+  "formal_evaluation_run": false,
+  "paid_calls": 4,
+  "token_reduction_pct": 11.882038556976521,
+  "confirmed_cache_hit_rate": 0.9981587782952454,
+  "new_budget_usage_usd": 0.0118554,
+  "cost_estimate_with_reported_cache_usd": 0.00936708,
+  "project_committed_usd": 0.1204455,
+  "remaining_usd": 9.8795545,
+  "identical_pair_bodies_verified": true,
+  "input_semantics_equal": true,
+  "unknown_cache_counter_rows": [
+    "before-1",
+    "before-2",
+    "after-1"
+  ],
+  "code_sha256": {
+    "services/api/src/inspectbeforebuy_api/eval10/cache_probe.py": "4a63810ba57b26e23dd46ec755de56878a12439b0d67d71f52739709acd57f35",
+    "services/api/src/inspectbeforebuy_api/eval10/budget.py": "5125d94d173acb173c7ff4a3edc49a29f5564365b03b872afb22c7c8d7491f1b",
+    "scripts/eval10.py": "ca8b0fd67faef2204faacc332f4522d8d7f22c713f22e7dc62c6cc55071867c2"
+  },
+  "checks": {
+    "unit_tests": 70,
+    "failures": 0,
+    "skipped": 0,
+    "ruff": "passed",
+    "git_diff_check": "passed"
+  }
+}

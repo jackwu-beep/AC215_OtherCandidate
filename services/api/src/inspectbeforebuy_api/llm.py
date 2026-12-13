@@ -6,6 +6,7 @@ No provider name, model ID, or credential is embedded in business logic.
 from dataclasses import dataclass, field, replace
 import json
 import os
+from pathlib import Path
 import re
 import time
 from urllib.parse import urlparse
@@ -123,6 +124,11 @@ class Completion:
     telemetry: dict = field(default_factory=dict)
 
 
+def local_eval_campaign():
+    binding = Path(__file__).resolve().parents[4] / '.eval10-campaign'
+    return json.loads(binding.read_text())['database'] if binding.is_file() else None
+
+
 class JsonModel:
     def __init__(self, settings=None, *, transport=None, token_provider=None):
         self.settings = settings or ModelSettings.from_env()
@@ -136,6 +142,13 @@ class JsonModel:
                                               quota_project=self.settings.google_project)
 
     def complete(self, messages):
+        campaign = os.getenv('IBB_EVAL10_BUDGET_DB')
+        if not campaign and self.settings.provider != 'offline' and not isinstance(self.transport, httpx.MockTransport):
+            campaign = local_eval_campaign()
+        if campaign:
+            from .eval10.budget import EvalBudget
+            return EvalBudget(campaign).complete(self, self._complete, messages,
+                os.getenv('IBB_EVAL10_PHASE', 'formal'), os.getenv('IBB_EVAL10_LABEL', 'unspecified'))
         if os.getenv('IBB_PROVIDER_BUDGET_DB'):
             from .provider_budget import ProviderBudget
             return ProviderBudget(os.environ['IBB_PROVIDER_BUDGET_DB']).complete(self._complete, messages,
@@ -215,8 +228,11 @@ class JsonModel:
             result = response.json()
             if not isinstance(result, dict):
                 raise ModelError('model_output_invalid', receipt=receipt)
+            usage = result.get('usage') or {}
+            if isinstance(usage, dict) and isinstance(result.get('usageMetadata'), dict):
+                usage = {**usage, 'provider_usage_metadata': result['usageMetadata']}
             receipt = {'provider_request_id': response.headers.get('x-request-id') or result.get('id'),
-                'usage': result.get('usage') or {}, 'provider': cfg.provider, 'model': cfg.model}
+                'usage': usage, 'provider': cfg.provider, 'model': cfg.model}
             if result.get('error'):
                 description = json.dumps(result['error'])[:3000]
                 code = 'model_rate_limited' if re.search(r'throttl|too many|rate.?limit|quota', description, re.I) else 'model_provider_error'
@@ -236,7 +252,7 @@ class JsonModel:
                 raise ModelError('model_output_invalid', receipt=receipt) from error
             if not isinstance(data, dict):
                 raise ModelError('model_output_not_object', receipt=receipt)
-            return Completion(data, cfg.provider, cfg.model, result.get('usage') or {},
+            return Completion(data, cfg.provider, cfg.model, usage,
                               response.headers.get('x-request-id') or result.get('id'))
         except httpx.TimeoutException as exc:
             raise ModelError('model_timeout') from exc

@@ -87,3 +87,4 @@ data/releases/*
 !data/releases/*.dvc
 !data/releases/.gitignore
 data/backups/
+/.eval10-campaign

@@ -51,9 +51,13 @@ class UserFlowTests(unittest.TestCase):
 
     def tearDown(self):
         name = self._testMethodName
-        self.page.screenshot(path=str(self.output / (name + '.png')), full_page=True)
+        self.capture(name)
         self.context.tracing.stop(path=str(self.output / (name + '.zip')))
         self.context.close()
+
+    def capture(self, name):
+        self.page.screenshot(path=str(self.output / (name + '.png')), full_page=True,
+            mask=[self.page.get_by_label('Private access token', exact=True)], mask_color='#dce5df')
 
     def call(self, method, path, data=None, status=200, **kwargs):
         response = self.client.request(method, path, json=data, **kwargs)
@@ -80,10 +84,20 @@ class UserFlowTests(unittest.TestCase):
 
     def close_goals(self):
         for identity in self.goals:
-            goal = self.goal(identity)
-            if goal['lifecycle'] == 'OPEN':
-                self.call('POST', '/v1/goals/' + identity + '/actions',
-                    {'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'action': 'cancel'})
+            for attempt in range(8):
+                goal = self.goal(identity)
+                if goal['lifecycle'] != 'OPEN':
+                    break
+                response = self.client.post('/v1/goals/' + identity + '/actions',
+                    json={'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'action': 'cancel'})
+                if response.status_code == 409 and response.json().get('detail') == 'purchase_goal_changed':
+                    time.sleep(.05)
+                    continue
+                self.assertEqual(response.status_code, 200, response.text[:1000])
+                self.assertEqual(self.goal(identity)['lifecycle'], 'CANCELLED')
+                break
+            else:
+                self.fail('Goal kept changing during cancellation: ' + identity)
 
     def create(self, request='iPhone 13 at most USD 200 before tax', **values):
         data = {'event_id': uuid4().hex, 'request': request, 'category': 'phone', 'budget_scope': 'before_tax',
@@ -141,11 +155,11 @@ class UserFlowTests(unittest.TestCase):
         request = self.page.get_by_label('What do you want to buy, and what matters?', exact=True)
         request.fill('iPhone 13 at most USD 200 before tax')
         request.press('Tab')
-        self.page.get_by_role('button', name='Review new purchase', exact=True).click()
-        self.page.get_by_role('button', name='Apply confirmed instruction', exact=True).click()
+        self.page.get_by_role('button', name='Start search', exact=True).click()
         self.page.wait_for_url(re.compile(r'.*[?&]goal_id=.+'))
         identity = parse_qs(urlparse(self.page.url).query)['goal_id'][0]
         self.goals.append(identity)
+        expect(self.page.get_by_role('button', name='Apply confirmed instruction', exact=True)).to_have_count(0)
         goal = self.ready(identity)
         self.assertEqual(goal['budget_scope'], 'before_tax')
         self.assertEqual(goal['requirements'][0]['evidence_kind'], 'seller_statement')
@@ -155,6 +169,8 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_text('Reference guidance', exact=True).click()
         expect(self.page.get_by_role('link', name=goal['model_guidance'][0]['title'], exact=True).first).to_be_visible()
         self.page.get_by_role('tab', name='Meets conditions', exact=False).click()
+        self.page.locator('[class*="st-key-candidate_card_"]').first.scroll_into_view_if_needed()
+        self.capture('purchase-board')
         self.page.get_by_role('button', name='Review investigation', exact=True).first.click()
         self.page.get_by_text('Questions and evidence', exact=True).click()
         self.page.get_by_text('Inspect a phone screen photo', exact=True).click()
@@ -176,15 +192,19 @@ class UserFlowTests(unittest.TestCase):
                 button.click()
                 expect(self.page.get_by_text('Model finding: ' + finding, exact=True)).to_be_visible()
                 self.assert_original(goal, candidate, raw)
+                self.page.get_by_text('Model finding: ' + finding, exact=True).scroll_into_view_if_needed()
+                self.capture('prediction-' + name.replace('.', '-'))
         before = self.goal(identity)
         self.page.reload()
         self.login(identity)
         self.stack.run('restart', 'db', 'qdrant', 'rag', 'vision', 'api', 'app')
-        self.stack.run('up', '-d', '--wait', '--wait-timeout', '180')
+        # The supported startup entry refreshes dynamic ports and browser URLs.
+        self.stack.up()
         bootstrap = self.stack.run('exec', '-T', 'rag', 'cat', '/workspace/bootstrap.json', capture_output=True, text=True)
         self.assertTrue(json.loads(bootstrap.stdout)['reused'])
         self.urls.update(self.stack.urls())
         self.client.base_url = self.urls['api']
+        self.assert_public_api_url()
         after = self.goal(identity)
         self.assertEqual(before['recommendations'], after['recommendations'])
         self.assertEqual(before['model_requests_used'], after['model_requests_used'])
@@ -197,6 +217,55 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_role('button', name='Save purchase outcome', exact=True).click()
         purchased = self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
         self.assertEqual(purchased['selected_candidate_id'], candidate['candidate_id'])
+
+    def test_mobile_login_is_visible_and_sidebar_reopens_after_login(self):
+        self.page.set_viewport_size({'width': 375, 'height': 667})
+        self.page.goto(self.urls['app'])
+        token = self.page.get_by_label('Private access token', exact=True)
+        expect(token).to_be_in_viewport()
+        submit = self.page.get_by_role('button', name='Continue', exact=True)
+        expect(submit).to_be_in_viewport()
+        token.fill('00000000')
+        submit.click()
+        expect(self.page.get_by_text('That code didn’t work.', exact=False)).to_be_visible()
+        expect(token).to_be_in_viewport()
+        token.fill(self.config['tokens']['demo'])
+        submit.click()
+        expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
+        request = self.page.get_by_label('What do you want to buy, and what matters?', exact=True)
+        expect(request).to_be_in_viewport()
+        for width, height in [(375, 667), (768, 1024), (1024, 768)]:
+            self.page.set_viewport_size({'width': width, 'height': height})
+            expect(request).to_be_in_viewport()
+            expect(self.page.get_by_role('button', name='Start search', exact=True)).to_be_visible()
+            bounds = request.bounding_box()
+            self.assertGreaterEqual(bounds['x'], 0)
+            self.assertLessEqual(bounds['x'] + bounds['width'], width + 1)
+        self.page.set_viewport_size({'width': 1440, 'height': 1100})
+        self.login()
+        sidebar = self.page.get_by_test_id('stSidebar')
+        if sidebar.get_attribute('aria-expanded') == 'false':
+            self.page.get_by_test_id('stExpandSidebarButton').click()
+        sidebar.hover()
+        self.page.get_by_test_id('stSidebarCollapseButton').get_by_role('button').click()
+        # The sidebar must reopen without rendering a second password field.
+        logout = sidebar.get_by_role('button', name='Sign out', exact=True)
+        expect(token).to_have_count(0)
+        expect(self.page.get_by_test_id('stSidebar')).to_have_attribute('aria-expanded', 'false')
+        expect(logout).not_to_be_in_viewport()
+        reopen = self.page.get_by_test_id('stExpandSidebarButton')
+        expect(reopen).to_be_visible()
+        reopen.click()
+        expect(logout).to_be_in_viewport()
+        self.capture('login-sidebar-restored')
+        self.assert_public_api_url()
+        self.login()
+
+    def assert_public_api_url(self):
+        # Check the actual running UI configuration rather than only its seed file.
+        result = self.stack.run('exec', '-T', 'app', 'python', '-c',
+            'import os; print(os.environ["GOALS_PUBLIC_API_URL"])', capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), self.urls['api'])
 
     def test_upload_limits_invalid_images_and_owner_isolation(self):
         goal = self.ready(self.create()['goal_id'])
@@ -226,8 +295,11 @@ class UserFlowTests(unittest.TestCase):
             self.call('GET', route, status=404, headers=other)
         self.call('POST', path, {'data_base64': base64.b64encode(jpg).decode()}, status=404, headers=other)
         self.page.get_by_role('dialog').get_by_role('button', name='Close', exact=True).click()
+        self.page.get_by_test_id('stSidebar').get_by_role('button', name='Sign out', exact=True).click()
+        expect(self.page.get_by_label('Private access token', exact=True)).to_have_count(1)
         self.page.get_by_label('Private access token', exact=True).fill(self.config['tokens']['other'])
         self.page.get_by_label('Private access token', exact=True).press('Enter')
+        expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
         expect(self.page.get_by_role('dialog')).to_have_count(0)
         expect(self.page.get_by_text('Apple iPhone 13 128GB Unlocked', exact=False)).to_have_count(0)
 
@@ -239,6 +311,8 @@ class UserFlowTests(unittest.TestCase):
             self.upload('screen.jpg', (ASSETS / 'screen_cracked.jpg').read_bytes())
             self.page.get_by_role('button', name='Check screen photo', exact=True).click()
             expect(self.page.get_by_text('Photo model is unavailable.', exact=False)).to_be_visible()
+            self.page.get_by_text('Photo model is unavailable.', exact=False).scroll_into_view_if_needed()
+            self.capture('vision-unavailable')
             current = self.goal(goal['goal_id'])
             self.assertEqual(goal['recommendations'], current['recommendations'])
             self.assertEqual(goal['model_requests_used'], current['model_requests_used'])
@@ -256,6 +330,8 @@ class UserFlowTests(unittest.TestCase):
             self.login(goal['goal_id'])
             expect(self.page.get_by_text('Reference guidance is temporarily unavailable.', exact=False)).to_be_visible()
             expect(self.page.get_by_text('No listings', exact=False).first).to_be_visible()
+            self.page.get_by_text('No listings', exact=False).first.scroll_into_view_if_needed()
+            self.capture('rag-unavailable-empty-results')
         finally:
             self.stack.run('up', '-d', '--no-deps', '--wait', 'rag')
         recovered = self.ready(self.create()['goal_id'])

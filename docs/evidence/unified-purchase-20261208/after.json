@@ -1,0 +1,16 @@
+{
+  "http_status": 202,
+  "tracker_revision": 2,
+  "investigation_revision": 2,
+  "result_fresh": false,
+  "status": "QUEUED",
+  "evidence_texts": [
+    "The battery health is 87% on the actual offered phone."
+  ],
+  "job_revisions": [
+    1,
+    2
+  ],
+  "fixture_model_calls": 0,
+  "worker_ticks_after_reply": 0
+}

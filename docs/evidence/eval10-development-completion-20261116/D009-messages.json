@@ -1,0 +1,86 @@
+{
+  "outgoing": [
+    {
+      "id": "gmo_58c957b977745b460ee3cfa7075a469b",
+      "status": "SENT",
+      "candidate_id": "gc_7bcccdb4689d06cd2ebb58b0b66f3a8c",
+      "source": {
+        "listing_id": "103894790380",
+        "seller": "seller-d009-a"
+      },
+      "buyer": "local-eval-buyer",
+      "account_version": 1,
+      "text": "Hi, For the exact unit you'd ship, can you confirm screen no visible cracks? Please send a current screenshot or record for that unit. Thanks.",
+      "task_id": "task_1135bafb27f151b07ac6019f",
+      "kind": "seller_contact",
+      "case_id": "inv_bdc60b3be4741de3f3dc03b22d75ca92",
+      "case_revision": 1,
+      "input_fingerprint": "a87fa002503186f5b2cadd9dce4c3e22fc7274b87f32244e0b279dab78e43198",
+      "listing_scope": "6bc3338856a7707f832e859b9f4379a20258ee3b58cae9c2c8d11777d7fd7006",
+      "requirements_revision": 1,
+      "authorized_at": "2026-11-17T00:52:38.706614+00:00",
+      "event_id": "approve-task_1135bafb27f151b07ac6019f",
+      "memory_signature": "7b6f3b3814a45414ec9d74cc5271c38511aa037bd4f186457d6ad332438e0a62",
+      "check_ids": [
+        "check_ed55b92b156f2c1df01c65e4"
+      ],
+      "receipt": {
+        "messageId": "local-gmo_58c957b977745b460ee3cfa7075a469b",
+        "messageBody": "Hi, For the exact unit you'd ship, can you confirm screen no visible cracks? Please send a current screenshot or record for that unit. Thanks."
+      }
+    }
+  ],
+  "incoming": [
+    {
+      "id": "gmi_6136db7a19694eccca019fd64a320404",
+      "status": "APPLIED",
+      "candidate_id": "gc_7bcccdb4689d06cd2ebb58b0b66f3a8c",
+      "sha256": "195b467926bef8f197188891d67eccff2e17a18b92c7557933e4283c9920e9f2",
+      "conversation_id": "local-conversation",
+      "reply": {
+        "messageId": "partial-d009-57eede99e156-development-completion-v1-event-0",
+        "messageBody": "这是当前出售这台手机的正面。",
+        "senderUsername": "seller-d009-a",
+        "recipientUsername": "local-eval-buyer",
+        "createdDate": "2026-11-17T00:52:38.735247+00:00",
+        "messageMedia": [
+          {
+            "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/4752ec04008c67cc185583ab6a356c9a7cdd66dd26b2c5688849a4d28171613f.png",
+            "sha256": "4752ec04008c67cc185583ab6a356c9a7cdd66dd26b2c5688849a4d28171613f"
+          }
+        ]
+      },
+      "outbox_id": "gmo_58c957b977745b460ee3cfa7075a469b",
+      "images": [
+        {
+          "sha256": "4752ec04008c67cc185583ab6a356c9a7cdd66dd26b2c5688849a4d28171613f",
+          "image_id": "gimg_4752ec04008c67cc185583ab",
+          "reading": null,
+          "processing_status": "image_review_required",
+          "error": "no readable applicable setting value; evidence remains unknown",
+          "ocr_text": "",
+          "ocr_attempts": [
+            {
+              "mode": 6,
+              "text": "",
+              "words": []
+            },
+            {
+              "mode": 12,
+              "text": "",
+              "words": []
+            }
+          ],
+          "processor_version": "goal-media-v1",
+          "cache_hit": false,
+          "source_message_id": "partial-d009-57eede99e156-development-completion-v1-event-0",
+          "subject": "v1|103894790380|0",
+          "association": "seller_asserted_unit",
+          "bound_at": "2026-11-17T00:52:39.216173+00:00"
+        }
+      ],
+      "media_error": null,
+      "image_review_required": true
+    }
+  ]
+}

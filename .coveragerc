@@ -4,7 +4,7 @@ relative_files = True
 data_file = test/output/ci/api/.coverage
 
 [report]
-fail_under = 50
+fail_under = 70
 precision = 2
 show_missing = True
 

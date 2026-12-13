@@ -17,7 +17,7 @@ services:
     volumes:
       - vectors:/qdrant/storage
   rag-init:
-    image: ${IBB_LOCAL_PROJECT:?}-rag:local
+    image: ${IBB_LOCAL_RAG_IMAGE:-ibb-runtime-rag:local}
     healthcheck:
       disable: true
     environment: &rag-env
@@ -30,7 +30,7 @@ services:
       qdrant:
         condition: service_started
   rag:
-    image: ${IBB_LOCAL_PROJECT:?}-rag:local
+    image: ${IBB_LOCAL_RAG_IMAGE:-ibb-runtime-rag:local}
     build:
       context: ${IBB_LOCAL_RAG_CONTEXT:?}
     environment: *rag-env
@@ -40,7 +40,7 @@ services:
       rag-init:
         condition: service_completed_successfully
   vision:
-    image: ${IBB_LOCAL_PROJECT:?}-vision:local
+    image: ${IBB_LOCAL_VISION_IMAGE:-ibb-runtime-vision:local}
     build:
       context: ${IBB_LOCAL_VISION_CONTEXT:?}
     environment:
@@ -53,7 +53,10 @@ services:
       start_period: 30s
       retries: 30
   api:
-    image: ${IBB_LOCAL_PROJECT:?}-api:local
+    image: ${IBB_LOCAL_API_IMAGE:-ibb-runtime-api:local}
+    env_file:
+      - path: ../.env.traceroot
+        required: false
     build:
       context: ..
       dockerfile: services/api/Dockerfile
@@ -74,6 +77,7 @@ services:
       RAG_URL: http://rag:8001
       VISION_URL: http://vision:8080
       VISION_TIMEOUT_SECONDS: '10'
+      IBB_GOAL_VISION_MANIFEST_JSON: ${IBB_LOCAL_VISION_PIN:-}
       WEB_SEARCH_PROVIDER: disabled
       COMMUNITY_SEARCH_PROVIDER: public_web
       XHS_RETRIEVAL_ENABLED: '0'
@@ -91,7 +95,7 @@ services:
       rag:
         condition: service_healthy
   app:
-    image: ${IBB_LOCAL_PROJECT:?}-app:local
+    image: ${IBB_LOCAL_APP_IMAGE:-ibb-runtime-app:local}
     build:
       context: ../services/app
     environment:

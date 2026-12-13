@@ -6,9 +6,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev && uv cache clean
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app && mkdir -p /workspace && chown app:app /workspace
-COPY --chown=app:app src ./src
-COPY --chown=app:app seed /opt/ibb-rag
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src RAG_ROOT=/workspace
+COPY download_model_assets.py /tmp/download_model_assets.py
+COPY seed/data/manifests/rag_models_v1.json /opt/ibb-rag/data/manifests/rag_models_v1.json
+RUN python /tmp/download_model_assets.py rag /opt/ibb-rag
+COPY --chown=app:app seed /opt/ibb-rag
+COPY --chown=app:app src ./src
 USER app
 RUN python -c "from pathlib import Path; from inspectbeforebuy_rag.models import bootstrap; bootstrap(Path('/opt/ibb-rag'))"
 ENV HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2

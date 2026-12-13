@@ -1,0 +1,43 @@
+{
+  "schema": "ibb-gke-v1",
+  "project": "ac215-507917",
+  "region": "us-east1",
+  "cluster": "ibb-ms5",
+  "namespace": "inspectbeforebuy",
+  "registry": "us-east1-docker.pkg.dev/ac215-507917/inspectbeforebuy",
+  "runtime_account": "ibb-goals-runtime@ac215-507917.iam.gserviceaccount.com",
+  "deployer_account": "ibb-gke-deployer@ac215-507917.iam.gserviceaccount.com",
+  "sql_instance": "ac215-507917:us-east1:ibb-goals-db",
+  "bucket": "ac215-507917-goals-runtime",
+  "public_host": "inspectbeforebuy.example.com",
+  "static_ip": "ibb-ms5-public",
+  "model_config": "config/goals.models.example.json",
+  "vision_manifest": "config/goals.vision.example.json",
+  "secrets": {
+    "database-url": {
+      "name": "ibb-goals-db-url",
+      "version": "1"
+    },
+    "users": {
+      "name": "ibb-goals-users",
+      "version": "1"
+    },
+    "ebay-client-id": {
+      "name": "ibb-ebay-client-id",
+      "version": "1"
+    },
+    "ebay-client-secret": {
+      "name": "ibb-ebay-client-secret",
+      "version": "1"
+    }
+  },
+  "project_number": "721196866177",
+  "repository": "jackwu-beep/AC215_OtherCandidate",
+  "worker_paused": true,
+  "cluster_mode": "standard",
+  "zone": "us-east1-b",
+  "machine_type": "e2-standard-2",
+  "node_count": 1,
+  "resources_profile": "demo",
+  "scaling_replicas": 2
+}

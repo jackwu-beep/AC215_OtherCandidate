@@ -1,0 +1,38 @@
+app tests 依赖隔离修复
+
+原 CI：d25ffeb9ad736575f8eaffa41d60468430a7d4de
+https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44001516515
+失败 job：https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/44001516515/job/133766490858
+原 app job：18 秒，61 项，4 项导入错误，ModuleNotFoundError: pydantic
+
+根因：4 个执行完整后端工作流的测试被放进隔离的 app 组。本地混合依赖环境掩盖了问题。
+修复：4 个测试方法原样移入根目录 API 集成测试组，纯页面组保留 5 个检查页面测试；抽取共享夹具。
+API CI 本来就安装 API 和 app 依赖，不需修改工作流或产品依赖。方法体 AST 比对全部相同，没有删减断言或增加 skip。
+
+离线验证
+修复前：不含 pydantic 的 app 环境运行原模块，9 项中 4 项错误，见 app-before.log
+修复后：相同 app 环境运行整个 app 组，57 项通过，见 app-after.log
+API + app 集成环境：4 项集成测试通过，见 integration-after.log
+静态检查通过，见 lint.log
+4 个测试方法的迁移核对见 test-move-verification.json
+
+复现命令
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline <app-python> -m unittest discover -s services/app/tests -q
+PYTHONPATH=services/api/src:services/app/src:. IBB_ENV_FILE=/dev/null LLM_PROVIDER=offline <api-python> -m unittest test.test_eval_review_integration -v
+
+费用：本轮 DeepSeek 调用 0；累计 90 次请求，占额 $0.4481343 / $10，正式评测关闭，见 budget-check.json
+详细“踩坑日记”见 ../eval10-image-fixes-20261116/REPORT.txt，第 1 至 10 项
+远端验收：推送后按新 SHA 检查 CI 汇总，最终链接和结果另记录在本目录
+
+整轮 CI 后续发现的迁移问题
+9c2e0ba 的 app tests 已在 18 秒通过；其他服务、容器构建、完整浏览器流程全部通过。
+API 执行 1,538 项，0 断言失败、1 个错误、1 项历史原图缺失 skip；错误是图片功能新增两张表后，存储迁移的显式清单没有同步。
+见 remote-9c2e0ba-failure.txt。四轮议价验收当时因前一步错误没有执行，不能算作通过。
+
+修复将 purchase_goal_image_cache 与 purchase_goal_message_images 加入快照、指纹、导入、比较和目标非空检查，目标端预先初始化图片表。
+新增 test/test_goal_media_migration.py：有数据迁移、原图与 OCR 缓存复用、消息关联、另一台商品标记、重复迁移、源数据不变，以及目标已有图片缓存时拒绝导入。
+本地 SQLite 验证：3 项执行通过，1 项 PostgreSQL 测试在此步骤明确跳过。
+独立真实 PostgreSQL 验证：99 项全部通过，0 skip；该步骤实际执行了前一步跳过的图片迁移测试，以及回执、对象存储、记忆、工作上下文和任务运行时回归。
+本轮新增费用仍为 0。新增“踩坑日记”第 10 项记录完整过程。
+
+补充验收完成：四轮离线议价验收，每轮 73 项全部通过、0 skip；见 negotiation/summary.json 和各 trial 日志。临时 PostgreSQL 实例已停止并清理。

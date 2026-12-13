@@ -127,17 +127,19 @@ class CapacityWorkspaceTests(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertFalse(next(w for w in app.checkbox if w.label=='Storage').value)
 
-    def test_search_phrase_alone_seeds_new_purchase_and_preview(self):
+    def test_search_phrase_alone_seeds_new_purchase_in_one_click(self):
         with patch('inspectbeforebuy_app.goal_client.call',side_effect=self.call):
             app=self.page()
             next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('A phone with battery health 90% plus').run()
             next(w for w in app.text_input if w.label=='eBay search phrase').set_value('iphone 15pro 512g').run()
             self.assertFalse(app.exception)
             self.assertEqual(next(w for w in app.number_input if w.label=='Storage value (GB)').value,512)
-            next(w for w in app.button if w.label=='Review new purchase').click().run()
+            next(w for w in app.button if w.label=='Start search').click().run()
             self.assertFalse(app.exception)
-            self.assertTrue(app.session_state['goal_input_preview']['ready'])
-            row=next(r for r in app.session_state['goal_input_preview']['requirements'] if r['attribute']=='storage_gb')
+            goals=self.call('GET','/v1/goals')
+            self.assertEqual(len(goals),1)
+            saved=self.call('GET','/v1/goals/'+goals[0]['goal_id'])
+            row=next(r for r in saved['requirements'] if r['attribute']=='storage_gb')
             self.assertEqual(row['target'],512)
 
     def test_saving_old_goal_adds_capacity_without_a_new_goal_or_budget_reset(self):

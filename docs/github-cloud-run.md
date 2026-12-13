@@ -4,8 +4,10 @@ Two workflows separate validation from production publishing:
 
 | Workflow | Trigger | Work performed |
 |---|---|---|
-| [CI](../.github/workflows/pr-checks.yml) | PRs targeting `main`/`milestone*`; pushes to `main`, `milestone*` and `release/**` | Lint, all four image builds, API coverage ≥50%, existing service tests and full browser acceptance with isolated PostgreSQL, Vision and RAG; no cloud credentials |
-| [Production Deploy](../.github/workflows/cloud-run.yml) | Application/configuration updates pushed to `main` after merging a PR | Build and publish API/UI images to Artifact Registry, check candidate revisions and release the four goal services |
+| [CI](../.github/workflows/pr-checks.yml) | PRs targeting `main`/`milestone*`; pushes to `main`, `milestone*` and `release/**` | Lint, exact-image reuse or build for four runtime services, API coverage ≥50%, existing service tests and full browser acceptance on those same images; no cloud credentials |
+| [Production Deploy](../.github/workflows/cloud-run.yml) | Application/configuration updates pushed to `main` after merging a PR | Reuse API/UI images by content key or publish changed inputs, check candidate revisions and release the four goal services |
+
+See [incremental builds](build-performance.md) for cache keys, model layers, local reuse and acceptance checks.
 
 Develop on a feature branch, open a PR into the active milestone branch, then release the accepted milestone through a PR into `main`. Require the aggregate `CI passed` check before merging; it requires every build, lint, coverage, service-test and browser job to succeed. Enforcing this policy against direct pushes requires repository branch protection configured by an administrator. The production workflow also permits a manual retry of the accepted `main` revision. Vision remains the existing independent service. Documentation-only changes do not trigger a push deployment. Earlier runs retain their historical `Cloud Run Release` name.
 
@@ -68,8 +70,8 @@ The earlier provider can be re-enabled with the same command using `--no-disable
 
 ## Release behavior
 
-1. Before merging, pass **CI** using locked service environments, isolated PostgreSQL and the complete local application/browser suite. PR runs have no cloud deployment job. See [test scope and artifacts](../test/README.md#continuous-integration). The production workflow starts after `main` is updated.
-2. Build Linux/amd64 images with Docker Buildx, tag them with the full commit SHA and push them to Artifact Registry. Build caches are separate for API and UI.
+1. Before merging, pass **CI** using locked service environments, isolated PostgreSQL and the complete local application/browser suite. PR runs have no cloud deployment job. After `main` is updated, the production workflow must wait for successful main-push CI and its required aggregate for that exact SHA, before requesting cloud credentials. PR results, another revision, missing/skipped aggregates and failed runs cannot authorize deployment. Manual releases enforce the same check. The linked `ci.json` receipt is included with the release artifact. See [test scope and artifacts](../test/README.md#continuous-integration).
+2. Resolve Linux/amd64 API/UI images by their independent input-content tags. Reuse existing immutable digests, or build missing inputs with Docker Buildx and publish content/commit tags. Build caches are separate for API and UI.
 3. Refresh cloud authentication and skip publishing a push superseded by a newer `main` commit.
 4. Record existing serving revisions. For existing services, deploy tagged candidate revisions with no production traffic. New services receive their first serving revision because there is no previous version.
 5. Check the tagged API's PostgreSQL/GCS readiness, worker health, redirect health and UI health. API/worker requests use service identity tokens and must reject unauthenticated requests. These probes do not call eBay/models or create user goals.

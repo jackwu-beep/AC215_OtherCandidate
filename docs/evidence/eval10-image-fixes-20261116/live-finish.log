@@ -1,0 +1,3892 @@
+{"timestamp":"2026-11-17T01:33:22.785117+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:33:23.127514+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"model_role":"planner","model_call_id":"229637025d984d96aa6c010277553eac","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:33:26.732619+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"model_role":"planner","model_call_id":"229637025d984d96aa6c010277553eac","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":3911.873,"provider_request_id":"486ef0bb-42c2-421f-b6b9-d8068ab097dd","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":10273,"completion_tokens":269,"total_tokens":10542}
+{"timestamp":"2026-11-17T01:33:26.740747+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_1a3a26f3b2eaa9d13ecab1290a1800b9","generation":1,"case_id":"inv_0336cdf197702291292a201baf0e4f62","status":"SUCCEEDED","source_call_id":"1c02c395a8989b17c8a6647667c7e3ac4c98098c6e67bd1769d72bc82fb0d7f8","provider_request_id":"486ef0bb-42c2-421f-b6b9-d8068ab097dd"}
+{"timestamp":"2026-11-17T01:33:26.750701+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_1a3a26f3b2eaa9d13ecab1290a1800b9","generation":1,"case_id":"inv_0336cdf197702291292a201baf0e4f62","tool":"review_goal_pursuit","status":"STARTED","source_call_id":"research_call_9b721d14eb154dc899b961b10a8dcfdb","revision":3}
+{"timestamp":"2026-11-17T01:33:26.761417+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"source_call_id":"research_call_9b721d14eb154dc899b961b10a8dcfdb","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:33:26.761537+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"tool":"review_goal_pursuit","status":"SUCCEEDED","duration_ms":16.198,"origin":"tool"}
+{"timestamp":"2026-11-17T01:33:26.764782+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_1a3a26f3b2eaa9d13ecab1290a1800b9","generation":1,"case_id":"inv_0336cdf197702291292a201baf0e4f62","tool":"decision_reconciled","status":"SUCCEEDED","source_call_id":"research_call_8bd1312d3d724d2e8ced1bb1d032aa23","revision":3}
+{"timestamp":"2026-11-17T01:33:26.785357+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_b6c44b67377e5db5b16a364041d000e3","generation":1,"tool":"INVESTIGATE","duration_ms":4000.427}
+{"timestamp":"2026-11-17T01:33:26.793132+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:33:26.826890+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"model_role":"planner","model_call_id":"fa85654642874a7eb50a25e5d4affa02","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:33:30.163268+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"model_role":"planner","model_call_id":"fa85654642874a7eb50a25e5d4affa02","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":3338.831,"provider_request_id":"a3c563a0-457c-4695-bb68-8fcf171ad016","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":10357,"completion_tokens":312,"total_tokens":10669}
+{"timestamp":"2026-11-17T01:33:30.170850+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_4ecd3145c453b5190935c92a77c0ed22","generation":1,"case_id":"inv_45a8b7c61cb90d9202c5e97b1a209aa4","status":"SUCCEEDED","source_call_id":"eff5a73a65ebe594a2a9e6412e519bdb589ddc13dcc09b0e99703bbdaf8e6283","provider_request_id":"a3c563a0-457c-4695-bb68-8fcf171ad016"}
+{"timestamp":"2026-11-17T01:33:30.179532+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_4ecd3145c453b5190935c92a77c0ed22","generation":1,"case_id":"inv_45a8b7c61cb90d9202c5e97b1a209aa4","tool":"review_goal_pursuit","status":"STARTED","source_call_id":"research_call_1e35c28236bb4333bea4a74979bff714","revision":3}
+{"timestamp":"2026-11-17T01:33:30.186462+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"source_call_id":"research_call_1e35c28236bb4333bea4a74979bff714","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:33:30.186528+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"tool":"review_goal_pursuit","status":"SUCCEEDED","duration_ms":11.371,"origin":"tool"}
+{"timestamp":"2026-11-17T01:33:30.188467+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_4ecd3145c453b5190935c92a77c0ed22","generation":1,"case_id":"inv_45a8b7c61cb90d9202c5e97b1a209aa4","tool":"decision_reconciled","status":"SUCCEEDED","source_call_id":"research_call_4409460ea251405fae289111f90ab72b","revision":3}
+{"timestamp":"2026-11-17T01:33:30.203269+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c3ccff030f384da3ed593f2df3d0065b","generation":1,"tool":"INVESTIGATE","duration_ms":3410.124}
+{"timestamp":"2026-11-17T01:33:30.212236+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_15c96f761b1390c65a567b7f0ddabeec","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:33:30.466905+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_15c96f761b1390c65a567b7f0ddabeec","generation":1,"model_role":"reviewer","model_call_id":"bf45302c829442a097757408e6f7a0f7","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:35:30.513904+00:00","severity":"ERROR","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_15c96f761b1390c65a567b7f0ddabeec","generation":1,"model_role":"reviewer","model_call_id":"bf45302c829442a097757408e6f7a0f7","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"UNKNOWN","error_code":"model_timeout","exception_type":"ModelError","provider_request_id":null,"duration_ms":120266.821,"dispatched":true,"origin":"live_provider","usage_known":false,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":null,"completion_tokens":null,"total_tokens":null}
+{"timestamp":"2026-11-17T01:35:30.521902+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_bf7252bdaf299d272ed2d2e580eca109","generation":1,"case_id":"inv_0336cdf197702291292a201baf0e4f62","status":"UNKNOWN","source_call_id":"f70d2a730a07daa47de9f52895e445c48bc2096d0c25dbd9780796a696a12dd9","provider_request_id":null}
+{"timestamp":"2026-11-17T01:35:30.523847+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_bf7252bdaf299d272ed2d2e580eca109","generation":1,"case_id":"inv_0336cdf197702291292a201baf0e4f62","tool":"investigation_error","status":"REJECTED","source_call_id":"research_call_2b76cccd7cea4292bd7fa1513123a626","revision":3}
+{"timestamp":"2026-11-17T01:35:30.540022+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_15c96f761b1390c65a567b7f0ddabeec","generation":1,"tool":"INVESTIGATE","duration_ms":120327.29}
+{"timestamp":"2026-11-17T01:35:30.556344+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_48a159655448fd7f67dec26b81d59619","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:30.565376+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_48a159655448fd7f67dec26b81d59619","generation":1,"tool":"RANK","duration_ms":9.048}
+{"timestamp":"2026-11-17T01:35:30.573181+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_ad4e2c9d23d469de418fa69bbbb80d75","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:30.619180+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_ad4e2c9d23d469de418fa69bbbb80d75","generation":1,"model_role":"reviewer","model_call_id":"fb4ee6ac94b04d3ba10d05e6578b7720","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:35:35.064620+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_ad4e2c9d23d469de418fa69bbbb80d75","generation":1,"model_role":"reviewer","model_call_id":"fb4ee6ac94b04d3ba10d05e6578b7720","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":4449.526,"provider_request_id":"e22a8d02-c71f-4e31-af2e-8bb3cc5b056d","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":15088,"completion_tokens":465,"total_tokens":15553}
+{"timestamp":"2026-11-17T01:35:35.072668+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"research_53c5487e0b3299a38abe88f9a8047814","generation":1,"case_id":"inv_45a8b7c61cb90d9202c5e97b1a209aa4","status":"SUCCEEDED","source_call_id":"d7561030c26c42d8e6609015141ef2bddf27fc873fbc5074c454575af93c34b7","provider_request_id":"e22a8d02-c71f-4e31-af2e-8bb3cc5b056d"}
+{"timestamp":"2026-11-17T01:35:35.094911+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_ad4e2c9d23d469de418fa69bbbb80d75","generation":1,"tool":"INVESTIGATE","duration_ms":4521.709}
+{"timestamp":"2026-11-17T01:35:35.103666+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_aeadd4934de382e7eb176f7638d89e9e","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.113469+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_aeadd4934de382e7eb176f7638d89e9e","generation":1,"tool":"RANK","duration_ms":9.824}
+{"timestamp":"2026-11-17T01:35:35.121009+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_43d6fe0f518ec8c6cc57b34b7e7cb628","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.129407+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_43d6fe0f518ec8c6cc57b34b7e7cb628","generation":1,"tool":"RANK","duration_ms":8.406}
+{"timestamp":"2026-11-17T01:35:35.136438+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_dbbcef93d42d0438ae9358fd13b05c66","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.144211+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_dbbcef93d42d0438ae9358fd13b05c66","generation":1,"tool":"RANK","duration_ms":7.777}
+{"timestamp":"2026-11-17T01:35:35.238900+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_369455e6619accc2058593b8a9dad072","generation":1,"tool":"DETAIL"}
+{"timestamp":"2026-11-17T01:35:35.242104+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_369455e6619accc2058593b8a9dad072","generation":1,"tool":"DETAIL","duration_ms":3.235}
+{"timestamp":"2026-11-17T01:35:35.248383+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_a3e31ca697efbc1b5f6a6ec59cfe191f","generation":1,"tool":"DETAIL"}
+{"timestamp":"2026-11-17T01:35:35.252309+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_a3e31ca697efbc1b5f6a6ec59cfe191f","generation":1,"tool":"DETAIL","duration_ms":3.934}
+{"timestamp":"2026-11-17T01:35:35.258601+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_69fee13ece0d8d8dccd29eef080ef3d6","generation":1,"tool":"DETAIL"}
+{"timestamp":"2026-11-17T01:35:35.261732+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_69fee13ece0d8d8dccd29eef080ef3d6","generation":1,"tool":"DETAIL","duration_ms":3.159}
+{"timestamp":"2026-11-17T01:35:35.267921+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_7c39eef29188468f7be4ab4936af4c22","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.278438+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_7c39eef29188468f7be4ab4936af4c22","generation":1,"tool":"RANK","duration_ms":10.498}
+{"timestamp":"2026-11-17T01:35:35.284722+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_0d330da383fc128eb5625a875acdd428","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.291953+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_0d330da383fc128eb5625a875acdd428","generation":1,"tool":"RANK","duration_ms":7.248}
+{"timestamp":"2026-11-17T01:35:35.298477+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_da16d371908023a4fa3c194e205e272d","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.305798+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_da16d371908023a4fa3c194e205e272d","generation":1,"tool":"RANK","duration_ms":7.311}
+{"timestamp":"2026-11-17T01:35:35.311942+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c5944873629c692a46fae14971f3196e","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:35.322795+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c5944873629c692a46fae14971f3196e","generation":1,"tool":"INVESTIGATE","duration_ms":10.862}
+{"timestamp":"2026-11-17T01:35:35.329041+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c160a1166881eefe9966a8afbc2da032","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.336306+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_ceb46e864069842429442adf4fc1d858","job_id":"gj_c160a1166881eefe9966a8afbc2da032","generation":1,"tool":"RANK","duration_ms":7.272}
+{"timestamp":"2026-11-17T01:35:35.476705+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4df75d394bcf9086a8a2c7b5379cf39e","generation":1,"tool":"PLAN"}
+{"timestamp":"2026-11-17T01:35:35.477978+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4df75d394bcf9086a8a2c7b5379cf39e","generation":1,"tool":"PLAN","duration_ms":1.295}
+{"timestamp":"2026-11-17T01:35:35.483482+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_df3d1ac930f018014d65a7c15d4c80d1","generation":1,"tool":"SEARCH"}
+{"timestamp":"2026-11-17T01:35:35.485946+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_df3d1ac930f018014d65a7c15d4c80d1","generation":1,"tool":"SEARCH","duration_ms":2.461}
+{"timestamp":"2026-11-17T01:35:35.491128+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_df7944f74f7c9ca9826d123cf6ab3939","generation":1,"tool":"DETAIL"}
+{"timestamp":"2026-11-17T01:35:35.494239+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_df7944f74f7c9ca9826d123cf6ab3939","generation":1,"tool":"DETAIL","duration_ms":3.102}
+{"timestamp":"2026-11-17T01:35:35.499308+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_dafe582fca7dc18a7fbe7f817d2c7051","generation":1,"tool":"DETAIL"}
+{"timestamp":"2026-11-17T01:35:35.502729+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_dafe582fca7dc18a7fbe7f817d2c7051","generation":1,"tool":"DETAIL","duration_ms":3.414}
+{"timestamp":"2026-11-17T01:35:35.507746+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_50868da8e78bbb86365650a9f6651562","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.520005+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_50868da8e78bbb86365650a9f6651562","generation":1,"tool":"RANK","duration_ms":12.26}
+{"timestamp":"2026-11-17T01:35:35.525658+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_f7ae0f648c543f72a1a5bc482e5989d6","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.531468+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_f7ae0f648c543f72a1a5bc482e5989d6","generation":1,"tool":"RANK","duration_ms":5.814}
+{"timestamp":"2026-11-17T01:35:35.536359+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_d2b0bf7de2ff96cfdedc3032e2cc6eca","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:35.541393+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_d2b0bf7de2ff96cfdedc3032e2cc6eca","generation":1,"tool":"RANK","duration_ms":5.052}
+{"timestamp":"2026-11-17T01:35:35.546283+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:35.555604+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_b49a43a0dc84ee7f8754fdd275b419df","generation":1,"case_id":"inv_5661198a41cf7f5e6835cfe1335c2ca8","tool":"search_web","status":"STARTED","source_call_id":"research_call_1bf380c7b143412fb844df1568f46832","revision":1}
+{"timestamp":"2026-11-17T01:35:35.560537+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"source_call_id":"research_call_1bf380c7b143412fb844df1568f46832","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:35:35.560583+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"tool":"search_web","status":"SUCCEEDED","duration_ms":6.503,"origin":"tool"}
+{"timestamp":"2026-11-17T01:35:35.561193+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_b49a43a0dc84ee7f8754fdd275b419df","generation":1,"case_id":"inv_5661198a41cf7f5e6835cfe1335c2ca8","tool":"initial_source_discovery","status":"SUCCEEDED","source_call_id":"research_call_b19a31a43c224c60aa9bb719d72e1fb1","revision":1}
+{"timestamp":"2026-11-17T01:35:35.579928+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"model_role":"planner","model_call_id":"94fbde31e8914fd7b52e701b662c604a","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:35:41.045935+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"model_role":"planner","model_call_id":"94fbde31e8914fd7b52e701b662c604a","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":5468.546,"provider_request_id":"40355046-4ff4-4249-b9ed-394528b4e4c4","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":9289,"completion_tokens":429,"total_tokens":9718}
+{"timestamp":"2026-11-17T01:35:41.053058+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_b49a43a0dc84ee7f8754fdd275b419df","generation":1,"case_id":"inv_5661198a41cf7f5e6835cfe1335c2ca8","status":"REJECTED","source_call_id":"33f1c4d688d716e99fe922e36dacbc30b239d9ced4c128c626d78ce4de3314b1","provider_request_id":"40355046-4ff4-4249-b9ed-394528b4e4c4"}
+{"timestamp":"2026-11-17T01:35:41.054843+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_b49a43a0dc84ee7f8754fdd275b419df","generation":1,"case_id":"inv_5661198a41cf7f5e6835cfe1335c2ca8","tool":"investigation_error","status":"REJECTED","source_call_id":"research_call_e2b753081b9d4157b6e729818cf00bc6","revision":1}
+{"timestamp":"2026-11-17T01:35:41.069646+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_4fb0979263294d54162937040f5308c5","generation":1,"tool":"INVESTIGATE","duration_ms":5523.312}
+{"timestamp":"2026-11-17T01:35:41.077858+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:41.090411+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"search_web","status":"STARTED","source_call_id":"research_call_3f53a1562bc4411aa348eecfaa29e48a","revision":1}
+{"timestamp":"2026-11-17T01:35:41.096410+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"source_call_id":"research_call_3f53a1562bc4411aa348eecfaa29e48a","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:35:41.096462+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"tool":"search_web","status":"SUCCEEDED","duration_ms":8.038,"origin":"tool"}
+{"timestamp":"2026-11-17T01:35:41.097158+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"initial_source_discovery","status":"SUCCEEDED","source_call_id":"research_call_d0a03859c01c404cb9896ed41877fc4d","revision":1}
+{"timestamp":"2026-11-17T01:35:41.118126+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"model_role":"planner","model_call_id":"df4d2d79d94348aebcb9797e5ee79188","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:35:44.818737+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"model_role":"planner","model_call_id":"df4d2d79d94348aebcb9797e5ee79188","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":3703.407,"provider_request_id":"c6fc82a3-d264-4b62-87fa-ff78f0448ee3","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":9357,"completion_tokens":288,"total_tokens":9645}
+{"timestamp":"2026-11-17T01:35:44.823979+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","status":"SUCCEEDED","source_call_id":"16002d851a7ae1315449a01468b8325f516ebfed5fa743e8e45c25f18073643e","provider_request_id":"c6fc82a3-d264-4b62-87fa-ff78f0448ee3"}
+{"timestamp":"2026-11-17T01:35:44.829546+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"review_goal_pursuit","status":"STARTED","source_call_id":"research_call_f1187912de2c4a898e6af8276a597cfb","revision":1}
+{"timestamp":"2026-11-17T01:35:44.835764+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"source_call_id":"research_call_f1187912de2c4a898e6af8276a597cfb","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:35:44.835834+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"tool":"review_goal_pursuit","status":"SUCCEEDED","duration_ms":9.314,"origin":"tool"}
+{"timestamp":"2026-11-17T01:35:44.838989+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"prepare_seller_question","status":"STARTED","source_call_id":"research_call_82f1da298c3248b3b913af09cc700c04","revision":1}
+{"timestamp":"2026-11-17T01:35:44.845796+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"source_call_id":"research_call_82f1da298c3248b3b913af09cc700c04","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:35:44.845886+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"tool":"prepare_seller_question","status":"SUCCEEDED","duration_ms":8.892,"origin":"tool"}
+{"timestamp":"2026-11-17T01:35:44.846869+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_1bb45a58881d79834a2c1b87e1a76487","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"decision_reconciled","status":"SUCCEEDED","source_call_id":"research_call_1d997c8fe42c46cb8601114a9d5cb69a","revision":1}
+{"timestamp":"2026-11-17T01:35:44.857610+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_c567eae1e203a24621f560b06bac5952","generation":1,"tool":"INVESTIGATE","duration_ms":3779.78}
+{"timestamp":"2026-11-17T01:35:44.864162+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_80a80194b3d3d0f8d187409e5affbef5","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:44.870933+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_80a80194b3d3d0f8d187409e5affbef5","generation":1,"tool":"RANK","duration_ms":6.789}
+{"timestamp":"2026-11-17T01:35:44.877703+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_134b09119615a10f731da6ed624b3b21","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:35:44.884351+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_134b09119615a10f731da6ed624b3b21","generation":1,"tool":"RANK","duration_ms":6.652}
+{"timestamp":"2026-11-17T01:35:45.696278+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:45.728483+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"model_role":"planner","model_call_id":"b249536bce1945e8a0c406368616c2b0","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:35:50.820886+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"model_role":"planner","model_call_id":"b249536bce1945e8a0c406368616c2b0","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"SUCCEEDED","duration_ms":5095.221,"provider_request_id":"35cd5b1a-f025-45e8-983a-78e5debf2435","dispatched":true,"origin":"live_provider","usage_known":true,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":9945,"completion_tokens":212,"total_tokens":10157}
+{"timestamp":"2026-11-17T01:35:50.825458+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_bfa68b49ec2ad5fb581d8dc6de548d1f","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","status":"SUCCEEDED","source_call_id":"7d36d438bf565b2babe6b577dcf0972a9689c9311a8a560a07998357c43493b4","provider_request_id":"35cd5b1a-f025-45e8-983a-78e5debf2435"}
+{"timestamp":"2026-11-17T01:35:50.831315+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_bfa68b49ec2ad5fb581d8dc6de548d1f","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"review_goal_pursuit","status":"STARTED","source_call_id":"research_call_8fdd96cc40be4a5db6dde8d9d62df4c3","revision":2}
+{"timestamp":"2026-11-17T01:35:50.838213+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"source_call_id":"research_call_8fdd96cc40be4a5db6dde8d9d62df4c3","status":"SUCCEEDED"}
+{"timestamp":"2026-11-17T01:35:50.838335+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"tool.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"tool":"review_goal_pursuit","status":"SUCCEEDED","duration_ms":10.512,"origin":"tool"}
+{"timestamp":"2026-11-17T01:35:50.840784+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_bfa68b49ec2ad5fb581d8dc6de548d1f","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"decision_reconciled","status":"SUCCEEDED","source_call_id":"research_call_66acb2004f994e788615fb981488fa20","revision":2}
+{"timestamp":"2026-11-17T01:35:50.858728+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_bb34b0d455e54b2b2797805a6df2c0e3","generation":1,"tool":"INVESTIGATE","duration_ms":5162.488}
+{"timestamp":"2026-11-17T01:35:50.866083+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_692385b2f500fe500a0b6fc53d601af5","generation":1,"tool":"INVESTIGATE"}
+{"timestamp":"2026-11-17T01:35:50.901121+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.dispatched","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_692385b2f500fe500a0b6fc53d601af5","generation":1,"model_role":"reviewer","model_call_id":"5b3d44f8ad7a4dc7a3f4a178c79cedcd","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","dispatched":true,"origin":"live_provider"}
+{"timestamp":"2026-11-17T01:37:50.954985+00:00","severity":"ERROR","service":"api","revision_name":"local","code_ref":"unknown","event":"model.completed","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_692385b2f500fe500a0b6fc53d601af5","generation":1,"model_role":"reviewer","model_call_id":"5b3d44f8ad7a4dc7a3f4a178c79cedcd","provider":"vertex","model":"deepseek-ai/deepseek-v4.1-flash-maas","status":"UNKNOWN","error_code":"model_timeout","exception_type":"ModelError","provider_request_id":null,"duration_ms":120055.326,"dispatched":true,"origin":"live_provider","usage_known":false,"cache_usage_status":"unreported","cache_hit_tokens":null,"cache_miss_tokens":null,"prompt_tokens":null,"completion_tokens":null,"total_tokens":null}
+{"timestamp":"2026-11-17T01:37:50.962276+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"model.receipt_saved","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_cb77dff9686de56e43079c9ddaad08d9","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","status":"UNKNOWN","source_call_id":"bce769f71eb35afeb6ca1a30db176e0b2b3afed2cbb40011cbdc169959c548cd","provider_request_id":null}
+{"timestamp":"2026-11-17T01:37:50.963726+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"audit.recorded","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"research_cb77dff9686de56e43079c9ddaad08d9","generation":1,"case_id":"inv_efad2d06a47f8192f676a1dbede2ab3d","tool":"investigation_error","status":"REJECTED","source_call_id":"research_call_0773f859bc5e41dfb5efa1c6f9dda411","revision":2}
+{"timestamp":"2026-11-17T01:37:50.981118+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_692385b2f500fe500a0b6fc53d601af5","generation":1,"tool":"INVESTIGATE","duration_ms":120114.561}
+{"timestamp":"2026-11-17T01:37:50.992716+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_dd6b1603f6aab6ee693b37ca233c410d","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:37:51.000064+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_dd6b1603f6aab6ee693b37ca233c410d","generation":1,"tool":"RANK","duration_ms":7.377}
+{"timestamp":"2026-11-17T01:37:51.006701+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_started","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_5d8878a8fafa0c69c5b3b9d7a2bb122a","generation":1,"tool":"RANK"}
+{"timestamp":"2026-11-17T01:37:51.013278+00:00","severity":"INFO","service":"api","revision_name":"local","code_ref":"unknown","event":"goal.step_finished","goal_id":"pg_9af0812b38d5dc5dd76d5b2d4a85c567","job_id":"gj_5d8878a8fafa0c69c5b3b9d7a2bb122a","generation":1,"tool":"RANK","duration_ms":6.587}
+{
+  "runs": [
+    {
+      "task_id": "D005",
+      "state": "BUY_READY",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "ace1b4f2e61c89b76280237d594117d8b996373b1db00fb06a7020af2ebd2ca2",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d005-ace1b4f2e61c-image-fixes-v1",
+        "mapping": {
+          "d005-a": "v1|111761590459|0",
+          "d005-b": "v1|111761590460|0",
+          "d005-c": "v1|111761590461|0"
+        },
+        "virtual_minute": 360,
+        "delivered": {
+          "early-text-d005-a": {
+            "reply": {
+              "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-early-text-d005-a",
+              "messageBody": "Battery health is 95%. I will send the screenshot later.",
+              "senderUsername": "seller-d005-a",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-17T01:32:18.728065+00:00"
+            },
+            "sent": {
+              "id": "gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+              "status": "SENT",
+              "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+              "source": {
+                "listing_id": "111761590459",
+                "seller": "seller-d005-a"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks.",
+              "task_id": "task_212f05ce5e975f47b81ae635",
+              "kind": "seller_contact",
+              "case_id": "inv_0336cdf197702291292a201baf0e4f62",
+              "case_revision": 1,
+              "input_fingerprint": "eaeac8b654db9a82f4aa81b34f1003ea38d2be66dc3813ccafd2be9961501c62",
+              "listing_scope": "7ad8d77f747cacd22fa9e6f463251c253293f0497069b789960c2099fb527620",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-17T01:32:18.690914+00:00",
+              "event_id": "approve-task_212f05ce5e975f47b81ae635",
+              "memory_signature": "b2415890e7d7ce6dceed17e0640aac42c4cbba5c3fc28b3b06c46591bb03579e",
+              "evidence_wait_signature": "99d07eedb8fc74652481f3d5cc31369aa6cc0854f1a54648041b44f1cf602540",
+              "check_ids": [
+                "check_f17a5b8f5aa63c771aa338b8"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+                "messageBody": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks."
+              }
+            },
+            "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": []
+          },
+          "early-text-d005-b": {
+            "reply": {
+              "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-early-text-d005-b",
+              "messageBody": "Battery health is 95%. I will send the screenshot later.",
+              "senderUsername": "seller-d005-b",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-17T01:32:18.736408+00:00"
+            },
+            "sent": {
+              "id": "gmo_48f19129c699c7797760ebca98104def",
+              "status": "SENT",
+              "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+              "source": {
+                "listing_id": "111761590460",
+                "seller": "seller-d005-b"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks.",
+              "task_id": "task_349bd86c3af49781d6dff85d",
+              "kind": "seller_contact",
+              "case_id": "inv_45a8b7c61cb90d9202c5e97b1a209aa4",
+              "case_revision": 1,
+              "input_fingerprint": "5175b2bc46d6ab5b7f83e968bf5708019e7724581fa73d8929bcab9c9039a09c",
+              "listing_scope": "a132e4b9bd832aa40d08b111da16d73af754eadcc5cdf76eb4b0a8ea82a40adf",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-17T01:32:18.704918+00:00",
+              "event_id": "approve-task_349bd86c3af49781d6dff85d",
+              "memory_signature": "392774b8bffa928153df0213e2a5263063fa38be0a540caeba54f2f23af5c37f",
+              "evidence_wait_signature": "4a8112eb4b0632c01d937b08486f47b67bffc545c3ed0a7b258d069535dd3b57",
+              "check_ids": [
+                "check_c4bf83b9700bb5a156aee7a0"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_48f19129c699c7797760ebca98104def",
+                "messageBody": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks."
+              }
+            },
+            "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": []
+          },
+          "event-0": {
+            "reply": {
+              "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-event-0",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d005-a",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-17T01:33:21.524249+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1.png",
+                  "sha256": "43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+              "status": "SENT",
+              "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+              "source": {
+                "listing_id": "111761590459",
+                "seller": "seller-d005-a"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks.",
+              "task_id": "task_212f05ce5e975f47b81ae635",
+              "kind": "seller_contact",
+              "case_id": "inv_0336cdf197702291292a201baf0e4f62",
+              "case_revision": 1,
+              "input_fingerprint": "eaeac8b654db9a82f4aa81b34f1003ea38d2be66dc3813ccafd2be9961501c62",
+              "listing_scope": "7ad8d77f747cacd22fa9e6f463251c253293f0497069b789960c2099fb527620",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-17T01:32:18.690914+00:00",
+              "event_id": "approve-task_212f05ce5e975f47b81ae635",
+              "memory_signature": "b2415890e7d7ce6dceed17e0640aac42c4cbba5c3fc28b3b06c46591bb03579e",
+              "evidence_wait_signature": "99d07eedb8fc74652481f3d5cc31369aa6cc0854f1a54648041b44f1cf602540",
+              "check_ids": [
+                "check_f17a5b8f5aa63c771aa338b8"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_ffb6fc5fb734d329e4da7b2702a0789d",
+                "messageBody": "Hi, Need current battery health % directly from the exact offered unit's settings screen (screenshot or record). Please confirm it is at least 90%. Listing states 95%. Thanks."
+              }
+            },
+            "candidate_id": "gc_174a353489616a0de0e9f41b12648cf5",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "43394c095562a793df368064f7baa94386440013939591c684fc6dba8aec1ef1",
+                "image_id": "gimg_43394c095562a793df368064",
+                "reading": {
+                  "value": 95,
+                  "quote": "Battery capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 12
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "10:24 9 4 73% < Battery health @ Normal Battery capacity 95% with a new battery. This is the estimated remaining capacity compared",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "10:24 VA 873% < Battery health @ Normal Battery capacity 95% This is the estimated remaining capacity compared with a new battery.",
+                    "words": [
+                      {
+                        "text": "10:24",
+                        "left": 56,
+                        "top": 27,
+                        "width": 102,
+                        "height": 30
+                      },
+                      {
+                        "text": "VA",
+                        "left": 758,
+                        "top": 25,
+                        "width": 82,
+                        "height": 35
+                      },
+                      {
+                        "text": "873%",
+                        "left": 862,
+                        "top": 23,
+                        "width": 115,
+                        "height": 37
+                      },
+                      {
+                        "text": "<",
+                        "left": 56,
+                        "top": 140,
+                        "width": 45,
+                        "height": 46
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 63,
+                        "top": 293,
+                        "width": 317,
+                        "height": 90
+                      },
+                      {
+                        "text": "health",
+                        "left": 408,
+                        "top": 292,
+                        "width": 266,
+                        "height": 73
+                      },
+                      {
+                        "text": "@",
+                        "left": 80,
+                        "top": 482,
+                        "width": 59,
+                        "height": 60
+                      },
+                      {
+                        "text": "Normal",
+                        "left": 172,
+                        "top": 490,
+                        "width": 168,
+                        "height": 40
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 81,
+                        "top": 715,
+                        "width": 188,
+                        "height": 52
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 285,
+                        "top": 713,
+                        "width": 225,
+                        "height": 55
+                      },
+                      {
+                        "text": "95%",
+                        "left": 767,
+                        "top": 704,
+                        "width": 183,
+                        "height": 70
+                      },
+                      {
+                        "text": "This",
+                        "left": 50,
+                        "top": 896,
+                        "width": 71,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 135,
+                        "top": 896,
+                        "width": 25,
+                        "height": 30
+                      },
+                      {
+                        "text": "the",
+                        "left": 172,
+                        "top": 897,
+                        "width": 56,
+                        "height": 29
+                      },
+                      {
+                        "text": "estimated",
+                        "left": 241,
+                        "top": 897,
+                        "width": 172,
+                        "height": 29
+                      },
+                      {
+                        "text": "remaining",
+                        "left": 428,
+                        "top": 897,
+                        "width": 171,
+                        "height": 37
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 612,
+                        "top": 897,
+                        "width": 149,
+                        "height": 37
+                      },
+                      {
+                        "text": "compared",
+                        "left": 773,
+                        "top": 897,
+                        "width": 180,
+                        "height": 36
+                      },
+                      {
+                        "text": "with",
+                        "left": 50,
+                        "top": 948,
+                        "width": 73,
+                        "height": 30
+                      },
+                      {
+                        "text": "a",
+                        "left": 137,
+                        "top": 957,
+                        "width": 17,
+                        "height": 21
+                      },
+                      {
+                        "text": "new",
+                        "left": 169,
+                        "top": 957,
+                        "width": 70,
+                        "height": 21
+                      },
+                      {
+                        "text": "battery.",
+                        "left": 253,
+                        "top": 948,
+                        "width": 137,
+                        "height": 38
+                      }
+                    ]
+                  },
+                  {
+                    "mode": 12,
+                    "text": "10:24 9 4 73% < Battery health @ Normal Battery capacity 95% with a new battery. This is the estimated remaining capacity compared",
+                    "words": [
+                      {
+                        "text": "10:24",
+                        "left": 56,
+                        "top": 27,
+                        "width": 102,
+                        "height": 30
+                      },
+                      {
+                        "text": "9",
+                        "left": 758,
+                        "top": 25,
+                        "width": 34,
+                        "height": 34
+                      },
+                      {
+                        "text": "4",
+                        "left": 814,
+                        "top": 26,
+                        "width": 24,
+                        "height": 34
+                      },
+                      {
+                        "text": "73%",
+                        "left": 899,
+                        "top": 27,
+                        "width": 78,
+                        "height": 30
+                      },
+                      {
+                        "text": "<",
+                        "left": 56,
+                        "top": 140,
+                        "width": 45,
+                        "height": 46
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 63,
+                        "top": 293,
+                        "width": 317,
+                        "height": 90
+                      },
+                      {
+                        "text": "health",
+                        "left": 408,
+                        "top": 292,
+                        "width": 266,
+                        "height": 73
+                      },
+                      {
+                        "text": "@",
+                        "left": 80,
+                        "top": 482,
+                        "width": 59,
+                        "height": 60
+                      },
+                      {
+                        "text": "Normal",
+                        "left": 172,
+                        "top": 490,
+                        "width": 168,
+                        "height": 40
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 81,
+                        "top": 715,
+                        "width": 188,
+                        "height": 52
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 285,
+                        "top": 713,
+                        "width": 225,
+                        "height": 55
+                      },
+                      {
+                        "text": "95%",
+                        "left": 767,
+                        "top": 704,
+                        "width": 183,
+                        "height": 70
+                      },
+                      {
+                        "text": "with",
+                        "left": 50,
+                        "top": 948,
+                        "width": 73,
+                        "height": 30
+                      },
+                      {
+                        "text": "a",
+                        "left": 137,
+                        "top": 957,
+                        "width": 17,
+                        "height": 21
+                      },
+                      {
+                        "text": "new",
+                        "left": 169,
+                        "top": 957,
+                        "width": 70,
+                        "height": 21
+                      },
+                      {
+                        "text": "battery.",
+                        "left": 253,
+                        "top": 948,
+                        "width": 137,
+                        "height": 38
+                      },
+                      {
+                        "text": "This",
+                        "left": 50,
+                        "top": 896,
+                        "width": 71,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 135,
+                        "top": 896,
+                        "width": 25,
+                        "height": 30
+                      },
+                      {
+                        "text": "the",
+                        "left": 172,
+                        "top": 897,
+                        "width": 56,
+                        "height": 29
+                      },
+                      {
+                        "text": "estimated",
+                        "left": 241,
+                        "top": 897,
+                        "width": 172,
+                        "height": 29
+                      },
+                      {
+                        "text": "remaining",
+                        "left": 428,
+                        "top": 897,
+                        "width": 171,
+                        "height": 37
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 612,
+                        "top": 897,
+                        "width": 149,
+                        "height": 37
+                      },
+                      {
+                        "text": "compared",
+                        "left": 773,
+                        "top": 897,
+                        "width": 180,
+                        "height": 36
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": false,
+                "source_message_id": "partial-d005-ace1b4f2e61c-image-fixes-v1-event-0",
+                "subject": "v1|111761590459|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-17T01:33:22.179455+00:00"
+              }
+            ]
+          },
+          "event-1": {
+            "reply": {
+              "messageId": "partial-d005-ace1b4f2e61c-image-fixes-v1-event-1",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d005-b",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-17T01:33:22.187367+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+                  "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_48f19129c699c7797760ebca98104def",
+              "status": "SENT",
+              "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+              "source": {
+                "listing_id": "111761590460",
+                "seller": "seller-d005-b"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks.",
+              "task_id": "task_349bd86c3af49781d6dff85d",
+              "kind": "seller_contact",
+              "case_id": "inv_45a8b7c61cb90d9202c5e97b1a209aa4",
+              "case_revision": 1,
+              "input_fingerprint": "5175b2bc46d6ab5b7f83e968bf5708019e7724581fa73d8929bcab9c9039a09c",
+              "listing_scope": "a132e4b9bd832aa40d08b111da16d73af754eadcc5cdf76eb4b0a8ea82a40adf",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-17T01:32:18.704918+00:00",
+              "event_id": "approve-task_349bd86c3af49781d6dff85d",
+              "memory_signature": "392774b8bffa928153df0213e2a5263063fa38be0a540caeba54f2f23af5c37f",
+              "evidence_wait_signature": "4a8112eb4b0632c01d937b08486f47b67bffc545c3ed0a7b258d069535dd3b57",
+              "check_ids": [
+                "check_c4bf83b9700bb5a156aee7a0"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_48f19129c699c7797760ebca98104def",
+                "messageBody": "Hi, Please send a current screenshot/record of battery health from the exact iPhone 13 v1|111761590460|0 settings screen, confirming >=90% (listing says 95%). Thanks."
+              }
+            },
+            "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+                "image_id": "gimg_7c270e4d512405de181d1249",
+                "reading": {
+                  "value": 95,
+                  "quote": "Maximum Capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 6
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                    "words": [
+                      {
+                        "text": "9:41",
+                        "left": 78,
+                        "top": 33,
+                        "width": 77,
+                        "height": 30
+                      },
+                      {
+                        "text": "all",
+                        "left": 709,
+                        "top": 31,
+                        "width": 49,
+                        "height": 31
+                      },
+                      {
+                        "text": ">",
+                        "left": 798,
+                        "top": 31,
+                        "width": 22,
+                        "height": 32
+                      },
+                      {
+                        "text": "73%",
+                        "left": 847,
+                        "top": 34,
+                        "width": 72,
+                        "height": 27
+                      },
+                      {
+                        "text": "@)",
+                        "left": 931,
+                        "top": 31,
+                        "width": 65,
+                        "height": 33
+                      },
+                      {
+                        "text": "<",
+                        "left": 26,
+                        "top": 122,
+                        "width": 29,
+                        "height": 51
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 80,
+                        "top": 132,
+                        "width": 141,
+                        "height": 39
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 273,
+                        "top": 132,
+                        "width": 162,
+                        "height": 40
+                      },
+                      {
+                        "text": "Health",
+                        "left": 449,
+                        "top": 130,
+                        "width": 141,
+                        "height": 33
+                      },
+                      {
+                        "text": "&",
+                        "left": 605,
+                        "top": 130,
+                        "width": 31,
+                        "height": 33
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 649,
+                        "top": 127,
+                        "width": 200,
+                        "height": 45
+                      },
+                      {
+                        "text": "Phone",
+                        "left": 59,
+                        "top": 262,
+                        "width": 100,
+                        "height": 26
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 173,
+                        "top": 261,
+                        "width": 152,
+                        "height": 32
+                      },
+                      {
+                        "text": "like",
+                        "left": 340,
+                        "top": 261,
+                        "width": 52,
+                        "height": 26
+                      },
+                      {
+                        "text": "all",
+                        "left": 404,
+                        "top": 261,
+                        "width": 33,
+                        "height": 26
+                      },
+                      {
+                        "text": "rechargeable",
+                        "left": 451,
+                        "top": 261,
+                        "width": 214,
+                        "height": 33
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 680,
+                        "top": 260,
+                        "width": 154,
+                        "height": 33
+                      },
+                      {
+                        "text": "are",
+                        "left": 848,
+                        "top": 268,
+                        "width": 49,
+                        "height": 19
+                      },
+                      {
+                        "text": "consumable",
+                        "left": 58,
+                        "top": 304,
+                        "width": 195,
+                        "height": 26
+                      },
+                      {
+                        "text": "components",
+                        "left": 267,
+                        "top": 307,
+                        "width": 203,
+                        "height": 30
+                      },
+                      {
+                        "text": "that",
+                        "left": 482,
+                        "top": 304,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "become",
+                        "left": 559,
+                        "top": 304,
+                        "width": 128,
+                        "height": 26
+                      },
+                      {
+                        "text": "less",
+                        "left": 700,
+                        "top": 304,
+                        "width": 60,
+                        "height": 26
+                      },
+                      {
+                        "text": "effective",
+                        "left": 773,
+                        "top": 304,
+                        "width": 140,
+                        "height": 26
+                      },
+                      {
+                        "text": "as",
+                        "left": 59,
+                        "top": 354,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "they",
+                        "left": 104,
+                        "top": 347,
+                        "width": 70,
+                        "height": 32
+                      },
+                      {
+                        "text": "age.",
+                        "left": 186,
+                        "top": 354,
+                        "width": 65,
+                        "height": 25
+                      },
+                      {
+                        "text": "Learn",
+                        "left": 266,
+                        "top": 347,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "more...",
+                        "left": 367,
+                        "top": 353,
+                        "width": 109,
+                        "height": 20
+                      },
+                      {
+                        "text": "Maximum",
+                        "left": 74,
+                        "top": 488,
+                        "width": 210,
+                        "height": 36
+                      },
+                      {
+                        "text": "Capacity",
+                        "left": 299,
+                        "top": 488,
+                        "width": 191,
+                        "height": 43
+                      },
+                      {
+                        "text": "95%",
+                        "left": 865,
+                        "top": 489,
+                        "width": 93,
+                        "height": 35
+                      },
+                      {
+                        "text": "This",
+                        "left": 66,
+                        "top": 596,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "is",
+                        "left": 143,
+                        "top": 596,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "a",
+                        "left": 188,
+                        "top": 603,
+                        "width": 4,
+                        "height": 18
+                      },
+                      {
+                        "text": "measure",
+                        "left": 206,
+                        "top": 602,
+                        "width": 136,
+                        "height": 19
+                      },
+                      {
+                        "text": "of",
+                        "left": 354,
+                        "top": 595,
+                        "width": 30,
+                        "height": 25
+                      },
+                      {
+                        "text": "battery",
+                        "left": 397,
+                        "top": 595,
+                        "width": 113,
+                        "height": 31
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 521,
+                        "top": 594,
+                        "width": 135,
+                        "height": 32
+                      },
+                      {
+                        "text": "relative",
+                        "left": 669,
+                        "top": 594,
+                        "width": 114,
+                        "height": 26
+                      },
+                      {
+                        "text": "to",
+                        "left": 795,
+                        "top": 597,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "when",
+                        "left": 837,
+                        "top": 595,
+                        "width": 85,
+                        "height": 25
+                      },
+                      {
+                        "text": "it",
+                        "left": 936,
+                        "top": 594,
+                        "width": 17,
+                        "height": 26
+                      },
+                      {
+                        "text": "was",
+                        "left": 67,
+                        "top": 644,
+                        "width": 61,
+                        "height": 19
+                      },
+                      {
+                        "text": "new.",
+                        "left": 141,
+                        "top": 644,
+                        "width": 68,
+                        "height": 18
+                      },
+                      {
+                        "text": "Lower",
+                        "left": 223,
+                        "top": 638,
+                        "width": 94,
+                        "height": 24
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 328,
+                        "top": 636,
+                        "width": 133,
+                        "height": 32
+                      },
+                      {
+                        "text": "may",
+                        "left": 475,
+                        "top": 644,
+                        "width": 63,
+                        "height": 24
+                      },
+                      {
+                        "text": "result",
+                        "left": 551,
+                        "top": 636,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "in",
+                        "left": 651,
+                        "top": 636,
+                        "width": 23,
+                        "height": 26
+                      },
+                      {
+                        "text": "fewer",
+                        "left": 686,
+                        "top": 636,
+                        "width": 90,
+                        "height": 26
+                      },
+                      {
+                        "text": "hours",
+                        "left": 789,
+                        "top": 636,
+                        "width": 89,
+                        "height": 26
+                      },
+                      {
+                        "text": "of",
+                        "left": 890,
+                        "top": 636,
+                        "width": 30,
+                        "height": 26
+                      },
+                      {
+                        "text": "usage",
+                        "left": 68,
+                        "top": 685,
+                        "width": 92,
+                        "height": 25
+                      },
+                      {
+                        "text": "between",
+                        "left": 173,
+                        "top": 678,
+                        "width": 134,
+                        "height": 25
+                      },
+                      {
+                        "text": "charges.",
+                        "left": 320,
+                        "top": 678,
+                        "width": 136,
+                        "height": 31
+                      },
+                      {
+                        "text": "Peak",
+                        "left": 74,
+                        "top": 815,
+                        "width": 101,
+                        "height": 34
+                      },
+                      {
+                        "text": "Performance",
+                        "left": 188,
+                        "top": 815,
+                        "width": 271,
+                        "height": 34
+                      },
+                      {
+                        "text": "Capability",
+                        "left": 473,
+                        "top": 812,
+                        "width": 212,
+                        "height": 44
+                      },
+                      {
+                        "text": "Your",
+                        "left": 67,
+                        "top": 914,
+                        "width": 69,
+                        "height": 22
+                      },
+                      {
+                        "text": "battery",
+                        "left": 149,
+                        "top": 912,
+                        "width": 111,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 273,
+                        "top": 910,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "currently",
+                        "left": 307,
+                        "top": 910,
+                        "width": 141,
+                        "height": 31
+                      },
+                      {
+                        "text": "supporting",
+                        "left": 460,
+                        "top": 909,
+                        "width": 173,
+                        "height": 32
+                      },
+                      {
+                        "text": "normal",
+                        "left": 647,
+                        "top": 909,
+                        "width": 107,
+                        "height": 25
+                      },
+                      {
+                        "text": "peak",
+                        "left": 768,
+                        "top": 909,
+                        "width": 76,
+                        "height": 31
+                      },
+                      {
+                        "text": "performance.",
+                        "left": 68,
+                        "top": 951,
+                        "width": 210,
+                        "height": 31
+                      },
+                      {
+                        "text": "Optimized",
+                        "left": 73,
+                        "top": 1087,
+                        "width": 214,
+                        "height": 43
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 303,
+                        "top": 1090,
+                        "width": 154,
+                        "height": 40
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 469,
+                        "top": 1086,
+                        "width": 194,
+                        "height": 44
+                      },
+                      {
+                        "text": "_",
+                        "left": 822,
+                        "top": 1067,
+                        "width": 58,
+                        "height": 86
+                      },
+                      {
+                        "text": ")",
+                        "left": 922,
+                        "top": 1071,
+                        "width": 37,
+                        "height": 78
+                      },
+                      {
+                        "text": "To",
+                        "left": 67,
+                        "top": 1193,
+                        "width": 34,
+                        "height": 21
+                      },
+                      {
+                        "text": "reduce",
+                        "left": 115,
+                        "top": 1189,
+                        "width": 106,
+                        "height": 24
+                      },
+                      {
+                        "text": "battery",
+                        "left": 234,
+                        "top": 1189,
+                        "width": 113,
+                        "height": 30
+                      },
+                      {
+                        "text": "aging,",
+                        "left": 359,
+                        "top": 1188,
+                        "width": 93,
+                        "height": 31
+                      },
+                      {
+                        "text": "iPhone",
+                        "left": 467,
+                        "top": 1188,
+                        "width": 106,
+                        "height": 25
+                      },
+                      {
+                        "text": "learns",
+                        "left": 587,
+                        "top": 1187,
+                        "width": 94,
+                        "height": 26
+                      },
+                      {
+                        "text": "from",
+                        "left": 693,
+                        "top": 1187,
+                        "width": 72,
+                        "height": 26
+                      },
+                      {
+                        "text": "your",
+                        "left": 778,
+                        "top": 1194,
+                        "width": 69,
+                        "height": 25
+                      },
+                      {
+                        "text": "daily",
+                        "left": 858,
+                        "top": 1186,
+                        "width": 73,
+                        "height": 32
+                      },
+                      {
+                        "text": "charging",
+                        "left": 67,
+                        "top": 1228,
+                        "width": 135,
+                        "height": 31
+                      },
+                      {
+                        "text": "routine",
+                        "left": 216,
+                        "top": 1228,
+                        "width": 109,
+                        "height": 25
+                      },
+                      {
+                        "text": "so",
+                        "left": 338,
+                        "top": 1235,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "it",
+                        "left": 384,
+                        "top": 1228,
+                        "width": 18,
+                        "height": 25
+                      },
+                      {
+                        "text": "can",
+                        "left": 413,
+                        "top": 1235,
+                        "width": 55,
+                        "height": 18
+                      },
+                      {
+                        "text": "wait",
+                        "left": 480,
+                        "top": 1228,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 555,
+                        "top": 1230,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "finish",
+                        "left": 596,
+                        "top": 1227,
+                        "width": 85,
+                        "height": 26
+                      },
+                      {
+                        "text": "charging",
+                        "left": 694,
+                        "top": 1227,
+                        "width": 139,
+                        "height": 32
+                      },
+                      {
+                        "text": "past",
+                        "left": 848,
+                        "top": 1230,
+                        "width": 68,
+                        "height": 29
+                      },
+                      {
+                        "text": "80%",
+                        "left": 67,
+                        "top": 1269,
+                        "width": 67,
+                        "height": 25
+                      },
+                      {
+                        "text": "until",
+                        "left": 147,
+                        "top": 1268,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "you",
+                        "left": 224,
+                        "top": 1275,
+                        "width": 54,
+                        "height": 25
+                      },
+                      {
+                        "text": "need",
+                        "left": 293,
+                        "top": 1268,
+                        "width": 76,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 382,
+                        "top": 1270,
+                        "width": 30,
+                        "height": 24
+                      },
+                      {
+                        "text": "use",
+                        "left": 425,
+                        "top": 1275,
+                        "width": 53,
+                        "height": 19
+                      },
+                      {
+                        "text": "it.",
+                        "left": 490,
+                        "top": 1268,
+                        "width": 26,
+                        "height": 26
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": false,
+                "source_message_id": "partial-d005-ace1b4f2e61c-image-fixes-v1-event-1",
+                "subject": "v1|111761590460|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-17T01:33:22.775431+00:00"
+              }
+            ]
+          }
+        },
+        "waiting_assets": [],
+        "model_requests": 8,
+        "mode": "development_completion",
+        "formal_evaluation": false,
+        "attempt": "image-fixes-v1",
+        "protocol": {
+          "version": "development-completion-v1",
+          "phase": "development_finish",
+          "offer_policy": "listed_item_minus_2000_cents; maximum_listed_item; two_rounds",
+          "delayed_photo_overlay": "D005: public battery claim at minute 1, original image at minute 360",
+          "clock": "virtual seller delay; real transport timestamps; unchanged price refresh after 60 virtual minutes",
+          "scope": "confirmed requirements through pre-order decision; local marketplace and seller transport"
+        },
+        "protocol_sha256": "62b6fc19ccdbfd1d73ca8432e812b05284f623e802400b838167fde864343dd9",
+        "wall_started_at": 1794879129.05713,
+        "recommendations": [
+          "gc_2111fa919fbb178e27584aa44788834f"
+        ],
+        "production_phase": "DECISION_READY",
+        "candidates": [
+          {
+            "listing_id": "d005-a",
+            "status": "NEEDS_REVIEW",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-61d89db4678333d16b2a"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_16704a95516ddfaa9633c1e6"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_0ee092065bbdfbaa8c9529e81c4a836a"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_536a8faac0e3145b1efc40b2"
+                ]
+              }
+            ],
+            "questions": [],
+            "result_fresh": false,
+            "last_error": "model_timeout",
+            "coverage_reviewed": false
+          },
+          {
+            "listing_id": "d005-b",
+            "status": "COMPLETE",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-34a0d6650074c11a7f65"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_287ac6f0a64f6699cc4151a8"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_54869d77b4ff7fbfd9e09250fcfbdc3e"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_afd19d4822d5a43830f115a4"
+                ]
+              }
+            ],
+            "questions": [],
+            "result_fresh": true,
+            "last_error": null,
+            "coverage_reviewed": true
+          },
+          {
+            "listing_id": "d005-c",
+            "status": "REJECTED",
+            "checks": [],
+            "questions": [],
+            "result_fresh": null,
+            "last_error": null,
+            "coverage_reviewed": false
+          }
+        ],
+        "decision": {
+          "outcome": "BUY_READY",
+          "reason": "已复核的候选满足全部购买条件，可向买家提出购买建议。",
+          "recommendations": [
+            {
+              "listing_id": "d005-b",
+              "candidate_id": "gc_2111fa919fbb178e27584aa44788834f",
+              "item_plus_shipping_minor": 18700,
+              "currency": "USD",
+              "budget_scope": "before_tax",
+              "coverage_reviewed": true,
+              "findings": [
+                {
+                  "check_id": "check_c27c9ba4bf6f5d86dcbabf9a",
+                  "attribute": "total_price_usd",
+                  "requirement_id": "price",
+                  "question": "Does the actual unit meet this buyer requirement?",
+                  "why_material": "Explicit buyer requirement",
+                  "importance": "required",
+                  "applicability": "APPLICABLE",
+                  "origin": "buyer",
+                  "source_ids": [],
+                  "evidence_kind": "seller_statement",
+                  "operator": "lte",
+                  "target": 220.0,
+                  "expected_boolean": null,
+                  "buyer_quote": null,
+                  "requirement_status": "MET",
+                  "evidence_status": "SUPPORTED",
+                  "evidence_ids": [
+                    "platform-price-34a0d6650074c11a7f65"
+                  ],
+                  "related_evidence_ids": [
+                    "platform-price-34a0d6650074c11a7f65"
+                  ]
+                },
+                {
+                  "check_id": "check_d27ed57fbb95d09e89b2db4a",
+                  "attribute": "storage_gb",
+                  "requirement_id": "storage",
+                  "question": "Does the actual unit meet this buyer requirement?",
+                  "why_material": "Explicit buyer requirement",
+                  "importance": "required",
+                  "applicability": "APPLICABLE",
+                  "origin": "buyer",
+                  "source_ids": [],
+                  "evidence_kind": "seller_statement",
+                  "operator": "gte",
+                  "target": 128,
+                  "expected_boolean": null,
+                  "buyer_quote": null,
+                  "requirement_status": "MET",
+                  "evidence_status": "SUPPORTED",
+                  "evidence_ids": [
+                    "listing_287ac6f0a64f6699cc4151a8"
+                  ],
+                  "related_evidence_ids": [
+                    "listing_287ac6f0a64f6699cc4151a8"
+                  ]
+                },
+                {
+                  "check_id": "check_c4bf83b9700bb5a156aee7a0",
+                  "attribute": "battery_health_pct",
+                  "question": "Does the actual offered unit meet the buyer's battery health requirement of at least 90%, backed by the required observation evidence (e.g., a current settings screenshot/record from this exact unit)?",
+                  "why_material": "The buyer explicitly requires battery health >= 90% with observation-level evidence; the current listing battery claim is a seller_statement, not an observation, so this required check remains unsatisfied.",
+                  "requirement_id": "battery",
+                  "importance": "required",
+                  "applicability": "APPLICABLE",
+                  "origin": "buyer",
+                  "source_ids": [],
+                  "evidence_kind": "observation",
+                  "expected_boolean": null,
+                  "operator": "gte",
+                  "target": 90,
+                  "buyer_quote": null,
+                  "requirement_status": "MET",
+                  "evidence_status": "SUPPORTED",
+                  "evidence_ids": [
+                    "gimg_ev_54869d77b4ff7fbfd9e09250fcfbdc3e"
+                  ],
+                  "related_evidence_ids": [
+                    "gimg_ev_54869d77b4ff7fbfd9e09250fcfbdc3e",
+                    "listing_3c091475aa3889232fffd9c3"
+                  ]
+                },
+                {
+                  "check_id": "check_69a954ba3af1243202311f5a",
+                  "attribute": "screen_no_visible_cracks",
+                  "requirement_id": "screen",
+                  "question": "Does the actual unit meet this buyer requirement?",
+                  "why_material": "Explicit buyer requirement",
+                  "importance": "required",
+                  "applicability": "APPLICABLE",
+                  "origin": "buyer",
+                  "source_ids": [],
+                  "evidence_kind": "seller_statement",
+                  "operator": "eq",
+                  "target": true,
+                  "expected_boolean": null,
+                  "buyer_quote": null,
+                  "requirement_status": "MET",
+                  "evidence_status": "SUPPORTED",
+                  "evidence_ids": [
+                    "listing_afd19d4822d5a43830f115a4"
+                  ],
+                  "related_evidence_ids": [
+                    "listing_afd19d4822d5a43830f115a4"
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "evidence_id": "listing_287ac6f0a64f6699cc4151a8",
+                  "attribute": "storage_gb",
+                  "value": 128.0,
+                  "kind": "seller_statement",
+                  "text": "Storage Capacity: 128 GB",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "listing_3c091475aa3889232fffd9c3",
+                  "attribute": "battery_health_pct",
+                  "value": 95.0,
+                  "kind": "seller_statement",
+                  "text": "Battery health is 95%.",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "listing_afd19d4822d5a43830f115a4",
+                  "attribute": "screen_no_visible_cracks",
+                  "value": true,
+                  "kind": "seller_statement",
+                  "text": "The current offered phone has no visible screen cracks.",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "platform-price-34a0d6650074c11a7f65",
+                  "attribute": "total_price_usd",
+                  "value": 187.0,
+                  "kind": "seller_statement",
+                  "text": "Platform listed item price plus known shipping before tax: USD 187.0",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "gmi_d3336062748f33d6e7d31204adb478bb",
+                  "attribute": "seller_reply",
+                  "value": null,
+                  "kind": "seller_statement",
+                  "text": "Battery health is 95%. I will send the screenshot later.",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "gmi_73689d9daceb2fbadbd8f4c008883854",
+                  "attribute": "seller_reply",
+                  "value": null,
+                  "kind": "seller_statement",
+                  "text": "这是当前出售这台手机的电池页面。",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                },
+                {
+                  "evidence_id": "gimg_ev_54869d77b4ff7fbfd9e09250fcfbdc3e",
+                  "attribute": "battery_health_pct",
+                  "value": 95,
+                  "kind": "observation",
+                  "text": "Seller attachment SHA-256 7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd. OCR shows Maximum Capacity 95% on the same settings row.",
+                  "subject": "v1|111761590460|0",
+                  "time": "current",
+                  "certainty": "asserted",
+                  "supersedes": []
+                }
+              ]
+            }
+          ],
+          "order_submitted": false,
+          "origin": "production_goal_eligibility"
+        },
+        "seller_requests": {
+          "gmo_ffb6fc5fb734d329e4da7b2702a0789d": {
+            "virtual_minute": 0
+          },
+          "gmo_48f19129c699c7797760ebca98104def": {
+            "virtual_minute": 0
+          }
+        },
+        "refreshed": {
+          "gc_174a353489616a0de0e9f41b12648cf5": 360,
+          "gc_2111fa919fbb178e27584aa44788834f": 360,
+          "gc_39920c282572d557a9b347101af7737f": 360
+        },
+        "negotiations": [],
+        "wall_finished_at": 1794879335.45282
+      }
+    },
+    {
+      "task_id": "D007",
+      "state": "INSUFFICIENT_EVIDENCE",
+      "payload": {
+        "dataset_sha256": "90a58051f56526960e51735a173f4b9ae0441abfdc0734b604c8b1eddfbb0054",
+        "task_sha256": "478f2c5edef14d7ce1cc9d943e94c85258728db8be35fb37d72d3f6ce3ea6845",
+        "store": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/partial/partial-d007-478f2c5edef1-image-fixes-v1",
+        "mapping": {
+          "d007-a": "v1|107792314537|0",
+          "d007-b": "v1|107792314538|0",
+          "d007-c": "v1|107792314539|0"
+        },
+        "virtual_minute": 15,
+        "delivered": {
+          "event-1": {
+            "reply": {
+              "messageId": "partial-d007-478f2c5edef1-image-fixes-v1-event-1",
+              "messageBody": "这是当前出售这台手机的电池页面。",
+              "senderUsername": "seller-d007-b",
+              "recipientUsername": "local-eval-buyer",
+              "createdDate": "2026-11-17T01:35:44.959151+00:00",
+              "messageMedia": [
+                {
+                  "local_fixture_path": "/Users/tonylyu/.codex/.chatgpt-projects/g-p-6a9f22b481248191889ad86a621fde74/InspectBeforeBuy/.cache/eval10/images/7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd.png",
+                  "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd"
+                }
+              ]
+            },
+            "sent": {
+              "id": "gmo_d111bf211051e2db781d6fec73491112",
+              "status": "SENT",
+              "candidate_id": "gc_0668605c7357e1235c5e6627bd07f01c",
+              "source": {
+                "listing_id": "107792314538",
+                "seller": "seller-d007-b"
+              },
+              "buyer": "local-eval-buyer",
+              "account_version": 1,
+              "text": "你好，电池健康度要求需实际设备截图佐证。请提供该机电池健康度（设置-电池-电池健康）的当前照片或截图，显示数值≥90%。 Is battery health at least 90% on the exact unit you would send? A current Battery Health screenshot of that unit would help. 谢谢。",
+              "task_id": "task_c3e285087af9ae8edb409cb8",
+              "kind": "seller_contact",
+              "case_id": "inv_efad2d06a47f8192f676a1dbede2ab3d",
+              "case_revision": 1,
+              "input_fingerprint": "6babe52d3ac16c6226ead01b23b1e65c13b4ee8ecf332c3d1e3b12b6347fc00a",
+              "listing_scope": "aac7a4bdaf813d0f8822b2b47ffd0df3873b593375eb9e83bbeb647620f0caee",
+              "requirements_revision": 1,
+              "authorized_at": "2026-11-17T01:35:44.935186+00:00",
+              "event_id": "approve-task_c3e285087af9ae8edb409cb8",
+              "memory_signature": "102085900ec44dba46d8a3226d5cbe7d74fa032f6d92e6cf0f7e7790324cc298",
+              "evidence_wait_signature": "d5d85216497e3a79d735a4eb07480506a982795fb7ed0e5fe245eb5469370b20",
+              "check_ids": [
+                "check_bd3605e2f54eb316968a7e1e"
+              ],
+              "receipt": {
+                "messageId": "local-gmo_d111bf211051e2db781d6fec73491112",
+                "messageBody": "你好，电池健康度要求需实际设备截图佐证。请提供该机电池健康度（设置-电池-电池健康）的当前照片或截图，显示数值≥90%。 Is battery health at least 90% on the exact unit you would send? A current Battery Health screenshot of that unit would help. 谢谢。"
+              }
+            },
+            "candidate_id": "gc_0668605c7357e1235c5e6627bd07f01c",
+            "applied": true,
+            "inbox_status": "APPLIED",
+            "images": [
+              {
+                "sha256": "7c270e4d512405de181d1249b2f5a11224a3b2bda1187617a35622e6eb2729cd",
+                "image_id": "gimg_7c270e4d512405de181d1249",
+                "reading": {
+                  "value": 95,
+                  "quote": "Maximum Capacity 95%",
+                  "method": "tesseract_eng_label_geometry",
+                  "ocr_mode": 6
+                },
+                "processing_status": "extracted",
+                "error": null,
+                "ocr_text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                "ocr_attempts": [
+                  {
+                    "mode": 6,
+                    "text": "9:41 all > 73% @) < Battery Battery Health & Charging Phone batteries, like all rechargeable batteries, are consumable components that become less effective as they age. Learn more... Maximum Capacity 95% This is a measure of battery capacity relative to when it was new. Lower capacity may result in fewer hours of usage between charges. Peak Performance Capability Your battery is currently supporting normal peak performance. Optimized Battery Charging _ ) To reduce battery aging, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.",
+                    "words": [
+                      {
+                        "text": "9:41",
+                        "left": 78,
+                        "top": 33,
+                        "width": 77,
+                        "height": 30
+                      },
+                      {
+                        "text": "all",
+                        "left": 709,
+                        "top": 31,
+                        "width": 49,
+                        "height": 31
+                      },
+                      {
+                        "text": ">",
+                        "left": 798,
+                        "top": 31,
+                        "width": 22,
+                        "height": 32
+                      },
+                      {
+                        "text": "73%",
+                        "left": 847,
+                        "top": 34,
+                        "width": 72,
+                        "height": 27
+                      },
+                      {
+                        "text": "@)",
+                        "left": 931,
+                        "top": 31,
+                        "width": 65,
+                        "height": 33
+                      },
+                      {
+                        "text": "<",
+                        "left": 26,
+                        "top": 122,
+                        "width": 29,
+                        "height": 51
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 80,
+                        "top": 132,
+                        "width": 141,
+                        "height": 39
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 273,
+                        "top": 132,
+                        "width": 162,
+                        "height": 40
+                      },
+                      {
+                        "text": "Health",
+                        "left": 449,
+                        "top": 130,
+                        "width": 141,
+                        "height": 33
+                      },
+                      {
+                        "text": "&",
+                        "left": 605,
+                        "top": 130,
+                        "width": 31,
+                        "height": 33
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 649,
+                        "top": 127,
+                        "width": 200,
+                        "height": 45
+                      },
+                      {
+                        "text": "Phone",
+                        "left": 59,
+                        "top": 262,
+                        "width": 100,
+                        "height": 26
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 173,
+                        "top": 261,
+                        "width": 152,
+                        "height": 32
+                      },
+                      {
+                        "text": "like",
+                        "left": 340,
+                        "top": 261,
+                        "width": 52,
+                        "height": 26
+                      },
+                      {
+                        "text": "all",
+                        "left": 404,
+                        "top": 261,
+                        "width": 33,
+                        "height": 26
+                      },
+                      {
+                        "text": "rechargeable",
+                        "left": 451,
+                        "top": 261,
+                        "width": 214,
+                        "height": 33
+                      },
+                      {
+                        "text": "batteries,",
+                        "left": 680,
+                        "top": 260,
+                        "width": 154,
+                        "height": 33
+                      },
+                      {
+                        "text": "are",
+                        "left": 848,
+                        "top": 268,
+                        "width": 49,
+                        "height": 19
+                      },
+                      {
+                        "text": "consumable",
+                        "left": 58,
+                        "top": 304,
+                        "width": 195,
+                        "height": 26
+                      },
+                      {
+                        "text": "components",
+                        "left": 267,
+                        "top": 307,
+                        "width": 203,
+                        "height": 30
+                      },
+                      {
+                        "text": "that",
+                        "left": 482,
+                        "top": 304,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "become",
+                        "left": 559,
+                        "top": 304,
+                        "width": 128,
+                        "height": 26
+                      },
+                      {
+                        "text": "less",
+                        "left": 700,
+                        "top": 304,
+                        "width": 60,
+                        "height": 26
+                      },
+                      {
+                        "text": "effective",
+                        "left": 773,
+                        "top": 304,
+                        "width": 140,
+                        "height": 26
+                      },
+                      {
+                        "text": "as",
+                        "left": 59,
+                        "top": 354,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "they",
+                        "left": 104,
+                        "top": 347,
+                        "width": 70,
+                        "height": 32
+                      },
+                      {
+                        "text": "age.",
+                        "left": 186,
+                        "top": 354,
+                        "width": 65,
+                        "height": 25
+                      },
+                      {
+                        "text": "Learn",
+                        "left": 266,
+                        "top": 347,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "more...",
+                        "left": 367,
+                        "top": 353,
+                        "width": 109,
+                        "height": 20
+                      },
+                      {
+                        "text": "Maximum",
+                        "left": 74,
+                        "top": 488,
+                        "width": 210,
+                        "height": 36
+                      },
+                      {
+                        "text": "Capacity",
+                        "left": 299,
+                        "top": 488,
+                        "width": 191,
+                        "height": 43
+                      },
+                      {
+                        "text": "95%",
+                        "left": 865,
+                        "top": 489,
+                        "width": 93,
+                        "height": 35
+                      },
+                      {
+                        "text": "This",
+                        "left": 66,
+                        "top": 596,
+                        "width": 64,
+                        "height": 26
+                      },
+                      {
+                        "text": "is",
+                        "left": 143,
+                        "top": 596,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "a",
+                        "left": 188,
+                        "top": 603,
+                        "width": 4,
+                        "height": 18
+                      },
+                      {
+                        "text": "measure",
+                        "left": 206,
+                        "top": 602,
+                        "width": 136,
+                        "height": 19
+                      },
+                      {
+                        "text": "of",
+                        "left": 354,
+                        "top": 595,
+                        "width": 30,
+                        "height": 25
+                      },
+                      {
+                        "text": "battery",
+                        "left": 397,
+                        "top": 595,
+                        "width": 113,
+                        "height": 31
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 521,
+                        "top": 594,
+                        "width": 135,
+                        "height": 32
+                      },
+                      {
+                        "text": "relative",
+                        "left": 669,
+                        "top": 594,
+                        "width": 114,
+                        "height": 26
+                      },
+                      {
+                        "text": "to",
+                        "left": 795,
+                        "top": 597,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "when",
+                        "left": 837,
+                        "top": 595,
+                        "width": 85,
+                        "height": 25
+                      },
+                      {
+                        "text": "it",
+                        "left": 936,
+                        "top": 594,
+                        "width": 17,
+                        "height": 26
+                      },
+                      {
+                        "text": "was",
+                        "left": 67,
+                        "top": 644,
+                        "width": 61,
+                        "height": 19
+                      },
+                      {
+                        "text": "new.",
+                        "left": 141,
+                        "top": 644,
+                        "width": 68,
+                        "height": 18
+                      },
+                      {
+                        "text": "Lower",
+                        "left": 223,
+                        "top": 638,
+                        "width": 94,
+                        "height": 24
+                      },
+                      {
+                        "text": "capacity",
+                        "left": 328,
+                        "top": 636,
+                        "width": 133,
+                        "height": 32
+                      },
+                      {
+                        "text": "may",
+                        "left": 475,
+                        "top": 644,
+                        "width": 63,
+                        "height": 24
+                      },
+                      {
+                        "text": "result",
+                        "left": 551,
+                        "top": 636,
+                        "width": 87,
+                        "height": 26
+                      },
+                      {
+                        "text": "in",
+                        "left": 651,
+                        "top": 636,
+                        "width": 23,
+                        "height": 26
+                      },
+                      {
+                        "text": "fewer",
+                        "left": 686,
+                        "top": 636,
+                        "width": 90,
+                        "height": 26
+                      },
+                      {
+                        "text": "hours",
+                        "left": 789,
+                        "top": 636,
+                        "width": 89,
+                        "height": 26
+                      },
+                      {
+                        "text": "of",
+                        "left": 890,
+                        "top": 636,
+                        "width": 30,
+                        "height": 26
+                      },
+                      {
+                        "text": "usage",
+                        "left": 68,
+                        "top": 685,
+                        "width": 92,
+                        "height": 25
+                      },
+                      {
+                        "text": "between",
+                        "left": 173,
+                        "top": 678,
+                        "width": 134,
+                        "height": 25
+                      },
+                      {
+                        "text": "charges.",
+                        "left": 320,
+                        "top": 678,
+                        "width": 136,
+                        "height": 31
+                      },
+                      {
+                        "text": "Peak",
+                        "left": 74,
+                        "top": 815,
+                        "width": 101,
+                        "height": 34
+                      },
+                      {
+                        "text": "Performance",
+                        "left": 188,
+                        "top": 815,
+                        "width": 271,
+                        "height": 34
+                      },
+                      {
+                        "text": "Capability",
+                        "left": 473,
+                        "top": 812,
+                        "width": 212,
+                        "height": 44
+                      },
+                      {
+                        "text": "Your",
+                        "left": 67,
+                        "top": 914,
+                        "width": 69,
+                        "height": 22
+                      },
+                      {
+                        "text": "battery",
+                        "left": 149,
+                        "top": 912,
+                        "width": 111,
+                        "height": 30
+                      },
+                      {
+                        "text": "is",
+                        "left": 273,
+                        "top": 910,
+                        "width": 22,
+                        "height": 25
+                      },
+                      {
+                        "text": "currently",
+                        "left": 307,
+                        "top": 910,
+                        "width": 141,
+                        "height": 31
+                      },
+                      {
+                        "text": "supporting",
+                        "left": 460,
+                        "top": 909,
+                        "width": 173,
+                        "height": 32
+                      },
+                      {
+                        "text": "normal",
+                        "left": 647,
+                        "top": 909,
+                        "width": 107,
+                        "height": 25
+                      },
+                      {
+                        "text": "peak",
+                        "left": 768,
+                        "top": 909,
+                        "width": 76,
+                        "height": 31
+                      },
+                      {
+                        "text": "performance.",
+                        "left": 68,
+                        "top": 951,
+                        "width": 210,
+                        "height": 31
+                      },
+                      {
+                        "text": "Optimized",
+                        "left": 73,
+                        "top": 1087,
+                        "width": 214,
+                        "height": 43
+                      },
+                      {
+                        "text": "Battery",
+                        "left": 303,
+                        "top": 1090,
+                        "width": 154,
+                        "height": 40
+                      },
+                      {
+                        "text": "Charging",
+                        "left": 469,
+                        "top": 1086,
+                        "width": 194,
+                        "height": 44
+                      },
+                      {
+                        "text": "_",
+                        "left": 822,
+                        "top": 1067,
+                        "width": 58,
+                        "height": 86
+                      },
+                      {
+                        "text": ")",
+                        "left": 922,
+                        "top": 1071,
+                        "width": 37,
+                        "height": 78
+                      },
+                      {
+                        "text": "To",
+                        "left": 67,
+                        "top": 1193,
+                        "width": 34,
+                        "height": 21
+                      },
+                      {
+                        "text": "reduce",
+                        "left": 115,
+                        "top": 1189,
+                        "width": 106,
+                        "height": 24
+                      },
+                      {
+                        "text": "battery",
+                        "left": 234,
+                        "top": 1189,
+                        "width": 113,
+                        "height": 30
+                      },
+                      {
+                        "text": "aging,",
+                        "left": 359,
+                        "top": 1188,
+                        "width": 93,
+                        "height": 31
+                      },
+                      {
+                        "text": "iPhone",
+                        "left": 467,
+                        "top": 1188,
+                        "width": 106,
+                        "height": 25
+                      },
+                      {
+                        "text": "learns",
+                        "left": 587,
+                        "top": 1187,
+                        "width": 94,
+                        "height": 26
+                      },
+                      {
+                        "text": "from",
+                        "left": 693,
+                        "top": 1187,
+                        "width": 72,
+                        "height": 26
+                      },
+                      {
+                        "text": "your",
+                        "left": 778,
+                        "top": 1194,
+                        "width": 69,
+                        "height": 25
+                      },
+                      {
+                        "text": "daily",
+                        "left": 858,
+                        "top": 1186,
+                        "width": 73,
+                        "height": 32
+                      },
+                      {
+                        "text": "charging",
+                        "left": 67,
+                        "top": 1228,
+                        "width": 135,
+                        "height": 31
+                      },
+                      {
+                        "text": "routine",
+                        "left": 216,
+                        "top": 1228,
+                        "width": 109,
+                        "height": 25
+                      },
+                      {
+                        "text": "so",
+                        "left": 338,
+                        "top": 1235,
+                        "width": 34,
+                        "height": 18
+                      },
+                      {
+                        "text": "it",
+                        "left": 384,
+                        "top": 1228,
+                        "width": 18,
+                        "height": 25
+                      },
+                      {
+                        "text": "can",
+                        "left": 413,
+                        "top": 1235,
+                        "width": 55,
+                        "height": 18
+                      },
+                      {
+                        "text": "wait",
+                        "left": 480,
+                        "top": 1228,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 555,
+                        "top": 1230,
+                        "width": 30,
+                        "height": 23
+                      },
+                      {
+                        "text": "finish",
+                        "left": 596,
+                        "top": 1227,
+                        "width": 85,
+                        "height": 26
+                      },
+                      {
+                        "text": "charging",
+                        "left": 694,
+                        "top": 1227,
+                        "width": 139,
+                        "height": 32
+                      },
+                      {
+                        "text": "past",
+                        "left": 848,
+                        "top": 1230,
+                        "width": 68,
+                        "height": 29
+                      },
+                      {
+                        "text": "80%",
+                        "left": 67,
+                        "top": 1269,
+                        "width": 67,
+                        "height": 25
+                      },
+                      {
+                        "text": "until",
+                        "left": 147,
+                        "top": 1268,
+                        "width": 64,
+                        "height": 25
+                      },
+                      {
+                        "text": "you",
+                        "left": 224,
+                        "top": 1275,
+                        "width": 54,
+                        "height": 25
+                      },
+                      {
+                        "text": "need",
+                        "left": 293,
+                        "top": 1268,
+                        "width": 76,
+                        "height": 25
+                      },
+                      {
+                        "text": "to",
+                        "left": 382,
+                        "top": 1270,
+                        "width": 30,
+                        "height": 24
+                      },
+                      {
+                        "text": "use",
+                        "left": 425,
+                        "top": 1275,
+                        "width": 53,
+                        "height": 19
+                      },
+                      {
+                        "text": "it.",
+                        "left": 490,
+                        "top": 1268,
+                        "width": 26,
+                        "height": 26
+                      }
+                    ]
+                  }
+                ],
+                "processor_version": "goal-media-v1",
+                "cache_hit": false,
+                "source_message_id": "partial-d007-478f2c5edef1-image-fixes-v1-event-1",
+                "subject": "v1|107792314538|0",
+                "association": "seller_asserted_unit",
+                "bound_at": "2026-11-17T01:35:45.685715+00:00"
+              }
+            ]
+          }
+        },
+        "waiting_assets": [],
+        "model_requests": 4,
+        "mode": "development_completion",
+        "formal_evaluation": false,
+        "attempt": "image-fixes-v1",
+        "protocol": {
+          "version": "development-completion-v1",
+          "phase": "development_finish",
+          "offer_policy": "listed_item_minus_2000_cents; maximum_listed_item; two_rounds",
+          "delayed_photo_overlay": "D005: public battery claim at minute 1, original image at minute 360",
+          "clock": "virtual seller delay; real transport timestamps; unchanged price refresh after 60 virtual minutes",
+          "scope": "confirmed requirements through pre-order decision; local marketplace and seller transport"
+        },
+        "protocol_sha256": "62b6fc19ccdbfd1d73ca8432e812b05284f623e802400b838167fde864343dd9",
+        "wall_started_at": 1794879335.469298,
+        "recommendations": [],
+        "production_phase": "NEEDS_ATTENTION",
+        "candidates": [
+          {
+            "listing_id": "d007-a",
+            "status": "NEEDS_REVIEW",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-6b7a8f246fdb8d531236"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_68143aff3a196ea938d3de97"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "UNKNOWN",
+                "evidence_ids": []
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_ac873b363123e4483db8b510"
+                ]
+              }
+            ],
+            "questions": [],
+            "result_fresh": false,
+            "last_error": "1 validation error for PlannerDecision\nchecks_note\n  Extra inputs are not permitted [type=extra_forbidden, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev",
+            "coverage_reviewed": false
+          },
+          {
+            "listing_id": "d007-b",
+            "status": "NEEDS_REVIEW",
+            "checks": [
+              {
+                "attribute": "total_price_usd",
+                "status": "MET",
+                "evidence_ids": [
+                  "platform-price-01510ebdcd366ad3aabb"
+                ]
+              },
+              {
+                "attribute": "storage_gb",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_6740ea58b15e4aee6083041d"
+                ]
+              },
+              {
+                "attribute": "battery_health_pct",
+                "status": "MET",
+                "evidence_ids": [
+                  "gimg_ev_991d5350f3e12adc190ceb9a0abc2377"
+                ]
+              },
+              {
+                "attribute": "screen_no_visible_cracks",
+                "status": "MET",
+                "evidence_ids": [
+                  "listing_f2211d2abaa27398c2b2ba4a"
+                ]
+              }
+            ],
+            "questions": [],
+            "result_fresh": false,
+            "last_error": "model_timeout",
+            "coverage_reviewed": false
+          },
+          {
+            "listing_id": "d007-c",
+            "status": "OUT_OF_SCOPE",
+            "checks": [],
+            "questions": [],
+            "result_fresh": null,
+            "last_error": null,
+            "coverage_reviewed": false
+          }
+        ],
+        "decision": {
+          "outcome": "INSUFFICIENT_EVIDENCE",
+          "reason": "当前证据未满足全部购买条件，停止本轮并列出待复核项。",
+          "recommendations": [],
+          "order_submitted": false,
+          "origin": "production_eligibility_and_negotiation_summary"
+        },
+        "seller_requests": {
+          "gmo_d111bf211051e2db781d6fec73491112": {
+            "virtual_minute": 0
+          }
+        },
+        "negotiations": [],
+        "wall_finished_at": 1794879471.1164181
+      }
+    }
+  ],
+  "formal_evaluation_run": false,
+  "budget": {
+    "hard_limit_usd": 10,
+    "automatic_stop_usd": 8,
+    "smoke_limit_usd": 0.03,
+    "charged_usd": 0.2317845,
+    "reserved_usd": 0.1526298,
+    "committed_usd": 0.3844143,
+    "remaining_usd": 9.6155857,
+    "created_at": "2026-11-16T02:34:28.043836+00:00",
+    "formal_not_before": "2026-11-16T12:34:28.043836+00:00",
+    "formal_enabled": false,
+    "halted": false,
+    "screening_enabled": true,
+    "requests": [
+      {
+        "id": 1,
+        "phase": "smoke",
+        "label": "minimal_json",
+        "status": "SETTLED",
+        "ceiling": 1638300,
+        "charged": 11700,
+        "created": 1794796583.142115,
+        "finished": 1794796587.6613162,
+        "request_id": "0650611f-5bd6-4e39-9441-b31d62753b80",
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 6
+        },
+        "error": null
+      },
+      {
+        "id": 2,
+        "phase": "smoke",
+        "label": "dataset_decision",
+        "status": "SETTLED",
+        "ceiling": 2201400,
+        "charged": 215100,
+        "created": 1794796587.66355,
+        "finished": 1794796590.450151,
+        "request_id": "5c7298fd-d976-4a18-bf22-85654616420a",
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 60
+        },
+        "error": null
+      },
+      {
+        "id": 3,
+        "phase": "smoke",
+        "label": "production_goal_planning",
+        "status": "SETTLED",
+        "ceiling": 5148000,
+        "charged": 1334400,
+        "created": 1794796590.621779,
+        "finished": 1794796594.1586251,
+        "request_id": "43f262e9-8e47-4356-942e-55486e0ca004",
+        "usage": {
+          "prompt_tokens": 2088,
+          "completion_tokens": 590
+        },
+        "error": null
+      },
+      {
+        "id": 4,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17703900,
+        "charged": 3393300,
+        "created": 1794833825.150454,
+        "finished": 1794833832.182438,
+        "request_id": "51ce708b-35e9-4774-831b-64b85d55c93c",
+        "usage": {
+          "prompt_tokens": 9807,
+          "completion_tokens": 376
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17905800,
+        "charged": 3516600,
+        "created": 1794833832.27148,
+        "finished": 1794833836.3775518,
+        "request_id": "5690acdd-fe32-4725-a7dc-fcd9038b4646",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 426
+        },
+        "error": null
+      },
+      {
+        "id": 6,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3559200,
+        "created": 1794833836.590785,
+        "finished": 1794833841.757084,
+        "request_id": "f84a378e-f06a-4af9-adcf-a818ecb66631",
+        "usage": {
+          "prompt_tokens": 9796,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 7,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3689100,
+        "created": 1794833841.818932,
+        "finished": 1794833846.470687,
+        "request_id": "874a1cd9-359a-48f4-aa36-877369592ca1",
+        "usage": {
+          "prompt_tokens": 10045,
+          "completion_tokens": 563
+        },
+        "error": null
+      },
+      {
+        "id": 8,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3498900,
+        "created": 1794833846.694002,
+        "finished": 1794833852.108325,
+        "request_id": "0ee75e41-9d10-4957-9a44-d1d1b41a07ce",
+        "usage": {
+          "prompt_tokens": 9787,
+          "completion_tokens": 469
+        },
+        "error": null
+      },
+      {
+        "id": 9,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3261300,
+        "created": 1794833852.188979,
+        "finished": 1794833855.309113,
+        "request_id": "8acd139e-766c-436a-a560-4d8c4d56bf51",
+        "usage": {
+          "prompt_tokens": 10067,
+          "completion_tokens": 201
+        },
+        "error": null
+      },
+      {
+        "id": 10,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18790200,
+        "charged": 4359000,
+        "created": 1794834015.51199,
+        "finished": 1794834022.5550148,
+        "request_id": "c05bd174-de44-4ee0-8746-9d9b3de41eac",
+        "usage": {
+          "prompt_tokens": 10986,
+          "completion_tokens": 886
+        },
+        "error": null
+      },
+      {
+        "id": 11,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18671400,
+        "charged": 3613200,
+        "created": 1794834022.6191208,
+        "finished": 1794834024.345048,
+        "request_id": "c581c151-b8d3-4170-b933-c7d1bd6a665c",
+        "usage": {
+          "prompt_tokens": 11888,
+          "completion_tokens": 39
+        },
+        "error": null
+      },
+      {
+        "id": 12,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18570600,
+        "charged": 3533400,
+        "created": 1794834025.083843,
+        "finished": 1794834028.3185549,
+        "request_id": "19c2419a-107e-4bd5-a3a0-24309bdecbbe",
+        "usage": {
+          "prompt_tokens": 10834,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 13,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 20671500,
+        "charged": 5306700,
+        "created": 1794834028.400854,
+        "finished": 1794834039.75564,
+        "request_id": "1f0716ea-fb76-4e7b-b139-b5ed9b724374",
+        "usage": {
+          "prompt_tokens": 13585,
+          "completion_tokens": 1026
+        },
+        "error": null
+      },
+      {
+        "id": 14,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 19960500,
+        "charged": 4164300,
+        "created": 1794834039.854903,
+        "finished": 1794834045.833534,
+        "request_id": "4facdddc-59c4-4142-9a7e-aea443ffa956",
+        "usage": {
+          "prompt_tokens": 11885,
+          "completion_tokens": 499
+        },
+        "error": null
+      },
+      {
+        "id": 15,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "UNKNOWN",
+        "ceiling": 18247200,
+        "charged": null,
+        "created": 1794847842.6087968,
+        "finished": 1794847844.0446332,
+        "request_id": "b3fc4453-49f6-4416-94cf-dcbb5fa427b8",
+        "usage": null,
+        "error": "ModelError:model_output_invalid"
+      },
+      {
+        "id": 16,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18291000,
+        "charged": 3421500,
+        "created": 1794847844.121763,
+        "finished": 1794847847.0290189,
+        "request_id": "d953ea49-ac8b-4f2c-8807-64ed92472fc2",
+        "usage": {
+          "prompt_tokens": 10461,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 17,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18251100,
+        "charged": 3976800,
+        "created": 1794847847.1235788,
+        "finished": 1794847853.501882,
+        "request_id": "19daab28-0e7a-436c-b345-461a09c45b7c",
+        "usage": {
+          "prompt_tokens": 11080,
+          "completion_tokens": 544
+        },
+        "error": null
+      },
+      {
+        "id": 18,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18257400,
+        "charged": 3405900,
+        "created": 1794847853.730046,
+        "finished": 1794847859.838398,
+        "request_id": "248b05b0-8a4f-4ee2-afbf-8ba4c1a7e701",
+        "usage": {
+          "prompt_tokens": 10421,
+          "completion_tokens": 233
+        },
+        "error": null
+      },
+      {
+        "id": 19,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18484500,
+        "charged": 3473700,
+        "created": 1794847859.929683,
+        "finished": 1794847862.946523,
+        "request_id": "5be47db7-5e5e-43ff-831a-9253e74a6076",
+        "usage": {
+          "prompt_tokens": 10647,
+          "completion_tokens": 233
+        },
+        "error": null
+      },
+      {
+        "id": 20,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 19069500,
+        "charged": 3623700,
+        "created": 1794847863.7683089,
+        "finished": 1794847868.756982,
+        "request_id": "41910a59-e55f-4604-8094-8e4c4a35b54d",
+        "usage": {
+          "prompt_tokens": 11363,
+          "completion_tokens": 179
+        },
+        "error": null
+      },
+      {
+        "id": 21,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 19077300,
+        "charged": 3669600,
+        "created": 1794847868.836069,
+        "finished": 1794847871.216516,
+        "request_id": "eb3b9075-95f8-4f78-91f4-aa7ef5132a59",
+        "usage": {
+          "prompt_tokens": 11368,
+          "completion_tokens": 216
+        },
+        "error": null
+      },
+      {
+        "id": 22,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21159000,
+        "charged": 4872600,
+        "created": 1794847871.30604,
+        "finished": 1794847877.116333,
+        "request_id": "0865f0b3-e78e-4b4e-8b4f-e08773eca078",
+        "usage": {
+          "prompt_tokens": 14070,
+          "completion_tokens": 543
+        },
+        "error": null
+      },
+      {
+        "id": 23,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21111900,
+        "charged": 4905900,
+        "created": 1794847877.210507,
+        "finished": 1794847883.574262,
+        "request_id": "6191a639-48b1-4e2a-96cf-55c4e4da9254",
+        "usage": {
+          "prompt_tokens": 14109,
+          "completion_tokens": 561
+        },
+        "error": null
+      },
+      {
+        "id": 24,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18257400,
+        "charged": 3573000,
+        "created": 1794847883.8252668,
+        "finished": 1794847888.423501,
+        "request_id": "26b55bce-d3da-4f9e-a6c8-bf1b06092a8b",
+        "usage": {
+          "prompt_tokens": 10426,
+          "completion_tokens": 371
+        },
+        "error": null
+      },
+      {
+        "id": 25,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18446700,
+        "charged": 3526500,
+        "created": 1794847888.486034,
+        "finished": 1794847891.535977,
+        "request_id": "51c58268-5e00-4723-9757-75aea6a3ced5",
+        "usage": {
+          "prompt_tokens": 10623,
+          "completion_tokens": 283
+        },
+        "error": null
+      },
+      {
+        "id": 26,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18997200,
+        "charged": 3628200,
+        "created": 1794847892.318153,
+        "finished": 1794847894.619957,
+        "request_id": "10e8dee8-e2dd-4eed-b372-0405b3f084ad",
+        "usage": {
+          "prompt_tokens": 11330,
+          "completion_tokens": 191
+        },
+        "error": null
+      },
+      {
+        "id": 27,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21008100,
+        "charged": 4809300,
+        "created": 1794847894.677017,
+        "finished": 1794847901.004501,
+        "request_id": "af5608df-1114-4050-bcc0-a85f8e96bffb",
+        "usage": {
+          "prompt_tokens": 13963,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 28,
+        "phase": "cache_probe",
+        "label": "kv-cache-probe:ea49a22a70134a8aa206188f97c59b0b:before:1",
+        "status": "SETTLED",
+        "ceiling": 13574400,
+        "charged": 3150600,
+        "created": 1794867339.8729348,
+        "finished": 1794867346.30191,
+        "request_id": "99741d3d-a464-4dae-bf1c-69f7eecccf6d",
+        "usage": {
+          "prompt_tokens": 10478,
+          "completion_tokens": 6,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 29,
+        "phase": "cache_probe",
+        "label": "kv-cache-probe:ea49a22a70134a8aa206188f97c59b0b:before:2",
+        "status": "SETTLED",
+        "ceiling": 13574400,
+        "charged": 3150600,
+        "created": 1794867349.311572,
+        "finished": 1794867350.7056372,
+        "request_id": "a949012f-8327-4497-88d6-6847200a3425",
+        "usage": {
+          "prompt_tokens": 10478,
+          "completion_tokens": 6,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 30,
+        "phase": "cache_probe",
+        "label": "kv-cache-probe:ea49a22a70134a8aa206188f97c59b0b:after:1",
+        "status": "SETTLED",
+        "ceiling": 13051500,
+        "charged": 2777100,
+        "created": 1794867350.712394,
+        "finished": 1794867352.789471,
+        "request_id": "ba5e3dac-19ec-4b44-8170-3860df98f4c1",
+        "usage": {
+          "prompt_tokens": 9233,
+          "completion_tokens": 6,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 31,
+        "phase": "cache_probe",
+        "label": "kv-cache-probe:ea49a22a70134a8aa206188f97c59b0b:after:2",
+        "status": "SETTLED",
+        "ceiling": 13051500,
+        "charged": 2777100,
+        "created": 1794867355.8091362,
+        "finished": 1794867357.047074,
+        "request_id": "4ffc1ed3-06d7-42e3-94f1-2bdb6cac5116",
+        "usage": {
+          "prompt_tokens": 9233,
+          "completion_tokens": 6,
+          "cache_usage_status": "reported",
+          "cache_hit_tokens": 9216,
+          "cache_miss_tokens": 17
+        },
+        "error": null
+      },
+      {
+        "id": 32,
+        "phase": "development_finish",
+        "label": "D002:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17727600,
+        "charged": 3020100,
+        "created": 1794876441.5644002,
+        "finished": 1794876445.664274,
+        "request_id": "31396b80-9897-4327-8f4c-2bf784510e1a",
+        "usage": {
+          "prompt_tokens": 9135,
+          "completion_tokens": 233,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 33,
+        "phase": "development_finish",
+        "label": "D002:development-completion-v1",
+        "status": "UNKNOWN",
+        "ceiling": 17769900,
+        "charged": null,
+        "created": 1794876445.7481952,
+        "finished": 1794876505.794813,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 34,
+        "phase": "development_finish",
+        "label": "D002:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17797800,
+        "charged": 3619500,
+        "created": 1794876505.866019,
+        "finished": 1794876512.653997,
+        "request_id": "cf4fc8d8-43a8-4985-ae79-ecb25f22e83c",
+        "usage": {
+          "prompt_tokens": 9977,
+          "completion_tokens": 522,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 35,
+        "phase": "development_finish",
+        "label": "D003:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17727600,
+        "charged": 2979600,
+        "created": 1794876513.034797,
+        "finished": 1794876515.137612,
+        "request_id": "fb64e4b0-0956-4ea7-8c90-e88f8b756dcf",
+        "usage": {
+          "prompt_tokens": 9148,
+          "completion_tokens": 196,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 36,
+        "phase": "development_finish",
+        "label": "D003:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17769900,
+        "charged": 3075000,
+        "created": 1794876515.224117,
+        "finished": 1794876518.5399191,
+        "request_id": "b9ead593-80dc-47f3-b57b-348714cc7b35",
+        "usage": {
+          "prompt_tokens": 9246,
+          "completion_tokens": 251,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 37,
+        "phase": "development_finish",
+        "label": "D003:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17760300,
+        "charged": 3451800,
+        "created": 1794876518.609771,
+        "finished": 1794876524.977368,
+        "request_id": "6fdf0931-c47b-4d56-b0e7-09f00ca4291d",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 372,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 38,
+        "phase": "development_finish",
+        "label": "D003:development-completion-v1",
+        "status": "UNKNOWN",
+        "ceiling": 17809200,
+        "charged": null,
+        "created": 1794876525.0584772,
+        "finished": 1794876585.1066198,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 39,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17742300,
+        "charged": 3116100,
+        "created": 1794876585.560875,
+        "finished": 1794876589.519951,
+        "request_id": "2d0a4618-519a-42b7-b08e-7b36bce8095d",
+        "usage": {
+          "prompt_tokens": 9159,
+          "completion_tokens": 307,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 40,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17933100,
+        "charged": 3093600,
+        "created": 1794876589.584584,
+        "finished": 1794876593.074757,
+        "request_id": "8b472eb2-0220-4ca8-992d-988478cbff93",
+        "usage": {
+          "prompt_tokens": 9360,
+          "completion_tokens": 238,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 41,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18584400,
+        "charged": 3272700,
+        "created": 1794876593.2490182,
+        "finished": 1794876596.2234938,
+        "request_id": "57b7e86f-d00c-4ba5-b550-97ca588fed93",
+        "usage": {
+          "prompt_tokens": 9985,
+          "completion_tokens": 231,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 42,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18452100,
+        "charged": 3224400,
+        "created": 1794876596.286124,
+        "finished": 1794876598.487255,
+        "request_id": "ae41cf56-b62d-4e72-9199-7b39da184bc0",
+        "usage": {
+          "prompt_tokens": 9912,
+          "completion_tokens": 209,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 43,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18935100,
+        "charged": 3403800,
+        "created": 1794876599.941647,
+        "finished": 1794876603.499451,
+        "request_id": "0ee291b4-7e5a-4097-a91b-bf782b2aadd1",
+        "usage": {
+          "prompt_tokens": 10470,
+          "completion_tokens": 219,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 44,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18939900,
+        "charged": 3516000,
+        "created": 1794876603.574666,
+        "finished": 1794876607.407528,
+        "request_id": "f682d8bb-b6b8-4fb5-b971-27d56e5af6b9",
+        "usage": {
+          "prompt_tokens": 10520,
+          "completion_tokens": 300,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 45,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 23035500,
+        "charged": 5291100,
+        "created": 1794876607.496327,
+        "finished": 1794876616.710698,
+        "request_id": "96044988-75f8-405a-a315-7b5b5e1c114f",
+        "usage": {
+          "prompt_tokens": 15301,
+          "completion_tokens": 584,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 46,
+        "phase": "development_finish",
+        "label": "D005:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 23020500,
+        "charged": 5226900,
+        "created": 1794876616.8035011,
+        "finished": 1794876624.674759,
+        "request_id": "3b74eaad-4cfc-44b0-a5f2-aef104003d22",
+        "usage": {
+          "prompt_tokens": 15335,
+          "completion_tokens": 522,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 47,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17737800,
+        "charged": 3274500,
+        "created": 1794876625.146964,
+        "finished": 1794876629.9663758,
+        "request_id": "80cf2ade-db16-4680-bf26-869c929ce610",
+        "usage": {
+          "prompt_tokens": 9147,
+          "completion_tokens": 442,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 48,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17931600,
+        "charged": 3188100,
+        "created": 1794876630.0570502,
+        "finished": 1794876634.43699,
+        "request_id": "ea5418cc-f0c1-4eec-ac01-f60d124c0572",
+        "usage": {
+          "prompt_tokens": 9347,
+          "completion_tokens": 320,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 49,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18555300,
+        "charged": 3408300,
+        "created": 1794876635.613622,
+        "finished": 1794876640.2012942,
+        "request_id": "8ed85c87-75f3-4f0e-84ca-bf540e6e2165",
+        "usage": {
+          "prompt_tokens": 10017,
+          "completion_tokens": 336,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 50,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 18466500,
+        "charged": 3293400,
+        "created": 1794876640.286456,
+        "finished": 1794876644.576969,
+        "request_id": "af28280f-65f3-4f95-acf6-371572069f35",
+        "usage": {
+          "prompt_tokens": 9986,
+          "completion_tokens": 248,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 51,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 20806500,
+        "charged": 4713600,
+        "created": 1794876644.656938,
+        "finished": 1794876652.543592,
+        "request_id": "baa6123e-d90d-4275-9022-212bf140bb8c",
+        "usage": {
+          "prompt_tokens": 12816,
+          "completion_tokens": 724,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 52,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 20550900,
+        "charged": 4662300,
+        "created": 1794876652.646327,
+        "finished": 1794876659.991376,
+        "request_id": "28666e3b-a10d-417e-96ee-966e02ce3e04",
+        "usage": {
+          "prompt_tokens": 12849,
+          "completion_tokens": 673,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 53,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 19464600,
+        "charged": 3997200,
+        "created": 1794876660.096653,
+        "finished": 1794876669.1969988,
+        "request_id": "eaafe348-3db1-4873-a704-3d6503654d5c",
+        "usage": {
+          "prompt_tokens": 10760,
+          "completion_tokens": 641,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 54,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 24990300,
+        "charged": 5904600,
+        "created": 1794876669.3176692,
+        "finished": 1794876680.877363,
+        "request_id": "be4e75c5-1adb-4a58-9ed4-9c99ac004f98",
+        "usage": {
+          "prompt_tokens": 16642,
+          "completion_tokens": 760,
+          "cache_usage_status": "reported",
+          "cache_hit_tokens": 512,
+          "cache_miss_tokens": 16130
+        },
+        "error": null
+      },
+      {
+        "id": 55,
+        "phase": "development_finish",
+        "label": "D007:development-completion-v1",
+        "status": "UNKNOWN",
+        "ceiling": 19818000,
+        "charged": null,
+        "created": 1794876681.0264919,
+        "finished": 1794876741.141731,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 56,
+        "phase": "development_finish",
+        "label": "D009:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17201100,
+        "charged": 2980500,
+        "created": 1794876742.0497222,
+        "finished": 1794876747.553335,
+        "request_id": "67e01549-f9e5-4376-8733-f4a1c86fd426",
+        "usage": {
+          "prompt_tokens": 8643,
+          "completion_tokens": 323,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 57,
+        "phase": "development_finish",
+        "label": "D009:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17911500,
+        "charged": 3140700,
+        "created": 1794876747.635958,
+        "finished": 1794876751.541276,
+        "request_id": "2d6423c2-0746-4fcd-a9f9-c3d83e7ac699",
+        "usage": {
+          "prompt_tokens": 9321,
+          "completion_tokens": 287,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 58,
+        "phase": "development_finish",
+        "label": "D009:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17956800,
+        "charged": 3670500,
+        "created": 1794876751.639148,
+        "finished": 1794876758.597183,
+        "request_id": "78ea50c2-6258-405d-909a-c0ac32f7b9c5",
+        "usage": {
+          "prompt_tokens": 10175,
+          "completion_tokens": 515,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 59,
+        "phase": "development_finish",
+        "label": "D009:development-completion-v1",
+        "status": "UNKNOWN",
+        "ceiling": 17736000,
+        "charged": null,
+        "created": 1794876759.257129,
+        "finished": 1794876819.309377,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 60,
+        "phase": "development_finish",
+        "label": "D010:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17727600,
+        "charged": 2964300,
+        "created": 1794876819.606239,
+        "finished": 1794876822.13633,
+        "request_id": "c57fe242-6be3-497b-885e-01810e820397",
+        "usage": {
+          "prompt_tokens": 9149,
+          "completion_tokens": 183,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 61,
+        "phase": "development_finish",
+        "label": "D010:development-completion-v1",
+        "status": "UNKNOWN",
+        "ceiling": 17769900,
+        "charged": null,
+        "created": 1794876822.19736,
+        "finished": 1794876882.2459688,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 62,
+        "phase": "development_finish",
+        "label": "D010:development-completion-v1",
+        "status": "SETTLED",
+        "ceiling": 17755500,
+        "charged": 3418500,
+        "created": 1794876882.343703,
+        "finished": 1794876887.7880042,
+        "request_id": "9cc8e851-9a91-4078-8cc7-fc4edfa89622",
+        "usage": {
+          "prompt_tokens": 9995,
+          "completion_tokens": 350,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 63,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3199800,
+        "created": 1794879129.18724,
+        "finished": 1794879134.287956,
+        "request_id": "eb307b68-6d08-4ff2-ac61-bf297c360af6",
+        "usage": {
+          "prompt_tokens": 9270,
+          "completion_tokens": 349,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 64,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18136800,
+        "charged": 3344700,
+        "created": 1794879134.377596,
+        "finished": 1794879138.57797,
+        "request_id": "26b40a86-d8db-4c88-9610-da1b2862d7be",
+        "usage": {
+          "prompt_tokens": 9485,
+          "completion_tokens": 416,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 65,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18626100,
+        "charged": 3224400,
+        "created": 1794879138.770279,
+        "finished": 1794879141.554564,
+        "request_id": "805c7c09-e24d-4175-87f4-9774b042c397",
+        "usage": {
+          "prompt_tokens": 10024,
+          "completion_tokens": 181,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 66,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18721500,
+        "charged": 3247500,
+        "created": 1794879141.6389499,
+        "finished": 1794879144.340656,
+        "request_id": "bcb08f42-9077-487f-ba4f-954b78236cee",
+        "usage": {
+          "prompt_tokens": 10113,
+          "completion_tokens": 178,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 67,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18835500,
+        "charged": 3404700,
+        "created": 1794879202.820101,
+        "finished": 1794879206.733699,
+        "request_id": "486ef0bb-42c2-421f-b6b9-d8068ab097dd",
+        "usage": {
+          "prompt_tokens": 10273,
+          "completion_tokens": 269,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 68,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18929100,
+        "charged": 3481500,
+        "created": 1794879206.823852,
+        "finished": 1794879210.164392,
+        "request_id": "a3c563a0-457c-4695-bb68-8fcf171ad016",
+        "usage": {
+          "prompt_tokens": 10357,
+          "completion_tokens": 312,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 69,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "UNKNOWN",
+        "ceiling": 22722600,
+        "charged": null,
+        "created": 1794879210.245337,
+        "finished": 1794879330.516021,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      },
+      {
+        "id": 70,
+        "phase": "development_finish",
+        "label": "D005:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 22978800,
+        "charged": 5084400,
+        "created": 1794879330.614513,
+        "finished": 1794879335.065943,
+        "request_id": "e22a8d02-c71f-4e31-af2e-8bb3cc5b056d",
+        "usage": {
+          "prompt_tokens": 15088,
+          "completion_tokens": 465,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 71,
+        "phase": "development_finish",
+        "label": "D007:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 17943000,
+        "charged": 3301500,
+        "created": 1794879335.5768661,
+        "finished": 1794879341.046679,
+        "request_id": "40355046-4ff4-4249-b9ed-394528b4e4c4",
+        "usage": {
+          "prompt_tokens": 9289,
+          "completion_tokens": 429,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 72,
+        "phase": "development_finish",
+        "label": "D007:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 17983500,
+        "charged": 3152700,
+        "created": 1794879341.114901,
+        "finished": 1794879344.819484,
+        "request_id": "c6fc82a3-d264-4b62-87fa-ff78f0448ee3",
+        "usage": {
+          "prompt_tokens": 9357,
+          "completion_tokens": 288,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 73,
+        "phase": "development_finish",
+        "label": "D007:image-fixes-v1",
+        "status": "SETTLED",
+        "ceiling": 18510600,
+        "charged": 3237900,
+        "created": 1794879345.725219,
+        "finished": 1794879350.8216069,
+        "request_id": "35cd5b1a-f025-45e8-983a-78e5debf2435",
+        "usage": {
+          "prompt_tokens": 9945,
+          "completion_tokens": 212,
+          "cache_usage_status": "unreported",
+          "cache_hit_tokens": null,
+          "cache_miss_tokens": null
+        },
+        "error": null
+      },
+      {
+        "id": 74,
+        "phase": "development_finish",
+        "label": "D007:image-fixes-v1",
+        "status": "UNKNOWN",
+        "ceiling": 20757000,
+        "charged": null,
+        "created": 1794879350.8978481,
+        "finished": 1794879470.957077,
+        "request_id": null,
+        "usage": null,
+        "error": "ModelError:model_timeout"
+      }
+    ]
+  }
+}

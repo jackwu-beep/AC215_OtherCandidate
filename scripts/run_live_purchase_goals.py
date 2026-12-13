@@ -17,6 +17,7 @@ from inspectbeforebuy_api.goals_app import create_goal_app
 from inspectbeforebuy_api.llm import JsonModel, ModelError, ModelSettings
 from inspectbeforebuy_api.purchase_goal_worker import GoalWorker, goal_role_settings
 from inspectbeforebuy_api.tracking_store import Store
+from inspectbeforebuy_api.traceroot_monitor import load_checkout_credentials
 
 
 class TrialBudget:
@@ -155,4 +156,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.ebay_http_limit < 1 or args.model_call_limit < 0:
         parser.error('allowances must be non-negative and eBay must have at least one request')
+    load_checkout_credentials(ROOT, os.environ)
     uvicorn.run(application(args.root,args.ebay_http_limit,args.model_call_limit,args.analysis_goal_id,args.analysis_candidate_id,args.background_workers,args.all_goals,args.budget_root,args.max_usd),host='127.0.0.1',port=args.port,access_log=False)

@@ -515,15 +515,18 @@ def candidate_details(goal, candidate, record,focus='findings'):
             st.caption('Check the total for this exact listing and delivery address outside this app. This records a price confirmation; it does not place an order.')
             with st.form('checkout_total_' + candidate['candidate_id']):
                 total = st.text_input('Checkout total in USD', placeholder='173.49')
+                negotiated = (candidate.get('negotiation_summary') or {}).get('scope_current') and (candidate.get('negotiation') or {}).get('status') in ('AGREED', 'PRICE_ACCEPTABLE', 'FIRM_PRICE') and (candidate.get('negotiation') or {}).get('quoted_item_minor') is not None
+                item_total = st.text_input('Item price shown at checkout in USD', placeholder='145.00') if negotiated else None
                 confirmed = st.checkbox('I checked this exact listing and delivery address; the total includes the item, shipping and tax')
                 save_total = st.form_submit_button('Save total and reassess', disabled=not bool(snapshot))
             if save_total:
                 import re
-                if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()):
+                if not confirmed or not re.fullmatch(r'\d+(?:\.\d{1,2})?', total.strip()) or negotiated and not re.fullmatch(r'\d+(?:\.\d{1,2})?', (item_total or '').strip()):
                     st.warning('Confirm the complete checkout total in USD with at most two decimal places.')
                 else:
                     call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/checkout-total', {
                         'event_id': uuid4().hex, 'expected_revision': goal['revision'], 'total_minor': int(Decimal(total.strip()) * 100),
+                        'item_minor': int(Decimal(item_total.strip()) * 100) if item_total else None,
                         'includes_item_shipping_and_tax': True})
                     st.rerun()
         if candidate.get('checkout_total'):
@@ -532,6 +535,8 @@ def candidate_details(goal, candidate, record,focus='findings'):
                 st.warning('This checkout confirmation needs renewing for the current listing and delivery location.')
     if candidate.get('source_mode') != 'captured_marketplace' and goal['lifecycle'] == 'OPEN' and st.button('Refresh listing facts', key='refresh_' + candidate['candidate_id'], disabled=goal['detail_count'] >= 40):
         act(goal, 'refresh_candidate', candidate['candidate_id'])
+    from inspectbeforebuy_app.negotiation_view import render as render_negotiation
+    render_negotiation(goal, candidate)
     with st.expander('Questions and evidence', expanded=not recommended):
         if candidate.get('case_id'):
             investigation = record
@@ -864,16 +869,92 @@ def workspace(identity):
     goal_refresh.poll(identity)
 
 
+def sign_in():
+    st.markdown('''<style>
+        [data-testid="stSidebar"], [data-testid="stExpandSidebarButton"] {display:none!important}
+        .block-container {width:100%!important;max-width:30rem!important;margin:auto!important;
+            padding:clamp(3.5rem,12vh,8rem) 1.25rem 2rem!important;box-sizing:border-box}
+        .st-key-welcome input {font-size:16px!important}
+        .st-key-welcome [data-testid="stForm"] {padding:0;border:0}
+        .st-key-welcome button[kind="primaryFormSubmit"] {background:#206349;border:0;min-height:3rem}
+        .ibb-welcome {color:var(--buy-ink,#163e32);font-size:2rem;font-weight:650;
+            letter-spacing:-.06em;line-height:1.15;margin:0 0 .6rem}
+        .ibb-welcome span {color:#408864}
+    </style>''', unsafe_allow_html=True)
+    with st.container(key='welcome'):
+        st.markdown('<div class="ibb-welcome">Inspect<span>BeforeBuy</span></div>', unsafe_allow_html=True)
+        st.write('Check a listing, compare offers and spot missing evidence before you buy.')
+        if st.session_state.pop('login_error', False):
+            st.error('That code didn’t work. Check the digits or ask the team for a new code.')
+        with st.form('access_form', clear_on_submit=True):
+            st.markdown('**Access code**')
+            raw = st.text_input('Private access token', type='password', label_visibility='collapsed',
+                                placeholder='8-digit code or private token', autocomplete='off')
+            submit = st.form_submit_button('Continue', type='primary', width='stretch')
+        st.caption('Visiting the showcase? Ask us for the 8-digit code. Your session is private to this device. Refreshing starts a new session.')
+        if submit:
+            token = raw.strip()
+            if not token or not token.isascii() or not token.isprintable():
+                st.error('Enter the code from the booth or paste your private token.')
+                return
+            digits = token.replace(' ', '').replace('-', '')
+            if re.fullmatch('[0-9]{8}', digits):
+                token = 'showcase:' + digits + ':' + uuid4().hex
+            st.session_state['goal_access_token'] = token
+            st.rerun()
+
+
+def sign_out():
+    st.session_state.clear()
+    st.query_params.clear()
+
+
 @guarded
 def page():
     st.session_state['goal_ui_ready'] = True
-    with st.sidebar:
-        if not st.context.headers.get('X-Goog-Iap-Jwt-Assertion'):
-            token = st.text_input('Private access token', type='password', key='goal_access_token')
-            if not token:
-                st.caption('Use your own trial access token. Goals and preferences are private to your account.')
-                return
-    account = call('GET', '/v1/me')
+    via_iap = st.context.headers.get('X-Goog-Iap-Jwt-Assertion')
+    token = st.session_state.get('goal_access_token', '')
+    if not via_iap and not token:
+        sign_in()
+        return
+    try:
+        account = call('GET', '/v1/me')
+    except httpx.HTTPStatusError as exc:
+        if via_iap or exc.response.status_code != 401:
+            raise
+        sign_out()
+        st.session_state['login_error'] = True
+        st.rerun()
+    if not via_iap:
+        with st.sidebar:
+            st.button('Sign out', key='desktop_logout', on_click=sign_out)
+    st.markdown('''<style>
+    @media(max-width:1100px){
+      [data-testid="stSidebar"], [data-testid="stExpandSidebarButton"]{display:none!important}
+      [data-testid="stMain"]{min-width:0;width:100%!important;margin:0!important}
+      .block-container{width:100%!important;max-width:100%!important;padding:3.5rem 1rem 3rem!important;box-sizing:border-box}
+      .block-container input,.block-container textarea,[role="dialog"] input{font-size:16px!important}
+      [data-testid="stBaseButton-secondary"],[data-testid="stBaseButton-primary"],
+      [data-testid="stFormSubmitButton"] button,summary,[role="tab"]{min-height:44px}
+      [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-candidate_card_"]){flex-wrap:wrap}
+      [data-testid="stColumn"]:has([class*="st-key-candidate_card_"]){min-width:100%!important;width:100%!important;flex:1 1 100%!important}
+      [data-baseweb="tab-list"]{flex-wrap:wrap;height:auto!important;gap:.25rem .6rem}
+      [role="tab"]{white-space:normal;height:auto!important}
+      [role="dialog"]{max-width:calc(100vw - 1.25rem)!important;max-height:90dvh}
+      .buy-summary{height:auto;grid-template-rows:auto;grid-auto-rows:auto;gap:.65rem}
+      .buy-summary .buy-product-title,.buy-summary .buy-attention{display:block;overflow:visible;overflow-wrap:anywhere}
+      .buy-summary .buy-facts{grid-template-columns:repeat(2,minmax(0,1fr));overflow-wrap:anywhere}
+      .buy-product-main{grid-template-columns:85px minmax(0,1fr);gap:12px}
+      .buy-product-main img,.buy-product-main .buy-placeholder{width:85px;height:85px}
+      .buy-price{white-space:normal;overflow-wrap:anywhere}
+      .buy-title{font-size:1.55rem;overflow-wrap:anywhere}
+    }
+    @media(min-width:1101px){.st-key-mobile_logout{display:none}}
+    </style>''', unsafe_allow_html=True)
+    if not via_iap:
+        with st.container(horizontal=True, vertical_alignment='center'):
+            st.markdown('<div class="buy-brand" style="padding:0">Inspect<span>BeforeBuy</span></div>', unsafe_allow_html=True)
+            st.button('Sign out', key='mobile_logout', on_click=sign_out)
     if account.get('local_demo'):
         st.info('Local demo · fixed iPhone 13 listings and planning responses. Photo analysis and reference retrieval run locally.')
     if st.session_state.get('goal_owner') not in (None, account['owner_id']):
@@ -923,7 +1004,7 @@ def page():
         st.session_state['goal_sidebar_cache'] = {'owner': account['owner_id'], 'goals': goals}
     if not st.query_params.get('goal_id') and len(goals) == 1:
         st.query_params['goal_id'] = goals[0]['goal_id']
-    with st.sidebar:
+    with st.container(key='purchase_request_' + ('active' if st.query_params.get('goal_id') else 'new')):
         with st.expander('Give a purchase instruction', expanded=not bool(st.query_params.get('goal_id'))):
             if not account['transcription_enabled']:
                 with st.expander('Voice input (optional)'):
@@ -939,9 +1020,11 @@ def page():
             with st.container():
                 choices = {'new': 'New purchase', **{g['goal_id']: (g.get('title') or g['request'][:70]) for g in goals if g['lifecycle'] == 'OPEN'}}
                 selected = 'new' if account.get('structured_conditions') else st.selectbox('Apply instruction to', list(choices), format_func=choices.get,key='apply_to_'+owner_scope)
-                if account.get('structured_conditions'):
-                    st.caption('Start a new purchase here. To change the current purchase, use Edit conditions on its page.')
+                if account.get('structured_conditions') and st.query_params.get('goal_id'):
+                    st.caption('To update this purchase, use Edit conditions below.')
                 request = st.text_area('What do you want to buy, and what matters?', key=draft_key, placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
+                start_slot = st.empty()
+                feedback = st.empty()
                 selected_goal=next((g for g in goals if g['goal_id']==selected),None)
                 search_query = None
                 choose_model=st.checkbox('Help me choose a model',key='choose_model_'+owner_scope+'_'+selected) if account.get('discovery_first') else False
@@ -990,11 +1073,17 @@ def page():
                 scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s],key='budget_scope_'+owner_scope) if budget is not None or any(r['attribute']=='total_price_usd' for r in conditions or []) or any(word in request.lower() for word in ('usd','$','美元')) else 'all_in'
                 postal = st.text_input('US delivery ZIP code (optional)',key='delivery_zip_'+owner_scope)
                 reviewed = st.checkbox('I reviewed the recording transcript', value=False,key='transcript_reviewed_'+owner_scope) if st.session_state.get('goal_from_transcript') else False
-                create = st.button('Review new purchase' if account.get('structured_conditions') else 'Review requirements', type='primary', key='review_purchase_'+owner_scope, disabled=bool(form_errors) or len(request.strip())<3 or bool(account.get('discovery_first') and not account.get('marketplace_configured')))
+                new_search = selected == 'new'
+                create = start_slot.button('Start search' if new_search else 'Review requirements',
+                    type='primary', width='stretch', key='review_purchase_'+owner_scope,
+                    disabled=bool(form_errors) or len(request.strip()) < 3
+                    or bool(account.get('discovery_first') and not account.get('marketplace_configured'))
+                    or bool(st.session_state.get('goal_from_transcript') and not reviewed))
             signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed, budget, search_query,conditions]
             if st.session_state.get('goal_input_signature') != signature:
                 st.session_state.pop('goal_input_preview', None)
-            if create:
+            if create and not st.session_state.get('goal_input_preview'):
+                feedback.info('Checking your search criteria…')
                 st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,'budget_usd':budget,
                     'search_query':search_query.strip() if search_query else None,
                     'conditions':conditions,
@@ -1003,9 +1092,13 @@ def page():
                     'timezone': st.context.timezone or 'America/New_York', 'delivery_postal_code': postal or None,
                     'source_kind': 'transcript' if st.session_state.get('goal_from_transcript') else 'text', 'transcript_reviewed': reviewed})
                 st.session_state['goal_input_signature'] = signature
-                st.rerun()
+                feedback.empty()
             preview = st.session_state.get('goal_input_preview')
-            if preview:
+            direct = preview and new_search and preview['operation'] == 'create_goal'
+            if direct and not preview['ready']:
+                feedback.warning(' '.join(preview['clarifications']) or 'Check your search criteria and try again.')
+                st.session_state.pop('goal_input_preview', None)
+            elif preview and not direct:
                 st.write('Operation:', preview['operation'].replace('_', ' '))
                 st.write('Effective request:', preview['request'])
                 if preview.get('search_query'):
@@ -1023,15 +1116,31 @@ def page():
                     st.caption('Decide by ' + datetime.fromisoformat(preview['deadline_at']).strftime('%b %d, %I:%M %p %Z'))
                 for question in preview['clarifications']:
                     st.warning(question)
-                if st.button('Start searching eBay' if preview.get('search_query') and preview['operation']=='create_goal' else 'Apply confirmed instruction', disabled=not preview['ready']):
+                create = st.button('Apply confirmed instruction', disabled=not preview['ready'])
+            if create and preview and preview['ready']:
+                if direct:
+                    feedback.info('Starting your search…')
+                try:
                     with st.spinner('Saving your search…'):
                         result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
+                except httpx.HTTPStatusError as exc:
+                    feedback.empty()
+                    if exc.response.status_code in (409, 422):
+                        st.session_state.pop('goal_input_preview', None)
+                    if exc.response.status_code == 422 and 'active_goal_limit_reached' in exc.response.text:
+                        feedback.warning('You have reached the active search limit. Remove a search under Your purchases, then try again.')
+                    else:
+                        raise
+                else:
                     st.session_state.pop('goal_input_preview', None)
                     if result['kind'] == 'goal':
+                        st.session_state.pop('goal_open_listing', None)
+                        st.session_state.pop('goal_sidebar_cache', None)
                         st.query_params['goal_id'] = result['goal_id']
                     st.rerun()
-    with st.sidebar:
-        st.markdown('#### Your purchases')
+    with st.expander('Your purchases (' + str(len(goals)) + ')', expanded=bool(goals) and not st.query_params.get('goal_id')):
+        if not goals:
+            st.caption('Your saved searches will appear here.')
         for goal in goals:
             created = datetime.fromisoformat(goal['created_at']).astimezone(ZoneInfo(st.context.timezone or 'America/New_York')).strftime('%b %d %H:%M')
             person = goal.get('beneficiary_id') or ('myself' if goal['beneficiary'] == 'self' else 'someone else')

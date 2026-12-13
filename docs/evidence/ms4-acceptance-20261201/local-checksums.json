@@ -1,0 +1,15 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "local-acceptance.json": "01cf06b0b01bd54e55746a6a1ba602d987b34c86ef804f098cdc395ca2494ab2",
+    "local-acceptance.md": "33e0dcc5dc9ce1f1a8cd8c36c67bd229f1ce1df9126e6a652f6603ec3523f1c4",
+    "local-lint.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "local-screens/login-sidebar-restored.png": "50f6df83791b65f33c01e41eb8adc01f47c311ede96fa3b809ea99c7b25d5bf8",
+    "local-screens/prediction-screen-jpeg.png": "76e423adca644ecaf5c15421cf621f803f677afd148c203ffc747e4c51a8d82d",
+    "local-screens/prediction-screen-png.png": "3e97cea8ff57baab28aa9cd5ba766c296e30ed03eff121e2a574bdc092dcdb74",
+    "local-screens/purchase-board.png": "26d3d2783be2920ec0bdd8a1afed9202f21f0be6e35f5c345ba0891dcb883b9e",
+    "local-screens/rag-unavailable-empty-results.png": "6d68c8a095d5139ee2dcbc69425549ca533e479d19d712413df0bb063ee60b95",
+    "local-screens/vision-unavailable.png": "2ca5b2f9a3a063e5d73fcd9cc3b4911913d67de0fce9e4cfd35223687157f11a",
+    "local-startup-tests.txt": "1a1dc5e99ae1428fb8cb8378dda868fc25119ca7235b2099a3a5cd374141cb0c"
+  }
+}

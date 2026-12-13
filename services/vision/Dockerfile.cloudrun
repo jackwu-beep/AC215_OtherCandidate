@@ -7,14 +7,17 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 # Plain COPY (no --chmod/--mount): Cloud Build's default docker builder runs without BuildKit.
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --locked --no-dev
+RUN uv sync --locked --no-dev && uv cache clean
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --create-home app
-COPY src ./src
-COPY model ./model
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src VISION_ROOT=/app/model PORT=8080
-# Download the pinned ImageNet backbone (hash-checked against the frozen manifest), then load the
-# whole model once so a missing or tampered file fails the build instead of the first request.
-RUN python -c "from pathlib import Path; from inspectbeforebuy_vision.model import bootstrap, Predictor; bootstrap(Path('/app/model')); Predictor(Path('/app/model'))" \
+# Keep locked model downloads independent of serving source and fine-tuned weights.
+COPY download_model_assets.py /tmp/download_model_assets.py
+COPY model/data/manifests/vision_backbone_v1.json ./model/data/manifests/vision_backbone_v1.json
+RUN python /tmp/download_model_assets.py vision /app/model
+COPY model ./model
+COPY src ./src
+# Reconstruct and verify the complete checkpoint before accepting a changed image.
+RUN python -c "from pathlib import Path; from inspectbeforebuy_vision.model import Predictor; Predictor(Path('/app/model'))" \
     && chmod -R a+rX /app/src /app/model
 USER app
 EXPOSE 8080

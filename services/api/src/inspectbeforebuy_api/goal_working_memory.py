@@ -119,7 +119,7 @@ class GoalWorkspace:
                 and candidate['requirements_revision'] == goal['requirements_revision'] and exclusion(goal, candidate)):
             state = 'REJECTED'
         tasks = [*record.get('task_history', []), *record.get('pending_tasks', [])]
-        from .investigation_questions import deliveries
+        from .investigation_questions import deliveries, pending_check_ids
         outgoing = deliveries(db, record)
         questions = [{'task_id': t['task_id'], 'kind': t['kind'], 'status': t.get('prior_status', t['status']),
             'historical': t not in record.get('pending_tasks', []), 'text_excerpt': t.get('text', '')[:180],
@@ -137,7 +137,7 @@ class GoalWorkspace:
             'listing_current': listing_current, 'current_review': reviewed, 'historical_outcome': result.get('suitability'),
             'reason_excerpt': str(candidate.get('exclusion_reason') or result.get('reason') or '')[:200],
             'blockers': blockers[:6], 'blockers_total': len(blockers), 'questions': questions, 'questions_total': len(tasks),
-            'awaiting_reply': self.awaiting(record, tasks) or any(r['status'] == 'SENT' and not r['replied'] and r['awaiting_current'] for r in outgoing),
+            'awaiting_reply': self.awaiting(record, tasks) or any(pending_check_ids(r) for r in outgoing),
             'communications': outgoing[-3:], 'communications_total': len(outgoing),
             'unknown_send': any(r['status'] in ('DISPATCHING', 'UNKNOWN') for r in outgoing),
             'disclosed_limitations': signals(candidate),

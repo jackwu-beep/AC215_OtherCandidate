@@ -1,0 +1,784 @@
+{
+  "mode": "offline_saved_packet_analysis",
+  "paid_calls": 0,
+  "requests": 13,
+  "before_bytes": 555874,
+  "after_bytes": 533322,
+  "input_bytes_reduction_pct": 4.06,
+  "requests_with_cache_counters": 0,
+  "cache_hit_requests_observed": 0,
+  "actual_cache_savings_usd": null,
+  "rows": [
+    {
+      "task": "D001",
+      "role": "planner",
+      "status": "FAILED",
+      "before_bytes": 39825,
+      "after_bytes": 38083,
+      "same_state": true,
+      "before_shared_prefix_bytes": null,
+      "after_shared_prefix_bytes": null,
+      "original_usage": {},
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D001",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 39971,
+      "after_bytes": 38225,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20805,
+      "after_shared_prefix_bytes": 21501,
+      "original_usage": {
+        "completion_tokens": 236,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10461,
+        "prompt_tokens_details": null,
+        "total_tokens": 10697
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D001",
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "before_bytes": 39838,
+      "after_bytes": 38327,
+      "same_state": true,
+      "before_shared_prefix_bytes": null,
+      "after_shared_prefix_bytes": null,
+      "original_usage": {
+        "completion_tokens": 544,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 11080,
+        "prompt_tokens_details": null,
+        "total_tokens": 11624
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 39859,
+      "after_bytes": 38117,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20795,
+      "after_shared_prefix_bytes": 20494,
+      "original_usage": {
+        "completion_tokens": 233,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10421,
+        "prompt_tokens_details": null,
+        "total_tokens": 10654
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 40616,
+      "after_bytes": 38852,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20805,
+      "after_shared_prefix_bytes": 21496,
+      "original_usage": {
+        "completion_tokens": 233,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10647,
+        "prompt_tokens_details": null,
+        "total_tokens": 10880
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 42566,
+      "after_bytes": 40727,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20805,
+      "after_shared_prefix_bytes": 21496,
+      "original_usage": {
+        "completion_tokens": 179,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 11363,
+        "prompt_tokens_details": null,
+        "total_tokens": 11542
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 42592,
+      "after_bytes": 40751,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20805,
+      "after_shared_prefix_bytes": 21496,
+      "original_usage": {
+        "completion_tokens": 216,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 11368,
+        "prompt_tokens_details": null,
+        "total_tokens": 11584
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "before_bytes": 49531,
+      "after_bytes": 47859,
+      "same_state": true,
+      "before_shared_prefix_bytes": 10146,
+      "after_shared_prefix_bytes": 10332,
+      "original_usage": {
+        "completion_tokens": 543,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 14070,
+        "prompt_tokens_details": null,
+        "total_tokens": 14613
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D004",
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "before_bytes": 49374,
+      "after_bytes": 47707,
+      "same_state": true,
+      "before_shared_prefix_bytes": 10156,
+      "after_shared_prefix_bytes": 11334,
+      "original_usage": {
+        "completion_tokens": 561,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 14109,
+        "prompt_tokens_details": null,
+        "total_tokens": 14670
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D006",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 39859,
+      "after_bytes": 38117,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20796,
+      "after_shared_prefix_bytes": 21496,
+      "original_usage": {
+        "completion_tokens": 371,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10426,
+        "prompt_tokens_details": null,
+        "total_tokens": 10797
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D006",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 40490,
+      "after_bytes": 38726,
+      "same_state": true,
+      "before_shared_prefix_bytes": 20805,
+      "after_shared_prefix_bytes": 21496,
+      "original_usage": {
+        "completion_tokens": 283,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 10623,
+        "prompt_tokens_details": null,
+        "total_tokens": 10906
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D006",
+      "role": "planner",
+      "status": "SUCCEEDED",
+      "before_bytes": 42325,
+      "after_bytes": 40484,
+      "same_state": true,
+      "before_shared_prefix_bytes": 23330,
+      "after_shared_prefix_bytes": 23016,
+      "original_usage": {
+        "completion_tokens": 191,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 11330,
+        "prompt_tokens_details": null,
+        "total_tokens": 11521
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    },
+    {
+      "task": "D006",
+      "role": "reviewer",
+      "status": "SUCCEEDED",
+      "before_bytes": 49028,
+      "after_bytes": 47347,
+      "same_state": true,
+      "before_shared_prefix_bytes": 10147,
+      "after_shared_prefix_bytes": 11335,
+      "original_usage": {
+        "completion_tokens": 517,
+        "extra_properties": {
+          "google": {
+            "traffic_type": "ON_DEMAND"
+          }
+        },
+        "prompt_tokens": 13963,
+        "prompt_tokens_details": null,
+        "total_tokens": 14480
+      },
+      "cache_usage_status": "unreported",
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    }
+  ],
+  "new_deepseek_calls": 0,
+  "budget_unchanged": true,
+  "budget": {
+    "hard_limit_usd": 10,
+    "automatic_stop_usd": 8,
+    "smoke_limit_usd": 0.03,
+    "charged_usd": 0.0903429,
+    "reserved_usd": 0.0182472,
+    "committed_usd": 0.1085901,
+    "remaining_usd": 9.8914099,
+    "created_at": "2026-11-16T02:34:28.043836+00:00",
+    "formal_not_before": "2026-11-16T12:34:28.043836+00:00",
+    "formal_enabled": false,
+    "halted": false,
+    "screening_enabled": true,
+    "requests": [
+      {
+        "id": 1,
+        "phase": "smoke",
+        "label": "minimal_json",
+        "status": "SETTLED",
+        "ceiling": 1638300,
+        "charged": 11700,
+        "created": 1794796583.142115,
+        "finished": 1794796587.6613162,
+        "request_id": "0650611f-5bd6-4e39-9441-b31d62753b80",
+        "usage": {
+          "prompt_tokens": 15,
+          "completion_tokens": 6
+        },
+        "error": null
+      },
+      {
+        "id": 2,
+        "phase": "smoke",
+        "label": "dataset_decision",
+        "status": "SETTLED",
+        "ceiling": 2201400,
+        "charged": 215100,
+        "created": 1794796587.66355,
+        "finished": 1794796590.450151,
+        "request_id": "5c7298fd-d976-4a18-bf22-85654616420a",
+        "usage": {
+          "prompt_tokens": 477,
+          "completion_tokens": 60
+        },
+        "error": null
+      },
+      {
+        "id": 3,
+        "phase": "smoke",
+        "label": "production_goal_planning",
+        "status": "SETTLED",
+        "ceiling": 5148000,
+        "charged": 1334400,
+        "created": 1794796590.621779,
+        "finished": 1794796594.1586251,
+        "request_id": "43f262e9-8e47-4356-942e-55486e0ca004",
+        "usage": {
+          "prompt_tokens": 2088,
+          "completion_tokens": 590
+        },
+        "error": null
+      },
+      {
+        "id": 4,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17703900,
+        "charged": 3393300,
+        "created": 1794833825.150454,
+        "finished": 1794833832.182438,
+        "request_id": "51ce708b-35e9-4774-831b-64b85d55c93c",
+        "usage": {
+          "prompt_tokens": 9807,
+          "completion_tokens": 376
+        },
+        "error": null
+      },
+      {
+        "id": 5,
+        "phase": "screening",
+        "label": "D001:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17905800,
+        "charged": 3516600,
+        "created": 1794833832.27148,
+        "finished": 1794833836.3775518,
+        "request_id": "5690acdd-fe32-4725-a7dc-fcd9038b4646",
+        "usage": {
+          "prompt_tokens": 10018,
+          "completion_tokens": 426
+        },
+        "error": null
+      },
+      {
+        "id": 6,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3559200,
+        "created": 1794833836.590785,
+        "finished": 1794833841.757084,
+        "request_id": "f84a378e-f06a-4af9-adcf-a818ecb66631",
+        "usage": {
+          "prompt_tokens": 9796,
+          "completion_tokens": 517
+        },
+        "error": null
+      },
+      {
+        "id": 7,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3689100,
+        "created": 1794833841.818932,
+        "finished": 1794833846.470687,
+        "request_id": "874a1cd9-359a-48f4-aa36-877369592ca1",
+        "usage": {
+          "prompt_tokens": 10045,
+          "completion_tokens": 563
+        },
+        "error": null
+      },
+      {
+        "id": 8,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17709300,
+        "charged": 3498900,
+        "created": 1794833846.694002,
+        "finished": 1794833852.108325,
+        "request_id": "0ee75e41-9d10-4957-9a44-d1d1b41a07ce",
+        "usage": {
+          "prompt_tokens": 9787,
+          "completion_tokens": 469
+        },
+        "error": null
+      },
+      {
+        "id": 9,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 17947500,
+        "charged": 3261300,
+        "created": 1794833852.188979,
+        "finished": 1794833855.309113,
+        "request_id": "8acd139e-766c-436a-a560-4d8c4d56bf51",
+        "usage": {
+          "prompt_tokens": 10067,
+          "completion_tokens": 201
+        },
+        "error": null
+      },
+      {
+        "id": 10,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18790200,
+        "charged": 4359000,
+        "created": 1794834015.51199,
+        "finished": 1794834022.5550148,
+        "request_id": "c05bd174-de44-4ee0-8746-9d9b3de41eac",
+        "usage": {
+          "prompt_tokens": 10986,
+          "completion_tokens": 886
+        },
+        "error": null
+      },
+      {
+        "id": 11,
+        "phase": "screening",
+        "label": "D004:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18671400,
+        "charged": 3613200,
+        "created": 1794834022.6191208,
+        "finished": 1794834024.345048,
+        "request_id": "c581c151-b8d3-4170-b933-c7d1bd6a665c",
+        "usage": {
+          "prompt_tokens": 11888,
+          "completion_tokens": 39
+        },
+        "error": null
+      },
+      {
+        "id": 12,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 18570600,
+        "charged": 3533400,
+        "created": 1794834025.083843,
+        "finished": 1794834028.3185549,
+        "request_id": "19c2419a-107e-4bd5-a3a0-24309bdecbbe",
+        "usage": {
+          "prompt_tokens": 10834,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 13,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 20671500,
+        "charged": 5306700,
+        "created": 1794834028.400854,
+        "finished": 1794834039.75564,
+        "request_id": "1f0716ea-fb76-4e7b-b139-b5ed9b724374",
+        "usage": {
+          "prompt_tokens": 13585,
+          "completion_tokens": 1026
+        },
+        "error": null
+      },
+      {
+        "id": 14,
+        "phase": "screening",
+        "label": "D006:production_screening",
+        "status": "SETTLED",
+        "ceiling": 19960500,
+        "charged": 4164300,
+        "created": 1794834039.854903,
+        "finished": 1794834045.833534,
+        "request_id": "4facdddc-59c4-4142-9a7e-aea443ffa956",
+        "usage": {
+          "prompt_tokens": 11885,
+          "completion_tokens": 499
+        },
+        "error": null
+      },
+      {
+        "id": 15,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "UNKNOWN",
+        "ceiling": 18247200,
+        "charged": null,
+        "created": 1794847842.6087968,
+        "finished": 1794847844.0446332,
+        "request_id": "b3fc4453-49f6-4416-94cf-dcbb5fa427b8",
+        "usage": null,
+        "error": "ModelError:model_output_invalid"
+      },
+      {
+        "id": 16,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18291000,
+        "charged": 3421500,
+        "created": 1794847844.121763,
+        "finished": 1794847847.0290189,
+        "request_id": "d953ea49-ac8b-4f2c-8807-64ed92472fc2",
+        "usage": {
+          "prompt_tokens": 10461,
+          "completion_tokens": 236
+        },
+        "error": null
+      },
+      {
+        "id": 17,
+        "phase": "screening",
+        "label": "D001:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18251100,
+        "charged": 3976800,
+        "created": 1794847847.1235788,
+        "finished": 1794847853.501882,
+        "request_id": "19daab28-0e7a-436c-b345-461a09c45b7c",
+        "usage": {
+          "prompt_tokens": 11080,
+          "completion_tokens": 544
+        },
+        "error": null
+      },
+      {
+        "id": 18,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18257400,
+        "charged": 3405900,
+        "created": 1794847853.730046,
+        "finished": 1794847859.838398,
+        "request_id": "248b05b0-8a4f-4ee2-afbf-8ba4c1a7e701",
+        "usage": {
+          "prompt_tokens": 10421,
+          "completion_tokens": 233
+        },
+        "error": null
+      },
+      {
+        "id": 19,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18484500,
+        "charged": 3473700,
+        "created": 1794847859.929683,
+        "finished": 1794847862.946523,
+        "request_id": "5be47db7-5e5e-43ff-831a-9253e74a6076",
+        "usage": {
+          "prompt_tokens": 10647,
+          "completion_tokens": 233
+        },
+        "error": null
+      },
+      {
+        "id": 20,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 19069500,
+        "charged": 3623700,
+        "created": 1794847863.7683089,
+        "finished": 1794847868.756982,
+        "request_id": "41910a59-e55f-4604-8094-8e4c4a35b54d",
+        "usage": {
+          "prompt_tokens": 11363,
+          "completion_tokens": 179
+        },
+        "error": null
+      },
+      {
+        "id": 21,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 19077300,
+        "charged": 3669600,
+        "created": 1794847868.836069,
+        "finished": 1794847871.216516,
+        "request_id": "eb3b9075-95f8-4f78-91f4-aa7ef5132a59",
+        "usage": {
+          "prompt_tokens": 11368,
+          "completion_tokens": 216
+        },
+        "error": null
+      },
+      {
+        "id": 22,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21159000,
+        "charged": 4872600,
+        "created": 1794847871.30604,
+        "finished": 1794847877.116333,
+        "request_id": "0865f0b3-e78e-4b4e-8b4f-e08773eca078",
+        "usage": {
+          "prompt_tokens": 14070,
+          "completion_tokens": 543
+        },
+        "error": null
+      },
+      {
+        "id": 23,
+        "phase": "screening",
+        "label": "D004:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21111900,
+        "charged": 4905900,
+        "created": 1794847877.210507,
+        "finished": 1794847883.574262,
+        "request_id": "6191a639-48b1-4e2a-96cf-55c4e4da9254",
+        "usage": {
+          "prompt_tokens": 14109,
+          "completion_tokens": 561
+        },
+        "error": null
+      },
+      {
+        "id": 24,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18257400,
+        "charged": 3573000,
+        "created": 1794847883.8252668,
+        "finished": 1794847888.423501,
+        "request_id": "26b55bce-d3da-4f9e-a6c8-bf1b06092a8b",
+        "usage": {
+          "prompt_tokens": 10426,
+          "completion_tokens": 371
+        },
+        "error": null
+      },
+      {
+        "id": 25,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18446700,
+        "charged": 3526500,
+        "created": 1794847888.486034,
+        "finished": 1794847891.535977,
+        "request_id": "51c58268-5e00-4723-9757-75aea6a3ced5",
+        "usage": {
+          "prompt_tokens": 10623,
+          "completion_tokens": 283
+        },
+        "error": null
+      },
+      {
+        "id": 26,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 18997200,
+        "charged": 3628200,
+        "created": 1794847892.318153,
+        "finished": 1794847894.619957,
+        "request_id": "10e8dee8-e2dd-4eed-b372-0405b3f084ad",
+        "usage": {
+          "prompt_tokens": 11330,
+          "completion_tokens": 191
+        },
+        "error": null
+      },
+      {
+        "id": 27,
+        "phase": "screening",
+        "label": "D006:production_screening:screen-claim-v4",
+        "status": "SETTLED",
+        "ceiling": 21008100,
+        "charged": 4809300,
+        "created": 1794847894.677017,
+        "finished": 1794847901.004501,
+        "request_id": "af5608df-1114-4050-bcc0-a85f8e96bffb",
+        "usage": {
+          "prompt_tokens": 13963,
+          "completion_tokens": 517
+        },
+        "error": null
+      }
+    ]
+  },
+  "last_run_usage_estimate_usd": 0.0468867,
+  "last_run_unknown_reservation_usd": 0.0182472,
+  "last_run_budget_increment_usd": 0.0651339,
+  "known_input_tokens": 139861,
+  "known_output_tokens": 4107,
+  "checks": {
+    "provider_and_budget_tests": 72,
+    "workflow_tests": 74,
+    "app_tests": 59,
+    "passed": 202,
+    "skipped": 3,
+    "skip_reason": "isolated PostgreSQL database not configured",
+    "failed": 0
+  },
+  "code_sha256": {
+    "services/api/src/inspectbeforebuy_api/prompt_layout.py": "95423939b996e16ad5173a2735af121019830c4eb480f80696773a6c9bcfbc3d",
+    "services/api/src/inspectbeforebuy_api/cache_usage.py": "42cdb6031e1548da9e35b75dcb8910dc04932bfc0a5aed98bd8897b48df61921",
+    "services/api/src/inspectbeforebuy_api/investigation_prompts.py": "ce46d864a52572a22baa8e573d4537d168414572658f7e64e5e25117bc8e924f",
+    "services/api/src/inspectbeforebuy_api/goal_planner.py": "e21112685350af5f29655cc19afc2ff50a70f80ab861ab8aa6997f80a542eee4",
+    "services/api/src/inspectbeforebuy_api/llm.py": "1cd94dce6ae5231a6409e27168aee086b0d55d40ed435281c12d8586907659f2",
+    "services/api/src/inspectbeforebuy_api/eval10/budget.py": "99c9c02038fd1083e4d68890dff855cfc8bbcf978f6ced4ac8f384006d4c7ab3"
+  }
+}

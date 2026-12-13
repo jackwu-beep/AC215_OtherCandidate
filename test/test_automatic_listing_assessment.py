@@ -27,6 +27,46 @@ def goal():
 
 
 class ListingAssessmentTests(unittest.TestCase):
+    def test_screen_claims_keep_source_quote_and_boolean_without_becoming_observations(self):
+        for text, value in (
+                ('The current offered phone has no visible screen cracks.', True),
+                ('No cracks on the screen.', True), ('Screen is crack-free.', True),
+                ('Screen is not cracked.', True), ('屏幕无裂痕。', True), ('屏幕没有可见裂纹。', True),
+                ('The screen is cracked.', False), ('Cracks on the screen.', False), ('屏幕有裂痕。', False)):
+            with self.subTest(text=text):
+                c = candidate(description=text)
+                claim = listing_claims(c)['screen_no_visible_cracks']
+                self.assertIs(claim['value'], value)
+                evidence = next(e for e in seed_evidence(c) if e['attribute'] == 'screen_no_visible_cracks')
+                self.assertEqual(evidence['kind'], 'seller_statement')
+                self.assertEqual(evidence['subject'], c['item_id'])
+                self.assertIn(evidence['text'], text)
+                g = goal()
+                g['requirements'] = [{'requirement_id': 'screen', 'attribute': 'screen_no_visible_cracks',
+                    'operator': 'eq', 'target': True, 'evidence_kind': 'observation'}]
+                row = assess_listing(g, c)['requirements'][0]
+                self.assertEqual(row['state'], 'NEEDS_UNIT_EVIDENCE' if value else 'LISTED_MISMATCH')
+
+    def test_screen_questions_other_units_and_protectors_do_not_establish_current_screen_condition(self):
+        for text in ('Does the screen have no cracks?', 'Screen may be crack-free.',
+                'If the screen is crack-free, we will buy it.', 'Example phone has no visible screen cracks.',
+                'The other phone has no visible screen cracks.', 'Screen was crack-free.',
+                'Crack-free screen protector.', 'No cracks on back glass.', 'No visible scratches on screen.',
+                'Photo shows a crack-free screen.', 'We guarantee a crack-free screen.',
+                'This is not a crack-free screen.', 'I cannot confirm no visible screen cracks.',
+                "I don't claim the screen is crack-free.", 'I do not claim the screen is crack-free.',
+                'Every phone has no visible screen cracks.', '不能确认屏幕无裂痕。',
+                '另一台手机屏幕无裂痕。', '请确认屏幕无裂痕。'):
+            with self.subTest(text=text):
+                self.assertNotIn('screen_no_visible_cracks', listing_claims(candidate(description=text)))
+
+    def test_conflicting_screen_disclosures_do_not_seed_a_passing_claim(self):
+        c = candidate('Crack-free screen', description='The screen is cracked.')
+        self.assertEqual(listing_claims(c)['screen_no_visible_cracks']['state'], 'CONFLICT')
+        self.assertNotIn('screen_no_visible_cracks', {e['attribute'] for e in seed_evidence(c)})
+        c = candidate(description='Screen is crack-free but there are cracks on the screen.')
+        self.assertEqual(listing_claims(c)['screen_no_visible_cracks']['state'], 'CONFLICT')
+
     def test_natural_battery_disclosures_are_read_without_confusing_ranges_or_guarantees(self):
         from inspectbeforebuy_api.goal_review import explicit_battery,exclusion
         for title,description,value in (

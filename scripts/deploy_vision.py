@@ -24,15 +24,20 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def stage(destination, root=ROOT):
+def stage(destination, root=ROOT, *, candidate=None):
     """Copy the Vision service and the active model into an empty build context and return the model manifest."""
     destination = Path(destination)
     if destination.exists() and any(destination.iterdir()):
         raise ValueError('build context directory must be empty')
-    pointer = json.loads((root / 'artifacts/vision/current.json').read_text())
-    model_dir = (root / pointer['model_dir']).resolve()
-    if not model_dir.is_relative_to((root / 'artifacts/vision').resolve()):
-        raise ValueError('model pointer is outside artifacts/vision')
+    if candidate is None:
+        pointer = json.loads((root / 'artifacts/vision/current.json').read_text())
+        model_dir = (root / pointer['model_dir']).resolve()
+        if not model_dir.is_relative_to((root / 'artifacts/vision').resolve()):
+            raise ValueError('model pointer is outside artifacts/vision')
+        relative = model_dir.relative_to(root.resolve())
+    else:
+        model_dir, _ = candidate
+        relative = Path('artifacts/vision/ci-candidate')
     manifest = json.loads((model_dir / 'manifest.json').read_text())
     schema = manifest.get('schema_version')
     if manifest.get('runtime_compatible') is False or schema not in ('vision-model-v1', 'vision-layer4-model-v1'):
@@ -50,10 +55,10 @@ def stage(destination, root=ROOT):
     service = root / 'services/vision'
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copy2(service / 'Dockerfile.cloudrun', destination / 'Dockerfile')
+    shutil.copy2(root / 'scripts/download_model_assets.py', destination / 'download_model_assets.py')
     for name in ('pyproject.toml', 'uv.lock', '.python-version'):
         shutil.copy2(service / name, destination / name)
     shutil.copytree(service / 'src', destination / 'src', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    relative = model_dir.relative_to(root.resolve())
     target = destination / 'model' / relative
     target.mkdir(parents=True)
     for name in model_files:

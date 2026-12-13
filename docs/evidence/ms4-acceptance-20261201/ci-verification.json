@@ -1,0 +1,288 @@
+{
+  "schema_version": "ms4-ci-verification-v1",
+  "base_recorded_run": {
+    "revision": "7138ab866ba97c9e966a09eb325c5c826b5308d7",
+    "workflow_run_id": 46564685175,
+    "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46564685175",
+    "conclusion": "success",
+    "artifact_id": 15448308218,
+    "artifact_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46564685175/artifacts/15448308218",
+    "api_summary": {
+      "suite": "api",
+      "revision": "7138ab866ba97c9e966a09eb325c5c826b5308d7",
+      "tests": 1561,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true
+    },
+    "coverage": {
+      "totals": {
+        "covered_lines": 15268,
+        "num_statements": 17046,
+        "percent_covered": 89.5694004458524,
+        "percent_covered_display": "89.57",
+        "missing_lines": 1778,
+        "excluded_lines": 0,
+        "percent_statements_covered": 89.5694004458524,
+        "percent_statements_covered_display": "89.57"
+      },
+      "source_files": 124,
+      "all_api_source_files_included": true,
+      "missing_source_files": []
+    },
+    "negotiation_trials": [
+      {
+        "trial": 1,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 2,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 3,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 4,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      }
+    ],
+    "artifact_zip_sha256": "bff4a9b4f1b2123402f200436df6b2edf587367ede1e313aa6fa8bc33ea3a6c4"
+  },
+  "subplan_b_run": {
+    "revision": "c6a278439212a4b21de967e17ab2a215460c4f6c",
+    "workflow_run_id": 46568175502,
+    "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46568175502",
+    "status": "completed",
+    "conclusion": "failure",
+    "artifact_id": 15450936892,
+    "artifact_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46568175502/artifacts/15450936892",
+    "api_summary": {
+      "suite": "api",
+      "revision": "c6a278439212a4b21de967e17ab2a215460c4f6c",
+      "tests": 1574,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": true,
+      "status": "passed_with_skips",
+      "duration_seconds": 1161.525,
+      "collected": 1574,
+      "workflow_run_id": "46568175502",
+      "workflow_sha": "c6a278439212a4b21de967e17ab2a215460c4f6c"
+    },
+    "coverage": {
+      "minimum_percent": 50.0,
+      "successful": false,
+      "errors": [],
+      "percent_covered": 0.0,
+      "expected_source_files": 124,
+      "reported_source_files": 124,
+      "missing_source_files": [],
+      "totals": {
+        "covered_lines": 0,
+        "num_statements": 17046,
+        "percent_covered": 0.0,
+        "percent_covered_display": "0.00",
+        "missing_lines": 17046,
+        "excluded_lines": 0,
+        "percent_statements_covered": 0.0,
+        "percent_statements_covered_display": "0.00"
+      },
+      "threshold_passed": false,
+      "inventory_complete": true,
+      "revision": "c6a278439212a4b21de967e17ab2a215460c4f6c"
+    },
+    "negotiation_summary": {
+      "base_revision": "c6a278439212a4b21de967e17ab2a215460c4f6c",
+      "trials": [
+        {
+          "trial": 1,
+          "tests": 73,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true
+        },
+        {
+          "trial": 2,
+          "tests": 73,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true
+        },
+        {
+          "trial": 3,
+          "tests": 73,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true
+        },
+        {
+          "trial": 4,
+          "tests": 73,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "successful": true
+        }
+      ],
+      "postgresql_exercised": true,
+      "files": {
+        "contracts/purchase_goals.py": "904ebe0fd488bc2a74da3670d2dfc3ccf227c6a927cb44386ec3eda679b363e8",
+        "services/api/src/inspectbeforebuy_api/goal_negotiation.py": "52444279f35fcae3f7d926515a03a49894966f06ffbb04b19fbfda433c9c1980",
+        "services/api/src/inspectbeforebuy_api/goal_messages.py": "4c5c52e15a19ea4f93b258240bf3577bda314225d5a5a2b6b9444e864b7b51f5",
+        "services/api/src/inspectbeforebuy_api/purchase_goal_service.py": "d59bde11357efb5ae43380c0c54097e8a0f14fcadb0bd86df8c27f658de2541f",
+        "services/api/src/inspectbeforebuy_api/purchase_goal_worker.py": "e738e0d5e75754648c2126a16b638c52feeaf9e18fae0addf7197b79bb357942",
+        "services/api/src/inspectbeforebuy_api/investigation_questions.py": "62392ac5cb198c58d60b531ed85cd311410109ad5d49519e527e4a442513d873",
+        "services/api/src/inspectbeforebuy_api/investigation_messaging.py": "f3188838b4afaae1c3cfd4282e4f4fe030979b98a3ed1c9b9ae1fafc9a90dd7b",
+        "services/api/src/inspectbeforebuy_api/investigator.py": "f7bb22a2e904de774f08e9465954a443d2d65e52d699ab4d04a2a32e262cd824",
+        "services/api/src/inspectbeforebuy_api/goal_checkout.py": "8928ae72783f0fb6058a87f4f95ae96263c00a677fd76646a47726fab621effc",
+        "services/api/src/inspectbeforebuy_api/goals_app.py": "346f06e194b53a605888fe367fded62fb5306f0410c10c9331c195c3aa62ed52",
+        "services/app/src/inspectbeforebuy_app/negotiation_view.py": "f6e4267289008b1007f11c9bbaa43ce1dd5ff54ce90387350f72f1be8dfcacca",
+        "services/app/src/inspectbeforebuy_app/views/goals.py": "3b15846007cc65a73d04e3a0e04338d145d8424edab7b16918c99ed87e9f129c",
+        "test/test_goal_negotiation.py": "297436bb3a90d0bf9d94717438ecde5066785432fc2d4bd40cda008c19aef92a",
+        "services/app/tests/test_negotiation_view.py": "ed880ca0cf5f1fcfc81d98da15dd9022d0c19f026e6fd774554d748eec72b442",
+        "scripts/accept_negotiation.py": "c43b8587f1951a97625e35dcb162c78cf9262d0fc31e4bf48b147882ef4e5b71"
+      },
+      "successful": true
+    },
+    "artifact_zip_sha256": "e4d067cf81a2887357cd2563d8bd7ee6201dffd08d1bd631a8ebb9b7170e9dea",
+    "failure_explanation": "Coverage-publisher fixtures ran in-process and interfered with the outer coverage collection; gate correctly failed at 0%. Corrected by subprocess isolation with a caller-coverage regression test."
+  },
+  "fresh_local_guardrail_checks": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "scope": "CI discovery, failure reporting, workflow jobs and coverage denominator; not a new full API/browser run",
+    "outer_coverage_regression": "passed: caller probe lines still measured after publisher fixture",
+    "readme_openapi_contract_test": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "documented_routes": 13
+    }
+  },
+  "final_milestone4_integration": "Pending teammate merge and a successful CI run on the resulting milestone4 SHA. No merge/deployment performed by Subplan B.",
+  "corrected_branch_verification": {
+    "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml?query=branch%3Ateammate%2Fms4-ci-docs",
+    "instruction": "Check the latest branch SHA and its actual result/artifact. The recorded failed run is retained; it does not certify the corrected source."
+  },
+  "documentation_contract_run": {
+    "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6",
+    "branch_head": "a108b6c61e688e941ea24da7f0c1169c888385a3",
+    "workflow_run_id": 46572777541,
+    "workflow_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541",
+    "conclusion": "failure",
+    "artifact_url": "https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/46572777541/artifacts/15453135312",
+    "artifact_zip_sha256": "cc6c5cc7cd10f493ef25868290e673d9dd7090e6f285fae2a9e298728c451587",
+    "api_summary": {
+      "suite": "api",
+      "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6",
+      "tests": 1575,
+      "failures": 1,
+      "errors": 0,
+      "skipped": [
+        {
+          "test": "test.test_inspections.OCRFallbackTests.test_original_photo4_local_regression",
+          "reason": "Historical original photo 4 not restored; run python scripts/original_photo4.py check"
+        }
+      ],
+      "successful": false,
+      "status": "failed",
+      "duration_seconds": 1204.68,
+      "collected": 1575,
+      "workflow_run_id": "46572777541",
+      "workflow_sha": "e57322ac15ab81e52c1c5582cd74893d50a218b6"
+    },
+    "coverage": {
+      "minimum_percent": 50.0,
+      "successful": true,
+      "errors": [],
+      "percent_covered": 89.58113340373109,
+      "expected_source_files": 124,
+      "reported_source_files": 124,
+      "missing_source_files": [],
+      "totals": {
+        "covered_lines": 15270,
+        "num_statements": 17046,
+        "percent_covered": 89.58113340373109,
+        "percent_covered_display": "89.58",
+        "missing_lines": 1776,
+        "excluded_lines": 0,
+        "percent_statements_covered": 89.58113340373109,
+        "percent_statements_covered_display": "89.58"
+      },
+      "threshold_passed": true,
+      "inventory_complete": true,
+      "revision": "e57322ac15ab81e52c1c5582cd74893d50a218b6"
+    },
+    "negotiation_trials": [
+      {
+        "trial": 1,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 2,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 3,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      },
+      {
+        "trial": 4,
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "successful": true
+      }
+    ],
+    "failed_test": "test.test_goal_api_documentation.GoalAPIDocumentationTests.test_readme_methods_and_paths_exist_in_the_running_openapi_contract",
+    "correction": "Restored the README endpoint quick reference; all 13 documented routes pass the existing OpenAPI contract test locally without changing its assertions."
+  }
+}

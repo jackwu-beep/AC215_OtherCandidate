@@ -2,12 +2,13 @@ from datetime import datetime, timezone
 import json
 import time
 
-from contracts.investigation import Evidence, validate_corrections
+from contracts.investigation import Evidence
 
 from .agent.tools import digest
 from .purchase_goal_store import GoalRepository
 from .purchase_goal_worker import GoalWorker
 from .tracking_store import Conflict, now
+from .observability import emit
 
 
 class GoalService:
@@ -70,6 +71,8 @@ class GoalService:
             candidate['accepted_exceptions']=active(goal,candidate)
             from .goal_checkout import checked_quote
             candidate['checkout_current'] = bool(candidate.get('checkout_total')) and checked_quote(goal, candidate)
+            from .goal_negotiation import summary
+            candidate['negotiation_summary'] = summary(self, goal, candidate)
             from .goal_candidates import priority
             key, reasons, comparison = priority(goal, candidate)
             candidate.update(priority=list(key), priority_reasons=reasons, comparison=comparison)
@@ -116,6 +119,8 @@ class GoalService:
         invalid = {task['task_id'] for task in invalid_seller_drafts(record)}
         for task in record['pending_tasks']:
             task['message_ready'] = task['task_id'] not in invalid
+        from .goal_negotiation import blocks_message
+        record['pending_tasks'] = [t for t in record['pending_tasks'] if not blocks_message(goal, candidate, t.get('text', ''))]
         return {'candidate': candidate, 'investigation': record}
 
     def exception(self,owner,identity,candidate_id,payload):
@@ -295,7 +300,7 @@ class GoalService:
         entries = [Evidence.model_validate(e).model_dump() for e in payload['evidence']]
         from .spec_context import fact_issue
         for entry in entries:
-            if entry['time']=='current' and entry['certainty']=='asserted' and fact_issue(entry['text']):
+            if entry['attribute'] != 'seller_reply' and entry['time']=='current' and entry['certainty']=='asserted' and fact_issue(entry['text']):
                 raise ValueError('Confirm a current exact-unit fact; questions, uncertain statements and historical readings cannot be saved as asserted evidence.')
         event_id = payload['event_id']
         def apply(db, goal):
@@ -310,11 +315,37 @@ class GoalService:
                 raise Conflict('restore_rejected_option_before_adding_evidence')
             if any(e['subject'] != candidate['item_id'] for e in entries):
                 raise ValueError('goal_evidence_subject_mismatch')
+            from .goal_negotiation import apply_reply, price_only
+            useful = []
+            before = candidate.get('negotiation')
+            for entry in entries:
+                terms = apply_reply(goal, candidate, entry, created_at=(signature or {}).get('seller_message_time'))
+                if not price_only(entry, terms):
+                    useful.append(entry)
+            if before != candidate.get('negotiation') and candidate.get('case_id'):
+                from .goal_negotiation import blocks_message
+                db.lock('research-case', candidate['case_id'])
+                record = self.cases.get(candidate['case_id'])
+                record['seller_negotiation'] = candidate.get('negotiation')
+                retained = []
+                for task in record['pending_tasks']:
+                    if task['kind'] == 'seller_contact' and blocks_message(goal, candidate, task.get('text', '')):
+                        record.setdefault('task_history', []).append({**task, 'status': 'STALE', 'reason': 'price_discussion_closed'})
+                    else:
+                        retained.append(task)
+                record['pending_tasks'] = retained
+                self.cases._write(db, record)
+            if not useful:
+                if before != candidate.get('negotiation'):
+                    candidate['version'] += 1
+                    db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
+                self.worker.aggregate(db, goal)
+                return
             if candidate.get('evidence_pending'):
                 raise Conflict('candidate_evidence_is_processing')
             if checkout:
                 from .goal_checkout import checkout_metadata
-                candidate['checkout_total'] = checkout_metadata(goal, candidate, checkout['total_minor'], entries[0]['evidence_id'])
+                candidate['checkout_total'] = checkout_metadata(goal, candidate, checkout['total_minor'], entries[0]['evidence_id'], item_minor=checkout.get('item_minor'))
                 candidate.setdefault('price_evidence_scopes', {})[entries[0]['evidence_id']] = 'all_in'
                 previous = self.cases.get(candidate['case_id'])['evidence'] if candidate.get('case_id') else candidate.get('seed_evidence', [])
                 inactive = {identity for e in previous for identity in e.get('supersedes', [])}
@@ -323,23 +354,14 @@ class GoalService:
                 Evidence.model_validate(entries[0])
             if candidate.get('case_id'):
                 record = self.cases.get(candidate['case_id'])
-                indexed = {e['evidence_id']: e for e in record['evidence']}
-                for entry in entries:
-                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
-                        raise Conflict('evidence_identity_changed')
-                    indexed[entry['evidence_id']] = entry
-                validate_corrections(list(indexed.values()))
+                from .purchase_workflow import merge_evidence
+                merge_evidence(record['evidence'], entries)
                 candidate['evidence_pending'] = True
                 work = {'case_revision': record['revision'], 'evidence': entries, 'event_id': event_id}
             else:
                 self.repo.admit(db, goal, candidate)
-                indexed = {e['evidence_id']: e for e in candidate.get('seed_evidence', [])}
-                for entry in entries:
-                    if entry['evidence_id'] in indexed and indexed[entry['evidence_id']] != entry:
-                        raise Conflict('evidence_identity_changed')
-                    indexed[entry['evidence_id']] = entry
-                validate_corrections(list(indexed.values()))
-                candidate['seed_evidence'] = list(indexed.values())
+                from .purchase_workflow import merge_evidence
+                candidate['seed_evidence'] = merge_evidence(candidate.get('seed_evidence', []), entries)
                 work = {}
             candidate.update(version=candidate['version'] + 1, result_invalidated=True)
             db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(candidate), candidate_id))
@@ -476,6 +498,7 @@ class GoalService:
         with self.repo.store.connect() as db:
             rows = db.execute("SELECT id,owner_id FROM purchase_goals WHERE status='OPEN' ORDER BY rowid").fetchall()
         for identity, owner in rows:
+            monitor_event = None
             with self.repo.store.connect() as db:
                 db.execute('BEGIN IMMEDIATE')
                 if not db.lock('purchase-goal', identity, wait=False):
@@ -503,7 +526,11 @@ class GoalService:
                         (self.worker.goal_model, self.worker.planner_model, self.worker.reviewer_model))
                     if until > clock:
                         goal['provider_retry_after'] = until
+                    earlier = goal.get('supervision', {}).get('reason')
                     supervise(self.repo, db, goal, clock, deadline)
+                    reason = goal['supervision']['reason']
+                    if reason != earlier and reason in ('worker_unavailable', 'expired_lease'):
+                        monitor_event = 'monitor.' + reason
                     from .goal_freshness import refresh_due, reviewed_option
                     existing_candidates = [json.loads(r[0]) for r in db.execute('SELECT payload FROM purchase_goal_candidates WHERE goal_id=?', (identity,))]
                     waiting_to_decide = (goal.get('freshness_policy') or {}).get('mode') == 'decision_window' and any(reviewed_option(goal, c) for c in existing_candidates)
@@ -540,4 +567,6 @@ class GoalService:
                     goal['revision'] += 1
                 count += 1
                 self.repo.write(db, goal)
+            if monitor_event:
+                emit(monitor_event, severity='ERROR')
         return {'goals_checked': count, 'model_calls': 0}

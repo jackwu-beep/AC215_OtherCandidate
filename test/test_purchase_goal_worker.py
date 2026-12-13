@@ -53,6 +53,34 @@ class MarketFixture:
 
 
 class GoalWorkerTests(unittest.TestCase):
+    def test_refresh_rebases_old_listing_parser_then_reuses_the_current_version(self):
+        from inspectbeforebuy_api.purchase_goal_service import GoalService
+        from inspectbeforebuy_api.goal_listing_assessment import VERSION
+        service = GoalService(self.worker)
+        goal = self.goal()
+        self.drain()
+        c = self.repo.candidates('alice', goal['goal_id'])[0]
+        record = service.cases.get(c['case_id'])
+        revision = record['revision']
+        record['listing_assessment_version'] = 'listing-assessment-v3'
+        c['listing_assessment']['version'] = 'listing-assessment-v3'
+        with self.store.connect() as db:
+            db.execute('UPDATE research_cases SET payload=? WHERE id=?', (json.dumps(record), c['case_id']))
+            db.execute('UPDATE purchase_goal_candidates SET payload=? WHERE id=?', (json.dumps(c), c['candidate_id']))
+        for event in ('parser-upgrade', 'same-parser'):
+            current = self.repo.get('alice', goal['goal_id'])
+            service.action('alice', goal['goal_id'], {'event_id': event, 'expected_revision': current['revision'],
+                'action': 'refresh_candidate', 'candidate_id': c['candidate_id']})
+            self.drain()
+            updated = service.cases.get(c['case_id'])
+            self.assertEqual(updated['listing_assessment_version'], VERSION)
+            self.assertEqual(updated['revision'], revision + 1)
+            if event == 'parser-upgrade':
+                used = len(self.repo.requests('alice', goal['goal_id']))
+            else:
+                self.assertEqual(len(self.repo.requests('alice', goal['goal_id'])), used)
+        self.assertIn(c['candidate_id'], self.repo.get('alice', goal['goal_id'])['recommendations'])
+
     def test_child_claim_contention_does_not_leave_a_candidate_queued_forever(self):
         from inspectbeforebuy_api.investigation_store import InvestigationRepository
         original = InvestigationRepository.claim

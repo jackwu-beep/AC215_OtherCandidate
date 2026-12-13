@@ -1,0 +1,924 @@
+# Render with scripts/k8s_render.py before applying. Applications remain independent workloads.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+        app.kubernetes.io/part-of: inspectbeforebuy
+      annotations:
+        inspectbeforebuy/config-hash: __CONFIG_HASH__
+    spec:
+      serviceAccountName: ibb-api
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: api
+        image: __API_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8000
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 500m
+            memory: 768Mi
+            ephemeral-storage: 1Gi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_api.kubernetes_entry
+        - api
+        envFrom:
+        - configMapRef:
+            name: ibb-runtime
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        volumeMounts:
+        - name: runtime
+          mountPath: /app/runtime
+        - name: secrets
+          mountPath: /var/run/ibb-secrets
+          readOnly: true
+      initContainers:
+      - name: cloud-sql-proxy
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2
+        restartPolicy: Always
+        args:
+        - --structured-logs
+        - --address=127.0.0.1
+        - --port=5432
+        - --health-check
+        - --http-address=0.0.0.0
+        - --http-port=9090
+        - __SQL_INSTANCE__
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        startupProbe:
+          httpGet:
+            path: /startup
+            port: 9090
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /readiness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /liveness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+      volumes:
+      - name: runtime
+        emptyDir:
+          sizeLimit: 2Gi
+      - name: secrets
+        csi:
+          driver: secrets-store-gke.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: ibb-api-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+        app.kubernetes.io/part-of: inspectbeforebuy
+      annotations:
+        inspectbeforebuy/config-hash: __CONFIG_HASH__
+    spec:
+      serviceAccountName: ibb-worker
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 240
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: worker
+        image: __API_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8000
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+            ephemeral-storage: 1Gi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_api.kubernetes_entry
+        - worker
+        envFrom:
+        - configMapRef:
+            name: ibb-runtime
+        env:
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        volumeMounts:
+        - name: runtime
+          mountPath: /app/runtime
+        - name: secrets
+          mountPath: /var/run/ibb-secrets
+          readOnly: true
+      initContainers:
+      - name: cloud-sql-proxy
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2
+        restartPolicy: Always
+        args:
+        - --structured-logs
+        - --address=127.0.0.1
+        - --port=5432
+        - --health-check
+        - --http-address=0.0.0.0
+        - --http-port=9090
+        - __SQL_INSTANCE__
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        startupProbe:
+          httpGet:
+            path: /startup
+            port: 9090
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /readiness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /liveness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+      volumes:
+      - name: runtime
+        emptyDir:
+          sizeLimit: 2Gi
+      - name: secrets
+        csi:
+          driver: secrets-store-gke.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: ibb-worker-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: worker
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  type: ClusterIP
+  selector:
+    app: worker
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+        app.kubernetes.io/part-of: inspectbeforebuy
+    spec:
+      serviceAccountName: ibb-app
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: app
+        image: __APP_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8501
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 500m
+            memory: 768Mi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        startupProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: IBB_GOAL_REDIRECT_FRAGMENT
+          value: '1'
+        - name: IBB_GOALS_UI
+          value: '1'
+        - name: API_URL
+          value: http://api.__NAMESPACE__.svc.cluster.local:8000
+        - name: IBB_GOAL_API_IAM
+          value: '0'
+        - name: GOALS_PUBLIC_API_URL
+          value: https://__PUBLIC_HOST__
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "app"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: app
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8501
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redirect
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: redirect
+  template:
+    metadata:
+      labels:
+        app: redirect
+        app.kubernetes.io/part-of: inspectbeforebuy
+    spec:
+      serviceAccountName: ibb-redirect
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: redirect
+        image: __API_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8000
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: IBB_DEPLOYMENT_PLATFORM
+          value: kubernetes
+        - name: IBB_ENV_FILE
+          value: /dev/null
+        - name: API_URL
+          value: http://api.__NAMESPACE__.svc.cluster.local:8000
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_api.kubernetes_entry
+        - redirect
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redirect
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "redirect"}'
+spec:
+  type: ClusterIP
+  selector:
+    app: redirect
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vision
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: vision
+  template:
+    metadata:
+      labels:
+        app: vision
+        app.kubernetes.io/part-of: inspectbeforebuy
+    spec:
+      serviceAccountName: ibb-vision
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: vision
+        image: __VISION_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: OMP_NUM_THREADS
+          value: '2'
+        - name: MKL_NUM_THREADS
+          value: '2'
+        - name: PORT
+          value: '8080'
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vision
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  type: ClusterIP
+  selector:
+    app: vision
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 900
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rag
+  template:
+    metadata:
+      labels:
+        app: rag
+        app.kubernetes.io/part-of: inspectbeforebuy
+    spec:
+      serviceAccountName: ibb-rag
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: rag
+        image: __RAG_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8001
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: '1'
+            memory: 2Gi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: '2'
+            memory: 3Gi
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: 8001
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8001
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: RAG_ROOT
+          value: /workspace
+        - name: QDRANT_URL
+          value: http://qdrant:6333
+        volumeMounts:
+        - name: workspace
+          mountPath: /workspace
+      volumes:
+      - name: workspace
+        persistentVolumeClaim:
+          claimName: rag-workspace
+      initContainers:
+      - name: index-guidance
+        image: __RAG_IMAGE__
+        command:
+        - python
+        - -m
+        - inspectbeforebuy_rag.local_bootstrap
+        env:
+        - name: RAG_ROOT
+          value: /workspace
+        - name: QDRANT_URL
+          value: http://qdrant:6333
+        resources:
+          requests:
+            cpu: '1'
+            memory: 2Gi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: '2'
+            memory: 3Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: workspace
+          mountPath: /workspace
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  type: ClusterIP
+  selector:
+    app: rag
+  ports:
+  - name: http
+    port: 8001
+    targetPort: 8001
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qdrant
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: qdrant
+  template:
+    metadata:
+      labels:
+        app: qdrant
+        app.kubernetes.io/part-of: inspectbeforebuy
+    spec:
+      serviceAccountName: ibb-qdrant
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: qdrant
+        image: docker.io/qdrant/qdrant:v1.15.5@sha256:0fb8897412abc81d1c0430a899b9a81eb8328aa634e7242d1bc804c1fe8fe863
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 6333
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+            ephemeral-storage: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        startupProbe:
+          httpGet:
+            path: /readyz
+            port: 6333
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 90
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 6333
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          httpGet:
+            path: /livez
+            port: 6333
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: QDRANT__STORAGE__STORAGE_PATH
+          value: /qdrant/storage
+        - name: QDRANT__STORAGE__SNAPSHOTS_PATH
+          value: /qdrant/storage/snapshots
+        - name: QDRANT__TELEMETRY_DISABLED
+          value: 'true'
+        command:
+        - /qdrant/qdrant
+        - --config-path
+        - /qdrant/config/production.yaml
+        workingDir: /qdrant/storage
+        volumeMounts:
+        - name: vectors
+          mountPath: /qdrant/storage
+  serviceName: qdrant
+  volumeClaimTemplates:
+  - metadata:
+      name: vectors
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      storageClassName: standard-rwo
+      resources:
+        requests:
+          storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant
+  namespace: __NAMESPACE__
+  labels:
+    app.kubernetes.io/part-of: inspectbeforebuy
+spec:
+  type: ClusterIP
+  selector:
+    app: qdrant
+  ports:
+  - name: http
+    port: 6333
+    targetPort: 6333
+  clusterIP: None

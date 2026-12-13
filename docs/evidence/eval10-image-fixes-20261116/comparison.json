@@ -1,0 +1,31 @@
+[
+  {
+    "task_id": "D005",
+    "previous_attempt": "development-completion-v1",
+    "accepted_attempt": "image-fixes-v2",
+    "old_messages": 4,
+    "new_messages": 2,
+    "new_model_requests_selected_run": 10,
+    "all_new_paid_calls_including_prior_attempt": 18,
+    "all_strict_checks_passed": true,
+    "result": "BUY_READY",
+    "recommendations": [
+      "d005-a",
+      "d005-b"
+    ]
+  },
+  {
+    "task_id": "D007",
+    "previous_attempt": "development-completion-v1",
+    "accepted_attempt": "image-fixes-v2",
+    "old_messages": 2,
+    "new_messages": 2,
+    "new_model_requests_selected_run": 6,
+    "all_new_paid_calls_including_prior_attempt": 10,
+    "all_strict_checks_passed": true,
+    "result": "BUY_READY",
+    "recommendations": [
+      "d007-b"
+    ]
+  }
+]

@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import secrets
-import shutil
 import socket
 import subprocess
 import sys
@@ -16,6 +15,8 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from scripts.container_build import SERVICES, build as build_images, daemon_platform, make_plan
 
 
 def private_json(path, value):
@@ -68,19 +69,30 @@ class LocalStack:
         if value['app_port'] == value['api_port'] != 0:
             raise ValueError('The app and API need different ports')
         private_json(self.config_file, value)
+        self.write_environment(value)
+        return value
+
+    def write_environment(self, value, public_api_url=None):
         build = self.state / 'build'
         variables = {'IBB_LOCAL_PROJECT': self.project, 'IBB_LOCAL_DB_PASSWORD': value['database_password'],
             'IBB_LOCAL_USER_TOKENS': json.dumps(value['tokens']), 'IBB_LOCAL_APP_PORT': str(value['app_port']),
             'IBB_LOCAL_API_PORT': str(value['api_port']), 'IBB_LOCAL_RAG_CONTEXT': str(build / 'rag'),
             'IBB_LOCAL_VISION_CONTEXT': str(build / 'vision'),
-            'IBB_LOCAL_PUBLIC_API_URL': 'http://127.0.0.1:' + str(value['api_port']),
+            'IBB_LOCAL_PUBLIC_API_URL': public_api_url or 'http://127.0.0.1:' + str(value['api_port']),
             'IBB_LOCAL_CODE_REF': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()}
+        images_file = self.state / 'images.json'
+        if os.environ.get('IBB_CI_VISION_BUNDLE'):
+            from scripts.ci_vision import candidate
+            variables['IBB_LOCAL_VISION_PIN'] = json.dumps(candidate(ROOT)[1], separators=(',', ':'))
+        if images_file.exists():
+            plan = json.loads(images_file.read_text())
+            for service in SERVICES:
+                variables['IBB_LOCAL_' + service.upper() + '_IMAGE'] = plan['services'][service]['image']
         with tempfile.NamedTemporaryFile(mode='w', dir=self.state, delete=False) as stream:
             for key, item in variables.items():
                 stream.write(key + '=' + json.dumps(item) + '\n')
             temporary = Path(stream.name)
         temporary.replace(self.env_file)
-        return value
 
     def command(self, *args):
         self.config()
@@ -108,39 +120,17 @@ class LocalStack:
             except OSError as error:
                 raise ValueError(f'Port {port} is in use; choose --{service}-port 0 or another port') from error
 
-    def prepare(self):
-        from scripts.deploy_vision import stage
-        build = self.state / 'build'
-        build.mkdir(exist_ok=True)
-        for service in ('vision', 'rag'):
-            destination = build / service
-            if destination.exists():
-                shutil.rmtree(destination)
-            if service == 'vision':
-                stage(destination, root=ROOT)
-                continue
-            source = ROOT / 'services/rag'
-            destination.mkdir()
-            for name in ('pyproject.toml', 'uv.lock', '.python-version'):
-                shutil.copyfile(source / name, destination / name)
-            shutil.copyfile(source / 'Dockerfile.local', destination / 'Dockerfile')
-            shutil.copytree(source / 'src', destination / 'src', ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-            files = ['config/rag_sources.json', 'data/manifests/iphone_guidance_v2.json',
-                'data/manifests/rag_models_v1.json', 'data/manifests/rag_policy_v2.json',
-                'data/processed/iphone_guidance_v2/sections.jsonl']
-            for name in files:
-                target = destination / 'seed' / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / name, target)
+    def prepare(self, platform=None):
+        return make_plan(self.state / 'build', root=ROOT, platform=platform or daemon_platform())
+
+    def service_url(self, service, port):
+        address = self.run('port', service, str(port), capture_output=True, text=True).stdout.strip()
+        return 'http://' + address
 
     def urls(self):
-        result = {}
-        for service, port in [('app', 8501), ('api', 8000)]:
-            address = self.run('port', service, str(port), capture_output=True, text=True).stdout.strip()
-            result[service] = 'http://' + address
-        return result
+        return {service: self.service_url(service, port) for service, port in [('app', 8501), ('api', 8000)]}
 
-    def up(self, app_port=None, api_port=None):
+    def up(self, app_port=None, api_port=None, *, no_build=False):
         with self.locked():
             config = self.configure(app_port, api_port)
             try:
@@ -150,11 +140,17 @@ class LocalStack:
             except subprocess.SubprocessError as error:
                 raise ValueError('Start Docker Desktop or Docker Engine, then run this command again') from error
             self.check_ports(config)
-            self.prepare()
+            plan = self.prepare()
+            report = build_images(plan, no_build=no_build)
+            private_json(self.state / 'images.json', plan)
+            private_json(self.state / 'build-report.json', report)
+            self.configure()
             self.run('config', '--quiet')
-            for service in ('api', 'app', 'vision', 'rag'):
-                self.run('build', service)
-            self.run('up', '-d', '--wait', '--wait-timeout', '600')
+            # Discover Docker's assigned API port before creating the browser-facing app.
+            # Both phases use the already selected images and never trigger an implicit build.
+            self.run('up', '-d', '--no-build', '--pull', 'missing', '--wait', '--wait-timeout', '600', 'api')
+            self.write_environment(config, self.service_url('api', 8000))
+            self.run('up', '-d', '--no-build', '--pull', 'missing', '--wait', '--wait-timeout', '600', 'app')
             urls = self.urls()
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             for url in (urls['app'] + '/_stcore/health', urls['api'] + '/ready'):
@@ -182,11 +178,12 @@ def main():
     parser.add_argument('--state-dir', type=Path)
     parser.add_argument('--app-port', type=int)
     parser.add_argument('--api-port', type=int)
+    parser.add_argument('--no-build', action='store_true', help='Require matching prebuilt images; never build implicitly')
     args = parser.parse_args()
     stack = LocalStack(args.state_dir or ROOT / '.cache/local' / args.project, args.project)
     try:
         if args.action == 'up':
-            stack.up(args.app_port, args.api_port)
+            stack.up(args.app_port, args.api_port, no_build=args.no_build)
         elif args.action == 'down':
             stack.down()
         elif args.action == 'status':

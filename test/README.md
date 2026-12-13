@@ -4,28 +4,41 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-[CI](../.github/workflows/pr-checks.yml) runs on pushes to `main`, `milestone*`
-and `release/**`, and on PRs targeting `main` or `milestone*`. PR runs check
-GitHub's proposed merge commit. Every job must succeed for `CI passed` to pass.
-The CI workflow builds images locally on its runners; it does not publish images
-or deploy services. The existing Production Deploy workflow handles `main` releases.
+Develop on a feature branch and run focused tests locally. Open one PR into
+`milestone5` for integration, then promote the tested milestone to `main` by PR.
+[CI](../.github/workflows/pr-checks.yml) checks the proposed merge when either
+PR opens, reopens or receives new commits. Ordinary branch pushes do not start
+a second run. A push to `main` tests the exact release commit before deployment.
+Manual dispatch remains available with deployment off by default. Every required
+job must succeed for `CI passed`. Missing, skipped, cancelled or failed jobs fail it.
+
+Independent image jobs prepare four runtime images and two locked test
+environments in parallel. API shards wait only for their own environment; a browser
+image failure does not suppress API/PostgreSQL tests. Trusted runs publish private content-addressed GHCR images; PRs never
+publish and transfer image artifacts on registry misses. Runtime imports and full
+browser/API E2E use those exact images with `--no-build`. PRs never deploy services.
+See [build inputs and performance verification](../docs/build-performance.md).
 
 - Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
   The initial rules (`E9`, `F63`, `F7`, `F82`) catch syntax, invalid control flow,
   invalid comparisons and undefined names while retaining the existing formatting.
 - API: all root `test_*.py` modules except the two ML pipeline modules, plus
-  `services/api/tests/`. PostgreSQL is required; the runner exits before testing
-  if `IBB_TEST_POSTGRES_URL` is missing.
+  all recursively discovered `services/api/tests/test_*.py` modules. PostgreSQL is required; the runner exits before testing
+  if `IBB_TEST_POSTGRES_URL` is missing. Six disjoint module shards run on separate
+  runners/databases. The aggregate verifies all reports and merges six valid coverage
+  databases before enforcing coverage. `shards.md` and `module-timings.json` retain
+  actual durations; no API test is skipped based on changed paths.
 - App: all `services/app/tests/`, including photo-picker runtime regressions.
 - Vision: all `services/vision/tests/` plus `test.test_cloud_training`. CI downloads
   the manifest-pinned public dataset and backbone and checks their hashes before
   running real checkpoint, activation/rollback and offline workflow tests.
-- RAG: `CorpusTests` covers the parser, scope, cache integrity and indexing contracts.
+- RAG: all test modules are discovered, including corpus, real local Qdrant persistence,
+  scoped retrieval, ranking, frozen evaluation inputs, HTTP failures and workspace bootstrap.
   Real retrieval/model/index tests remain the opt-in `RAG_INTEGRATION=1` suite below.
 - Vertex: `test.test_vertex_pipeline` compiles the graph and tests submission
   fencing with mocked transports, using the separate locked Vertex environment.
-- Containers: API (with PostgreSQL/IAP), App, RAG and Vision each build for
-  `linux/amd64`; packaged modules must import successfully as the non-root user.
+- Containers: exact API (with PostgreSQL/IAP), App, RAG and Vision images target
+  `linux/amd64`; build missing inputs and verify packaged imports as the non-root user.
 
 CI dependencies are isolated in [tools/ci](../tools/ci/pyproject.toml) and its lock.
 Service environments retain their own locks. No provider keys or cloud login are
@@ -34,7 +47,7 @@ The original-photo4 test remains an explicit skip when its private fixture is ab
 JUnit and JSON summaries list every skip.
 
 The API coverage denominator is **all Python source under `services/api/src`**,
-including unimported modules. Line coverage below 50% fails CI. JUnit, JSON summaries,
+including unimported modules. API, RAG and Vision each require 70% line coverage. JUnit, JSON summaries,
 coverage XML/JSON and HTML reports are uploaded even after test failures. Notebook,
 frontend, test and contract files do not dilute the API coverage gate.
 
@@ -54,11 +67,16 @@ uv pip install --python services/api/.venv/bin/python \
   -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
 IBB_TEST_POSTGRES_URL='postgresql://USER:PASSWORD@127.0.0.1:PORT/TEST_DATABASE' \
   services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
-services/api/.venv/bin/python -m coverage xml --fail-under=0
-services/api/.venv/bin/python -m coverage json --fail-under=0
-services/api/.venv/bin/python -m coverage html --fail-under=0
-services/api/.venv/bin/python -m coverage report
+services/api/.venv/bin/python scripts/ci_coverage.py
 ```
+
+`ci_coverage.py` exports XML,
+JSON, HTML and Markdown independently, verifies every API `.py` file is represented,
+then enforces at least 70%. It rejects missing coverage data, omitted modules and a
+weakened threshold. Archived runs retain reports even on failures. Other runs publish job summaries.
+The API test step's original failure remains a workflow failure; publishing reports
+does not change it. `coverage-verification.json` records the denominator, totals,
+missing files (if any), threshold result and tested commit.
 
 Install Tesseract English OCR and DejaVu fonts as shown in the workflow. Reports go
 to ignored `test/output/ci/<suite>/`. To run another suite, sync its service project,
@@ -67,6 +85,69 @@ install `/tmp/ibb-ci-requirements.txt` into that environment, then run
 Python. Vision needs `python scripts/vision_data.py install` and the hash-checked
 `inspectbeforebuy_vision.model.bootstrap(Path('.'))` first. Use `tools/vertex` for
 Vertex so its protobuf/KFP dependencies stay separate from Vision.
+RAG and Vision use their own full-source coverage configurations:
+
+```sh
+services/rag/.venv/bin/python -m coverage run --rcfile=config/coverage-rag.ini scripts/ci_tests.py rag
+services/rag/.venv/bin/python scripts/ci_coverage.py rag
+services/vision/.venv/bin/python -m coverage run --rcfile=config/coverage-vision.ini scripts/ci_tests.py vision
+services/vision/.venv/bin/python scripts/ci_coverage.py vision
+```
+
+Each backend artifact includes `coverage-gaps.md` and `coverage-gaps.json`, listing every
+module with uncovered lines and its partial/unexecuted functions. A covered function
+definition does not establish execution of its body. The report documents remaining gaps
+without removing them from the coverage denominator.
+
+Each suite writes `discovery.json` with selected modules/test IDs, JUnit XML and
+`summary.json` with test counts, failures/errors, exact skips, duration and revision.
+`passed_with_skips` is distinct from a fully executed pass. A missing optional
+historical photo is currently an explicit API skip; PostgreSQL is a CI prerequisite,
+not an optional CI integration. RAG's corpus suite is required; actual RAG retrieval
+is exercised by full-stack E2E, while its additional model tests remain opt-in.
+
+## Test strategy and evidence
+
+| Level | Tools and examples | What the result establishes |
+|---|---|---|
+| Unit | `unittest`; typed conditions, evidence rules, model loading, adapters, UI components | Individual behavior, including invalid input and error handling |
+| Integration | FastAPI/httpx, actual SQLite/PostgreSQL, OCR, migration and goal workflows | Ownership, contracts, persistence, concurrency and multi-component behavior |
+| System | Playwright Chromium plus HTTP against the complete local stack | User journey, actual Vision/RAG inference, uploads, outages and restart recovery |
+| CI guardrails | `test.test_ci_contract`, `test.test_ci_reporting`; YAML, coverage.py, XML runner | All required jobs gate success; failures/skips remain visible; no API module disappears from coverage |
+
+The CI fixture model/marketplace routes make no paid requests or real seller sends.
+Actual local inference, retrieval and database behavior are tested separately from
+the fixture planning/listing layer. Do not translate these software checks into a
+live-market success rate or independent crack-model accuracy claim.
+
+Focused guardrail reproduction (after installing the locked CI tools):
+
+```sh
+uv sync --project tools/ci --locked --no-dev
+tools/ci/.venv/bin/python -m unittest test.test_ci_contract test.test_ci_reporting -v
+```
+
+After preparing the API environment, validate the README endpoint quick reference
+against generated OpenAPI before pushing documentation changes:
+
+```sh
+PYTHONPATH=services/api/src:. services/api/.venv/bin/python -m unittest test.test_goal_api_documentation -v
+```
+
+The threshold regression uses a tiny temporary backend with a deliberately
+unimported module: it must enter the denominator at zero coverage. Other tests
+verify that low coverage, no data, failed tests, test errors, cancelled/skipped jobs
+and omitted modules cannot become green results. Coverage-publisher fixtures run
+in subprocesses; a regression check verifies that they preserve their caller's
+coverage collection. They do not change or exclude the application's real denominator.
+
+[Shared evidence index](../docs/evidence/ms4-acceptance-20261201/README.md) separates
+Jack's recorded local acceptance from the CI runs/coverage checked by Subplan B.
+For the final submission, inspect the **accepted main SHA**, wait for every
+required job and `CI passed`, and download that run's `api-test-reports` artifact.
+Check `coverage.json`, `coverage-verification.json`, `discovery.json`, JUnit and
+`summary.json`, as well as the independent four-repeat negotiation receipt.
+The evidence record's previous SHA does not certify a later integration commit.
 
 ```sh
 uv sync --project tools/ci --locked --no-dev
@@ -74,6 +155,11 @@ tools/ci/.venv/bin/ruff check .
 ```
 
 ## Full application acceptance
+
+Price negotiation has a separate four-repeat acceptance gate covering SQLite,
+PostgreSQL, API and Streamlit behavior. It requires zero failures, errors and skips.
+Run `python scripts/accept_negotiation.py` with `IBB_TEST_POSTGRES_URL` configured;
+see [negotiation rules and acceptance](../docs/negotiation.md).
 
 ```sh
 make demo
@@ -104,7 +190,7 @@ CI requires this job in addition to the unit suites and image builds.
 reuse, concurrent-command locking, invalid ports, unmanaged directories and Compose
 wiring. Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
 screenshots/traces, service logs and container status. A skip fails this job.
-CI uploads these artifacts even on failure. Startup errors and cleanup errors
+Archived CI runs upload these artifacts even on failure. Startup errors and cleanup errors
 return a nonzero exit code; test failures remain failures after cleanup.
 
 For local debugging, keep a disposable stack after the run:

@@ -1,0 +1,26 @@
+{
+  "source_revision": "d25ffeb9ad736575f8eaffa41d60468430a7d4de",
+  "moved_methods_identical_ast": {
+    "test_reviewed_buy_advice_shows_price_and_attempt_without_provider_calls": true,
+    "test_failed_candidate_is_excluded_from_advice_and_shows_review_reason": true,
+    "test_price_verification_stop_and_blocked_messages_are_visible": true,
+    "test_failed_observation_shows_a_rejection_instead_of_requesting_confirmation": true
+  },
+  "app_before": {
+    "tests": 9,
+    "errors": 4
+  },
+  "app_after": {
+    "tests": 57,
+    "errors": 0,
+    "failures": 0
+  },
+  "integration_after": {
+    "tests": 4,
+    "errors": 0,
+    "failures": 0
+  },
+  "removed_or_skipped_tests": 0,
+  "new_paid_requests": 0,
+  "formal_evaluation_run": false
+}

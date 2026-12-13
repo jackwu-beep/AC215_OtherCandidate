@@ -11,8 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     env = dict(os.environ)
+    sys.path.insert(0, str(ROOT / 'services/api/src'))
+    from inspectbeforebuy_api.traceroot_monitor import load_checkout_credentials
+    load_checkout_credentials(ROOT, env)
     allow = {'DEEPSEEK_API_KEY','OPENAI_API_KEY','LLM_API_KEY','LLM_PROVIDER','LLM_MODEL','LLM_BASE_URL',
-             'LLM_AUTH_MODE','LLM_GOOGLE_PROJECT','LLM_GOOGLE_REGION','LLM_GOOGLE_ACCOUNT','LLM_GCLOUD_COMMAND',
+             'LLM_AUTH_MODE','LLM_GOOGLE_PROJECT','LLM_GOOGLE_REGION','LLM_GOOGLE_ACCOUNT','LLM_GCLOUD_COMMAND','IBB_CODE_REF',
              'GOOGLE_CLOUD_PROJECT','GOOGLE_CLOUD_LOCATION','IBB_ENV_FILE',
              'LLM_TIMEOUT_SECONDS','LLM_MAX_OUTPUT_TOKENS','LLM_JSON_MODE','LLM_CALL_COST_CEILING_USD',
              'API_PORT','APP_PORT','RAG_PORT','VISION_PORT',

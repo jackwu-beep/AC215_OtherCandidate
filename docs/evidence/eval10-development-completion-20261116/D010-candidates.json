@@ -1,0 +1,1869 @@
+[
+  {
+    "candidate": {
+      "candidate_id": "gc_51bb20cdb80129f3d54a125151783c85",
+      "goal_id": "pg_63290dc2e3c04f442b977bf2eebdc479",
+      "item_id": "v1|104030763229|0",
+      "title": "iPhone 13 128GB",
+      "url": "",
+      "version": 5,
+      "summary": {
+        "itemId": "v1|104030763229|0",
+        "title": "iPhone 13 128GB"
+      },
+      "case_id": "inv_9fb5117b53f1d79210615a3934e4c2db",
+      "status": "COMPLETE",
+      "result_invalidated": false,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:53:39.507721+00:00",
+      "search_query": "used smartphone",
+      "snapshot": {
+        "raw": {
+          "itemId": "v1|104030763229|0",
+          "legacyItemId": "104030763229",
+          "title": "iPhone 13 128GB",
+          "seller": {
+            "username": "seller-d010-a"
+          },
+          "price": {
+            "currency": "USD",
+            "value": "162.0"
+          },
+          "buyingOptions": [
+            "FIXED_PRICE"
+          ],
+          "shippingOptions": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "description": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+          "localizedAspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ]
+        },
+        "item": {
+          "item_id": "v1|104030763229|0",
+          "title": "iPhone 13 128GB",
+          "seller": "seller-d010-a",
+          "description": "Battery health is 95%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+          "condition": "",
+          "aspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ],
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 16200,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 500,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          },
+          "fact_sources": {
+            "storage_gb": [
+              "/localizedAspects/0/value"
+            ],
+            "shipping_price": [
+              "/shippingOptions/0/shippingCost"
+            ],
+            "item_price": [
+              "/price"
+            ],
+            "sale_type": [
+              "/buyingOptions"
+            ]
+          },
+          "gallery": [],
+          "warnings": [],
+          "price_display": {
+            "currency": "USD",
+            "value": "162.0"
+          },
+          "shipping_options": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "unavailable_reason": null
+        },
+        "sha256": "168276538ae5e27ea7fd4433581fddb08d0f22b2f5e5d970989c4a7b97ea8b6a",
+        "fetched_at": "2026-11-17T00:53:39.516774+00:00"
+      },
+      "listing_assessment": {
+        "version": "listing-assessment-v4",
+        "snapshot_sha256": "168276538ae5e27ea7fd4433581fddb08d0f22b2f5e5d970989c4a7b97ea8b6a",
+        "requirements_revision": 1,
+        "read_at": "2026-11-17T00:53:39.516774+00:00",
+        "status": "LISTING_READ",
+        "claims": {
+          "storage_gb": {
+            "value": 128.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 13 128GB",
+                "source": "eBay title"
+              }
+            ]
+          },
+          "battery_health_pct": {
+            "value": 95.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 95.0,
+                "quote": "Battery health is 95%.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "screen_no_visible_cracks": {
+            "value": true,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "cosmetic_condition": {
+            "value": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+                "quote": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          }
+        },
+        "requirements": [
+          {
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "condition": "≥ 128",
+            "value": 128.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 13 128GB",
+                "source": "eBay title"
+              }
+            ],
+            "unit": "GB"
+          },
+          {
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "condition": "≥ 90",
+            "value": 95.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 95.0,
+                "quote": "Battery health is 95%.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": "%"
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "condition": "= True",
+            "value": true,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": ""
+          }
+        ]
+      },
+      "updated_at": "2026-11-17T00:54:47.804196+00:00",
+      "priority": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16700
+      ],
+      "priority_reasons": [
+        "Advertised storage_gb 128.0 matches your requirement; actual-unit verification remains separate.",
+        "Advertised battery_health_pct 95.0 matches your requirement; actual-unit verification remains separate.",
+        "Advertised screen_no_visible_cracks True matches your requirement; actual-unit verification remains separate.",
+        "Comparable listed item plus shipping: USD 167.00 before tax.",
+        "Evidence completeness is not used as a value score."
+      ],
+      "comparison": {
+        "advertised_model": null,
+        "advertised_storage_gb": 128.0,
+        "item_plus_shipping_minor": 16700,
+        "checkout_total_minor": null,
+        "currency": "USD",
+        "tax_included": false,
+        "actual_unit_verified": false,
+        "value_priorities": []
+      },
+      "allocation_reason": "highest_supported_priority",
+      "admitted": true,
+      "admitted_at": "2026-11-17T00:53:39.539469+00:00",
+      "reviewed_value_facts": {
+        "case_revision": 1,
+        "requirements_revision": 1,
+        "snapshot": "6d123001c6fc5618c29f0a74ea14dd27af0942bd0cc18d561afcbf3c703e3b0d",
+        "facts": {}
+      },
+      "evidence_pending": false,
+      "result": {
+        "suitability": "SUITABLE",
+        "findings": [
+          {
+            "check_id": "check_b54abb85b70a3a966eadc628",
+            "attribute": "total_price_usd",
+            "requirement_id": "price",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "lte",
+            "target": 220.0,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ],
+            "related_evidence_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ]
+          },
+          {
+            "check_id": "check_363ab0d36bd361e211c8d9f4",
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "gte",
+            "target": 128,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ],
+            "related_evidence_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ]
+          },
+          {
+            "check_id": "check_9f195aade4a806a3246b450b",
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "gte",
+            "target": 90,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ],
+            "related_evidence_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ]
+          },
+          {
+            "check_id": "check_9c1af85360a9d9fc2a07cc7a",
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "eq",
+            "target": true,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ],
+            "related_evidence_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ]
+          }
+        ],
+        "explicit_requirement_coverage": 1.0,
+        "uncovered_requirement_ids": [],
+        "coverage_reviewed": true,
+        "uncovered_intent_constraints": [],
+        "independent_device_verification": false,
+        "review": {
+          "schema_version": "investigation-review-v1",
+          "decision": "APPROVE",
+          "issues": [],
+          "notes": [
+            "total_price_usd evidence 'Platform listed item price plus known shipping before tax: USD 167.0' is within the 220 boundary and matches the buyer's before-tax incl.-shipping definition; no tax-recompute assumption was invented.",
+            "storage 128 ≥ 128, battery 95 ≥ 90, and screen_no_visible_cracks=true each satisfy the exact immutable operator/boundary; seller-statement evidence kind is exactly what the buyer accepted for these attributes, so no redundant metadata follow-up to the seller is warranted.",
+            "The empty search_web candidate list is a bounded tool result, not evidence about any unit; it does not create a missing-check or coverage gap.",
+            "goal_working_memory summaries and sibling candidates (e.g., the 64GB UNAVAILABLE listing) were treated as navigation context only, not as evidence for this offered unit."
+          ],
+          "reason": "All four explicit buyer requirements (price ≤220 incl. shipping before tax, storage ≥128GB, battery health ≥90%, no visible screen cracks) are covered by applicable, current, subject-bound seller_statement evidence on the offered unit v1|104030763229|0, each mapped to a required check with requirement_status MET and correct operators/boundaries preserved. Evidence scope matches the buyer-specified evidence_kind (seller_statement). No superseded evidence, conflicts, failed required checks, or unresolved material assumptions remain; no grounded material blocker is present, and the single executed web search returned no candidate results (a processing limitation, not a device fact). The controller FINISH decision is defensible."
+        },
+        "as_of_input": "33016495a72fb12ffc5e574450d7095eaafec84225ec768e67bae1745c166c3a",
+        "review_snapshot_id": "3b537c8b27f19e6c8d04eb0729538ac8516891ea84d96c87f9b011d707bddd8f"
+      },
+      "result_fresh": true,
+      "case_revision": 1,
+      "value_comparison": [],
+      "negotiation": {
+        "scope": "358661442dcdfee139e54b69e8c60faf6c857dba354a1a461c38dcb3b7d31c8f",
+        "event_id": "offer-gc_51bb20cdb80129f3d54a125151783c85",
+        "max_item_minor": 16200,
+        "max_rounds": 2,
+        "sent_count": 1,
+        "updated_at": "2026-11-17T00:54:47.944633+00:00",
+        "expires_at": 1794963287.8962219,
+        "status": "FIRM_PRICE",
+        "proposed_item_minor": 14200,
+        "last_sent_at": "2026-11-17T00:54:47.909541+00:00",
+        "source_id": "gmi_c437ae394b66f8ac4ce3b067067787d8",
+        "seller_quote": "Price is not negotiable.",
+        "reply_kind": "FIRM_PRICE",
+        "source_created_at": "2026-11-17T00:54:47.938682+00:00",
+        "reason": "seller_price_is_final",
+        "quoted_item_minor": null,
+        "price_uncertain": false
+      }
+    },
+    "investigation": {
+      "product": {
+        "title": "iPhone 13 128GB",
+        "category": "phone",
+        "model": "",
+        "subject": "v1|104030763229|0",
+        "description": "Listing price components before tax: item USD 162.00; shipping USD 5.00; sale type fixed_price.\nPlatform listed item price plus known shipping before tax: USD 167.0\nBattery health is 95%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+        "attributes": {},
+        "listing_url": ""
+      },
+      "intent": {
+        "use": "72 小时内选择电池健康度至少 90%、128GB、无可见裂屏且税前含运费不超过 220 美元的手机",
+        "requirements": [
+          {
+            "requirement_id": "price",
+            "attribute": "total_price_usd",
+            "operator": "lte",
+            "target": 220.0,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "gte",
+            "target": 128,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "operator": "gte",
+            "target": 90,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "screen",
+            "attribute": "screen_no_visible_cracks",
+            "operator": "eq",
+            "target": true,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "listing_e105924e8bf6b7298511f869",
+          "attribute": "storage_gb",
+          "value": 128.0,
+          "kind": "seller_statement",
+          "text": "Storage Capacity: 128 GB",
+          "subject": "v1|104030763229|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "listing_a31c2663fba64bc5c715c54c",
+          "attribute": "battery_health_pct",
+          "value": 95.0,
+          "kind": "seller_statement",
+          "text": "Battery health is 95%.",
+          "subject": "v1|104030763229|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "listing_894c8fd9c564b9a93ffadacd",
+          "attribute": "screen_no_visible_cracks",
+          "value": true,
+          "kind": "seller_statement",
+          "text": "The current offered phone has no visible screen cracks.",
+          "subject": "v1|104030763229|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "platform-price-168276538ae5e27ea7fd",
+          "attribute": "total_price_usd",
+          "value": 167.0,
+          "kind": "seller_statement",
+          "text": "Platform listed item price plus known shipping before tax: USD 167.0",
+          "subject": "v1|104030763229|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        }
+      ],
+      "context": {
+        "declined_attributes": [],
+        "declined_human_attributes": []
+      },
+      "is_simulated": true,
+      "engine_version": "investigator-v1",
+      "initial_retrieval": true,
+      "case_id": "inv_9fb5117b53f1d79210615a3934e4c2db",
+      "tracker_id": "inv_9fb5117b53f1d79210615a3934e4c2db",
+      "revision": 1,
+      "input_fingerprint": "33016495a72fb12ffc5e574450d7095eaafec84225ec768e67bae1745c166c3a",
+      "creation_digest": "24287363454c8f81a7028f3e3fbca7a10f4383e3601d5f577e945e8b19e69f33",
+      "created_at": "2026-11-17T00:53:39.576162+00:00",
+      "status": "COMPLETE",
+      "lifecycle": "OPEN",
+      "checks": {
+        "check_b54abb85b70a3a966eadc628": {
+          "check_id": "check_b54abb85b70a3a966eadc628",
+          "attribute": "total_price_usd",
+          "requirement_id": "price",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "lte",
+          "target": 220.0,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "platform-price-168276538ae5e27ea7fd"
+          ],
+          "related_evidence_ids": [
+            "platform-price-168276538ae5e27ea7fd"
+          ]
+        },
+        "check_363ab0d36bd361e211c8d9f4": {
+          "check_id": "check_363ab0d36bd361e211c8d9f4",
+          "attribute": "storage_gb",
+          "requirement_id": "storage",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "gte",
+          "target": 128,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_e105924e8bf6b7298511f869"
+          ],
+          "related_evidence_ids": [
+            "listing_e105924e8bf6b7298511f869"
+          ]
+        },
+        "check_9f195aade4a806a3246b450b": {
+          "check_id": "check_9f195aade4a806a3246b450b",
+          "attribute": "battery_health_pct",
+          "requirement_id": "battery",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "gte",
+          "target": 90,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_a31c2663fba64bc5c715c54c"
+          ],
+          "related_evidence_ids": [
+            "listing_a31c2663fba64bc5c715c54c"
+          ]
+        },
+        "check_9c1af85360a9d9fc2a07cc7a": {
+          "check_id": "check_9c1af85360a9d9fc2a07cc7a",
+          "attribute": "screen_no_visible_cracks",
+          "requirement_id": "screen",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "eq",
+          "target": true,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_894c8fd9c564b9a93ffadacd"
+          ],
+          "related_evidence_ids": [
+            "listing_894c8fd9c564b9a93ffadacd"
+          ]
+        }
+      },
+      "sources": {},
+      "assertions": [],
+      "assumptions": {},
+      "pending_tasks": [],
+      "result": {
+        "suitability": "SUITABLE",
+        "findings": [
+          {
+            "check_id": "check_b54abb85b70a3a966eadc628",
+            "attribute": "total_price_usd",
+            "requirement_id": "price",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "lte",
+            "target": 220.0,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ],
+            "related_evidence_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ]
+          },
+          {
+            "check_id": "check_363ab0d36bd361e211c8d9f4",
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "gte",
+            "target": 128,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ],
+            "related_evidence_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ]
+          },
+          {
+            "check_id": "check_9f195aade4a806a3246b450b",
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "gte",
+            "target": 90,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ],
+            "related_evidence_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ]
+          },
+          {
+            "check_id": "check_9c1af85360a9d9fc2a07cc7a",
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "question": "Does the actual unit meet this buyer requirement?",
+            "why_material": "Explicit buyer requirement",
+            "importance": "required",
+            "applicability": "APPLICABLE",
+            "origin": "buyer",
+            "source_ids": [],
+            "evidence_kind": "seller_statement",
+            "operator": "eq",
+            "target": true,
+            "expected_boolean": null,
+            "buyer_quote": null,
+            "requirement_status": "MET",
+            "evidence_status": "SUPPORTED",
+            "evidence_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ],
+            "related_evidence_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ]
+          }
+        ],
+        "explicit_requirement_coverage": 1.0,
+        "uncovered_requirement_ids": [],
+        "coverage_reviewed": true,
+        "uncovered_intent_constraints": [],
+        "independent_device_verification": false,
+        "review": {
+          "schema_version": "investigation-review-v1",
+          "decision": "APPROVE",
+          "issues": [],
+          "notes": [
+            "total_price_usd evidence 'Platform listed item price plus known shipping before tax: USD 167.0' is within the 220 boundary and matches the buyer's before-tax incl.-shipping definition; no tax-recompute assumption was invented.",
+            "storage 128 ≥ 128, battery 95 ≥ 90, and screen_no_visible_cracks=true each satisfy the exact immutable operator/boundary; seller-statement evidence kind is exactly what the buyer accepted for these attributes, so no redundant metadata follow-up to the seller is warranted.",
+            "The empty search_web candidate list is a bounded tool result, not evidence about any unit; it does not create a missing-check or coverage gap.",
+            "goal_working_memory summaries and sibling candidates (e.g., the 64GB UNAVAILABLE listing) were treated as navigation context only, not as evidence for this offered unit."
+          ],
+          "reason": "All four explicit buyer requirements (price ≤220 incl. shipping before tax, storage ≥128GB, battery health ≥90%, no visible screen cracks) are covered by applicable, current, subject-bound seller_statement evidence on the offered unit v1|104030763229|0, each mapped to a required check with requirement_status MET and correct operators/boundaries preserved. Evidence scope matches the buyer-specified evidence_kind (seller_statement). No superseded evidence, conflicts, failed required checks, or unresolved material assumptions remain; no grounded material blocker is present, and the single executed web search returned no candidate results (a processing limitation, not a device fact). The controller FINISH decision is defensible."
+        },
+        "as_of_input": "33016495a72fb12ffc5e574450d7095eaafec84225ec768e67bae1745c166c3a",
+        "review_snapshot_id": "3b537c8b27f19e6c8d04eb0729538ac8516891ea84d96c87f9b011d707bddd8f"
+      },
+      "result_fresh": true,
+      "limits": {
+        "model_requests": 16,
+        "search_requests": 4,
+        "read_requests": 6,
+        "turns": 12
+      },
+      "counters": {
+        "search_requests": 1,
+        "read_requests": 0
+      },
+      "turn": 2,
+      "images": [],
+      "replies": [],
+      "observations": [],
+      "last_error": null,
+      "purchase_goal_id": "pg_63290dc2e3c04f442b977bf2eebdc479",
+      "purchase_goal_owner": "eval10-screening",
+      "seller_negotiation": {
+        "scope": "358661442dcdfee139e54b69e8c60faf6c857dba354a1a461c38dcb3b7d31c8f",
+        "event_id": "offer-gc_51bb20cdb80129f3d54a125151783c85",
+        "max_item_minor": 16200,
+        "max_rounds": 2,
+        "sent_count": 1,
+        "updated_at": "2026-11-17T00:54:47.944633+00:00",
+        "expires_at": 1794963287.8962219,
+        "status": "FIRM_PRICE",
+        "proposed_item_minor": 14200,
+        "last_sent_at": "2026-11-17T00:54:47.909541+00:00",
+        "source_id": "gmi_c437ae394b66f8ac4ce3b067067787d8",
+        "seller_quote": "Price is not negotiable.",
+        "reply_kind": "FIRM_PRICE",
+        "source_created_at": "2026-11-17T00:54:47.938682+00:00",
+        "reason": "seller_price_is_final",
+        "quoted_item_minor": null,
+        "price_uncertain": false
+      },
+      "purchase_goal_budget_scope": "before_tax",
+      "price_evidence_scopes": {},
+      "active_checkout_evidence_id": null,
+      "purchase_goal_requirements_revision": 1,
+      "purchase_goal_snapshot": "6d123001c6fc5618c29f0a74ea14dd27af0942bd0cc18d561afcbf3c703e3b0d",
+      "purchase_goal_exceptions": [],
+      "listing_assessment_version": "listing-assessment-v4",
+      "listing_evidence_ids": [
+        "listing_e105924e8bf6b7298511f869",
+        "listing_a31c2663fba64bc5c715c54c",
+        "listing_894c8fd9c564b9a93ffadacd"
+      ],
+      "source_backend_fingerprint": "f89e76788a3cb93e35b3e9aefe80db0fa54e2b9b4eeeb639629e40c8e7158a11",
+      "web_retrieval": [
+        {
+          "query": "iPhone 13 128GB used buying inspection risks official specifications",
+          "candidates": []
+        }
+      ],
+      "initial_retrieval_done": true,
+      "goal_progress": {
+        "version": "goal-pursuit-v1",
+        "goals": [
+          {
+            "requirement_id": "price",
+            "attribute": "total_price_usd",
+            "goal_signature": "2f1ace04260b317d9216a0532232adfcd277c86f757d604b7a1cbd7ffea130a0",
+            "check_ids": [
+              "check_b54abb85b70a3a966eadc628"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_21badd5d5a8a2f178921945a",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_6ec7fb769b48c655f8e772f1",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_ec14aba886a5ef21caa77945",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ],
+            "source_fingerprint": "6367a7c767859f66004dc0303635a12e5d8d91434095d8ca22aaf0d18ce35818",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": "SATISFIED",
+              "to": "SATISFIED",
+              "source_ids": [
+                "platform-price-168276538ae5e27ea7fd"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "platform-price-168276538ae5e27ea7fd"
+            ]
+          },
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "goal_signature": "4d74c17b44609a4ce68a85f2086900340c921b487ce4a2051f042bb565930237",
+            "check_ids": [
+              "check_363ab0d36bd361e211c8d9f4"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_ae36e8ef68bc195ed56bd191",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_79a1915d44615babf024c69b",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_83c2d3e98e2bb4d78d1c8c7b",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ],
+            "source_fingerprint": "26bac3c584e8dcf709cd20bcadd5c510e08dde71bfd588471f0570254727118d",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": "SATISFIED",
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_e105924e8bf6b7298511f869"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_e105924e8bf6b7298511f869"
+            ]
+          },
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "goal_signature": "3f8ee602a660c6987c9b38095d916b3ece1ad79f31895e444b71d0168123dfd9",
+            "check_ids": [
+              "check_9f195aade4a806a3246b450b"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_2e402925ebc466d9b9fc9b26",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_d1f04cf1c52c40f16c9df605",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_1bec22fdf0c631ef64db92e7",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ],
+            "source_fingerprint": "2060e48dce57ba0f7981dc44be3c2c0634095243526accaf013462e35a954ef6",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": "SATISFIED",
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_a31c2663fba64bc5c715c54c"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_a31c2663fba64bc5c715c54c"
+            ]
+          },
+          {
+            "requirement_id": "screen",
+            "attribute": "screen_no_visible_cracks",
+            "goal_signature": "a654c276622b0eef909a8fbfce65ffc0492c5a7a22a5d199eae0425767ab3f7f",
+            "check_ids": [
+              "check_9c1af85360a9d9fc2a07cc7a"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_10c9a64a346b9d26126dbab2",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_e97f548d6bb731dfe1276e24",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_c173b12fd1e5c88175688a56",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ],
+            "source_fingerprint": "8e7c1f5516c2f63a832a517256af5465feb496ead835e934ba396f6b201e7539",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": "SATISFIED",
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_894c8fd9c564b9a93ffadacd"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_894c8fd9c564b9a93ffadacd"
+            ]
+          }
+        ],
+        "events": [],
+        "closure_eligible": false,
+        "phase": "COMPLETE",
+        "origin": "controller_goal_coverage",
+        "fingerprint": "78b95bc66ba3b5983f5f8222d6a42b9145841704b09b459fd64ebbb32e1e11f6"
+      },
+      "model_receipt_reused": false,
+      "model_request_snapshot": "3b537c8b27f19e6c8d04eb0729538ac8516891ea84d96c87f9b011d707bddd8f",
+      "model_request_state": "604597ac6ff7bb87d17d8c81d70e488777e3b542839cd4927d05f0f33165a84b",
+      "response_protocol_repairs": [],
+      "decision_origin": "model",
+      "question_policy_version": "grounded-seller-questions-v3",
+      "reconciliation_blockers": [],
+      "action_feedback": [],
+      "last_effective_decision": {
+        "schema_version": "investigation-plan-v1",
+        "checks": [],
+        "assertions": [],
+        "assumptions": [],
+        "actions": [],
+        "disposition": "FINISH",
+        "reason": "All four explicit buyer requirements are supported by current seller-statement evidence on the offered unit: total price before tax USD 167.00 ≤ 220 (check_b54abb85b70a3a966eadc628), storage 128 GB ≥ 128 (check_363ab0d36bd361e211c8d9f4), battery health 95% ≥ 90 (check_9f195aade4a806a3246b450b), and no visible screen cracks = true (check_9c1af85360a9d9fc2a07cc7a). No grounded material blocker, conflict or unresolved assumption remains, so the case is submitted for review."
+      },
+      "plan_scope": {
+        "input_fingerprint": "33016495a72fb12ffc5e574450d7095eaafec84225ec768e67bae1745c166c3a",
+        "checks": "10f0cd01e657fd23c6c1709f294bd8298444f118c77d58cba386123fa3e87ba2",
+        "model_planned": true
+      },
+      "decision_reconciliation": [],
+      "review_pending": false,
+      "review_history": [
+        {
+          "turn": 1,
+          "accepted": true,
+          "input_fingerprint": "33016495a72fb12ffc5e574450d7095eaafec84225ec768e67bae1745c166c3a",
+          "snapshot_id": "3b537c8b27f19e6c8d04eb0729538ac8516891ea84d96c87f9b011d707bddd8f",
+          "review": {
+            "schema_version": "investigation-review-v1",
+            "decision": "APPROVE",
+            "issues": [],
+            "notes": [
+              "total_price_usd evidence 'Platform listed item price plus known shipping before tax: USD 167.0' is within the 220 boundary and matches the buyer's before-tax incl.-shipping definition; no tax-recompute assumption was invented.",
+              "storage 128 ≥ 128, battery 95 ≥ 90, and screen_no_visible_cracks=true each satisfy the exact immutable operator/boundary; seller-statement evidence kind is exactly what the buyer accepted for these attributes, so no redundant metadata follow-up to the seller is warranted.",
+              "The empty search_web candidate list is a bounded tool result, not evidence about any unit; it does not create a missing-check or coverage gap.",
+              "goal_working_memory summaries and sibling candidates (e.g., the 64GB UNAVAILABLE listing) were treated as navigation context only, not as evidence for this offered unit."
+            ],
+            "reason": "All four explicit buyer requirements (price ≤220 incl. shipping before tax, storage ≥128GB, battery health ≥90%, no visible screen cracks) are covered by applicable, current, subject-bound seller_statement evidence on the offered unit v1|104030763229|0, each mapped to a required check with requirement_status MET and correct operators/boundaries preserved. Evidence scope matches the buyer-specified evidence_kind (seller_statement). No superseded evidence, conflicts, failed required checks, or unresolved material assumptions remain; no grounded material blocker is present, and the single executed web search returned no candidate results (a processing limitation, not a device fact). The controller FINISH decision is defensible."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "candidate": {
+      "candidate_id": "gc_813aebaa943fa86f4f36a54e7e81710c",
+      "goal_id": "pg_63290dc2e3c04f442b977bf2eebdc479",
+      "item_id": "v1|104030763230|0",
+      "title": "iPhone 13 128GB",
+      "url": "",
+      "version": 2,
+      "summary": {
+        "itemId": "v1|104030763230|0",
+        "title": "iPhone 13 128GB"
+      },
+      "case_id": "inv_1cef4e7dffe3d1d27365814b6f77eaf2",
+      "status": "NEEDS_REVIEW",
+      "result_invalidated": false,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:53:39.507721+00:00",
+      "search_query": "used smartphone",
+      "snapshot": {
+        "raw": {
+          "itemId": "v1|104030763230|0",
+          "legacyItemId": "104030763230",
+          "title": "iPhone 13 128GB",
+          "seller": {
+            "username": "seller-d010-b"
+          },
+          "price": {
+            "currency": "USD",
+            "value": "182.0"
+          },
+          "buyingOptions": [
+            "FIXED_PRICE"
+          ],
+          "shippingOptions": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "description": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+          "localizedAspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ]
+        },
+        "item": {
+          "item_id": "v1|104030763230|0",
+          "title": "iPhone 13 128GB",
+          "seller": "seller-d010-b",
+          "description": "Battery health is 95%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+          "condition": "",
+          "aspects": [
+            {
+              "name": "Storage Capacity",
+              "value": "128 GB"
+            }
+          ],
+          "listing_facts": {
+            "model": null,
+            "storage_gb": 128,
+            "item_price": {
+              "schema_version": "1.0",
+              "amount_minor": 18200,
+              "currency": "USD"
+            },
+            "shipping_price": {
+              "schema_version": "1.0",
+              "amount_minor": 500,
+              "currency": "USD"
+            },
+            "sale_type": "fixed_price"
+          },
+          "fact_sources": {
+            "storage_gb": [
+              "/localizedAspects/0/value"
+            ],
+            "shipping_price": [
+              "/shippingOptions/0/shippingCost"
+            ],
+            "item_price": [
+              "/price"
+            ],
+            "sale_type": [
+              "/buyingOptions"
+            ]
+          },
+          "gallery": [],
+          "warnings": [],
+          "price_display": {
+            "currency": "USD",
+            "value": "182.0"
+          },
+          "shipping_options": [
+            {
+              "shippingCostType": "FIXED",
+              "shippingCost": {
+                "currency": "USD",
+                "value": "5.0"
+              }
+            }
+          ],
+          "unavailable_reason": null
+        },
+        "sha256": "295edc86f58a12dbeed77efe4cb8ed7c3acd9af9eabd0eab0e88feebac3b3ed6",
+        "fetched_at": "2026-11-17T00:53:39.524895+00:00"
+      },
+      "listing_assessment": {
+        "version": "listing-assessment-v4",
+        "snapshot_sha256": "295edc86f58a12dbeed77efe4cb8ed7c3acd9af9eabd0eab0e88feebac3b3ed6",
+        "requirements_revision": 1,
+        "read_at": "2026-11-17T00:53:39.524895+00:00",
+        "status": "LISTING_READ",
+        "claims": {
+          "storage_gb": {
+            "value": 128.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 13 128GB",
+                "source": "eBay title"
+              }
+            ]
+          },
+          "battery_health_pct": {
+            "value": 95.0,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": 95.0,
+                "quote": "Battery health is 95%.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "screen_no_visible_cracks": {
+            "value": true,
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          },
+          "cosmetic_condition": {
+            "value": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+            "state": "CLAIM",
+            "entries": [
+              {
+                "value": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+                "quote": "Battery health is 95%. The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ]
+          }
+        },
+        "requirements": [
+          {
+            "attribute": "storage_gb",
+            "requirement_id": "storage",
+            "condition": "≥ 128",
+            "value": 128.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 128.0,
+                "quote": "Storage Capacity: 128 GB",
+                "source": "eBay item specifics"
+              },
+              {
+                "value": 128.0,
+                "quote": "iPhone 13 128GB",
+                "source": "eBay title"
+              }
+            ],
+            "unit": "GB"
+          },
+          {
+            "attribute": "battery_health_pct",
+            "requirement_id": "battery",
+            "condition": "≥ 90",
+            "value": 95.0,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": 95.0,
+                "quote": "Battery health is 95%.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": "%"
+          },
+          {
+            "attribute": "screen_no_visible_cracks",
+            "requirement_id": "screen",
+            "condition": "= True",
+            "value": true,
+            "state": "LISTED_MATCH",
+            "evidence_kind": "seller_statement",
+            "advertised_match": true,
+            "sources": [
+              {
+                "value": true,
+                "quote": "The current offered phone has no visible screen cracks.",
+                "source": "eBay description"
+              }
+            ],
+            "unit": ""
+          }
+        ]
+      },
+      "updated_at": "2026-11-17T00:54:42.276692+00:00",
+      "priority": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18700
+      ],
+      "priority_reasons": [
+        "Advertised storage_gb 128.0 matches your requirement; actual-unit verification remains separate.",
+        "Advertised battery_health_pct 95.0 matches your requirement; actual-unit verification remains separate.",
+        "Advertised screen_no_visible_cracks True matches your requirement; actual-unit verification remains separate.",
+        "Comparable listed item plus shipping: USD 187.00 before tax.",
+        "Evidence completeness is not used as a value score."
+      ],
+      "comparison": {
+        "advertised_model": null,
+        "advertised_storage_gb": 128.0,
+        "item_plus_shipping_minor": 18700,
+        "checkout_total_minor": null,
+        "currency": "USD",
+        "tax_included": false,
+        "actual_unit_verified": false,
+        "value_priorities": []
+      },
+      "allocation_reason": "highest_supported_priority",
+      "admitted": true,
+      "admitted_at": "2026-11-17T00:53:39.539666+00:00",
+      "reviewed_value_facts": {},
+      "evidence_pending": false,
+      "result": null,
+      "result_fresh": false,
+      "case_revision": 1
+    },
+    "investigation": {
+      "product": {
+        "title": "iPhone 13 128GB",
+        "category": "phone",
+        "model": "",
+        "subject": "v1|104030763230|0",
+        "description": "Listing price components before tax: item USD 182.00; shipping USD 5.00; sale type fixed_price.\nPlatform listed item price plus known shipping before tax: USD 187.0\nBattery health is 95%. The current offered phone has no visible screen cracks.\n\nStorage Capacity: 128 GB",
+        "attributes": {},
+        "listing_url": ""
+      },
+      "intent": {
+        "use": "72 小时内选择电池健康度至少 90%、128GB、无可见裂屏且税前含运费不超过 220 美元的手机",
+        "requirements": [
+          {
+            "requirement_id": "price",
+            "attribute": "total_price_usd",
+            "operator": "lte",
+            "target": 220.0,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "operator": "gte",
+            "target": 128,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "operator": "gte",
+            "target": 90,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          },
+          {
+            "requirement_id": "screen",
+            "attribute": "screen_no_visible_cracks",
+            "operator": "eq",
+            "target": true,
+            "unit": "",
+            "evidence_kind": "seller_statement"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "listing_075235db4ae08bd864463cf1",
+          "attribute": "storage_gb",
+          "value": 128.0,
+          "kind": "seller_statement",
+          "text": "Storage Capacity: 128 GB",
+          "subject": "v1|104030763230|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "listing_96f9cc942cccc21af029b26f",
+          "attribute": "battery_health_pct",
+          "value": 95.0,
+          "kind": "seller_statement",
+          "text": "Battery health is 95%.",
+          "subject": "v1|104030763230|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "listing_4fb2f005e077eb676ba41f6a",
+          "attribute": "screen_no_visible_cracks",
+          "value": true,
+          "kind": "seller_statement",
+          "text": "The current offered phone has no visible screen cracks.",
+          "subject": "v1|104030763230|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        },
+        {
+          "evidence_id": "platform-price-295edc86f58a12dbeed7",
+          "attribute": "total_price_usd",
+          "value": 187.0,
+          "kind": "seller_statement",
+          "text": "Platform listed item price plus known shipping before tax: USD 187.0",
+          "subject": "v1|104030763230|0",
+          "time": "current",
+          "certainty": "asserted",
+          "supersedes": []
+        }
+      ],
+      "context": {
+        "declined_attributes": [],
+        "declined_human_attributes": []
+      },
+      "is_simulated": true,
+      "engine_version": "investigator-v1",
+      "initial_retrieval": true,
+      "case_id": "inv_1cef4e7dffe3d1d27365814b6f77eaf2",
+      "tracker_id": "inv_1cef4e7dffe3d1d27365814b6f77eaf2",
+      "revision": 1,
+      "input_fingerprint": "5a068f916e2933c256744282be53a265552cc9efe66a02684fbe496c6a4c7bad",
+      "creation_digest": "4bc4e3aee643b07c20dbf69690173560994da39908cb7371b0550aa976aacf6c",
+      "created_at": "2026-11-17T00:53:42.169861+00:00",
+      "status": "NEEDS_REVIEW",
+      "lifecycle": "OPEN",
+      "checks": {
+        "check_892c39bcbf05443bf53917ec": {
+          "check_id": "check_892c39bcbf05443bf53917ec",
+          "attribute": "total_price_usd",
+          "requirement_id": "price",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "lte",
+          "target": 220.0,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "platform-price-295edc86f58a12dbeed7"
+          ],
+          "related_evidence_ids": [
+            "platform-price-295edc86f58a12dbeed7"
+          ]
+        },
+        "check_c384563f17e1d0906fe7beae": {
+          "check_id": "check_c384563f17e1d0906fe7beae",
+          "attribute": "storage_gb",
+          "requirement_id": "storage",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "gte",
+          "target": 128,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_075235db4ae08bd864463cf1"
+          ],
+          "related_evidence_ids": [
+            "listing_075235db4ae08bd864463cf1"
+          ]
+        },
+        "check_c3b2853e1a52168831cdb3e7": {
+          "check_id": "check_c3b2853e1a52168831cdb3e7",
+          "attribute": "battery_health_pct",
+          "requirement_id": "battery",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "gte",
+          "target": 90,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_96f9cc942cccc21af029b26f"
+          ],
+          "related_evidence_ids": [
+            "listing_96f9cc942cccc21af029b26f"
+          ]
+        },
+        "check_1844ba300d697a507a6ed5c8": {
+          "check_id": "check_1844ba300d697a507a6ed5c8",
+          "attribute": "screen_no_visible_cracks",
+          "requirement_id": "screen",
+          "question": "Does the actual unit meet this buyer requirement?",
+          "why_material": "Explicit buyer requirement",
+          "importance": "required",
+          "applicability": "APPLICABLE",
+          "origin": "buyer",
+          "source_ids": [],
+          "evidence_kind": "seller_statement",
+          "operator": "eq",
+          "target": true,
+          "expected_boolean": null,
+          "buyer_quote": null,
+          "requirement_status": "MET",
+          "evidence_status": "SUPPORTED",
+          "evidence_ids": [
+            "listing_4fb2f005e077eb676ba41f6a"
+          ],
+          "related_evidence_ids": [
+            "listing_4fb2f005e077eb676ba41f6a"
+          ]
+        }
+      },
+      "sources": {},
+      "assertions": [],
+      "assumptions": {},
+      "pending_tasks": [],
+      "result": null,
+      "result_fresh": false,
+      "limits": {
+        "model_requests": 16,
+        "search_requests": 4,
+        "read_requests": 6,
+        "turns": 12
+      },
+      "counters": {
+        "search_requests": 1,
+        "read_requests": 0
+      },
+      "turn": 0,
+      "images": [],
+      "replies": [],
+      "observations": [],
+      "last_error": "model_timeout",
+      "purchase_goal_id": "pg_63290dc2e3c04f442b977bf2eebdc479",
+      "purchase_goal_owner": "eval10-screening",
+      "seller_negotiation": {},
+      "purchase_goal_budget_scope": "before_tax",
+      "price_evidence_scopes": {},
+      "active_checkout_evidence_id": null,
+      "purchase_goal_requirements_revision": 1,
+      "purchase_goal_snapshot": "8a36b49e5664ee954ac8caebeab78c60b83fbe32f9615b6eb26040ccc14c92ac",
+      "purchase_goal_exceptions": [],
+      "listing_assessment_version": "listing-assessment-v4",
+      "listing_evidence_ids": [
+        "listing_075235db4ae08bd864463cf1",
+        "listing_96f9cc942cccc21af029b26f",
+        "listing_4fb2f005e077eb676ba41f6a"
+      ],
+      "source_backend_fingerprint": "f89e76788a3cb93e35b3e9aefe80db0fa54e2b9b4eeeb639629e40c8e7158a11",
+      "web_retrieval": [
+        {
+          "query": "iPhone 13 128GB used buying inspection risks official specifications",
+          "candidates": []
+        }
+      ],
+      "initial_retrieval_done": true,
+      "goal_progress": {
+        "version": "goal-pursuit-v1",
+        "goals": [
+          {
+            "requirement_id": "price",
+            "attribute": "total_price_usd",
+            "goal_signature": "2f1ace04260b317d9216a0532232adfcd277c86f757d604b7a1cbd7ffea130a0",
+            "check_ids": [
+              "check_892c39bcbf05443bf53917ec"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_21badd5d5a8a2f178921945a",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_6ec7fb769b48c655f8e772f1",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_ec14aba886a5ef21caa77945",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "platform-price-295edc86f58a12dbeed7"
+            ],
+            "source_fingerprint": "1bb637996a55d3674ad4287e1c6b26a5142db8520ce660282600448a8f6be6dd",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": null,
+              "to": "SATISFIED",
+              "source_ids": [
+                "platform-price-295edc86f58a12dbeed7"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "platform-price-295edc86f58a12dbeed7"
+            ]
+          },
+          {
+            "requirement_id": "storage",
+            "attribute": "storage_gb",
+            "goal_signature": "4d74c17b44609a4ce68a85f2086900340c921b487ce4a2051f042bb565930237",
+            "check_ids": [
+              "check_c384563f17e1d0906fe7beae"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_ae36e8ef68bc195ed56bd191",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_79a1915d44615babf024c69b",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_83c2d3e98e2bb4d78d1c8c7b",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_075235db4ae08bd864463cf1"
+            ],
+            "source_fingerprint": "b2f0fadda24d883cac61e4147c0b56ef6da4c034c36fae52247d14f0dd2ad0fe",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": null,
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_075235db4ae08bd864463cf1"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_075235db4ae08bd864463cf1"
+            ]
+          },
+          {
+            "requirement_id": "battery",
+            "attribute": "battery_health_pct",
+            "goal_signature": "3f8ee602a660c6987c9b38095d916b3ece1ad79f31895e444b71d0168123dfd9",
+            "check_ids": [
+              "check_c3b2853e1a52168831cdb3e7"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_2e402925ebc466d9b9fc9b26",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_d1f04cf1c52c40f16c9df605",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_1bec22fdf0c631ef64db92e7",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_96f9cc942cccc21af029b26f"
+            ],
+            "source_fingerprint": "15b2bbc726ddbf780f935805fd7b1e4f7bca645592fe186dfda41db85d2c24d7",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": null,
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_96f9cc942cccc21af029b26f"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_96f9cc942cccc21af029b26f"
+            ]
+          },
+          {
+            "requirement_id": "screen",
+            "attribute": "screen_no_visible_cracks",
+            "goal_signature": "a654c276622b0eef909a8fbfce65ffc0492c5a7a22a5d199eae0425767ab3f7f",
+            "check_ids": [
+              "check_1844ba300d697a507a6ed5c8"
+            ],
+            "phase": "SATISFIED",
+            "paths": [
+              {
+                "path_id": "path_10c9a64a346b9d26126dbab2",
+                "route": "inspect_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_e97f548d6bb731dfe1276e24",
+                "route": "select_matching_unit",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              },
+              {
+                "path_id": "path_c173b12fd1e5c88175688a56",
+                "route": "provide_evidence",
+                "status": "OPEN",
+                "capability_status": "OPEN",
+                "proof": null,
+                "blocked_by": [],
+                "actionable": false
+              }
+            ],
+            "closure_eligible": false,
+            "source_ids": [
+              "listing_4fb2f005e077eb676ba41f6a"
+            ],
+            "source_fingerprint": "8f6319ff253a0290409229f84f8059eaea69e336ef8ee8eb549697e0583c8157",
+            "inventory_hypothesis": false,
+            "inventory_sources": [],
+            "question": "",
+            "transition": {
+              "from": null,
+              "to": "SATISFIED",
+              "source_ids": [
+                "listing_4fb2f005e077eb676ba41f6a"
+              ],
+              "source_ids_scope": "seller_fulfillment_context_only"
+            },
+            "source_ids_scope": "seller_fulfillment_context_only",
+            "support_evidence_ids": [
+              "listing_4fb2f005e077eb676ba41f6a"
+            ]
+          }
+        ],
+        "events": [],
+        "closure_eligible": false,
+        "phase": "COMPLETE",
+        "origin": "controller_goal_coverage",
+        "fingerprint": "a48bca2b64402595eda93925ca4c24e155f02e5c2cb891692524c3e0eaa62e08"
+      },
+      "model_receipt_reused": false,
+      "model_request_snapshot": "7de7bc1654b671ba2f0ef1dde2bcccdea9b6f1ac3215de3dfa669ec4c2c51ce4",
+      "model_request_state": "79899f20ed9f4e557c5aac8b4ed0519361b003db31d24dbba404e937657aeecf"
+    }
+  },
+  {
+    "candidate": {
+      "candidate_id": "gc_041d12ac988d3d2513eb96e4189547ea",
+      "goal_id": "pg_63290dc2e3c04f442b977bf2eebdc479",
+      "item_id": "v1|104030763231|0",
+      "title": "iPhone 13 64GB",
+      "url": "",
+      "version": 1,
+      "summary": {
+        "itemId": "v1|104030763231|0",
+        "title": "iPhone 13 64GB"
+      },
+      "case_id": null,
+      "status": "OUT_OF_SCOPE",
+      "result_invalidated": true,
+      "source_mode": "synthetic",
+      "requirements_revision": 1,
+      "discovered_at": "2026-11-17T00:53:39.507721+00:00",
+      "search_query": "used smartphone",
+      "exclusion_reason": "Listed storage does not match your current condition."
+    },
+    "investigation": null
+  }
+]

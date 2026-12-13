@@ -26,6 +26,21 @@ def bounded_reason(data):
 
 def parse_plan(data, record=None, *, model=PlannerDecision):
     body, repairs = bounded_reason(data)
+    if isinstance(body, dict) and isinstance(body.get('actions'), list):
+        body = copy.deepcopy(body)
+        fields = {'prepare_seller_question': {'check_ids', 'check_attributes', 'question'},
+            'request_human_check': {'check_ids', 'question', 'choices'}}
+        for number, action in enumerate(body['actions']):
+            if not isinstance(action, dict) or action.get('tool') not in fields:
+                continue
+            misplaced = set(action) - {'tool', 'params'}
+            params = action.get('params', {})
+            if (not misplaced or not misplaced <= fields[action['tool']] or not isinstance(params, dict)
+                    or any(key in params and params[key] != action[key] for key in misplaced)):
+                continue
+            action['params'] = {**params, **{key: action.pop(key) for key in sorted(misplaced)}}
+            repairs.append({'field': 'actions[' + str(number) + '].params',
+                'origin': 'unambiguous_parameter_nesting', 'moved_fields': sorted(misplaced)})
     if isinstance(body, dict) and set(body) == set(model.model_fields) - {'schema_version'}:
         version = model.model_json_schema()['properties']['schema_version']['const']
         body = {'schema_version': version, **body}

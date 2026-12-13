@@ -3,26 +3,209 @@ run-name: 'CI · ${{ github.event_name }} · ${{ github.head_ref || github.ref_n
 
 on:
   push:
-    branches: [main, 'milestone*', 'release/**']
+    branches: [main]
   pull_request:
-    branches: [main, 'milestone*']
+    branches: [milestone5, main]
   workflow_dispatch:
+    inputs:
+      deploy_gke:
+        description: Deploy the tested main or milestone5 revision to the approved GKE environment
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.deploy_gke && 'gke' || 'checks' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.deploy_gke) }}
 
 env:
   IBB_ENV_FILE: /dev/null
   LLM_PROVIDER: offline
   WANDB_MODE: disabled
   PYTHONDONTWRITEBYTECODE: '1'
+  UV_CACHE_DIR: /tmp/ibb-uv-cache
+  # GKE uses run-scoped caches and job summaries. Opt in to binary archives when quota permits.
+  CI_ARCHIVE: ${{ (github.ref == 'refs/heads/main' && vars.IBB_GKE_DEPLOY_ENABLED != 'true') || (!inputs.deploy_gke && vars.IBB_CI_ARCHIVE_REPORTS == 'true') }}
+  CI_EXCHANGE: ibb-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
 
 jobs:
+  plan:
+    name: Plan required checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run_ci: ${{ steps.plan.outputs.run_ci }}
+      repeat_count: ${{ steps.plan.outputs.repeat_count }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ci_workflow.py
+
+  api-image:
+    name: Locked API test image
+    needs: plan
+    if: needs.plan.outputs.run_ci == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Authenticate to the repository container registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Resolve image from exact inputs across branches
+        id: image
+        env:
+          IMAGE_KIND: api-test
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          python3 scripts/ci_images.py prepare --kind "$IMAGE_KIND" "${flags[@]}"
+      - name: Build only a missing image
+        id: build
+        if: steps.image.outputs.exists != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.image.outputs.context }}
+          file: ${{ steps.image.outputs.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ${{ steps.image.outputs.image }}
+          labels: |
+            io.inspectbeforebuy.build-input=${{ steps.image.outputs.key }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          build-args: ${{ steps.image.outputs.build_args }}
+          cache-from: ${{ steps.image.outputs.cache_from }}
+          cache-to: ${{ steps.image.outputs.cache_to }}
+      - name: Record immutable image receipt
+        env:
+          IMAGE_KIND: api-test
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest || steps.image.outputs.digest }}
+          CACHE_HIT: ${{ steps.image.outputs.exists }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          if [ "$CACHE_HIT" = true ]; then flags+=(--cache-hit); fi
+          python3 scripts/ci_images.py record --kind "$IMAGE_KIND" --output ".cache/ci-images/receipts/$IMAGE_KIND" --digest "$IMAGE_DIGEST" "${flags[@]}"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          name: ci-image-api-test
+          path: .cache/ci-images/receipts/api-test/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          include-hidden-files: true
+
+  images:
+    name: '${{ matrix.kind }} image'
+    needs: plan
+    if: needs.plan.outputs.run_ci == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [runtime-api, runtime-app, runtime-vision, runtime-rag, browser-test]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.kind == 'runtime-vision'
+        with:
+          python-version: '3.11'
+      - name: Preprocess reviewed data, retrain Vision and enforce validation floors
+        if: matrix.kind == 'runtime-vision'
+        run: |
+          python -m pip install uv==0.12.23
+          uv sync --project services/vision --locked --no-dev
+          services/vision/.venv/bin/python scripts/vision_data.py install
+          bundle=.cache/ci-images/receipts/runtime-vision/candidate
+          services/vision/.venv/bin/python scripts/ci_vision.py train "$bundle"
+          echo "IBB_CI_VISION_BUNDLE=$bundle" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Authenticate to the repository container registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Resolve image from exact inputs across branches
+        id: image
+        env:
+          IMAGE_KIND: ${{ matrix.kind }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          python3 scripts/ci_images.py prepare --kind "$IMAGE_KIND" "${flags[@]}"
+      - name: Build only a missing image
+        id: build
+        if: steps.image.outputs.exists != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: ${{ steps.image.outputs.context }}
+          file: ${{ steps.image.outputs.dockerfile }}
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ${{ steps.image.outputs.image }}
+          labels: |
+            io.inspectbeforebuy.build-input=${{ steps.image.outputs.key }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          build-args: ${{ steps.image.outputs.build_args }}
+          cache-from: ${{ steps.image.outputs.cache_from }}
+          cache-to: ${{ steps.image.outputs.cache_to }}
+      - name: Record immutable image receipt
+        env:
+          IMAGE_KIND: ${{ matrix.kind }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest || steps.image.outputs.digest }}
+          CACHE_HIT: ${{ steps.image.outputs.exists }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
+          if [ "$CACHE_HIT" = true ]; then flags+=(--cache-hit); fi
+          python3 scripts/ci_images.py record --kind "$IMAGE_KIND" --output ".cache/ci-images/receipts/$IMAGE_KIND" --digest "$IMAGE_DIGEST" "${flags[@]}"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-${{ matrix.kind }}
+          path: .cache/ci-images/receipts/${{ matrix.kind }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          name: ci-image-${{ matrix.kind }}
+          path: .cache/ci-images/receipts/${{ matrix.kind }}/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          include-hidden-files: true
+
   lint:
+    needs: plan
+    if: needs.plan.outputs.run_ci == 'true'
     name: Python lint
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -31,15 +214,31 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-lint-${{ hashFiles('tools/ci/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-lint-
       - run: |
           python -m pip install uv==0.12.23
           uv sync --project tools/ci --locked --no-dev
       - run: tools/ci/.venv/bin/ruff check . --output-format github
+      - name: Validate all Kubernetes templates without cloud access
+        run: >-
+          tools/ci/.venv/bin/python scripts/k8s_render.py
+          --config deploy/k8s/course.example.json --check-only --output "$RUNNER_TEMP/ibb-k8s-check"
 
-  api:
-    name: API tests and coverage
+  api-tests:
+    name: 'API shard ${{ matrix.shard }} / 6'
+    needs: [plan, api-image]
+    if: needs.plan.outputs.run_ci == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     services:
       postgres:
         image: postgres:15-alpine
@@ -57,30 +256,218 @@ jobs:
       IBB_TEST_POSTGRES_URL: postgresql://postgres:ci-local-only@127.0.0.1:5432/ibb_ci
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      - name: Authenticate for private image pulls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
         with:
-          python-version: '3.11'
-      - name: Install locked test dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
-          python -m pip install uv==0.12.23
-          uv sync --project services/api --locked --no-dev
-          uv pip install --python services/api/.venv/bin/python --no-deps -r services/api/requirements-google-auth.txt -r services/api/requirements-postgres.txt -r services/api/requirements-iap.txt
-          uv export --project services/app --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-app-test-requirements.txt
-          uv export --project tools/ci --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-ci-requirements.txt
-          uv pip install --python services/api/.venv/bin/python -r /tmp/ibb-app-test-requirements.txt -r /tmp/ibb-ci-requirements.txt
-      - name: Run API, workflow and PostgreSQL tests
-        run: services/api/.venv/bin/python -m coverage run scripts/ci_tests.py api
-      - name: Publish API coverage and enforce 50 percent
-        if: ${{ !cancelled() }}
-        run: |
-          services/api/.venv/bin/python -m coverage xml --fail-under=0
-          services/api/.venv/bin/python -m coverage json --fail-under=0
-          services/api/.venv/bin/python -m coverage html --fail-under=0
-          services/api/.venv/bin/python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          name: ci-image-api-test
+          path: .cache/ci-images/receipts/api-test
+      - name: Verify and load locked test environment
+        id: environment
+        run: python3 scripts/ci_images.py use --kind api-test --record .cache/ci-images/receipts/api-test/image.json
+      - name: Run every assigned API and PostgreSQL test
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+          SHARD: ${{ matrix.shard }}
+        run: >-
+          python3 scripts/ci_container.py --image "$TEST_IMAGE" --
+          python -m coverage run --data-file="test/output/ci/api/shards/$SHARD/.coverage"
+          scripts/ci_tests.py api --shard-index "$SHARD" --shard-count 6
+      # Each runner owns a separate PostgreSQL service. Keep 1 or 4 full trials.
+      # Shards 1 and 4 already carry long-running API suites.
+      - name: Run an isolated negotiation acceptance trial
+        if: >-
+          ${{ !cancelled() && steps.environment.outcome == 'success' &&
+          (matrix.shard == 0 || (needs.plan.outputs.repeat_count == '4' &&
+          contains(fromJSON('[2,3,5]'), matrix.shard))) }}
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+          SHARD: ${{ matrix.shard }}
+        run: >-
+          python3 scripts/ci_container.py --image "$TEST_IMAGE" --
+          python scripts/accept_negotiation.py --repeats 1
+          --output "test/output/ci/api/shards/$SHARD/negotiation"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-${{ matrix.shard }}
+          path: test/output/ci/api/shards/${{ matrix.shard }}
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/api/shards/${{ matrix.shard }}
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
+        with:
+          name: api-shard-${{ matrix.shard }}
+          path: test/output/ci/api/shards/${{ matrix.shard }}/
+          include-hidden-files: true
+          if-no-files-found: error
+
+  api:
+    name: Complete API inventory and merged coverage
+    needs: [plan, api-image, api-tests]
+    if: >-
+      ${{ always() && needs.plan.outputs.run_ci != 'false' &&
+      needs['api-image'].result == 'success' &&
+      (needs['api-tests'].result == 'success' || needs['api-tests'].result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Authenticate for private image pulls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          name: ci-image-api-test
+          path: .cache/ci-images/receipts/api-test
+      - name: Verify and load locked test environment
+        id: environment
+        run: python3 scripts/ci_images.py use --kind api-test --record .cache/ci-images/receipts/api-test/image.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-0
+          path: test/output/ci/api/shards/0
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-1
+          path: test/output/ci/api/shards/1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-2
+          path: test/output/ci/api/shards/2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-3
+          path: test/output/ci/api/shards/3
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-4
+          path: test/output/ci/api/shards/4
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-5
+          path: test/output/ci/api/shards/5
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          pattern: api-shard-*
+          path: .cache/api-shards
+      - name: Place reports in their original shard directories
+        if: env.CI_ARCHIVE == 'true'
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import shutil
+          for index in range(6):
+              source = Path('.cache/api-shards') / ('api-shard-' + str(index))
+              if source.is_dir():
+                  shutil.copytree(source, Path('test/output/ci/api/shards') / str(index), dirs_exist_ok=True)
+          PYCODE
+      - name: Reject missing tests, failed shards or mixed revisions
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+        run: python3 scripts/ci_container.py --image "$TEST_IMAGE" -- python scripts/ci_shards.py collect --count 6
+      - name: Require every PostgreSQL negotiation trial from this revision
+        env:
+          REPEATS: ${{ needs.plan.outputs.repeat_count }}
+        run: |
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          paths = sorted(Path('test/output/ci/api/shards').glob('*/negotiation/summary.json'))
+          required = int(os.environ['REPEATS'])
+          if required not in (1, 4) or len(paths) != required:
+              raise SystemExit(f'Expected {required} trial reports, received {len(paths)}')
+          counts = []
+          for path in paths:
+              report = json.loads(path.read_text())
+              trial, = report['trials']
+              if (report['base_revision'] != os.environ['GITHUB_SHA'] or not report['postgresql_exercised']
+                      or not report['successful'] or not trial['successful'] or trial['tests'] <= 0
+                      or trial['skipped'] or trial['errors'] or trial['failures']):
+                  raise SystemExit(f'Invalid trial report: {path}')
+              counts.append(trial['tests'])
+          if len(set(counts)) != 1:
+              raise SystemExit('Trial inventories disagree')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print(f'PostgreSQL negotiation acceptance passed: {required} trials × {counts[0]} tests.', file=summary)
+          PYCODE
+      - name: Summarize measured shard times
+        if: always()
+        run: |
+          if [ -f test/output/ci/api/shards.md ]; then
+            cat test/output/ci/api/shards.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Merge all six coverage files
+        id: coverage_merge
+        if: ${{ always() && steps.environment.outcome == 'success' }}
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+        run: python3 scripts/ci_container.py --image "$TEST_IMAGE" -- python scripts/ci_shards.py combine --count 6
+      - name: Publish complete API coverage and enforce 70 percent
+        if: ${{ always() && steps.coverage_merge.outcome == 'success' }}
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+        run: |
+          python3 scripts/ci_container.py --image "$TEST_IMAGE" -- python scripts/ci_coverage.py
+          cat test/output/ci/api/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Record test results in the run summary
+        if: always()
+        env:
+          REPORT_DIR: test/output/ci/api
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+            case "$REPORT_DIR" in
+              test/output/ci/api|test/output/ci/rag|test/output/ci/vision)
+                cat "$REPORT_DIR/coverage-gaps.md" ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: api-test-reports
           path: test/output/ci/api/
@@ -88,6 +475,8 @@ jobs:
           if-no-files-found: error
 
   services:
+    needs: plan
+    if: needs.plan.outputs.run_ci == 'true'
     name: '${{ matrix.suite }} tests'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -108,6 +497,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
+      - name: Cache locked test dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.UV_CACHE_DIR }}
+          key: uv-${{ runner.os }}-${{ matrix.suite }}-${{ hashFiles(format('{0}/uv.lock', matrix.project), 'tools/ci/uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-${{ matrix.suite }}-
       - name: Install locked service and reporting dependencies
         env:
           TEST_PROJECT: ${{ matrix.project }}
@@ -117,112 +512,334 @@ jobs:
           uv export --project tools/ci --locked --no-dev --no-hashes --no-emit-project --format requirements.txt --output-file /tmp/ibb-ci-requirements.txt
           uv pip install --python "$TEST_PROJECT/.venv/bin/python" -r /tmp/ibb-ci-requirements.txt
       - name: Run service suite
-        if: matrix.suite != 'vision'
+        if: matrix.suite == 'app' || matrix.suite == 'vertex'
         env:
           TEST_PROJECT: ${{ matrix.project }}
           TEST_SUITE: ${{ matrix.suite }}
         run: '"$TEST_PROJECT/.venv/bin/python" scripts/ci_tests.py "$TEST_SUITE"'
+      - name: Cache the locked Vision backbone for service tests
+        if: matrix.suite == 'vision'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: data/cache/vision
+          key: vision-backbone-${{ runner.os }}-${{ hashFiles('data/manifests/vision_backbone_v1.json') }}
       - name: Prepare hash-checked Vision test assets
         if: matrix.suite == 'vision'
         run: |
           services/vision/.venv/bin/python scripts/vision_data.py install
           PYTHONPATH=services/vision/src services/vision/.venv/bin/python -c 'from pathlib import Path; from inspectbeforebuy_vision.model import bootstrap; bootstrap(Path("."))'
-      - name: Run all Vision and cloud workflow tests
-        if: matrix.suite == 'vision'
-        run: services/vision/.venv/bin/python scripts/ci_tests.py vision
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - name: Measure every backend source module
+        if: matrix.suite == 'rag' || matrix.suite == 'vision'
+        env:
+          TEST_PROJECT: ${{ matrix.project }}
+          TEST_SUITE: ${{ matrix.suite }}
+        run: >-
+          "$TEST_PROJECT/.venv/bin/python" -m coverage run --rcfile="config/coverage-$TEST_SUITE.ini"
+          scripts/ci_tests.py "$TEST_SUITE"
+      - name: Publish backend coverage and enforce 70 percent
+        if: ${{ always() && (matrix.suite == 'rag' || matrix.suite == 'vision') }}
+        env:
+          TEST_PROJECT: ${{ matrix.project }}
+          TEST_SUITE: ${{ matrix.suite }}
+        run: |
+          "$TEST_PROJECT/.venv/bin/python" scripts/ci_coverage.py "$TEST_SUITE"
+          cat "test/output/ci/$TEST_SUITE/coverage.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/${{ matrix.suite }}
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+            case "$REPORT_DIR" in
+              test/output/ci/api|test/output/ci/rag|test/output/ci/vision)
+                cat "$REPORT_DIR/coverage-gaps.md" ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: ${{ matrix.suite }}-test-reports
           path: test/output/ci/${{ matrix.suite }}/
           if-no-files-found: error
 
   build:
-    name: 'Container build (${{ matrix.service }})'
+    name: Verified runtime images and full browser flow
+    env:
+      IBB_CI_VISION_BUNDLE: .cache/ci-images/receipts/runtime-vision/candidate
+    needs: [plan, images]
+    if: needs.plan.outputs.run_ci == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - service: api
-            context: .
-            dockerfile: services/api/Dockerfile
-            module: inspectbeforebuy_api.goals_app
-            args: |
-              IBB_WITH_POSTGRES=1
-              IBB_WITH_IAP=1
-          - service: app
-            context: services/app
-            dockerfile: services/app/Dockerfile
-            module: inspectbeforebuy_app.photo_upload
-          - service: rag
-            context: services/rag
-            dockerfile: services/rag/Dockerfile
-            module: inspectbeforebuy_rag.main
-          - service: vision
-            context: services/vision
-            dockerfile: services/vision/Dockerfile
-            module: inspectbeforebuy_vision.main
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/amd64
-          load: true
-          push: false
-          tags: ibb-ci-${{ matrix.service }}:${{ github.sha }}
-          build-args: ${{ matrix.args || '' }}
-          cache-from: type=gha,scope=ms3-ci-${{ matrix.service }}
-          cache-to: type=gha,mode=max,scope=ms3-ci-${{ matrix.service }}
-      - name: Check packaged module imports as the application user
+      - name: Authenticate for private image pulls
         env:
-          IMAGE: ibb-ci-${{ matrix.service }}:${{ github.sha }}
-          MODULE: ${{ matrix.module }}
-        run: docker run --rm --env IBB_ENV_FILE=/dev/null --env LLM_PROVIDER=offline --entrypoint python "$IMAGE" -c 'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])' "$MODULE"
+          GH_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-browser-test
+          path: .cache/ci-images/receipts/browser-test
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          name: ci-image-browser-test
+          path: .cache/ci-images/receipts/browser-test
+      - name: Verify and load locked test environment
+        id: environment
+        run: python3 scripts/ci_images.py use --kind browser-test --record .cache/ci-images/receipts/browser-test/image.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-api
+          path: .cache/ci-images/receipts/runtime-api
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-app
+          path: .cache/ci-images/receipts/runtime-app
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-rag
+          path: .cache/ci-images/receipts/runtime-rag
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-vision
+          path: .cache/ci-images/receipts/runtime-vision
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
+        with:
+          pattern: ci-image-runtime-*
+          path: .cache/runtime-receipts
+      - name: Pull and verify all four exact runtime images
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import os, shutil
+          for service in ('api', 'app', 'vision', 'rag'):
+              kind = 'runtime-' + service
+              if os.environ['CI_ARCHIVE'] != 'true':
+                  continue
+              shutil.copytree(Path('.cache/runtime-receipts') / ('ci-image-' + kind),
+                  Path('.cache/ci-images/receipts') / kind, dirs_exist_ok=True)
+          PYCODE
+          python3 scripts/ci_vision.py verify "$IBB_CI_VISION_BUNDLE"
+          python3 scripts/ci_images.py runtime --records .cache/ci-images/receipts --output test/output/ci/e2e/image-reuse.json
+      - name: Verify packaged modules as the application user
+        run: |
+          python3 - <<'PYCODE'
+          import json, subprocess
+          from pathlib import Path
+          modules = {'api': 'inspectbeforebuy_api.goals_app', 'app': 'inspectbeforebuy_app.photo_upload',
+                     'vision': 'inspectbeforebuy_vision.main', 'rag': 'inspectbeforebuy_rag.main'}
+          images = json.loads(Path('test/output/ci/e2e/image-reuse.json').read_text())
+          from concurrent.futures import ThreadPoolExecutor
+          def verify_package(item):
+              subprocess.run(['docker', 'run', '--rm', '--env', 'IBB_ENV_FILE=/dev/null', '--env', 'LLM_PROVIDER=offline',
+                  '--entrypoint', 'python', item['image'], '-c',
+                  'import importlib, os, sys; assert os.getuid() != 0; importlib.import_module(sys.argv[1])',
+                  modules[item['service']]], check=True)
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              list(pool.map(verify_package, images))
+          PYCODE
+      - name: Test the same images with the preinstalled browser
+        env:
+          TEST_IMAGE: ${{ steps.environment.outputs.image }}
+        run: >-
+          python3 scripts/ci_container.py --image "$TEST_IMAGE" --browser --
+          python scripts/e2e.py --no-build --skip-browser-install
+      - name: Record test results in the run summary
+        if: always()
+        env:
+          REPORT_DIR: test/output/ci/e2e
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
+        with:
+          name: e2e-test-reports
+          retention-days: 7
+          path: |
+            test/output/ci/e2e/
+            !test/output/ci/e2e/**/*.zip
+          if-no-files-found: error
 
-  e2e:
-    name: Full browser user flow
+      - name: Keep Playwright traces only for failed runs
+        if: failure() && env.CI_ARCHIVE == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: e2e-failure-traces
+          path: test/output/ci/e2e/**/*.zip
+          retention-days: 1
+          if-no-files-found: ignore
+
+  ci:
+    name: CI passed
+    if: ${{ always() && needs.plan.outputs.run_ci != 'false' }}
+    needs: [plan, api-image, images, lint, api-tests, api, services, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: python3 scripts/ci_gate.py
+
+  deploy-gke:
+    name: Publish tested revision to GKE
+    needs: ci
+    if: >-
+      (github.ref == 'refs/heads/main' && vars.IBB_GKE_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_gke))) ||
+      (github.ref == 'refs/heads/milestone5' && github.event_name == 'workflow_dispatch' &&
+      inputs.deploy_gke && vars.IBB_MS5_PREVIEW_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: inspectbeforebuy-gke-course
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    env:
+      IBB_CI_VISION_BUNDLE: .cache/gke/receipts/ci-image-runtime-vision/candidate
+      IBB_GKE_CONFIG: ${{ vars.IBB_GKE_CONFIG || 'deploy/k8s/course.json' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.11'
-      - name: Install locked browser test dependencies
+      - name: Install locked deployment tools
         run: |
           python -m pip install uv==0.12.23
-          uv sync --project tools/e2e --locked --no-dev
-          tools/e2e/.venv/bin/python -m playwright install --with-deps chromium
-      - name: Start the complete app and test browser journeys
-        run: tools/e2e/.venv/bin/python scripts/e2e.py
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: always()
-        with:
-          name: e2e-test-reports
-          path: test/output/ci/e2e/
-          if-no-files-found: error
-
-  ci:
-    name: CI passed
-    if: always()
-    needs: [lint, api, services, build, e2e]
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Require every job to succeed
+          uv sync --project tools/ci --locked --no-dev
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+      - name: Load isolated milestone5 preview configuration
+        if: github.ref == 'refs/heads/milestone5'
         env:
-          RESULTS: ${{ toJSON(needs) }}
+          PREVIEW_CONFIG: ${{ vars.IBB_MS5_CONFIG_JSON }}
         run: |
-          python3 - <<'PY'
-          import json
+          test -n "$PREVIEW_CONFIG"
+          printf '%s\n' "$PREVIEW_CONFIG" > "$IBB_GKE_CONFIG"
+      - name: Load the production GKE configuration on main
+        if: github.ref == 'refs/heads/main'
+        env:
+          COURSE_CONFIG: ${{ vars.IBB_GKE_CONFIG_JSON }}
+        run: |
+          test -n "$COURSE_CONFIG"
+          printf '%s\n' "$COURSE_CONFIG" > "$IBB_GKE_CONFIG"
+      - name: Load validated nonsecret GKE settings
+        id: settings
+        run: |
+          tools/ci/.venv/bin/python - <<'PYCODE'
           import os
-          import sys
-          results = {name: job['result'] for name, job in json.loads(os.environ['RESULTS']).items()}
-          print(json.dumps(results, indent=2))
-          sys.exit(0 if all(result == 'success' for result in results.values()) else 1)
-          PY
+          from scripts.k8s_render import load_config
+          config = load_config(os.environ['IBB_GKE_CONFIG'])
+          if (config['project'], config['cluster'], config.get('zone')) != ('ac215-508614', 'ibb-ms5', 'us-east1-b'):
+              raise SystemExit('Only the approved education cluster can receive this release')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              for name in ('project', 'region', 'cluster', 'deployer_account'):
+                  output.write(name + '=' + config[name] + '\n')
+          PYCODE
+      - name: Skip a branch commit superseded during CI
+        id: current
+        run: |
+          current=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          test -n "$current"
+          if [ "$current" = "$GITHUB_SHA" ]; then
+            echo 'release=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'release=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
+        if: steps.current.outputs.release == 'true'
+        with:
+          project_id: ${{ steps.settings.outputs.project }}
+          workload_identity_provider: ${{ vars.GKE_WIF_PROVIDER }}
+          service_account: ${{ steps.settings.outputs.deployer_account }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db
+        if: steps.current.outputs.release == 'true'
+        with:
+          install_components: gke-gcloud-auth-plugin,kubectl
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-api
+          path: .cache/ci-images/receipts/runtime-api
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-app
+          path: .cache/ci-images/receipts/runtime-app
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-rag
+          path: .cache/ci-images/receipts/runtime-rag
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-vision
+          path: .cache/ci-images/receipts/runtime-vision
+          fail-on-cache-miss: true
+      - name: Collect tested preview image receipts and Vision checkpoint
+        if: env.CI_ARCHIVE != 'true'
+        run: |
+          mkdir -p .cache/gke/receipts
+          for name in api app rag vision; do
+            cp -R ".cache/ci-images/receipts/runtime-$name" ".cache/gke/receipts/ci-image-runtime-$name"
+          done
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: steps.current.outputs.release == 'true' && env.CI_ARCHIVE == 'true'
+        with:
+          pattern: ci-image-runtime-*
+          path: .cache/gke/receipts
+      - name: Require this revision's verified Vision checkpoint and validation metrics
+        if: steps.current.outputs.release == 'true'
+        run: python3 scripts/ci_vision.py verify "$IBB_CI_VISION_BUNDLE"
+      - name: Copy the exact CI-tested images without rebuilding
+        if: steps.current.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          tools/ci/.venv/bin/python scripts/k8s_images.py --config "$IBB_GKE_CONFIG"
+          --records .cache/gke/receipts --repository "$GITHUB_REPOSITORY" --output .cache/gke/images.json
+      - name: Render and deploy immutable images
+        if: steps.current.outputs.release == 'true'
+        run: |
+          tools/ci/.venv/bin/python scripts/k8s_render.py --config "$IBB_GKE_CONFIG" --images .cache/gke/images.json --output .cache/gke/release
+          tools/ci/.venv/bin/python scripts/k8s_deploy.py --config "$IBB_GKE_CONFIG" --directory .cache/gke/release --apply
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
+        with:
+          name: gke-release-${{ github.sha }}
+          path: .cache/gke/release/
+          include-hidden-files: true
+          if-no-files-found: warn

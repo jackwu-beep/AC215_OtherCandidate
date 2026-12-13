@@ -25,7 +25,8 @@ TABLES = ('buyer_profiles', 'buyer_profile_revisions', 'buyer_profile_events',
     'research_payloads', 'research_snapshots', 'purchase_goals', 'purchase_goal_events', 'purchase_goal_candidates',
     'purchase_goal_jobs', 'purchase_goal_requests', 'purchase_goal_owners', 'purchase_goal_preferences', 'purchase_goal_notices', 'purchase_goal_audio',
     'purchase_goal_preference_events', 'purchase_goal_drafts', 'purchase_goal_workers',
-    'purchase_goal_experiences', 'purchase_goal_experience_events', 'purchase_goal_contexts', 'purchase_goal_accounts', 'purchase_goal_outbox', 'purchase_goal_inbox', 'purchase_goal_provider_backoff', 'purchase_goal_handoffs', 'purchase_goal_navigation_events')
+    'purchase_goal_experiences', 'purchase_goal_experience_events', 'purchase_goal_contexts', 'purchase_goal_accounts', 'purchase_goal_outbox', 'purchase_goal_inbox', 'purchase_goal_provider_backoff', 'purchase_goal_handoffs', 'purchase_goal_navigation_events',
+    'purchase_goal_image_cache', 'purchase_goal_message_images')
 CORE = tuple(t for t in TABLES if t not in ('inspections', 'agent_runs', 'agent_events', 'agent_jobs', 'agent_attempts', 'agent_audit', 'messaging_sessions', 'research_jobs', 'research_message_sessions', 'purchase_goal_jobs'))
 
 
@@ -131,9 +132,11 @@ def migrate(source_root, target):
     GoalSpeech(target)
     from .goal_accounts import GoalAccounts
     from .goal_messages import initialize as initialize_goal_messages
+    from .goal_media import initialize as initialize_goal_media
     GoalAccounts(target)
     with target.connect() as db:
         initialize_goal_messages(db)
+        initialize_goal_media(db)
     with snapshot(source_root) as source:
         migration_id = source['fingerprint']
         with target.connect() as db:
