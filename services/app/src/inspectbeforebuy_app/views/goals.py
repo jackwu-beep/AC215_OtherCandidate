@@ -605,7 +605,7 @@ def candidate_details(goal, candidate, record,focus='findings'):
                     elif image_data and action.button('Check screen photo', key='goal_inspect_' + candidate['candidate_id']):
                         prediction = call('POST', '/v1/goals/' + identity + '/candidates/' + candidate['candidate_id'] + '/inspect-photo',
                             {'data_base64': image_data, 'view_type': 'front_screen'})
-                        finding.write('Model finding:', prediction.get('finding', 'unavailable'))
+                        finding.markdown('Model finding: ' + str(prediction.get('finding', 'unavailable')))
                         note.caption('Provisional image signal. Review the image and record your observation; this does not verify the whole device or its identity.')
             if goal['lifecycle'] == 'OPEN':
                 evidence(goal, candidate, investigation)
