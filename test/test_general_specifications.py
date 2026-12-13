@@ -270,11 +270,12 @@ class GeneralSpecificationWorkspaceTests(unittest.TestCase):
                 app.run()
                 next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value(text).run()
                 self.assertFalse(app.exception)
-                next(w for w in app.button if w.label=='Review new purchase').click().run()
+                next(w for w in app.button if w.label=='Start search').click().run()
                 self.assertFalse(app.exception)
-                draft=app.session_state['goal_input_preview']
-                self.assertTrue(draft['ready'],draft['clarifications'])
-                self.assertTrue(attributes<={r['attribute'] for r in draft['requirements']})
+                self.assertIn('goal_id',app.query_params)
+                identity=app.query_params['goal_id']
+                saved=self.call('GET','/v1/goals/'+(identity[0] if isinstance(identity,list) else identity))
+                self.assertTrue(attributes<={r['attribute'] for r in saved['requirements']})
 
     def test_disabling_a_request_condition_does_not_reappear_after_commit_or_edit(self):
         draft=self.call('POST','/v1/input/preview',{'request':'A phone with battery health at least 90%','search_query':'used phone',
