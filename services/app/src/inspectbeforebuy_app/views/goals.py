@@ -489,9 +489,6 @@ def candidate_details(goal, candidate, record,focus='findings'):
         message_history(goal, candidate, record)
         if record.get('evidence'):
             show_evidence(goal, candidate, record['evidence'])
-    elif candidate.get('case_id'):
-        with st.expander('Evidence & messages'):
-            message_history(goal, candidate, record)
     for exception in candidate.get('accepted_exceptions',[]):
         st.warning('You accepted '+display_label(exception['attribute'])+' '+exception['accepted_condition']+exception['unit']+' for this item only. Your search still requires '+exception['original_condition']+exception['unit']+'.')
         if st.button('Undo this exception',key='revoke_exception_'+candidate['candidate_id']+'_'+exception['requirement_id'],disabled=goal['lifecycle']!='OPEN'):
