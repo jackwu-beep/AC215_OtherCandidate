@@ -61,7 +61,7 @@ def value_cell(candidate,record,attribute):
 def compare(service,owner,identity,candidate_ids):
     if len(set(candidate_ids))!=len(candidate_ids):
         raise ValueError('select_distinct_candidates')
-    goal=service.view(owner,identity)
+    goal=service.repo.get(owner,identity)
     candidates=[service.repo.candidate(owner,identity,c) for c in candidate_ids]
     if any((scope(goal,c) or {}).get('status')=='MISMATCH' for c in candidates):
         raise ValueError('comparison_contains_out_of_scope_item')
