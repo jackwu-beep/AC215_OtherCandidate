@@ -1,5 +1,7 @@
 import json
 import re
+from copy import deepcopy
+from functools import lru_cache
 
 from contracts.conditions import matches, describe
 from .agent.tools import digest
@@ -76,6 +78,20 @@ def listing_claims(candidate):
     aspects = item.get('aspects') or (candidate.get('summary') or {}).get('localizedAspects') or []
     title = item.get('title') or candidate.get('title', '')
     selected = candidate.get('item_id', '').split('|')[-1] not in ('', '0')
+    # Cache only parser inputs. A refreshed description or selected variant gets a new key.
+    fields = {key: item[key] for key in ('description', 'listing_facts', 'condition') if key in item}
+    key = json.dumps([fields, aspects, title, selected], ensure_ascii=False, sort_keys=True)
+    if len(key) > 65536:
+        return _parse_claims(item, aspects, title, selected)
+    return deepcopy(_cached_claims(key))
+
+
+@lru_cache(maxsize=256)
+def _cached_claims(key):
+    return _parse_claims(*json.loads(key))
+
+
+def _parse_claims(item, aspects, title, selected):
     aliases = {'model': ('model',), 'storage_gb': ('storage', 'storage capacity', 'ssd capacity', 'hard drive capacity'),
         'memory_gb': ('ram', 'ram size', 'installed ram', 'memory'), 'video_memory_gb':('vram','video memory','graphics memory','video memory size'), 'lens_mount': ('lens mount', 'mount'),
         'cpu_model': ('processor', 'processor model', 'cpu'), 'battery_health_pct': ('battery health', 'battery capacity', 'maximum capacity'),
