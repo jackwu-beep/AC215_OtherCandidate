@@ -26,8 +26,8 @@ env:
   WANDB_MODE: disabled
   PYTHONDONTWRITEBYTECODE: '1'
   UV_CACHE_DIR: /tmp/ibb-uv-cache
-  # Production and explicit releases retain downloadable evidence. For a cache miss, rerun all jobs.
-  CI_ARCHIVE: ${{ github.ref == 'refs/heads/main' || inputs.deploy_gke || vars.IBB_CI_ARCHIVE_REPORTS == 'true' }}
+  # Production retains evidence. Preview deploys use run-scoped caches. For a cache miss, rerun all jobs.
+  CI_ARCHIVE: ${{ github.ref == 'refs/heads/main' || (!inputs.deploy_gke && vars.IBB_CI_ARCHIVE_REPORTS == 'true') }}
   CI_EXCHANGE: ibb-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
 
 jobs:
@@ -671,13 +671,13 @@ jobs:
         run: python3 scripts/ci_gate.py
 
   deploy-gke:
-    name: Publish tested main to GKE
+    name: Publish tested revision to GKE
     needs: ci
     if: >-
-      vars.IBB_GKE_DEPLOY_ENABLED == 'true' &&
-      ((github.ref == 'refs/heads/main' && github.event_name == 'push') ||
-      (github.event_name == 'workflow_dispatch' && inputs.deploy_gke &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/milestone5')))
+      (github.ref == 'refs/heads/main' && vars.IBB_GKE_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_gke))) ||
+      (github.ref == 'refs/heads/milestone5' && github.event_name == 'workflow_dispatch' &&
+      inputs.deploy_gke && vars.IBB_MS5_PREVIEW_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     concurrency:
@@ -701,6 +701,13 @@ jobs:
           uv sync --project tools/ci --locked --no-dev
           sudo apt-get update
           sudo apt-get install -y skopeo
+      - name: Load isolated milestone5 preview configuration
+        if: github.ref == 'refs/heads/milestone5'
+        env:
+          PREVIEW_CONFIG: ${{ vars.IBB_MS5_CONFIG_JSON }}
+        run: |
+          test -n "$PREVIEW_CONFIG"
+          printf '%s\n' "$PREVIEW_CONFIG" > "$IBB_GKE_CONFIG"
       - name: Load validated nonsecret GKE settings
         id: settings
         run: |
@@ -732,8 +739,39 @@ jobs:
         if: steps.current.outputs.release == 'true'
         with:
           install_components: gke-gcloud-auth-plugin,kubectl
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-api
+          path: .cache/ci-images/receipts/runtime-api
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-app
+          path: .cache/ci-images/receipts/runtime-app
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-rag
+          path: .cache/ci-images/receipts/runtime-rag
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-vision
+          path: .cache/ci-images/receipts/runtime-vision
+          fail-on-cache-miss: true
+      - name: Collect tested preview image receipts and Vision checkpoint
+        if: env.CI_ARCHIVE != 'true'
+        run: |
+          mkdir -p .cache/gke/receipts
+          for name in api app rag vision; do
+            cp -R ".cache/ci-images/receipts/runtime-$name" ".cache/gke/receipts/ci-image-runtime-$name"
+          done
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
-        if: steps.current.outputs.release == 'true'
+        if: steps.current.outputs.release == 'true' && env.CI_ARCHIVE == 'true'
         with:
           pattern: ci-image-runtime-*
           path: .cache/gke/receipts
@@ -753,7 +791,7 @@ jobs:
           tools/ci/.venv/bin/python scripts/k8s_render.py --config "$IBB_GKE_CONFIG" --images .cache/gke/images.json --output .cache/gke/release
           tools/ci/.venv/bin/python scripts/k8s_deploy.py --config "$IBB_GKE_CONFIG" --directory .cache/gke/release --apply
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: always()
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: gke-release-${{ github.sha }}
           path: .cache/gke/release/
