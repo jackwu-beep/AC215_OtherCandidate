@@ -36,6 +36,36 @@ class SharedTokenTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.auth(tokens,'1')
 
+    def test_showcase_code_is_temporary_and_does_not_share_any_owners(self):
+        from datetime import datetime, timezone
+        from inspectbeforebuy_api.goal_auth import guest_owner, showcase_code
+        now = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        key = 'a' * 43
+        code = showcase_code(key)
+        self.assertEqual(code, '61171105')
+        first = 'showcase:' + code + ':' + '1' * 32
+        second = 'showcase:' + code + ':' + '2' * 32
+        auth = self.auth({'booth-a': key, 'reviewer': 'b' * 43})
+        owner = guest_owner(first, key, now)
+        self.assertTrue(owner)
+        self.assertEqual(owner, guest_owner(first, key, now))
+        self.assertEqual(len({owner, guest_owner(second, key, now), auth(self.request(key)),
+                              auth(self.request('b' * 43))}), 4)
+        for invalid in (code, first[:-1], first.replace(code, '00000000'), first + 'f'):
+            self.assertIsNone(guest_owner(invalid, key, now))
+        self.assertIsNone(guest_owner(first, None, now))
+        self.assertIsNone(guest_owner(first, 'b' * 43, now))
+        self.assertIsNone(guest_owner(first, key, datetime(2026, 12, 21, 5, tzinfo=timezone.utc)))
+        with patch.dict('os.environ', {'IBB_DEPLOYMENT_PLATFORM': 'local'}):
+            with self.assertRaises(HTTPException):
+                auth(self.request(first))
+        with patch.dict('os.environ', {'IBB_DEPLOYMENT_PLATFORM': 'kubernetes'}), \
+                patch('inspectbeforebuy_api.goal_auth.datetime', wraps=datetime) as clock:
+            clock.now.return_value = now
+            self.assertEqual(auth(self.request(first)), owner)
+            with self.assertRaises(HTTPException):
+                auth(self.request(code))
+
     def test_rotating_to_one_preserves_existing_owner(self):
         original=self.auth({'reviewer':'a'*40})(self.request('a'*40))
         shared=self.auth({'reviewer':'1'},'1')(self.request('1'))
