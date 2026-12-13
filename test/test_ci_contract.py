@@ -125,10 +125,45 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('p.chromium.launch()', runtime_smoke)
         self.assertIn(".evaluate('1 + 1') == 2", runtime_smoke)
 
-    def test_reports_are_uploaded_even_after_test_failure(self):
+    def test_cache_transfers_match_the_current_attempt(self):
+        env = self.workflow['env']
+        for key in ('github.run_id', 'github.run_attempt', 'github.sha'):
+            self.assertIn(key, env['CI_EXCHANGE'])
+        self.assertIn("github.ref == 'refs/heads/main'", env['CI_ARCHIVE'])
+        self.assertIn('inputs.deploy_gke', env['CI_ARCHIVE'])
+        saved, restored = set(), set()
+        for job in self.jobs.values():
+            for step in job['steps']:
+                action = step.get('uses', '')
+                if not action.startswith(('actions/cache/save@', 'actions/cache/restore@')):
+                    continue
+                self.assertEqual(step['if'], "env.CI_ARCHIVE != 'true'")
+                cfg = step['with']
+                self.assertTrue(cfg['key'].startswith('${{ env.CI_EXCHANGE }}-'))
+                self.assertNotIn('restore-keys', cfg)
+                pair = cfg['key'], cfg['path']
+                if action.startswith('actions/cache/restore@'):
+                    self.assertEqual(cfg['fail-on-cache-miss'], 'true')
+                    restored.add(pair)
+                elif 'matrix.' not in pair[0]:
+                    saved.add(pair)
+                else:
+                    field = 'kind' if 'matrix.kind' in pair[0] else 'shard'
+                    for value in job['strategy']['matrix'][field]:
+                        saved.add(tuple(s.replace('${{ matrix.' + field + ' }}', value) for s in pair))
+        self.assertEqual(len(saved), 12)
+        self.assertEqual(saved, restored)
+
+    def test_results_always_visible_and_release_reports_archived(self):
         for job_id in ('api-tests', 'api', 'services', 'build'):
             upload = next(step for step in self.jobs[job_id]['steps'] if step.get('uses', '').startswith('actions/upload-artifact@'))
-            self.assertEqual(upload['if'], 'always()')
+            summary = next(step for step in self.jobs[job_id]['steps'] if 'REPORT_DIR' in step.get('env', {}))
+            self.assertEqual(summary['if'], 'always()')
+            self.assertIn('test -s "$REPORT_DIR/summary.json"', summary['run'])
+            self.assertIn('GITHUB_STEP_SUMMARY', summary['run'])
+            if job_id in ('api', 'services'):
+                self.assertIn('coverage-gaps.md', summary['run'])
+            self.assertEqual(upload['if'], "always() && env.CI_ARCHIVE == 'true'")
             self.assertEqual(upload['with']['if-no-files-found'], 'error')
         steps = self.jobs['api']['steps']
         publish = next(step for step in steps if 'scripts/ci_coverage.py' in step.get('run', ''))
