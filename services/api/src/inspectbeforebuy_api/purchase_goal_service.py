@@ -543,7 +543,7 @@ class GoalService:
                                 self.repo.enqueue(db, goal, 'SEARCH', ['scheduled', int(clock // 21600)], payload={'query': query})
                     from .goal_value import comparison_key
                     from .goal_candidates import priority
-                    existing_candidates.sort(key=lambda c: (comparison_key(goal, c, verified=True)[0], priority(goal, c)[0]))
+                    due = []
                     for candidate in existing_candidates:
                         if not refresh_due(goal, clock):
                             continue
@@ -556,6 +556,10 @@ class GoalService:
                                 or (candidate.get('result') or {}).get('suitability') != 'SUITABLE'
                                 or candidate['requirements_revision'] != goal['requirements_revision']):
                             continue
+                        due.append(candidate)
+                    due.sort(key=lambda c: (comparison_key(goal, c, verified=True)[0], priority(goal, c)[0]))
+                    for candidate in due:
+                        snapshot = candidate['snapshot']
                         if db.execute("SELECT 1 FROM purchase_goal_jobs WHERE candidate_id=? AND status IN ('QUEUED','RUNNING')", (candidate['candidate_id'],)).fetchone():
                             continue
                         if goal['detail_count'] >= goal['limits']['candidate_details']:
