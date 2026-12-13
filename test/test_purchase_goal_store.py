@@ -19,6 +19,20 @@ class GoalStoreTests(unittest.TestCase):
     def create(self, owner='alice', event='one', **values):
         return self.repo.create(owner, {'event_id': event, 'request': 'A useful used phone under USD 200', **values})
 
+    def test_ranking_coalesces_only_queued_work_for_the_same_goal_revision(self):
+        goal, other = self.create(), self.create('bob')
+        with self.store.connect() as db:
+            first = self.repo.enqueue(db, goal, 'RANK', 'search')
+            for item in range(34):
+                self.assertEqual(self.repo.enqueue(db, goal, 'RANK', ['detail', item]), first)
+            self.assertNotEqual(self.repo.enqueue(db, other, 'RANK', 'search'), first)
+            newer = dict(goal, requirements_revision=goal['requirements_revision'] + 1)
+            self.assertNotEqual(self.repo.enqueue(db, newer, 'RANK', 'search'), first)
+            db.execute("UPDATE purchase_goal_jobs SET status='RUNNING' WHERE id=?", (first,))
+            followup = self.repo.enqueue(db, goal, 'RANK', 'new-detail')
+            self.assertNotEqual(followup, first)
+            self.assertEqual(self.repo.enqueue(db, goal, 'RANK', 'last-detail'), followup)
+
     def test_create_replay_and_owner_scoping(self):
         first = self.create()
         self.assertEqual(self.create(), first)
