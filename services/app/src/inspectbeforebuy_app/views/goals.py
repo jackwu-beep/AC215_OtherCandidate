@@ -1120,14 +1120,24 @@ def page():
             if create and preview and preview['ready']:
                 if direct:
                     feedback.info('Starting your search…')
-                with st.spinner('Saving your search…'):
-                    result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
-                st.session_state.pop('goal_input_preview', None)
-                if result['kind'] == 'goal':
-                    st.session_state.pop('goal_open_listing', None)
-                    st.session_state.pop('goal_sidebar_cache', None)
-                    st.query_params['goal_id'] = result['goal_id']
-                st.rerun()
+                try:
+                    with st.spinner('Saving your search…'):
+                        result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
+                except httpx.HTTPStatusError as exc:
+                    feedback.empty()
+                    if exc.response.status_code in (409, 422):
+                        st.session_state.pop('goal_input_preview', None)
+                    if exc.response.status_code == 422 and 'active_goal_limit_reached' in exc.response.text:
+                        feedback.warning('You have reached the active search limit. Remove a search under Your purchases, then try again.')
+                    else:
+                        raise
+                else:
+                    st.session_state.pop('goal_input_preview', None)
+                    if result['kind'] == 'goal':
+                        st.session_state.pop('goal_open_listing', None)
+                        st.session_state.pop('goal_sidebar_cache', None)
+                        st.query_params['goal_id'] = result['goal_id']
+                    st.rerun()
     with st.expander('Your purchases (' + str(len(goals)) + ')', expanded=bool(goals) and not st.query_params.get('goal_id')):
         if not goals:
             st.caption('Your saved searches will appear here.')
