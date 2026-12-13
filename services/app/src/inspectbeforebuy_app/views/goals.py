@@ -927,8 +927,6 @@ def page():
         st.rerun()
     if not via_iap:
         with st.sidebar:
-            if not token.startswith('showcase:'):
-                st.text_input('Private access token', type='password', key='goal_access_token')
             st.button('Sign out', key='desktop_logout', on_click=sign_out)
     st.markdown('''<style>
     @media(max-width:1100px){
@@ -1006,7 +1004,7 @@ def page():
         st.session_state['goal_sidebar_cache'] = {'owner': account['owner_id'], 'goals': goals}
     if not st.query_params.get('goal_id') and len(goals) == 1:
         st.query_params['goal_id'] = goals[0]['goal_id']
-    with st.container(key='purchase_request'):
+    with st.container(key='purchase_request_' + ('active' if st.query_params.get('goal_id') else 'new')):
         with st.expander('Give a purchase instruction', expanded=not bool(st.query_params.get('goal_id'))):
             if not account['transcription_enabled']:
                 with st.expander('Voice input (optional)'):
@@ -1025,6 +1023,8 @@ def page():
                 if account.get('structured_conditions') and st.query_params.get('goal_id'):
                     st.caption('To update this purchase, use Edit conditions below.')
                 request = st.text_area('What do you want to buy, and what matters?', key=draft_key, placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
+                start_slot = st.empty()
+                feedback = st.empty()
                 selected_goal=next((g for g in goals if g['goal_id']==selected),None)
                 search_query = None
                 choose_model=st.checkbox('Help me choose a model',key='choose_model_'+owner_scope+'_'+selected) if account.get('discovery_first') else False
@@ -1073,11 +1073,17 @@ def page():
                 scope = st.selectbox('Budget includes', ['all_in', 'before_tax'], format_func=lambda s: {'all_in': 'Item, shipping and tax', 'before_tax': 'Item and shipping, before tax'}[s],key='budget_scope_'+owner_scope) if budget is not None or any(r['attribute']=='total_price_usd' for r in conditions or []) or any(word in request.lower() for word in ('usd','$','美元')) else 'all_in'
                 postal = st.text_input('US delivery ZIP code (optional)',key='delivery_zip_'+owner_scope)
                 reviewed = st.checkbox('I reviewed the recording transcript', value=False,key='transcript_reviewed_'+owner_scope) if st.session_state.get('goal_from_transcript') else False
-                create = st.button('Review new purchase' if account.get('structured_conditions') else 'Review requirements', type='primary', key='review_purchase_'+owner_scope, disabled=bool(form_errors) or len(request.strip())<3 or bool(account.get('discovery_first') and not account.get('marketplace_configured')))
+                new_search = selected == 'new'
+                create = start_slot.button('Start search' if new_search else 'Review requirements',
+                    type='primary', width='stretch', key='review_purchase_'+owner_scope,
+                    disabled=bool(form_errors) or len(request.strip()) < 3
+                    or bool(account.get('discovery_first') and not account.get('marketplace_configured'))
+                    or bool(st.session_state.get('goal_from_transcript') and not reviewed))
             signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed, budget, search_query,conditions]
             if st.session_state.get('goal_input_signature') != signature:
                 st.session_state.pop('goal_input_preview', None)
-            if create:
+            if create and not st.session_state.get('goal_input_preview'):
+                feedback.info('Checking your search criteria…')
                 st.session_state['goal_input_preview'] = call('POST', '/v1/input/preview', {'request': request, 'category': category,'budget_usd':budget,
                     'search_query':search_query.strip() if search_query else None,
                     'conditions':conditions,
@@ -1086,9 +1092,13 @@ def page():
                     'timezone': st.context.timezone or 'America/New_York', 'delivery_postal_code': postal or None,
                     'source_kind': 'transcript' if st.session_state.get('goal_from_transcript') else 'text', 'transcript_reviewed': reviewed})
                 st.session_state['goal_input_signature'] = signature
-                st.rerun()
+                feedback.empty()
             preview = st.session_state.get('goal_input_preview')
-            if preview:
+            direct = preview and new_search and preview['operation'] == 'create_goal'
+            if direct and not preview['ready']:
+                feedback.warning(' '.join(preview['clarifications']) or 'Check your search criteria and try again.')
+                st.session_state.pop('goal_input_preview', None)
+            elif preview and not direct:
                 st.write('Operation:', preview['operation'].replace('_', ' '))
                 st.write('Effective request:', preview['request'])
                 if preview.get('search_query'):
@@ -1106,13 +1116,18 @@ def page():
                     st.caption('Decide by ' + datetime.fromisoformat(preview['deadline_at']).strftime('%b %d, %I:%M %p %Z'))
                 for question in preview['clarifications']:
                     st.warning(question)
-                if st.button('Start searching eBay' if preview.get('search_query') and preview['operation']=='create_goal' else 'Apply confirmed instruction', disabled=not preview['ready']):
-                    with st.spinner('Saving your search…'):
-                        result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
-                    st.session_state.pop('goal_input_preview', None)
-                    if result['kind'] == 'goal':
-                        st.query_params['goal_id'] = result['goal_id']
-                    st.rerun()
+                create = st.button('Apply confirmed instruction', disabled=not preview['ready'])
+            if create and preview and preview['ready']:
+                if direct:
+                    feedback.info('Starting your search…')
+                with st.spinner('Saving your search…'):
+                    result = call('POST', '/v1/input/commit', {'draft_id': preview['draft_id'], 'event_id': preview['draft_id']})
+                st.session_state.pop('goal_input_preview', None)
+                if result['kind'] == 'goal':
+                    st.session_state.pop('goal_open_listing', None)
+                    st.session_state.pop('goal_sidebar_cache', None)
+                    st.query_params['goal_id'] = result['goal_id']
+                st.rerun()
     with st.expander('Your purchases (' + str(len(goals)) + ')', expanded=bool(goals) and not st.query_params.get('goal_id')):
         if not goals:
             st.caption('Your saved searches will appear here.')
