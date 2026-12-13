@@ -27,9 +27,12 @@ class WorkflowTests(unittest.TestCase):
         self.workflow = yaml.load((ROOT / '.github/workflows/pr-checks.yml').read_text(), Loader=yaml.BaseLoader)
         self.jobs = self.workflow['jobs']
 
-    def test_every_branch_push_and_pull_request_are_checked(self):
-        for event in ('push', 'pull_request'):
-            self.assertEqual(self.workflow['on'][event], {})
+    def test_ci_targets_integration_prs_and_releases(self):
+        triggers = self.workflow['on']
+        self.assertEqual(set(triggers), {'push', 'pull_request', 'workflow_dispatch'})
+        self.assertEqual(triggers['push'], {'branches': ['main']})
+        self.assertEqual(triggers['pull_request'], {'branches': ['milestone5', 'main']})
+        self.assertEqual(triggers['workflow_dispatch']['inputs']['deploy_gke']['default'], 'false')
 
     def test_env_expressions_use_only_contexts_available_at_their_scope(self):
         # GitHub validates workflow/job env before assigning a runner. A YAML
