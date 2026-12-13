@@ -218,11 +218,34 @@ class UserFlowTests(unittest.TestCase):
         purchased = self.wait_goal(identity, lambda value: value['lifecycle'] == 'PURCHASED')
         self.assertEqual(purchased['selected_candidate_id'], candidate['candidate_id'])
 
-    def test_sidebar_reopens_before_login_and_public_api_port_is_resolved(self):
+    def test_mobile_login_is_visible_and_sidebar_reopens_after_login(self):
+        self.page.set_viewport_size({'width': 375, 'height': 667})
         self.page.goto(self.urls['app'])
         token = self.page.get_by_label('Private access token', exact=True)
-        expect(token).to_be_visible()
-        self.page.get_by_test_id('stSidebar').hover()
+        expect(token).to_be_in_viewport()
+        submit = self.page.get_by_role('button', name='Continue', exact=True)
+        expect(submit).to_be_in_viewport()
+        token.fill('00000000')
+        submit.click()
+        expect(self.page.get_by_text('That code didn’t work.', exact=False)).to_be_visible()
+        expect(token).to_be_in_viewport()
+        token.fill(self.config['tokens']['demo'])
+        submit.click()
+        expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
+        request = self.page.get_by_label('What do you want to buy, and what matters?', exact=True)
+        expect(request).to_be_in_viewport()
+        for width, height in [(375, 667), (768, 1024), (1024, 768)]:
+            self.page.set_viewport_size({'width': width, 'height': height})
+            expect(request).to_be_in_viewport()
+            bounds = request.bounding_box()
+            self.assertGreaterEqual(bounds['x'], 0)
+            self.assertLessEqual(bounds['x'] + bounds['width'], width + 1)
+        self.page.set_viewport_size({'width': 1440, 'height': 1100})
+        self.login()
+        sidebar = self.page.get_by_test_id('stSidebar')
+        if sidebar.get_attribute('aria-expanded') == 'false':
+            self.page.get_by_test_id('stExpandSidebarButton').click()
+        sidebar.hover()
         self.page.get_by_test_id('stSidebarCollapseButton').get_by_role('button').click()
         # Streamlit slides the sidebar offscreen; the input stays in the DOM.
         expect(self.page.get_by_test_id('stSidebar')).to_have_attribute('aria-expanded', 'false')
