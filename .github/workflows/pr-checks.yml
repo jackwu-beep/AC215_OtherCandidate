@@ -26,6 +26,9 @@ env:
   WANDB_MODE: disabled
   PYTHONDONTWRITEBYTECODE: '1'
   UV_CACHE_DIR: /tmp/ibb-uv-cache
+  # Production and explicit releases retain downloadable evidence. For a cache miss, rerun all jobs.
+  CI_ARCHIVE: ${{ github.ref == 'refs/heads/main' || inputs.deploy_gke || vars.IBB_CI_ARCHIVE_REPORTS == 'true' }}
+  CI_EXCHANGE: ibb-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
 
 jobs:
   plan:
@@ -98,7 +101,13 @@ jobs:
           if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
           if [ "$CACHE_HIT" = true ]; then flags+=(--cache-hit); fi
           python3 scripts/ci_images.py record --kind "$IMAGE_KIND" --output ".cache/ci-images/receipts/$IMAGE_KIND" --digest "$IMAGE_DIGEST" "${flags[@]}"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: env.CI_ARCHIVE == 'true'
         with:
           name: ci-image-api-test
           path: .cache/ci-images/receipts/api-test/
@@ -164,7 +173,13 @@ jobs:
           if [ "$PUBLISH" = true ]; then flags+=(--publish); fi
           if [ "$CACHE_HIT" = true ]; then flags+=(--cache-hit); fi
           python3 scripts/ci_images.py record --kind "$IMAGE_KIND" --output ".cache/ci-images/receipts/$IMAGE_KIND" --digest "$IMAGE_DIGEST" "${flags[@]}"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-${{ matrix.kind }}
+          path: .cache/ci-images/receipts/${{ matrix.kind }}
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: env.CI_ARCHIVE == 'true'
         with:
           name: ci-image-${{ matrix.kind }}
           path: .cache/ci-images/receipts/${{ matrix.kind }}/
@@ -230,7 +245,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
+          fail-on-cache-miss: true
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
         with:
           name: ci-image-api-test
           path: .cache/ci-images/receipts/api-test
@@ -254,8 +276,25 @@ jobs:
           python3 scripts/ci_container.py --image "$TEST_IMAGE" --
           python scripts/accept_negotiation.py --repeats "$REPEATS"
           --output test/output/ci/api/shards/0/negotiation
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-${{ matrix.shard }}
+          path: test/output/ci/api/shards/${{ matrix.shard }}
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/api/shards/${{ matrix.shard }}
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: api-shard-${{ matrix.shard }}
           path: test/output/ci/api/shards/${{ matrix.shard }}/
@@ -277,18 +316,63 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-api-test
+          path: .cache/ci-images/receipts/api-test
+          fail-on-cache-miss: true
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
         with:
           name: ci-image-api-test
           path: .cache/ci-images/receipts/api-test
       - name: Verify and load locked test environment
         id: environment
         run: python3 scripts/ci_images.py use --kind api-test --record .cache/ci-images/receipts/api-test/image.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-0
+          path: test/output/ci/api/shards/0
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-1
+          path: test/output/ci/api/shards/1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-2
+          path: test/output/ci/api/shards/2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-3
+          path: test/output/ci/api/shards/3
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-4
+          path: test/output/ci/api/shards/4
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-shard-5
+          path: test/output/ci/api/shards/5
+          fail-on-cache-miss: true
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
         with:
           pattern: api-shard-*
           path: .cache/api-shards
       - name: Place reports in their original shard directories
+        if: env.CI_ARCHIVE == 'true'
         run: |
           python3 - <<'PYCODE'
           from pathlib import Path
@@ -321,8 +405,24 @@ jobs:
         run: |
           python3 scripts/ci_container.py --image "$TEST_IMAGE" -- python scripts/ci_coverage.py
           cat test/output/ci/api/coverage.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/api
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+            case "$REPORT_DIR" in
+              test/output/ci/api|test/output/ci/rag|test/output/ci/vision)
+                cat "$REPORT_DIR/coverage-gaps.md" ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: api-test-reports
           path: test/output/ci/api/
@@ -399,8 +499,24 @@ jobs:
         run: |
           "$TEST_PROJECT/.venv/bin/python" scripts/ci_coverage.py "$TEST_SUITE"
           cat "test/output/ci/$TEST_SUITE/coverage.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/${{ matrix.suite }}
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+            case "$REPORT_DIR" in
+              test/output/ci/api|test/output/ci/rag|test/output/ci/vision)
+                cat "$REPORT_DIR/coverage-gaps.md" ;;
+            esac
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: ${{ matrix.suite }}-test-reports
           path: test/output/ci/${{ matrix.suite }}/
@@ -418,14 +534,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-browser-test
+          path: .cache/ci-images/receipts/browser-test
+          fail-on-cache-miss: true
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
         with:
           name: ci-image-browser-test
           path: .cache/ci-images/receipts/browser-test
       - name: Verify and load locked test environment
         id: environment
         run: python3 scripts/ci_images.py use --kind browser-test --record .cache/ci-images/receipts/browser-test/image.json
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-api
+          path: .cache/ci-images/receipts/runtime-api
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-app
+          path: .cache/ci-images/receipts/runtime-app
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-rag
+          path: .cache/ci-images/receipts/runtime-rag
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        if: env.CI_ARCHIVE != 'true'
+        with:
+          key: ${{ env.CI_EXCHANGE }}-image-runtime-vision
+          path: .cache/ci-images/receipts/runtime-vision
+          fail-on-cache-miss: true
       - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        if: env.CI_ARCHIVE == 'true'
         with:
           pattern: ci-image-runtime-*
           path: .cache/runtime-receipts
@@ -433,9 +581,11 @@ jobs:
         run: |
           python3 - <<'PYCODE'
           from pathlib import Path
-          import shutil
+          import os, shutil
           for service in ('api', 'app', 'vision', 'rag'):
               kind = 'runtime-' + service
+              if os.environ['CI_ARCHIVE'] != 'true':
+                  continue
               shutil.copytree(Path('.cache/runtime-receipts') / ('ci-image-' + kind),
                   Path('.cache/ci-images/receipts') / kind, dirs_exist_ok=True)
           PYCODE
@@ -460,8 +610,20 @@ jobs:
         run: >-
           python3 scripts/ci_container.py --image "$TEST_IMAGE" --browser --
           python scripts/e2e.py --no-build --skip-browser-install
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - name: Record test results in the run summary
         if: always()
+        env:
+          REPORT_DIR: test/output/ci/e2e
+        run: |
+          test -s "$REPORT_DIR/summary.json"
+          {
+            echo '```json'
+            cat "$REPORT_DIR/summary.json"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always() && env.CI_ARCHIVE == 'true'
         with:
           name: e2e-test-reports
           retention-days: 7
@@ -471,7 +633,7 @@ jobs:
           if-no-files-found: error
 
       - name: Keep Playwright traces only for failed runs
-        if: failure()
+        if: failure() && env.CI_ARCHIVE == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: e2e-failure-traces
