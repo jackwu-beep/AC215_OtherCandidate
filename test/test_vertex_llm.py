@@ -14,6 +14,18 @@ from inspectbeforebuy_api.object_storage import ArtifactError, GoogleToken
 from scripts.check_llm_live import BoundedModel, check, network_preflight
 
 
+class ContainerCampaignTests(unittest.TestCase):
+    def test_live_model_dispatch_in_shallow_runtime_image(self):
+        env = {'LLM_PROVIDER': 'vertex', 'LLM_MODEL': 'configured-publisher/model-maas',
+               'LLM_GOOGLE_PROJECT': 'fixture-project', 'LLM_GOOGLE_REGION': 'global',
+               'LLM_AUTH_MODE': 'metadata', 'LLM_BASE_URL': ''}
+        with patch.dict(os.environ, env, clear=True), patch('inspectbeforebuy_api.llm.__file__', '/app/src/inspectbeforebuy_api/llm.py'):
+            model = JsonModel(ModelSettings.from_env())
+            with patch.object(model, '_complete', return_value='ok') as dispatch:
+                self.assertEqual(model.complete([]), 'ok')
+                dispatch.assert_called_once_with([])
+
+
 class VertexProviderTests(unittest.TestCase):
     def setUp(self):
         binding = patch('inspectbeforebuy_api.llm.local_eval_campaign', return_value=None)

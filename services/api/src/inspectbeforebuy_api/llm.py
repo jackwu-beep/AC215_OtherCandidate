@@ -125,7 +125,10 @@ class Completion:
 
 
 def local_eval_campaign():
-    binding = Path(__file__).resolve().parents[4] / '.eval10-campaign'
+    parents = Path(__file__).resolve().parents
+    if len(parents) <= 4:  # The runtime image uses /app/src/inspectbeforebuy_api/llm.py.
+        return None
+    binding = parents[4] / '.eval10-campaign'
     return json.loads(binding.read_text())['database'] if binding.is_file() else None
 
 

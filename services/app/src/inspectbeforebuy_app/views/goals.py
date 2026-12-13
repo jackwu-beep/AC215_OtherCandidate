@@ -1023,7 +1023,8 @@ def page():
                 if account.get('structured_conditions') and st.query_params.get('goal_id'):
                     st.caption('To update this purchase, use Edit conditions below.')
                 request = st.text_area('What do you want to buy, and what matters?', key=draft_key, placeholder='A Sony A7C II for travel. I want to understand the options and prices first.')
-                start_slot = st.empty()
+                # Keep the button mounted when leaving the text area triggers a rerun.
+                start_slot = st.container()
                 feedback = st.empty()
                 selected_goal=next((g for g in goals if g['goal_id']==selected),None)
                 search_query = None
@@ -1076,9 +1077,12 @@ def page():
                 new_search = selected == 'new'
                 create = start_slot.button('Start search' if new_search else 'Review requirements',
                     type='primary', width='stretch', key='review_purchase_'+owner_scope,
-                    disabled=bool(form_errors) or len(request.strip()) < 3
+                    disabled=bool(form_errors)
                     or bool(account.get('discovery_first') and not account.get('marketplace_configured'))
                     or bool(st.session_state.get('goal_from_transcript') and not reviewed))
+                if create and len(request.strip()) < 3:
+                    feedback.warning('Enter at least 3 characters to describe your purchase.')
+                    create = False
             signature = [request, selected, category, beneficiary, person, days, scope, postal, reviewed, budget, search_query,conditions]
             if st.session_state.get('goal_input_signature') != signature:
                 st.session_state.pop('goal_input_preview', None)
