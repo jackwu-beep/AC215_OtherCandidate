@@ -1,5 +1,6 @@
 import json
 import os
+from contextlib import contextmanager
 from datetime import datetime
 
 from contracts.purchase_goals import CreateGoal
@@ -46,6 +47,22 @@ class GoalRepository:
                 CREATE TABLE IF NOT EXISTS purchase_goal_handoffs(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,goal_id TEXT NOT NULL,candidate_id TEXT NOT NULL,status TEXT NOT NULL,payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS purchase_goal_navigation_events(id TEXT PRIMARY KEY,owner_id TEXT NOT NULL,goal_id TEXT NOT NULL,candidate_id TEXT NOT NULL,kind TEXT NOT NULL,payload TEXT NOT NULL);
             ''')
+
+    @contextmanager
+    def locked_goal(self, identity):
+        # Only lock acquisition can restart. Never replay the caller's transaction.
+        for attempt in range(2):
+            acquired = False
+            try:
+                with self.store.connect() as db:
+                    db.execute('BEGIN IMMEDIATE')
+                    db.lock('purchase-goal', identity)
+                    acquired = True
+                    yield db
+                return
+            except Exception as error:
+                if acquired or attempt or getattr(error, 'pgcode', None) != '55P03':
+                    raise
 
     def get(self, owner, identity, db=None):
         if db is None:
@@ -100,9 +117,7 @@ class GoalRepository:
     def create(self, owner, data):
         data = CreateGoal.model_validate(data).model_dump()
         identity = 'pg_' + digest([owner, data['event_id']])[:32]
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('purchase-goal', identity)
+        with self.locked_goal(identity) as db:
             old = db.execute('SELECT payload FROM purchase_goals WHERE id=?', (identity,)).fetchone()
             if old:
                 goal = json.loads(old[0])
@@ -133,9 +148,7 @@ class GoalRepository:
         return goal
 
     def mutate(self, owner, identity, event_id, revision, body, transform):
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('purchase-goal', identity)
+        with self.locked_goal(identity) as db:
             goal = self.get(owner, identity, db)
             if not self.event(db, goal, event_id, body):
                 return goal
@@ -319,9 +332,7 @@ class GoalRepository:
             return True
 
     def finish(self, job, transform=None):
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('purchase-goal', job['goal_id'])
+        with self.locked_goal(job['goal_id']) as db:
             if not self.live(db, job):
                 return False
             goal = self.get(job['owner_id'], job['goal_id'], db)
@@ -348,9 +359,7 @@ class GoalRepository:
 
     def reserve_request(self, job, slot, messages, config):
         identity = 'gr_' + digest([job['goal_id'], slot])
-        with self.store.connect() as db:
-            db.execute('BEGIN IMMEDIATE')
-            db.lock('purchase-goal', job['goal_id'])
+        with self.locked_goal(job['goal_id']) as db:
             if not self.live(db, job):
                 raise Conflict('stale_goal_job')
             old = db.execute('SELECT status,payload FROM purchase_goal_requests WHERE id=?', (identity,)).fetchone()
