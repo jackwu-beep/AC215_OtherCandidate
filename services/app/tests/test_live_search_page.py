@@ -2,11 +2,13 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 
 class LiveSearchPageTests(unittest.TestCase):
     def test_actual_page_renders_editable_search_phrase_and_start_button(self):
+        commits = []
         def call(method,path,body=None):
             if path == '/v1/me':
                 return {'owner_id':'alice','goal_model':{'provider':'offline'},'discovery_first':True,
@@ -16,9 +18,13 @@ class LiveSearchPageTests(unittest.TestCase):
             if path == '/v1/input/preview':
                 return {**body,'operation':'create_goal','request':body['request'],'ready':True,'requirements':[],
                     'clarifications':[],'draft_id':'gd_'+'a'*32,'deadline_at':None}
+            if path == '/v1/input/commit':
+                commits.append(body)
+                return {'kind':'goal','goal_id':'demo-goal'}
             self.fail('unexpected_request_' + path)
         file = Path(__file__).resolve().parents[1]/'src/inspectbeforebuy_app/views/goals.py'
-        with patch('inspectbeforebuy_app.goal_client.call',side_effect=call):
+        with patch('inspectbeforebuy_app.goal_client.call',side_effect=call), \
+                patch('inspectbeforebuy_app.goal_refresh.load',side_effect=lambda identity: st.stop()) as load:
             app = AppTest.from_file(str(file))
             app.session_state['goal_access_token']='1'
             app.run()
@@ -26,6 +32,7 @@ class LiveSearchPageTests(unittest.TestCase):
             next(w for w in app.text_area if w.label=='What do you want to buy, and what matters?').set_value('Nikon Z6 II for travel').run()
             query = next(w for w in app.text_input if w.label=='eBay search phrase')
             self.assertEqual(query.value,'Nikon Z6 II')
-            next(w for w in app.button if w.label=='Review requirements').click().run()
+            next(w for w in app.button if w.label=='Start search').click().run()
             self.assertFalse(app.exception)
-            self.assertTrue(any(w.label=='Start searching eBay' and not w.disabled for w in app.button))
+            load.assert_called_once_with('demo-goal')
+            self.assertEqual(commits,[{'draft_id':'gd_'+'a'*32,'event_id':'gd_'+'a'*32}])
