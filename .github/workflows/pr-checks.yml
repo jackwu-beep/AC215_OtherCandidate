@@ -121,7 +121,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run_ci == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     permissions:
       contents: read
       packages: write
@@ -131,6 +131,19 @@ jobs:
         kind: [runtime-api, runtime-app, runtime-vision, runtime-rag, browser-test]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.kind == 'runtime-vision'
+        with:
+          python-version: '3.11'
+      - name: Preprocess reviewed data, retrain Vision and enforce validation floors
+        if: matrix.kind == 'runtime-vision'
+        run: |
+          python -m pip install uv==0.12.23
+          uv sync --project services/vision --locked --no-dev
+          services/vision/.venv/bin/python scripts/vision_data.py install
+          bundle=.cache/ci-images/receipts/runtime-vision/candidate
+          services/vision/.venv/bin/python scripts/ci_vision.py train "$bundle"
+          echo "IBB_CI_VISION_BUNDLE=$bundle" >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - name: Authenticate to the repository container registry
         env:
@@ -524,6 +537,8 @@ jobs:
 
   build:
     name: Verified runtime images and full browser flow
+    env:
+      IBB_CI_VISION_BUNDLE: .cache/ci-images/receipts/runtime-vision/candidate
     needs: [plan, images]
     if: needs.plan.outputs.run_ci == 'true'
     runs-on: ubuntu-latest
@@ -589,6 +604,7 @@ jobs:
               shutil.copytree(Path('.cache/runtime-receipts') / ('ci-image-' + kind),
                   Path('.cache/ci-images/receipts') / kind, dirs_exist_ok=True)
           PYCODE
+          python3 scripts/ci_vision.py verify "$IBB_CI_VISION_BUNDLE"
           python3 scripts/ci_images.py runtime --records .cache/ci-images/receipts --output test/output/ci/e2e/image-reuse.json
       - name: Verify packaged modules as the application user
         run: |
@@ -672,6 +688,7 @@ jobs:
       packages: read
       id-token: write
     env:
+      IBB_CI_VISION_BUNDLE: .cache/gke/receipts/ci-image-runtime-vision/candidate
       IBB_GKE_CONFIG: ${{ vars.IBB_GKE_CONFIG || 'deploy/k8s/course.json' }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -720,6 +737,9 @@ jobs:
         with:
           pattern: ci-image-runtime-*
           path: .cache/gke/receipts
+      - name: Require this revision's verified Vision checkpoint and validation metrics
+        if: steps.current.outputs.release == 'true'
+        run: python3 scripts/ci_vision.py verify "$IBB_CI_VISION_BUNDLE"
       - name: Copy the exact CI-tested images without rebuilding
         if: steps.current.outputs.release == 'true'
         env:

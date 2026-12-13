@@ -1,0 +1,9 @@
+{
+  "suite": "e2e",
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "successful": true,
+  "revision": "af9170afbf8e838556c377af09fb49aca93c5011"
+}

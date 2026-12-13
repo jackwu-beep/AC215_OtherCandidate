@@ -81,6 +81,9 @@ class LocalStack:
             'IBB_LOCAL_PUBLIC_API_URL': public_api_url or 'http://127.0.0.1:' + str(value['api_port']),
             'IBB_LOCAL_CODE_REF': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()}
         images_file = self.state / 'images.json'
+        if os.environ.get('IBB_CI_VISION_BUNDLE'):
+            from scripts.ci_vision import candidate
+            variables['IBB_LOCAL_VISION_PIN'] = json.dumps(candidate(ROOT)[1], separators=(',', ':'))
         if images_file.exists():
             plan = json.loads(images_file.read_text())
             for service in SERVICES:

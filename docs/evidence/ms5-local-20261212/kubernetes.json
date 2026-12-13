@@ -1,0 +1,51 @@
+{
+  "revision": "af9170afbf8e838556c377af09fb49aca93c5011",
+  "platform": "linux/arm64",
+  "context": "kind-ibb-ms5-check",
+  "namespace": "ibb-demo",
+  "profile": "local fixtures, temporary storage",
+  "model": {
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "dataset_version": "gray-d0141d885c7a4799",
+    "execution_mode": "live",
+    "head_sha256": "bcfa0b794f5288125f40403468b8a8f76eef3d1697f17b70c6e0ef7ae78299c0",
+    "model_version": "ms5-gray-e7d46c2f8c1e82cae493",
+    "preprocessing_version": "gray-letterbox-imagenet-v1",
+    "threshold": 0.5
+  },
+  "images": {
+    "api": "ibb-runtime-api:7980f2d229c59a5d716ab58eb1753dc7211d662a5a01a711195ae7015912b8e8",
+    "app": "ibb-runtime-app:a0b40a69d8ccce546df11675c4fdcde4e8962a3be3e74aea305e3c7f169e8e8b",
+    "vision": "ibb-runtime-vision:4d65b91b52560dbf326059d607d5b4c3b975f3d4a79ef808684e85a9963ec2e7",
+    "rag": "ibb-runtime-rag:33564dc01e969335edbe1ad328a05bfd9c1b7f2c6412e407fe588aed130dbbee",
+    "db": "postgres:15-alpine",
+    "qdrant": "ibb-ms5-qdrant:v1.15.5"
+  },
+  "steps": [
+    {
+      "at": "2026-12-13T03:12:06.755990+00:00",
+      "ready": 1,
+      "rollout": "deployment \"vision\" successfully rolled out",
+      "command": "kubectl --context kind-ibb-ms5-check -n ibb-demo get deployment/vision"
+    },
+    {
+      "at": "2026-12-13T03:12:11.205488+00:00",
+      "ready": 2,
+      "rollout": "Waiting for deployment \"vision\" rollout to finish: 1 of 2 updated replicas are available...\ndeployment \"vision\" successfully rolled out",
+      "command": "kubectl --context kind-ibb-ms5-check -n ibb-demo scale deployment/vision --replicas=2"
+    },
+    {
+      "at": "2026-12-13T03:12:11.301319+00:00",
+      "ready": 1,
+      "rollout": "deployment \"vision\" successfully rolled out",
+      "command": "kubectl --context kind-ibb-ms5-check -n ibb-demo scale deployment/vision --replicas=1"
+    }
+  ],
+  "checks": [
+    "app",
+    "api",
+    "authenticated /v1/me",
+    "rag",
+    "vision model version"
+  ]
+}

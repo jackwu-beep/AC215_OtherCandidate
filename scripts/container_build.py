@@ -37,7 +37,8 @@ def stage(service, destination, root=ROOT):
         raise ValueError('build context must be a new directory')
     if service == 'vision':
         from scripts.deploy_vision import stage as stage_vision
-        stage_vision(destination, root=root)
+        from scripts.ci_vision import candidate
+        stage_vision(destination, root=root, candidate=candidate(root))
         return
     destination.mkdir(parents=True)
     if service == 'api':

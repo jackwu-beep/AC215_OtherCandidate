@@ -1,7 +1,20 @@
-# InspectBeforeBuy — Milestone 4
+# InspectBeforeBuy — Milestone 5
 
 A purchase assistant for used electronics. Describe your requirements, review editable conditions,
 compare candidates and their evidence, investigate missing facts, and inspect phone-screen photos.
+
+## MS5 review
+
+| Requirement | Implementation and evidence |
+|---|---|
+| Kubernetes and scaling | [Six-service local Kubernetes demo](docs/ms5-validation.md#local-kubernetes-demo) and [Vision 1 → 2 → 1 log](docs/evidence/ms5-local-20261212/kubernetes.json) |
+| PR tests and coverage | [CI workflow](.github/workflows/pr-checks.yml) runs six PostgreSQL shards, service suites and [browser/API tests](test/e2e/test_user_flow.py). Each backend must reach 70%. [Coverage and missing functions](docs/ms5-validation.md#backend-coverage-contract) |
+| Automatic retraining | [Training and promotion](scripts/ci_vision.py) runs before the Vision image build on every full CI run. [Reproduction, quality gates and limitations](docs/ms5-validation.md#vision-retraining-and-promotion) |
+| Deployment on main | [GKE setup](docs/kubernetes.md#cicd-activation) and [acceptance](docs/ms5-validation.md#main-to-gke-acceptance). Requires an enabled cluster and GitHub configuration. Hosted rollout remains unverified. |
+
+[Local results](docs/evidence/ms5-local-20261212/README.md) cover a private, offline demo.
+Use the [Actions run](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml)
+for the exact submission SHA to check CI and deployment independently.
 
 ## Start locally with one command
 
@@ -82,7 +95,7 @@ the separate Vision/RAG interfaces.
 | `POST /v1/goals/{id}/candidates/{candidate}/inspect-photo` | Inspect a PNG/JPEG and return model/image provenance |
 | `GET /v1/goals/{id}/trace` | Read saved jobs and investigation traces |
 
-## MS4 deliverables and evidence
+## Architecture and user flow
 
 | Deliverable | Where to review it |
 |---|---|
@@ -94,9 +107,8 @@ the separate Vision/RAG interfaces.
 | Frontend/backend/data-science separation | [Design §7](docs/app_design.md#7-code-organization) |
 | Containerized one-command app | `make demo`, [launcher](scripts/run_local.py), [local Compose](config/compose.local.yaml) |
 | Build, lint and component tests | [GitHub Actions CI](.github/workflows/pr-checks.yml), [workflow runs](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml) |
-| API, RAG and Vision line coverage ≥70% each | [MS5 checks and coverage](docs/ms5-validation.md); downloadable service reports on each run |
 | Unit/integration/system strategy and manual commands | [Test guide](test/README.md) |
-| Current local UI/API/model evidence | [Shared submission evidence index](docs/evidence/ms4-acceptance-20261201/README.md) |
+| Earlier MS4 UI/API/model evidence | [Shared submission evidence index](docs/evidence/ms4-acceptance-20261201/README.md) |
 
 ## Kubernetes delivery
 
@@ -113,23 +125,18 @@ Chromium browser/HTTP E2E. API tests use six isolated runners; coverage merges o
 after checking every shard's inventory. Feature pushes with an identical open PR
 head delegate to that PR run. **CI passed** requires every required job to succeed.
 
-Content-addressed GHCR images are shared across branches. Agent-only edits rebuild
-the API runtime image and reuse unchanged App/Vision/RAG images. Locked API and
+Content-addressed GHCR images are shared across branches. Each runtime image is reused only when its build inputs match, including the trained Vision checkpoint. Locked API and
 browser test environments avoid repeated dependency/browser installation. Trusted
 runs publish private CI images; PRs use local artifacts for registry misses. E2E
-uses verified images with `--no-build`. Model training and service deployment remain
-separate. [Build inputs and performance verification](docs/build-performance.md).
+uses verified images with `--no-build`. The candidate must pass validation and browser tests before deployment. [Build inputs and performance verification](docs/build-performance.md).
 
 Coverage includes **every Python file under each of `services/{api,rag,vision}/src`**, including
 modules not imported by tests. Each backend independently requires **70% line coverage**;
 frontend and notebook coverage are optional. No source modules are omitted. CI exports
 XML, JSON, HTML, Markdown, a source-inventory receipt and a function/module gap list before
-enforcing the threshold. JUnit, discovery inventories, results and explicit skip reasons remain
-downloadable after failures. See [MS5 validation](docs/ms5-validation.md).
-The historical MS4 integrated base measured **89.57%** across **124 API source files**
-(15,268 / 17,046 statements, zero excluded lines). See the
-[CI evidence record](docs/evidence/ms4-acceptance-20261201/ci-verification.md) for exact revisions,
-recorded failures and fresh checks. A configured gate is not itself a passing measurement.
+enforcing the threshold. Check job summaries for skips and missing functions.
+Main, release dispatches and explicitly archived runs also retain downloadable reports.
+See [MS5 validation](docs/ms5-validation.md).
 
 ```sh
 # The same local stack and browser/HTTP acceptance, in its own disposable project:
@@ -169,8 +176,7 @@ remains gated; a smoke/development run is not a formal success-rate measurement.
 
 ## Earlier milestones and live deployment
 
-MS4 emphasizes a reliable local, containerized application. Existing live/cloud work is documented
-separately; running the local demo does not redeploy or change production traffic.
+The local demo uses the checked-in release. CI trains in a separate directory and leaves that pointer unchanged.
 
 - [MS3 cloud training and W&B](docs/cloud_training.md), [Vertex status](docs/vertex_training.md).
 - [Vision API and model release/rollback](docs/prediction_api.md), [selected weights](docs/vision_serving_release.md).
@@ -178,5 +184,4 @@ separately; running the local demo does not redeploy or change production traffi
 - [MS2 report](docs/InspectBeforeBuy_MS2.md), [data versioning and recovery](docs/data_versioning.md).
 - [Evaluation limitations](docs/system-limitations.md).
 
-Submit the full accepted **`milestone4` commit hash** on Canvas by **December 1, 2026, 10:00 PM ET**.
-The working branch and recorded test SHA are not substitutes for final integrated-commit checks.
+For submission, use the accepted full commit hash on `main` and its own CI and release receipts.

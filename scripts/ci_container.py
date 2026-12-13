@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-FORWARDED = ('IBB_TEST_POSTGRES_URL', 'GITHUB_RUN_ID', 'GITHUB_SHA', 'GITHUB_ACTIONS', 'CI')
+FORWARDED = ('IBB_TEST_POSTGRES_URL', 'GITHUB_RUN_ID', 'GITHUB_SHA', 'GITHUB_ACTIONS', 'CI', 'IBB_CI_VISION_BUNDLE')
 
 
 def command(image, arguments, *, browser=False, root=ROOT, environment=None):

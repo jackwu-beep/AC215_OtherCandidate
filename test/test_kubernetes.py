@@ -116,13 +116,17 @@ class KubernetesEntryTests(unittest.TestCase):
                         'marketplace_configured': True, 'investigation_enabled': True, 'local_demo': False})
                 if request.url.path == '/v1/goals':
                     return httpx.Response(401)
+                if request.url.host == 'vision':
+                    return httpx.Response(200, json={'model_version': 'approved'})
                 return httpx.Response(200, json={'database': 'postgres', 'artifacts': 'gcs'})
             client = httpx.Client(transport=httpx.MockTransport(respond))
             with patch.dict(os.environ, {'IBB_DEPLOYMENT_PLATFORM': 'kubernetes', 'IBB_GCS_BUCKET': 'fixture-bucket',
+                    'IBB_GOAL_VISION_MANIFEST_JSON': '{"model_version":"approved"}',
                     'IBB_SECRETS_DIR': str(root), 'VISION_URL': 'http://vision:8080', 'RAG_URL': 'http://rag:8001'}), \
                  patch.object(kubernetes_check.httpx, 'Client', return_value=client):
                 report = kubernetes_check.check()
             self.assertTrue(report['passed'])
+            self.assertEqual(report['vision_model'], 'approved')
             self.assertEqual(report['model_requests'], 0)
             self.assertEqual(set(methods), {'GET'})
 

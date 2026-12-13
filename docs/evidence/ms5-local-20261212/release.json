@@ -1,0 +1,58 @@
+{
+  "files": {
+    "classifier_head.pt": "bcfa0b794f5288125f40403468b8a8f76eef3d1697f17b70c6e0ef7ae78299c0",
+    "evaluation.json": "475a1c8a6013c7432be6184ce23faa341f6b10211e5edccdb5e8085186d65c06",
+    "layer4.pt": "990ce1bd0e8b37a6b2c49f58a2542c65d7b32014e52a7c4abe1f7ea879642270",
+    "manifest.json": "b5dc05c4590fa9aa86f2729b5542d133ab1f6ea89b8422f99fb1f9108e14288e",
+    "training.json": "db3da768e367f6cfd3f3e33b8bd730af6e372bb672feb26fe485adb4f40854f2"
+  },
+  "inputs": {
+    "artifacts/vision/resnet18-head-v2/classifier_head.pt": "b9e00f90b8463f49a9a4a932bd2fccae213ab595c07a35669998e9cd29bc9cd7",
+    "artifacts/vision/resnet18-head-v2/manifest.json": "c908c14402d55ecde6d72e0db195868bb35923277778d5a2691626e3718b8740",
+    "config/resnet18-layer4-gray-v1.json": "c02156d406ac82b7948d03d2f2fea4ac60e462a3de136b8545c5eb8ce41fc73e",
+    "config/vision_v1.json": "683efa05b5252ebcba6ba93d88a6eb9c6372cc1e001eaca14d4d1733d425fa96",
+    "data/manifests/vision_backbone_v1.json": "2971caafc59a819f500568d2b3b10d82158513eff20196f7799b90bd2ca38088",
+    "data/manifests/vision_raw_v1.json": "8c3bec4fd5d7c13d5fde10cfbe4ce33996cea06c719e501ee09aa72bf7f96a1f",
+    "data/manifests/vision_review_v1.json": "5c75a9f2ee6982d24866da976a4eb4b0ae9e615b0804d2c2c57a0d4ab24eb9d0",
+    "data/manifests/vision_source_v1.json": "fb0fbc713e0b54513b18cc8ce6876bfa92fbe7d1381d9e560597ce96cf340e71",
+    "data/manifests/vision_split_v2.json": "d0141d885c7a479913fe5f56098204ab72861a3e1060842f6c597451e49081d1",
+    "scripts/ci_vision.py": "67a3b7fa4001dfb7082af7d439fbdecd27db04cf0b9f960e3ad3aee6c16cdd87",
+    "services/vision/src/inspectbeforebuy_vision/__init__.py": "70d75f7318042ca9d1626436e352b1741c9c31481ec4b3bc0f2547fd06dc4188",
+    "services/vision/src/inspectbeforebuy_vision/augmentation.py": "df6fa6e058a805a6bb8b54210a9b8147a371b5bcc4fc1e347b177dba3eed167e",
+    "services/vision/src/inspectbeforebuy_vision/cloudrun_workflow.py": "8ebf391074cefcb70cc9d7ab7818eb4bb9f4a18b7e7159e9fc40394beb71956f",
+    "services/vision/src/inspectbeforebuy_vision/data_audit.py": "54aedb8ccccd5947a892f849013a0bf4cab202e4c20275d0c770f722cb91c14c",
+    "services/vision/src/inspectbeforebuy_vision/dataset.py": "57052ec9e352763aad452ee1471a64e015ccd1bbeedf55e9de65f42e6f20d1bb",
+    "services/vision/src/inspectbeforebuy_vision/expansion_evaluation.py": "b82becfeb55178ae47250bab5b164dfa486ab6a4bbf33aee9028e551c6ac311a",
+    "services/vision/src/inspectbeforebuy_vision/expansion_training.py": "5e7c0ba2024fb8821b83da43ea1eb009a6440c5f9a6fe5497b5dfbe1a9478c24",
+    "services/vision/src/inspectbeforebuy_vision/finetuning.py": "c46a5063f0fa2174c1cdc5e7760cab472d5f02f761c6fb90441e81401b238a71",
+    "services/vision/src/inspectbeforebuy_vision/main.py": "c0f3c8f60e46d7e29acd2b6b3e4ca62bf2306f95b7ae5c72e963e2bb380390dc",
+    "services/vision/src/inspectbeforebuy_vision/model.py": "80a8741af82de52f0b9a101a94da7dc2a87c7c0118cd5b35f01dae6dc2eae66e",
+    "services/vision/src/inspectbeforebuy_vision/preparation.py": "8394b48ff656604a8607342fc465d4c4bff9b9805c935d8d33f8b8056887250a",
+    "services/vision/src/inspectbeforebuy_vision/preprocessing.py": "b8b445970ab73f4daebefa0cab1c0bf3b2722eb70d36e1af8b5a1aea9d31d599",
+    "services/vision/src/inspectbeforebuy_vision/training.py": "f508274f2ed69a781e8f5fab132a2d9b0a08fbf700f7a013456917690e6ac9e8",
+    "services/vision/src/inspectbeforebuy_vision/vertex_workflow.py": "5569130ae3dc80d47f4d6d8390bb6b24e3c7f8b2cd580b2891c810691bf6f370",
+    "services/vision/src/inspectbeforebuy_vision/wandb_tracking.py": "d0c8798893969545eb31cab93b78fded86282386447482061c5e4821a84e3d7a",
+    "services/vision/uv.lock": "e8a1ab948ce6d085cc8bb128dbfaf599694b3459d11fb1db71d390ba1739b32d"
+  },
+  "minimum": {
+    "coverage": 0.95,
+    "crack_recall": 0.95,
+    "macro_f1": 0.95
+  },
+  "pin": {
+    "backbone_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "dataset_version": "gray-d0141d885c7a4799",
+    "execution_mode": "live",
+    "head_sha256": "bcfa0b794f5288125f40403468b8a8f76eef3d1697f17b70c6e0ef7ae78299c0",
+    "model_version": "ms5-gray-e7d46c2f8c1e82cae493",
+    "preprocessing_version": "gray-letterbox-imagenet-v1",
+    "threshold": 0.5
+  },
+  "revision": "af9170afbf8e838556c377af09fb49aca93c5011",
+  "schema": "ibb-vision-promotion-v1",
+  "validation": {
+    "coverage": 1.0,
+    "crack_recall": 0.972972972972973,
+    "macro_f1": 0.9820395738203958
+  }
+}

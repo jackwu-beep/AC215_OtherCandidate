@@ -10,6 +10,9 @@ import sys
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.ci_vision import candidate
+
 SERVICES = ('api', 'app', 'vision', 'rag')
 LABEL = r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
 PLACEHOLDER = r'(?<!\w)__([A-Z_]+)__(?!\w)'
@@ -129,7 +132,8 @@ def render(config, images, revision, *, root=ROOT):
         if not re.fullmatch(re.escape(config['registry'] + '/k8s-' + name) + r'@sha256:[a-f0-9]{64}', reference):
             raise ValueError('images must pin the expected Artifact Registry repository by digest: ' + name)
     models = model_environment(config, root)
-    vision = json.loads(repository_file(root, config['vision_manifest']).read_text())
+    bundle = candidate(root)
+    vision = bundle[1] if bundle else json.loads(repository_file(root, config['vision_manifest']).read_text())
     config_hash = hashlib.sha256(json.dumps({'config': config, 'models': models, 'vision': vision}, sort_keys=True).encode()).hexdigest()
     replacements = {'PROJECT': config['project'], 'REGION': config['region'], 'NAMESPACE': config['namespace'],
         'RUNTIME_ACCOUNT': config['runtime_account'], 'SQL_INSTANCE': config['sql_instance'], 'GCS_BUCKET': config['bucket'],

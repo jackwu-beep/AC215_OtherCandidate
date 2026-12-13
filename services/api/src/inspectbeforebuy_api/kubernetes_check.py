@@ -39,9 +39,13 @@ def check():
                              ('rag', os.environ['RAG_URL'] + '/ready')]:
             response = client.get(url)
             response.raise_for_status()
+            if service == 'vision':
+                expected = json.loads(os.environ['IBB_GOAL_VISION_MANIFEST_JSON'])['model_version']
+                if response.json().get('model_version') != expected:
+                    raise ValueError('deployed_vision_model_mismatch')
             if service == 'worker':
                 worker_paused = response.json().get('paused')
-    return {'passed': True, 'storage': 'postgres+gcs', 'distinct_users_checked': 2,
+    return {'passed': True, 'storage': 'postgres+gcs', 'distinct_users_checked': 2, 'vision_model': expected,
             'model_requests': 0, 'marketplace_requests': 0, 'seller_messages_sent': 0,
             'hosted_journey_accepted': False, 'worker_paused': worker_paused}
 

@@ -70,7 +70,7 @@ services/api/.venv/bin/python scripts/ci_coverage.py
 `ci_coverage.py` exports XML,
 JSON, HTML and Markdown independently, verifies every API `.py` file is represented,
 then enforces at least 70%. It rejects missing coverage data, omitted modules and a
-weakened threshold. Reports remain downloadable even when the gate or tests fail.
+weakened threshold. Archived runs retain reports even on failures. Other runs publish job summaries.
 The API test step's original failure remains a workflow failure; publishing reports
 does not change it. `coverage-verification.json` records the denominator, totals,
 missing files (if any), threshold result and tested commit.
@@ -103,7 +103,7 @@ historical photo is currently an explicit API skip; PostgreSQL is a CI prerequis
 not an optional CI integration. RAG's corpus suite is required; actual RAG retrieval
 is exercised by full-stack E2E, while its additional model tests remain opt-in.
 
-## MS4 test strategy and evidence
+## Test strategy and evidence
 
 | Level | Tools and examples | What the result establishes |
 |---|---|---|
@@ -140,7 +140,7 @@ coverage collection. They do not change or exclude the application's real denomi
 
 [Shared evidence index](../docs/evidence/ms4-acceptance-20261201/README.md) separates
 Jack's recorded local acceptance from the CI runs/coverage checked by Subplan B.
-For the final submission, inspect the **accepted milestone4 SHA**, wait for every
+For the final submission, inspect the **accepted main SHA**, wait for every
 required job and `CI passed`, and download that run's `api-test-reports` artifact.
 Check `coverage.json`, `coverage-verification.json`, `discovery.json`, JUnit and
 `summary.json`, as well as the independent four-repeat negotiation receipt.
@@ -187,7 +187,7 @@ CI requires this job in addition to the unit suites and image builds.
 reuse, concurrent-command locking, invalid ports, unmanaged directories and Compose
 wiring. Reports go to ignored `test/output/ci/e2e/`: JUnit, `summary.json`, Chromium
 screenshots/traces, service logs and container status. A skip fails this job.
-CI uploads these artifacts even on failure. Startup errors and cleanup errors
+Archived CI runs upload these artifacts even on failure. Startup errors and cleanup errors
 return a nonzero exit code; test failures remain failures after cleanup.
 
 For local debugging, keep a disposable stack after the run:
