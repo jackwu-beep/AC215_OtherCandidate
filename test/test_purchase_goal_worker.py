@@ -53,6 +53,48 @@ class MarketFixture:
 
 
 class GoalWorkerTests(unittest.TestCase):
+    def test_only_lock_acquisition_can_retry(self):
+        from inspectbeforebuy_api.database import Connection
+        busy = RuntimeError('lock timeout')
+        busy.pgcode = '55P03'
+        with patch.object(Connection, 'lock', side_effect=[busy, True]) as lock:
+            with self.repo.locked_goal('example') as db:
+                self.assertEqual(db.execute('SELECT 1').fetchone()[0], 1)
+            self.assertEqual(lock.call_count, 2)
+        with patch.object(Connection, 'lock', return_value=True) as lock:
+            with self.assertRaises(RuntimeError):
+                with self.repo.locked_goal('example'):
+                    raise busy
+            self.assertEqual(lock.call_count, 1)
+        with patch.object(Connection, 'lock', side_effect=busy) as lock:
+            with self.assertRaises(RuntimeError):
+                with self.repo.locked_goal('example'):
+                    self.fail('unlocked transaction')
+            self.assertEqual(lock.call_count, 2)
+
+    def test_cached_claims_follow_facts_and_do_not_share_mutations(self):
+        from inspectbeforebuy_api.goal_listing_assessment import listing_claims
+        aspect = {'name': 'Storage Capacity', 'value': '512 GB'}
+        candidate = {'title': 'iPhone 15 Pro', 'snapshot': {'item': {'aspects': [aspect]}}}
+        first = listing_claims(candidate)
+        first['storage_gb']['entries'].clear()
+        self.assertTrue(listing_claims(candidate)['storage_gb']['entries'])
+        self.assertEqual(listing_claims(candidate)['storage_gb']['value'], 512)
+        aspect['value'] = '256 GB'
+        self.assertEqual(listing_claims(candidate)['storage_gb']['value'], 256)
+
+    def test_compare_reads_only_selected_items(self):
+        from inspectbeforebuy_api.goal_comparison import compare
+        from inspectbeforebuy_api.purchase_goal_service import GoalService
+        identity = self.goal()['goal_id']
+        self.drain()
+        ids = [c['candidate_id'] for c in self.repo.candidates('alice', identity)]
+        service = GoalService(self.worker)
+        with patch.object(service, 'view', side_effect=AssertionError('full board loaded')):
+            report = compare(service, 'alice', identity, ids)
+        self.assertCountEqual([c['candidate_id'] for c in report['items']], ids)
+        self.assertEqual(len(ids), 2)
+
     def test_refresh_rebases_old_listing_parser_then_reuses_the_current_version(self):
         from inspectbeforebuy_api.purchase_goal_service import GoalService
         from inspectbeforebuy_api.goal_listing_assessment import VERSION

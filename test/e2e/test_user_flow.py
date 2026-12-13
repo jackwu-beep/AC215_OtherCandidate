@@ -110,6 +110,11 @@ class UserFlowTests(unittest.TestCase):
     def login(self, identity=None, owner='demo'):
         self.page.goto(self.urls['app'] + ('/?goal_id=' + identity if identity else '/'))
         token = self.page.get_by_label('Private access token', exact=True)
+        # Streamlit streams the input before the form's submit button. Enter can
+        # only submit after the form has a mounted, enabled submit control.
+        submit = self.page.get_by_role('button', name='Continue', exact=True)
+        expect(submit).to_be_visible()
+        expect(submit).to_be_enabled()
         token.fill(self.config['tokens'][owner])
         token.press('Enter')
         expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()
@@ -299,6 +304,7 @@ class UserFlowTests(unittest.TestCase):
         self.page.get_by_role('dialog').get_by_role('button', name='Close', exact=True).click()
         self.page.get_by_test_id('stSidebar').get_by_role('button', name='Sign out', exact=True).click()
         expect(self.page.get_by_label('Private access token', exact=True)).to_have_count(1)
+        expect(self.page.get_by_role('button', name='Continue', exact=True)).to_be_enabled()
         self.page.get_by_label('Private access token', exact=True).fill(self.config['tokens']['other'])
         self.page.get_by_label('Private access token', exact=True).press('Enter')
         expect(self.page.get_by_text('Local demo · fixed iPhone 13', exact=False)).to_be_visible()

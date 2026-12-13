@@ -7,6 +7,34 @@ from streamlit.testing.v1 import AppTest
 
 
 class LiveSearchPageTests(unittest.TestCase):
+    def test_guest_has_instant_examples_and_can_switch_to_live_search(self):
+        requests = []
+        def call(method, path, body=None):
+            requests.append(path)
+            if path == '/v1/me':
+                return {'owner_id':'guest','goal_model':{'provider':'offline'},'discovery_first':True,
+                        'marketplace_configured':True,'transcription_enabled':False,'seller_send_enabled':False}
+            if path in ('/v1/goals', '/v1/preferences', '/v1/notifications'):
+                return []
+            self.fail(path)
+        file = Path(__file__).resolve().parents[1]/'src/inspectbeforebuy_app/views/goals.py'
+        with patch('inspectbeforebuy_app.goal_client.call', side_effect=call):
+            app = AppTest.from_file(str(file))
+            app.session_state['goal_access_token'] = 'showcase:00000000:' + 'a' * 32
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertIn('iPhone 15 Pro · 512 GB · Battery ≥ 90%', app.subheader[0].value)
+            self.assertIn('Phone A', app.success[0].value)
+            app.toggle[0].set_value(True).run()
+            self.assertIn('Phone B', app.success[0].value)
+            app.radio[1].set_value('iPhone 18').run()
+            self.assertIn('iPhone 18', app.subheader[0].value)
+            self.assertIn('Phone A', app.success[0].value)
+            self.assertEqual(set(requests), {'/v1/me'})
+            app.radio[0].set_value('New live search').run()
+            self.assertFalse(app.exception)
+            self.assertIn('Start search', [w.label for w in app.button])
+
     def test_actual_page_renders_editable_search_phrase_and_start_button(self):
         commits = []
         def call(method,path,body=None):
