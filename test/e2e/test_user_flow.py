@@ -154,7 +154,7 @@ class UserFlowTests(unittest.TestCase):
         self.login()
         request = self.page.get_by_label('What do you want to buy, and what matters?', exact=True)
         request.fill('iPhone 13 at most USD 200 before tax')
-        request.press('Tab')
+        expect(request).to_be_focused()
         self.page.get_by_role('button', name='Start search', exact=True).click()
         self.page.wait_for_url(re.compile(r'.*[?&]goal_id=.+'))
         identity = parse_qs(urlparse(self.page.url).query)['goal_id'][0]
@@ -241,6 +241,8 @@ class UserFlowTests(unittest.TestCase):
             bounds = request.bounding_box()
             self.assertGreaterEqual(bounds['x'], 0)
             self.assertLessEqual(bounds['x'] + bounds['width'], width + 1)
+        self.page.get_by_role('button', name='Start search', exact=True).click()
+        expect(self.page.get_by_text('Enter at least 3 characters to describe your purchase.', exact=True)).to_be_visible()
         self.page.set_viewport_size({'width': 1440, 'height': 1100})
         self.login()
         sidebar = self.page.get_by_test_id('stSidebar')
