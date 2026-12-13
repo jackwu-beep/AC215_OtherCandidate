@@ -4,16 +4,19 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-[CI](../.github/workflows/pr-checks.yml) checks every PR's proposed merge commit
-and every main/milestone/release push. Feature pushes at an identical open PR head
-can delegate to that PR; an unavailable lookup runs full CI. Every required job
-must succeed for `CI passed`; missing, skipped, cancelled or failed jobs fail it.
+Develop on a feature branch and run focused tests locally. Open one PR into
+`milestone5` for integration, then promote the tested milestone to `main` by PR.
+[CI](../.github/workflows/pr-checks.yml) checks the proposed merge when either
+PR opens, reopens or receives new commits. Ordinary branch pushes do not start
+a second run. A push to `main` tests the exact release commit before deployment.
+Manual dispatch remains available with deployment off by default. Every required
+job must succeed for `CI passed`. Missing, skipped, cancelled or failed jobs fail it.
 
 Independent image jobs prepare four runtime images and two locked test
 environments in parallel. API shards wait only for their own environment; a browser
 image failure does not suppress API/PostgreSQL tests. Trusted runs publish private content-addressed GHCR images; PRs never
 publish and transfer image artifacts on registry misses. Runtime imports and full
-browser/API E2E use those exact images with `--no-build`. CI never deploys services.
+browser/API E2E use those exact images with `--no-build`. PRs never deploy services.
 See [build inputs and performance verification](../docs/build-performance.md).
 
 - Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
