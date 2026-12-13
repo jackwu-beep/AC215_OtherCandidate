@@ -225,8 +225,14 @@ def create_goal_app(store=None, *, authenticate=None, worker_factory=None, backg
         memory.forget(user, experience_id, payload.model_dump())
         return {'forgotten': True}
     @app.get('/v1/goals')
-    def goals(include_archived: bool=False,user=Depends(owner)):
-        return [service.view(user,g['goal_id']) for g in worker.repo.list(user) if include_archived or not g.get('archived')]
+    def goals(include_archived: bool=False, summary_only: bool=False, user=Depends(owner)):
+        rows = [g for g in worker.repo.list(user) if include_archived or not g.get('archived')]
+        if summary_only:
+            keys = ('goal_id', 'request', 'title', 'created_at', 'lifecycle', 'beneficiary', 'beneficiary_id',
+                    'is_simulated', 'archived', 'revision', 'requirements_revision', 'category', 'budget_scope',
+                    'requirements', 'intent', 'search_query', 'purchase_notes', 'deadline_at')
+            return [{k: row[k] for k in keys if k in row} for row in rows]
+        return [service.view(user, g['goal_id']) for g in rows]
     from contracts.purchase_goals import GoalSpecification,GoalComparison
     from .goal_specification import GoalSpecificationService
     specifications=GoalSpecificationService(service)
