@@ -1,10 +1,8 @@
 # Kubernetes deployment on GKE
 
-The low-cost single-node GKE implementation runs the real App, API, leased Agent worker, narrow listing
-redirect, Vision, RAG and Qdrant. PostgreSQL and object storage reuse the resources
-in `ac215-507917`. Cloud deployment is **disabled until resource costs and setup are
-approved**. This document describes executable configuration; it does not claim
-that a cluster, public URL, scaling demonstration or hosted acceptance already exists.
+[InspectBeforeBuy](https://ibb-136-81-102-241.sslip.io/) runs on the zonal GKE cluster `ibb-ms5` in `us-east1-b`, project `ac215-508614`.
+The `inspectbeforebuy` namespace contains the App, API, leased worker, listing redirect, Vision, RAG and Qdrant.
+[Deployment log](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449/job/151269393115) · [Hosted checks](ms5-validation.md#main-to-gke-acceptance) · [Scaling log](evidence/ms5-gke-vision-20261214.json)
 
 ## What runs where
 
@@ -61,8 +59,7 @@ four runtime services and pin Artifact Registry references by SHA-256 digest.
 Run `test.test_kubernetes` with the API and locked CI dependencies. These tests
 exercise real saved-goal processing with deterministic fixtures, worker draining,
 cluster redirect authentication, storage adaptation, manifest boundaries, cost
-approval, digest transfers and deployment rollback. Docker/Linux execution and GKE
-server validation remain required hosted checks.
+approval, digest transfers and deployment rollback. See the [server-side checks](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449/job/151269393115) for the hosted release.
 
 ## Resource costs: approval before provisioning
 
@@ -71,13 +68,10 @@ The default **demo** profile uses a **single zonal GKE Standard node**:
 Node upgrades use zero surge nodes and may interrupt service. A 30 GiB standard
 boot disk holds images; RAG and Qdrant retain their separate 20 GiB of PVC storage.
 
-The demo renderer lowers idle CPU/memory requests for a few visitors. All services
-keep one replica; Vision scales **1 -> 2 -> 1 on the same node**. Requests at the
-scaling peak are about **0.825 vCPU and 3.47 GiB RAM**, leaving room for GKE/system
-workloads. This is a scheduling budget, not measured peak memory. Verify real Pod
-memory and readiness before showcase use; no second VM will be added automatically
-if the application does not fit. Updates use `Recreate` to avoid surge Pods and
-allow short interruptions. This is intentionally a course demonstration profile.
+The demo profile requests about **0.825 vCPU and 3.47 GiB RAM** at two Vision replicas.
+Kubernetes schedules both replicas within the fixed node capacity. Monitor actual Pod memory and
+readiness in GKE Workloads. The Recreate strategy keeps resource use low during updates and can
+briefly interrupt connections.
 
 Estimated incremental infrastructure cost at published US-region on-demand rates:
 
@@ -159,21 +153,16 @@ the intended cluster; setup/deployment scripts use temporary kubeconfig files an
 do not replace the user's default context:
 
 ```sh
-gcloud --project ac215-507917 container clusters get-credentials ibb-ms5 --zone us-east1-b
+gcloud --project ac215-508614 container clusters get-credentials ibb-ms5 --zone us-east1-b
 ```
 
 ## CI/CD activation
 
-After infrastructure/permissions/DNS configuration are approved and ready, set
-GitHub repository variables:
+Production uses the following GitHub Actions variables.
 
-- `GKE_WIF_PROVIDER`: value printed in `.cache/gke-provision.json`.
-- `IBB_GKE_CONFIG=deploy/k8s/course.json`.
-- `IBB_GKE_DEPLOY_ENABLED=true` **only when deployment is approved**.
-
-Leave the flag absent/false while changing code. Enabling GKE prevents the legacy
-Cloud Run workflow from deploying the same push. Existing Cloud Run services and
-data remain available until their retirement is explicitly agreed.
+- `GKE_WIF_PROVIDER` selects the workload identity provider.
+- `IBB_GKE_CONFIG_JSON` supplies the resolved production configuration. `IBB_GKE_CONFIG` defaults to `deploy/k8s/course.json`.
+- `IBB_GKE_DEPLOY_ENABLED=true` enables the GKE release job on main and routes releases away from the legacy Cloud Run workflow.
 
 Every main push runs full CI first. The GKE job has `needs: ci`, retrieves the same
 run's runtime receipts, verifies their content keys against the checkout and uses
@@ -181,11 +170,9 @@ Skopeo to copy immutable digests to Artifact Registry. It does not rebuild image
 The new GKE node identity can pull those images. Source registry tokens and cloud
 access tokens are short-lived, passed through stdin and never embedded in images.
 
-For the initial milestone5 preview, manually dispatch **CI** on `milestone5` with
-`deploy_gke=true` after activation/cost approval. Main automatically deploys on a
-push; manual dispatch deploys only when that input is selected. Other branches and
-PRs cannot enter the deploy job. A branch revision superseded during testing is
-skipped. Releases are serialized and are not cancelled halfway by newer releases.
+A push to main starts automatic delivery. For a manual release, select main and set `deploy_gke=true`.
+The separate milestone5 preview also requires `IBB_MS5_PREVIEW_ENABLED=true`. Releases run one at a time.
+The job checks that the tested commit still heads its branch before publication.
 
 Each release performs GKE server-side validation, applies the complete bundle,
 waits for all workloads, then runs read-only checks inside the API Pod. Those
@@ -193,20 +180,19 @@ checks verify PostgreSQL/GCS configuration, two distinct user identities, invali
 credential rejection, live model configuration and Worker/Vision/RAG readiness.
 They make no model or marketplace calls. HTTPS App/redirect checks follow.
 
-Only after success is `ibb-release` updated with the accepted bundle. On failure,
-the previous full bundle is restored, including config and image references. Rollback
-also waits for workloads and verifies the previous public endpoint. It does not
-undo schema changes, database writes or external provider outcomes. On the first
-release there is no previous bundle; resources remain for diagnosis rather than
-being deleted automatically. Check the uploaded `gke-release-SHA/release.json`,
-`render.json`, `bundle.yaml` and `cluster-state.json`.
+After the checks pass, `ibb-release` records the accepted bundle. On failure the deployment job reapplies
+the previous accepted configuration and images when available, waits for readiness and rechecks HTTPS.
+Database writes and external operations persist across a workload rollback. Read the deploy job log for
+each release. [Archived runs](ms5-validation.md#test-reports) also include the generated release files in `gke-release-<SHA>`.
 
 An unchanged image does not force a restart because a Git commit changed. Pod
 configuration hashes exclude the commit; actual image/config changes drive updates.
 
 ## Scaling evidence and final hosted acceptance
 
-After approving the demo resource session (the second Vision Pod shares the same fixed-size VM):
+On December 14, Vision scaled from one available replica to two and returned to one on revision 5.
+The [GKE observations](evidence/ms5-gke-vision-20261214.json) include the Pod names and timestamps.
+To repeat the check with the resolved cluster configuration, run
 
 ```sh
 uv run --project tools/ci --locked python scripts/k8s_scaling.py \
@@ -214,26 +200,19 @@ uv run --project tools/ci --locked python scripts/k8s_scaling.py \
   --output docs/evidence/ms5-kubernetes-scaling
 ```
 
-This records real deployment/Pod snapshots for Vision 1 -> 2 -> 1, exact commands,
-readiness and restoration of the original replica count. No throughput or model
-quality result is inferred from a replica count. The equivalent manual commands are:
+The script logs readiness and restores the original replica count. To run the same steps manually, use
 
 ```sh
 kubectl -n inspectbeforebuy scale deployment/vision --replicas=2
 kubectl -n inspectbeforebuy rollout status deployment/vision
 kubectl -n inspectbeforebuy get pods -l app=vision -o wide
 kubectl -n inspectbeforebuy scale deployment/vision --replicas=1
+kubectl -n inspectbeforebuy rollout status deployment/vision
 ```
 
-Finish hosted acceptance: real image prediction, full browser journey, two-user
-isolation, saved-goal progress with the browser closed, worker replacement and
-persisted original-image retrieval. Paid live-model cases need their own agreed
-budget. Capture screenshots and logs, publish the verified HTTPS URL, and generate
-the showcase QR code from that final URL. Offline fixtures do not replace this.
-
-All services share one VM; updates can briefly interrupt service. RAG and Qdrant are single replicas; this is a persistent course deployment, not a
-high-availability retrieval database. RAG uses Recreate to avoid cross-node access
-conflicts on its RWO volume. Browser sessions can reconnect during replacement.
+The [hosted walkthrough](ms5-validation.md#hosted-walkthrough) covers the comparison and evidence dialogs.
+RAG and Qdrant each run one replica. RAG uses Recreate so a replacement Pod can mount its read-write-once volume.
+Browser sessions may reconnect during a rollout.
 
 ## Cleanup and continuing charges
 

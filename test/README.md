@@ -4,19 +4,13 @@ Purchase-goal startup is documented in the [README](../README.md). Cloud adapter
 
 ## Continuous integration
 
-Develop on a feature branch and run focused tests locally. Open one PR into
-`milestone5` for integration, then promote the tested milestone to `main` by PR.
-[CI](../.github/workflows/pr-checks.yml) checks the proposed merge when either
-PR opens, reopens or receives new commits. Ordinary branch pushes do not start
-a second run. A push to `main` tests the exact release commit before deployment.
-Manual dispatch remains available with deployment off by default. Every required
-job must succeed for `CI passed`. Missing, skipped, cancelled or failed jobs fail it.
+Open a pull request from your feature branch. [CI](../.github/workflows/pr-checks.yml) checks the proposed merge
+for every target branch on open, reopen and new commits. Feature pushes rely on the PR run.
+A push to `main` tests the merged revision before deployment. Manual runs default to checks only.
 
-Independent image jobs prepare four runtime images and two locked test
-environments in parallel. API shards wait only for their own environment; a browser
-image failure does not suppress API/PostgreSQL tests. Trusted runs publish private content-addressed GHCR images; PRs never
-publish and transfer image artifacts on registry misses. Runtime imports and full
-browser/API E2E use those exact images with `--no-build`. PRs never deploy services.
+Four runtime images and two locked test environments build in parallel. Each API shard starts as soon as
+its test environment is ready. Trusted runs publish content-addressed GHCR images. PRs transfer locally
+built images on registry misses. Runtime imports and browser/API tests use the verified images with `--no-build`.
 See [build inputs and performance verification](../docs/build-performance.md).
 
 - Python lint: Ruff 0.17.5 checks `services/`, `contracts/`, `scripts/` and `test/`.
@@ -46,10 +40,10 @@ needed. The runner sets `IBB_ENV_FILE=/dev/null` and `LLM_PROVIDER=offline`.
 The original-photo4 test remains an explicit skip when its private fixture is absent;
 JUnit and JSON summaries list every skip.
 
-The API coverage denominator is **all Python source under `services/api/src`**,
-including unimported modules. API, RAG and Vision each require 70% line coverage. JUnit, JSON summaries,
-coverage XML/JSON and HTML reports are uploaded even after test failures. Notebook,
-frontend, test and contract files do not dilute the API coverage gate.
+Each backend has a separate 70% line-coverage requirement. The API denominator includes every Python file
+under `services/api/src`, including unimported modules. Open each job summary for test results and coverage.
+[Report retention](../docs/ms5-validation.md#test-reports) explains when JUnit, JSON, XML and HTML files
+are available under Artifacts.
 
 To reproduce the API job, use a disposable PostgreSQL database and Python 3.11:
 
@@ -73,10 +67,8 @@ services/api/.venv/bin/python scripts/ci_coverage.py
 `ci_coverage.py` exports XML,
 JSON, HTML and Markdown independently, verifies every API `.py` file is represented,
 then enforces at least 70%. It rejects missing coverage data, omitted modules and a
-weakened threshold. Archived runs retain reports even on failures. Other runs publish job summaries.
-The API test step's original failure remains a workflow failure; publishing reports
-does not change it. `coverage-verification.json` records the denominator, totals,
-missing files (if any), threshold result and tested commit.
+weakened threshold. The coverage receipt in `coverage-verification.json` records the denominator,
+totals, missing files, threshold result and tested commit.
 
 Install Tesseract English OCR and DejaVu fonts as shown in the workflow. Reports go
 to ignored `test/output/ci/<suite>/`. To run another suite, sync its service project,
@@ -141,13 +133,11 @@ and omitted modules cannot become green results. Coverage-publisher fixtures run
 in subprocesses; a regression check verifies that they preserve their caller's
 coverage collection. They do not change or exclude the application's real denominator.
 
-[Shared evidence index](../docs/evidence/ms4-acceptance-20261201/README.md) separates
-Jack's recorded local acceptance from the CI runs/coverage checked by Subplan B.
-For the final submission, inspect the **accepted main SHA**, wait for every
-required job and `CI passed`, and download that run's `api-test-reports` artifact.
-Check `coverage.json`, `coverage-verification.json`, `discovery.json`, JUnit and
-`summary.json`, as well as the independent four-repeat negotiation receipt.
-The evidence record's previous SHA does not certify a later integration commit.
+For the [MS5 release](../docs/ms5-validation.md#main-to-gke-acceptance), open the Actions run for the
+accepted main commit. Check **Complete API inventory and merged coverage**, the service summaries,
+**CI passed** and **Publish tested revision to GKE**. Archived runs include `api-test-reports` with
+`coverage.json`, `coverage-verification.json`, `discovery.json`, JUnit and `summary.json`.
+The [MS4 index](../docs/evidence/ms4-acceptance-20261201/README.md) contains earlier local checks.
 
 ```sh
 uv sync --project tools/ci --locked --no-dev

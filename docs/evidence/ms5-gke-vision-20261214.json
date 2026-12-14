@@ -1,0 +1,55 @@
+{
+  "source": "Google Kubernetes Engine console, Deployment details, Overview",
+  "project": "ac215-508614",
+  "zone": "us-east1-b",
+  "cluster": "ibb-ms5",
+  "namespace": "inspectbeforebuy",
+  "deployment": "vision",
+  "revision": 5,
+  "image_digest": "sha256:88c8670a35a2a9e42a5096e9be49ef7ee6416bba1e85e83aab16b9df04d596f5",
+  "operation": "Manual replica scaling in the GKE console",
+  "observations": [
+    {
+      "desired": 1,
+      "at": "2026-12-14T19:22:45.994Z",
+      "replicas": "1 updated, 1 ready, 1 available, 0 unavailable",
+      "pods": [
+        "vision-844556c954-l47st"
+      ]
+    },
+    {
+      "desired": 2,
+      "at": "2026-12-14T19:23:27.377Z",
+      "replicas": "2 updated, 2 ready, 1 available, 1 unavailable",
+      "pods": [
+        "vision-844556c954-l47st",
+        "vision-844556c954-bq5nk"
+      ]
+    },
+    {
+      "desired": 2,
+      "at": "2026-12-14T19:23:51.576Z",
+      "replicas": "2 updated, 2 ready, 2 available, 0 unavailable",
+      "pods": [
+        "vision-844556c954-l47st",
+        "vision-844556c954-bq5nk"
+      ]
+    },
+    {
+      "desired": 1,
+      "at": "2026-12-14T19:24:00.364Z",
+      "replicas": "1 updated, 1 ready, 1 available, 0 unavailable",
+      "pods": [
+        "vision-844556c954-l47st"
+      ]
+    },
+    {
+      "desired": 1,
+      "at": "2026-12-14T19:24:09.309Z",
+      "replicas": "1 updated, 1 ready, 1 available, 0 unavailable",
+      "pods": [
+        "vision-844556c954-l47st"
+      ]
+    }
+  ]
+}
