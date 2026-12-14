@@ -27,11 +27,11 @@ class WorkflowTests(unittest.TestCase):
         self.workflow = yaml.load((ROOT / '.github/workflows/pr-checks.yml').read_text(), Loader=yaml.BaseLoader)
         self.jobs = self.workflow['jobs']
 
-    def test_ci_targets_integration_prs_and_releases(self):
+    def test_ci_checks_every_pull_request_and_releases_only_on_main_push(self):
         triggers = self.workflow['on']
         self.assertEqual(set(triggers), {'push', 'pull_request', 'workflow_dispatch'})
         self.assertEqual(triggers['push'], {'branches': ['main']})
-        self.assertEqual(triggers['pull_request'], {'branches': ['milestone5', 'main']})
+        self.assertEqual(triggers['pull_request'], {})
         self.assertEqual(triggers['workflow_dispatch']['inputs']['deploy_gke']['default'], 'false')
 
     def test_env_expressions_use_only_contexts_available_at_their_scope(self):
