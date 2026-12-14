@@ -1,20 +1,38 @@
-# InspectBeforeBuy — Milestone 5
+# InspectBeforeBuy
 
-A purchase assistant for used electronics. Describe your requirements, review editable conditions,
-compare candidates and their evidence, investigate missing facts, and inspect phone-screen photos.
+[Open the hosted app](https://ibb-136-81-102-241.sslip.io/) · [Walkthrough and screenshots](docs/ms5-validation.md#hosted-walkthrough) · [Release checks](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449)
+
+InspectBeforeBuy helps buyers compare used electronics. Set a budget and requirements, check each seller's evidence,
+and see which listing qualifies at the lowest price.
+
+## Try the hosted app
+
+Enter the showcase access code and open **Prepared examples**. Choose **iPhone 15 Pro** with a 90% battery threshold.
+
+1. Select **Compare all 3**. Phone A qualifies at $549.95. Phone B costs $50 less, but its battery health is unknown.
+2. Open **Evidence & messages** on Phone B. The seller's 96% screenshot came from a different device.
+3. Turn on **Add a current battery screenshot for phone B**. At 92%, Phone B becomes the best match at $499.95.
+
+The example uses saved eBay prices and photos with simulated messages and battery checks.
+Choose **New live search** to enter your own purchase request.
 
 ## MS5 review
 
-| Requirement | Implementation and evidence |
-|---|---|
-| Kubernetes and scaling | [Six-service local Kubernetes demo](docs/ms5-validation.md#local-kubernetes-demo) and [Vision 1 → 2 → 1 log](docs/evidence/ms5-local-20261212/kubernetes.json) |
-| PR tests and coverage | [CI workflow](.github/workflows/pr-checks.yml) runs six PostgreSQL shards, service suites and [browser/API tests](test/e2e/test_user_flow.py). Each backend must reach 70%. [Coverage and missing functions](docs/ms5-validation.md#backend-coverage-contract) |
-| Automatic retraining | [Training and promotion](scripts/ci_vision.py) runs before the Vision image build on every full CI run. [Reproduction, quality gates and limitations](docs/ms5-validation.md#vision-retraining-and-promotion) |
-| Deployment on main | [GKE setup](docs/kubernetes.md#cicd-activation) and [acceptance](docs/ms5-validation.md#main-to-gke-acceptance). Requires an enabled cluster and GitHub configuration. Hosted rollout remains unverified. |
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Delivery | Main commit [`4160eb8`](https://github.com/jackwu-beep/AC215_OtherCandidate/commit/4160eb8c1f223c55872a3ec545039616b7d8d4e0) passed CI and deployed to GKE in 12 min 57 s | [Run #128](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449) · [GKE job](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449/job/151269393115) |
+| Scaling | Vision reached two available replicas and returned to one | [GKE log](docs/evidence/ms5-gke-vision-20261214.json) · [Repeat the check](docs/kubernetes.md#scaling-evidence-and-final-hosted-acceptance) |
+| Line coverage | API 89.54%, RAG 88.85%, Vision 76.51% against a 70% floor per service | [Results](docs/ms5-validation.md#main-to-gke-acceptance) |
+| End-to-end tests | All six browser and HTTP tests passed | [User flow](test/e2e/test_user_flow.py) |
+| Automatic retraining | Validation macro F1 98.20%, crack recall 97.30%, prediction coverage 100% | [Training and promotion](docs/ms5-validation.md#vision-retraining-and-promotion) |
 
-[Local results](docs/evidence/ms5-local-20261212/README.md) cover a private, offline demo.
-Use the [Actions run](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/workflows/pr-checks.yml)
-for the exact submission SHA to check CI and deployment independently.
+## Known Issues & Limitations
+
+- **Search latency.** A new marketplace search can take several minutes. Use the prepared examples for an immediate comparison.
+- **Listing freshness.** The demo uses prices saved on December 13. Open **View on eBay** to check availability, shipping and tax.
+- **Guest sessions.** Refreshing starts a new guest session. Keep the tab open while reviewing a search.
+- **Screen photos.** Vision evaluates the uploaded image. Check which device it shows before using the result in a decision.
+- **Availability.** The course deployment shares a single GKE node. Updates can briefly interrupt a session.
 
 ## Start locally with one command
 
@@ -49,28 +67,23 @@ configuration stays in ignored `.cache/local/ibb-local/`. For other ports, use
 available Docker-assigned port. The launcher resolves the API address before starting the UI.
 A port already in use is an error to resolve, not a reason to delete another project's volumes.
 
-**What is real in the local demo:** HTTP APIs, PostgreSQL, upload storage, hash-checked ResNet-18
-inference and RAG retrieval. **What is a fixture:** marketplace listings and goal/planner/reviewer
-responses. There are no paid model calls or real seller messages. Local acceptance is not evidence
-of live eBay/LLM quality, an actual purchase, or fresh independent model accuracy.
+The local demo runs PostgreSQL, upload storage, ResNet-18 inference and RAG retrieval.
+It uses fixed marketplace listings and scripted planner and reviewer responses for repeatable tests.
 
 [Incremental builds, cache behavior and verification](docs/build-performance.md).
 
-## User walkthrough
+## Local walkthrough
 
 1. Sign in with the token printed by `make demo`.
 2. Enter **iPhone 13 at most USD 200 before tax** and confirm the editable conditions.
 3. Review the candidate groups, missing/contradictory evidence and reference sources.
 4. Open **Review investigation** for a candidate. Upload a PNG/JPG/JPEG (up to 4 MiB) under
    **Inspect a phone screen photo**, then choose **Check screen photo**.
-5. Review the model finding and source photo. A prediction is a provisional image signal,
-   not proof of the whole device's condition or its seller association.
-6. Compare candidates, review any prepared price discussion, and record a purchase outcome.
-   The app records decisions; it does not submit an order.
+5. Review the model finding beside the source photo and confirm it matches the listing.
+6. Compare candidates, review any price discussion and record the outcome. Checkout takes place on the marketplace.
 
-[Current local screenshots and walkthrough](docs/evidence/ms4-acceptance-20261201/local-acceptance.md)
-include real PNG/JPEG predictions, visible dependency failures and restart persistence. Jack
-recorded them against source `777972d`; they are not presented as a new run by this workstream.
+[Local screenshots and walkthrough](docs/evidence/ms4-acceptance-20261201/local-acceptance.md) cover PNG and JPEG uploads,
+dependency failures and restart persistence at `777972d`.
 
 ## API quick reference
 
@@ -112,31 +125,20 @@ the separate Vision/RAG interfaces.
 
 ## Kubernetes delivery
 
-A low-cost single-node GKE demo profile, an independent leased worker, persistent retrieval,
-private service networking, HTTPS routing and CI-gated releases are implemented.
-Cloud resource creation requires cost approval and one-time setup; automatic GKE
-publishing defaults to disabled. [Implementation, costs, setup and acceptance](docs/kubernetes.md).
+The GKE cluster runs the Streamlit app, API, queue worker, listing redirect, Vision, RAG and Qdrant.
+[Deployment and recovery](docs/kubernetes.md) covers networking, storage, release checks and rollback.
+[Local Kubernetes demo](docs/ms5-validation.md#local-kubernetes-demo) reproduces the scaling exercise with kind.
 
 ## CI and automated tests
 
-Every PR and main/milestone/release push runs Ruff, API/PostgreSQL tests, separate
-App/Vision/RAG/Vertex suites, **verification of all four runtime images**, and full
-Chromium browser/HTTP E2E. API tests use six isolated runners; coverage merges only
-after checking every shard's inventory. Feature pushes with an identical open PR
-head delegate to that PR run. **CI passed** requires every required job to succeed.
+[GitHub Actions](.github/workflows/pr-checks.yml) checks every PR on open, reopen and new commits.
+Pushes to `main` run the full suite on the merged commit. Six PostgreSQL shards run the API tests in parallel.
+CI combines their coverage after verifying each test inventory and revision. The App, Vision, RAG and Vertex suites
+run alongside lint and image checks. Chromium and HTTP tests use the same four runtime images that pass to deployment.
 
-Content-addressed GHCR images are shared across branches. Each runtime image is reused only when its build inputs match, including the trained Vision checkpoint. Locked API and
-browser test environments avoid repeated dependency/browser installation. Trusted
-runs publish private CI images; PRs use local artifacts for registry misses. E2E
-uses verified images with `--no-build`. The candidate must pass validation and browser tests before deployment. [Build inputs and performance verification](docs/build-performance.md).
-
-Coverage includes **every Python file under each of `services/{api,rag,vision}/src`**, including
-modules not imported by tests. Each backend independently requires **70% line coverage**;
-frontend and notebook coverage are optional. No source modules are omitted. CI exports
-XML, JSON, HTML, Markdown, a source-inventory receipt and a function/module gap list before
-enforcing the threshold. Check job summaries for skips and missing functions.
-Main, release dispatches and explicitly archived runs also retain downloadable reports.
-See [MS5 validation](docs/ms5-validation.md).
+The [build cache](docs/build-performance.md) reuses images when inputs match, including the Vision checkpoint.
+Each backend measures its full Python source tree. Open the job summaries for results and coverage gaps.
+[Report retention](docs/ms5-validation.md#test-reports) describes downloadable reports and local reproduction.
 
 ```sh
 # The same local stack and browser/HTTP acceptance, in its own disposable project:
@@ -152,13 +154,8 @@ make rag-unit-check
 For `make e2e`, install `uv`. On Linux, install Chromium OS dependencies as described in the
 [test guide](test/README.md#full-application-acceptance). For reproducing the CI coverage job,
 use Python 3.11, the locked test dependencies, Tesseract English OCR and an isolated PostgreSQL
-instance; [exact commands](test/README.md#continuous-integration) are provided. Missing dependencies
-and opt-in integrations are reported as skips, not silently treated as executed tests.
-
-The local E2E fixtures validate wiring, decisions, ownership, bad inputs, unavailable dependencies
-and restart recovery. The separate [evaluation campaign](docs/evaluation-campaign.md) adds frozen
-scenario scoring and optional redacted TraceRoot monitoring. Its formal held-out Eval10 campaign
-remains gated; a smoke/development run is not a formal success-rate measurement.
+instance. The [test guide](test/README.md#continuous-integration) lists dependencies, commands and opt-in integrations.
+The [evaluation campaign](docs/evaluation-campaign.md) covers scenario scoring and TraceRoot monitoring.
 
 ## Code navigation
 
@@ -180,8 +177,6 @@ The local demo uses the checked-in release. CI trains in a separate directory an
 
 - [MS3 cloud training and W&B](docs/cloud_training.md), [Vertex status](docs/vertex_training.md).
 - [Vision API and model release/rollback](docs/prediction_api.md), [selected weights](docs/vision_serving_release.md).
-- [Agent cloud deployment, staff access and logs](docs/cloud-release.md), [production release workflow](docs/github-cloud-run.md).
+- [Agent cloud deployment, staff access and logs](docs/cloud-release.md), [earlier Cloud Run workflow](docs/github-cloud-run.md).
 - [MS2 report](docs/InspectBeforeBuy_MS2.md), [data versioning and recovery](docs/data_versioning.md).
 - [Evaluation limitations](docs/system-limitations.md).
-
-For submission, use the accepted full commit hash on `main` and its own CI and release receipts.
