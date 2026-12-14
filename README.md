@@ -29,9 +29,10 @@ Choose **New live search** to enter your own purchase request.
 ## Known Issues & Limitations
 
 - **Search latency.** A new marketplace search can take several minutes. Use the prepared examples for an immediate comparison.
+- **External services.** Live search depends on the eBay API and the configured language model. Rate limits or provider outages can delay results. The prepared examples remain available from saved data.
 - **Listing freshness.** The demo uses prices saved on December 13. Open **View on eBay** to check availability, shipping and tax.
 - **Guest sessions.** Refreshing starts a new guest session. Keep the tab open while reviewing a search.
-- **Screen photos.** Vision evaluates the uploaded image. Check which device it shows before using the result in a decision.
+- **Screen photos.** The crack classifier evaluates visible screen damage. Glare and blurry images can obscure cracks. Request a clear photo of the same phone before relying on the result.
 - **Availability.** The course deployment shares a single GKE node. Updates can briefly interrupt a session.
 
 ## Start locally with one command
@@ -47,7 +48,7 @@ make demo
 
 The launcher builds/starts the frontend, API with two background workers, PostgreSQL, Vision,
 RAG and Qdrant; generates private credentials; checks readiness; and prints the local token.
-Enter that token in the UI. Do not commit or screenshot it.
+Enter that token in the UI and keep it private.
 
 | Interface | Default address |
 |---|---|
@@ -65,7 +66,7 @@ Stopping retains the project's goals, original photos, credentials and retrieval
 configuration stays in ignored `.cache/local/ibb-local/`. For other ports, use
 `python3 scripts/run_local.py up --app-port 18591 --api-port 18091`; port `0` requests an
 available Docker-assigned port. The launcher resolves the API address before starting the UI.
-A port already in use is an error to resolve, not a reason to delete another project's volumes.
+If a port is busy, select a free port and restart the launcher.
 
 The local demo runs PostgreSQL, upload storage, ResNet-18 inference and RAG retrieval.
 It uses fixed marketplace listings and scripted planner and reviewer responses for repeatable tests.
