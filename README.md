@@ -1,20 +1,17 @@
 # InspectBeforeBuy
 
-[Open the hosted app](https://ibb-136-81-102-241.sslip.io/) · [Walkthrough and screenshots](docs/ms5-validation.md#hosted-walkthrough) · [Release checks](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449)
+[Harvard AC215 project blog](https://harvard-iacs.github.io/AC215-Projects/projects/ac215-fall-2026/inspect-before-buy/index.html) · [Watch the recorded demo](https://drive.google.com/file/d/1CqpsmuEWNZjy10eERA6-qXw2f6TCsMm2/view) · [Walkthrough and screenshots](docs/ms5-validation.md#hosted-walkthrough) · [Release checks](https://github.com/jackwu-beep/AC215_OtherCandidate/actions/runs/49172261449)
 
 InspectBeforeBuy helps buyers compare used electronics. Set a budget and requirements, check each seller's evidence,
 and see which listing qualifies at the lowest price.
 
-## Try the hosted app
+## Why the cheaper iPhone won
 
-Enter the showcase access code and open **Prepared examples**. Choose **iPhone 15 Pro** with a 90% battery threshold.
-
-1. Select **Compare all 3**. Phone A qualifies at $549.95. Phone B costs $50 less, but its battery health is unknown.
-2. Open **Evidence & messages** on Phone B. The seller's 96% screenshot came from a different device.
-3. Turn on **Add a current battery screenshot for phone B**. At 92%, Phone B becomes the best match at $499.95.
+The buyer wanted an iPhone 15 Pro with at least 90% battery health. Phone A qualified at $549.95.
+Phone B cost $50 less, but the seller's screenshot showing 96% battery health came from a different phone.
+A new screenshot confirmed 92% on Phone B, making it the best match at $499.95.
 
 The example uses saved eBay prices and photos with simulated messages and battery checks.
-Choose **New live search** to enter your own purchase request.
 
 ## MS5 review
 
@@ -33,7 +30,7 @@ Choose **New live search** to enter your own purchase request.
 - **Listing freshness.** The demo uses prices saved on December 13. Open **View on eBay** to check availability, shipping and tax.
 - **Guest sessions.** Refreshing starts a new guest session. Keep the tab open while reviewing a search.
 - **Screen photos.** The crack classifier evaluates visible screen damage. Glare and blurry images can obscure cracks. Request a clear photo of the same phone before relying on the result.
-- **Availability.** The course deployment shares a single GKE node. Updates can briefly interrupt a session.
+- **Availability.** The course deployment has ended. [Run the demo locally](#start-locally-with-one-command) with `make demo`.
 
 ## Start locally with one command
 
@@ -126,7 +123,7 @@ the separate Vision/RAG interfaces.
 
 ## Kubernetes delivery
 
-The GKE cluster runs the Streamlit app, API, queue worker, listing redirect, Vision, RAG and Qdrant.
+The course GKE cluster ran the Streamlit app, API, queue worker, listing redirect, Vision, RAG and Qdrant.
 [Deployment and recovery](docs/kubernetes.md) covers networking, storage, release checks and rollback.
 [Local Kubernetes demo](docs/ms5-validation.md#local-kubernetes-demo) reproduces the scaling exercise with kind.
 
@@ -172,7 +169,7 @@ The [evaluation campaign](docs/evaluation-campaign.md) covers scenario scoring a
 | `data/`, `artifacts/` | Dataset manifests and versioned model releases |
 | `docs/evidence/` | Dated, scoped verification receipts and sanitized screenshots |
 
-## Earlier milestones and live deployment
+## Earlier milestones and deployment history
 
 The local demo uses the checked-in release. CI trains in a separate directory and leaves that pointer unchanged.
 
